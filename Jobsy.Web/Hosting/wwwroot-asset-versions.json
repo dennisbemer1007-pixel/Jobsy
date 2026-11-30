@@ -16,7 +16,7 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "33e185743c73399a69145662957185ac08750b54fd0cb045cdccb4242826330c",
+    "sha256": "d281ea1f2552762a1f5ec7c50c102cb94e5a9c884e770bf3817dc7f35eb830a6",
     "v": "20261028-02"
   },
   "css/critical.css": {
@@ -140,7 +140,7 @@
     "v": "20261005-07"
   },
   "css/features/kandidaat-banen.css": {
-    "sha256": "d8a494f75a9e4479b2b466d8ec31b53664ba44307d1ad2a5da1190ad1c0cf217",
+    "sha256": "41f1044afe3f312089418cb5e07898e91f00e927defae569d8aedfc8bb91bbe0",
     "v": "20261025-59"
   },
   "css/features/kandidaatinzichten.css": {
@@ -496,7 +496,7 @@
     "v": "20261004-13"
   },
   "js/jobMap.min.js": {
-    "sha256": "4328a1465485151392918ee8bcfa1226a351bfd2e7b0b94c06e35970b70a3816",
+    "sha256": "bb3b5819d4ab7dc838238652543e56a03cdc3d15a404a5a18cf7cb8b1a407f42",
     "v": "20261104-cluster1"
   },
   "js/jobsy-basemap-warm.js": {

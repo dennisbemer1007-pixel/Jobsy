@@ -131,14 +131,14 @@ public static class VacancyImageUrls
             return PublicImagePath(id);
         }
 
-        if (IsUsableSameOriginPhoto(photo))
+        if (IsEmployerUploadedPhoto(photo))
         {
             return photo!;
         }
 
         // picsum / broken Unsplash / external https / empty → try logo
         var logo = Normalize(logoUrl);
-        if (IsUsableSameOriginPhoto(logo))
+        if (IsEmployerUploadedPhoto(logo))
         {
             return logo!;
         }
@@ -182,6 +182,9 @@ public static class VacancyImageUrls
            && !IsBrokenUnsplash(normalized)
            && !IsLocalVacancySvg(normalized) // legacy category icons → Placeholder WebP
            && IsSafeSameOriginPath(normalized);
+
+  private static bool IsEmployerUploadedPhoto(string? normalized)
+        => IsUsableSameOriginPhoto(normalized) && !IsLocalVacancyFallbackPhoto(normalized);
 
     /// <summary>Decode a stored <c>data:image/…;base64,</c> photo for the public image endpoint.</summary>
     public static bool TryDecodeInlineImage(string? imageUrl, out byte[] bytes, out string contentType)
@@ -334,6 +337,13 @@ public static class VacancyImageUrls
         if (fallback is not null)
         {
             return fallback;
+        }
+
+        var normalized = Normalize(imageUrl);
+        if (IsLocalVacancyFallbackPhoto(normalized)
+            && string.IsNullOrWhiteSpace(OccupationPhotoUrls.ResolveUrl(occupationEscoId, vacancyTitle)))
+        {
+            return normalized!;
         }
 
         if (vacancyId is Guid id && id != Guid.Empty)
@@ -498,6 +508,12 @@ public static class VacancyImageUrls
 
         // Third-party / legacy SVG placeholders are discarded so Resolve can pick a local WebP.
         if (IsBrokenUnsplash(normalized) || IsPicsum(normalized) || IsLocalVacancySvg(normalized))
+        {
+            return null;
+        }
+
+        // Seeded category photos are not employer uploads — allow ESCO beroepsfoto fallback.
+        if (IsLocalVacancyFallbackPhoto(normalized))
         {
             return null;
         }

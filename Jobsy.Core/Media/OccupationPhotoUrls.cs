@@ -52,29 +52,48 @@ public static class OccupationPhotoUrls
     /// </summary>
     public static string? ResolveUrl(string? escoIdOrUri, string? vacancyTitle = null)
     {
-        var id = ParseEscoId(escoIdOrUri)
-                 ?? ParseEscoId(VacancyOccupationEsco.Resolve(vacancyTitle, categoryFields: null));
-        if (id is null)
+        var catalog = OccupationPhotoCatalog.Shared;
+        var explicitId = ParseEscoId(escoIdOrUri);
+        var titleId = ParseEscoId(VacancyOccupationEsco.Resolve(vacancyTitle, categoryFields: null));
+
+        foreach (var candidate in OrderedDistinct(explicitId, titleId))
+        {
+            if (catalog.HasPhoto(candidate))
+            {
+                return UrlFor(candidate);
+            }
+        }
+
+        var fallbackKey = explicitId ?? titleId;
+        if (fallbackKey is null)
         {
             return null;
         }
 
-        var catalog = OccupationPhotoCatalog.Shared;
-        if (catalog.HasPhoto(id))
-        {
-            return UrlFor(id);
-        }
-
-        if (catalog.TryGetGroupFallback(id, out var groupRep))
+        if (catalog.TryGetGroupFallback(fallbackKey, out var groupRep))
         {
             return UrlFor(groupRep);
         }
 
-        if (catalog.TryGetIscoPeer(id, out var iscoPeer))
+        if (catalog.TryGetIscoPeer(fallbackKey, out var iscoPeer))
         {
             return UrlFor(iscoPeer);
         }
 
         return null;
+    }
+
+    private static IEnumerable<string> OrderedDistinct(string? first, string? second)
+    {
+        if (!string.IsNullOrWhiteSpace(first))
+        {
+            yield return first;
+        }
+
+        if (!string.IsNullOrWhiteSpace(second)
+            && !string.Equals(first, second, StringComparison.OrdinalIgnoreCase))
+        {
+            yield return second;
+        }
     }
 }

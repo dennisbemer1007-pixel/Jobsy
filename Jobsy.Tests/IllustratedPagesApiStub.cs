@@ -13,6 +13,9 @@ namespace Jobsy.Tests;
 public static class IllustratedPagesApiStub
 {
     public static readonly Guid SampleVacancyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+    /// <summary>Stub JSON for Kok zonder eigen foto (beroepsfoto-evidence captures).</summary>
+    public static bool BeroepenPhotoEvidence { get; set; }
     public static readonly Guid PhotoVacancyId = Guid.Parse("22222222-2222-2222-2222-222222222222");
     public static readonly Guid SampleCompanyId = Guid.Parse("a1000000-0000-0000-0000-000000000001");
     public static readonly Guid SampleApplicationId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
@@ -411,6 +414,11 @@ public static class IllustratedPagesApiStub
             return """{"status":"Completed","answeredCount":25,"questionCount":25}""";
         }
 
+        if (path.Contains("/public/companies/", StringComparison.OrdinalIgnoreCase))
+        {
+            return SamplePublicCompanyApiJson(path);
+        }
+
         if (path.Contains("vacanc", StringComparison.OrdinalIgnoreCase))
         {
             if (path.Contains(PhotoVacancyId.ToString(), StringComparison.OrdinalIgnoreCase))
@@ -481,11 +489,6 @@ public static class IllustratedPagesApiStub
                   "drijfverenDriverKeys": ["security", "connection", "growth"]
                 }
                 """;
-        }
-
-        if (path.Contains("/public/companies/", StringComparison.OrdinalIgnoreCase))
-        {
-            return SamplePublicCompanyApiJson(path);
         }
 
         return "{}";
@@ -562,6 +565,11 @@ public static class IllustratedPagesApiStub
 
     private static string SampleVacancyJson(bool withPhoto = false)
     {
+        if (BeroepenPhotoEvidence && !withPhoto)
+        {
+            return KokEvidenceVacancyJson();
+        }
+
         const string descriptionSections =
             "<h2>Wat ga je doen?</h2><p>Je helpt met voeren, schoonmaken en aandacht voor de dieren.</p>" +
             "<h2>Wat vragen we?</h2><p>Je bent zorgvuldig en vindt het fijn om met dieren te werken.</p>" +
@@ -595,6 +603,40 @@ public static class IllustratedPagesApiStub
               "companyLogoUrl": null,
               "travelMinutes": 9,
               "matchGaps": ["Werken in het weekend"],
+              "description": "{{descriptionSections}}"
+            }
+            """;
+    }
+
+    private static string KokEvidenceVacancyJson()
+    {
+        const string descriptionSections =
+            "<h2>Wat ga je doen?</h2><p>Je bereidt gerechten en werkt mee in een drukke keuken.</p>" +
+            "<h2>Wat vragen we?</h2><p>Je houdt van koken en werkt netjes en veilig.</p>" +
+            "<h2>Wat bieden we?</h2><p>Een gezellig team en vaste roosters.</p>";
+        return $$"""
+            {
+              "id": "{{SampleVacancyId}}",
+              "title": "Kok",
+              "companyName": "Brasserie Westland",
+              "companyAddress": "Kasweg 12, Naaldwijk",
+              "status": "Active",
+              "openForWorkRequired": false,
+              "wageVisible": true,
+              "hourlyWage": 16.5,
+              "minHoursPerWeek": 24,
+              "maxHoursPerWeek": 38,
+              "flexibleTimes": false,
+              "latitude": 51.9944,
+              "longitude": 4.2097,
+              "workTypes": ["Horeca"],
+              "startDate": "2026-01-01",
+              "endDate": "2026-12-31",
+              "kind": "Job",
+              "imageUrl": null,
+              "companyLogoUrl": null,
+              "travelMinutes": 12,
+              "categoryFields": { "occupationEscoId": "90f75f67-495d-49fa-ab57-2f320e251d7e" },
               "description": "{{descriptionSections}}"
             }
             """;
@@ -988,6 +1030,30 @@ public static class IllustratedPagesApiStub
 
         if (path.Contains("/vacancies", StringComparison.OrdinalIgnoreCase))
         {
+            if (BeroepenPhotoEvidence)
+            {
+                return $$"""
+                    [
+                      {
+                        "id": "{{SampleVacancyId}}",
+                        "title": "Kok",
+                        "companyName": "Brasserie Westland",
+                        "companyId": "{{SampleCompanyId}}",
+                        "companyAddress": "Kasweg 12, Naaldwijk",
+                        "kvkNumber": "71001001",
+                        "vestigingsnummer": "0001",
+                        "workTypes": ["Horeca"],
+                        "categoryName": "Horeca",
+                        "latitude": 51.9944,
+                        "longitude": 4.2097,
+                        "kind": "Job",
+                        "imageUrl": null,
+                        "escoId": "90f75f67-495d-49fa-ab57-2f320e251d7e"
+                      }
+                    ]
+                    """;
+            }
+
             return $$"""
                 [
                   {
