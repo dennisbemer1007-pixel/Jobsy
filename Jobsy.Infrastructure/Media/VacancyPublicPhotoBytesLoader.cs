@@ -95,7 +95,13 @@ public sealed class VacancyPublicPhotoBytesLoader : IVacancyPublicPhotoBytesLoad
             yield return direct!;
         }
 
-        var card = VacancyImageUrls.ForCard(record.ImageUrl, record.CompanyLogoUrl, vacancyId, workType);
+        var card = VacancyImageUrls.ForCard(
+            record.ImageUrl,
+            record.CompanyLogoUrl,
+            vacancyId,
+            workType,
+            record.OccupationEscoId,
+            record.Title);
         if (IsStaticPath(card))
         {
             yield return card;

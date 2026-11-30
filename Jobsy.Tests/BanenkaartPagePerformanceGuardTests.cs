@@ -20,7 +20,9 @@ public class BanenkaartPagePerformanceGuardTests
         Assert.DoesNotContain("media=\"print\"", appCssLink);
         Assert.Contains("data-app-css", appCssLink);
         Assert.DoesNotContain("onload=", appCssLink);
-        Assert.Contains("?v=", appCssLink);
+        var catalog = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Hosting", "PageAssetCatalog.cs"));
+        Assert.Contains("WwwrootAssetCatalog.Url(\"css/app.min.css\")", catalog, StringComparison.Ordinal);
+        Assert.False(string.IsNullOrWhiteSpace(Jobsy.Web.Hosting.WwwrootAssetCatalog.Version("css/app.min.css")));
 
         var home = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Components", "Pages", "BanenkaartSsr.razor"));
         Assert.DoesNotContain("lib/maplibre/maplibre-gl.css", home);

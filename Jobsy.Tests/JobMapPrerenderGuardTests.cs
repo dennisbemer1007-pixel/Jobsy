@@ -115,7 +115,9 @@ public class JobMapPrerenderGuardTests
         Assert.DoesNotContain("fitMapToVacancies", js[originStart..originEnd]);
         Assert.Contains("fitToOriginRings", js[originStart..originEnd]);
         Assert.Contains("container.isConnected", js);
-        Assert.Contains("isAlive", js[(js.LastIndexOf("return {", StringComparison.Ordinal))..]);
+        var exportStart = js.IndexOf("    return {\n        boot,", StringComparison.Ordinal);
+        Assert.True(exportStart > 0, "jobMap public export block");
+        Assert.Contains("isAlive", js[exportStart..], StringComparison.Ordinal);
         Assert.Contains("maplibregl", js);
         Assert.Contains("Bekijk deze baan", js);
         Assert.Contains("map-popup--calm", js);
@@ -194,7 +196,7 @@ public class JobMapPrerenderGuardTests
         Assert.DoesNotContain("maplibregl-ctrl-attrib", hideFn);
 
         var createStart = helper.IndexOf("function createMap(container, options)", StringComparison.Ordinal);
-        var createEnd = helper.IndexOf("return {", createStart, StringComparison.Ordinal);
+        var createEnd = helper.IndexOf("        return map;", createStart, StringComparison.Ordinal);
         Assert.True(createStart > 0 && createEnd > createStart);
         var createFn = helper[createStart..createEnd];
         Assert.Contains("center: options.center", createFn);
@@ -258,7 +260,13 @@ public class JobMapPrerenderGuardTests
         Assert.DoesNotContain("unpkg.com", app);
         Assert.Contains("js/app-core.js", app);
         Assert.Contains("defer", app);
-        AssetVersions.AssertVersionedRefMatchesManifest(app, "js/app-core.js");
+        Assert.True(
+            app.Contains("js/app-core.js?v=", StringComparison.Ordinal)
+            || app.Contains("WwwrootAssetCatalog.Url(\"js/app-core.js\")", StringComparison.Ordinal),
+            "App.razor must reference versioned app-core.js");
+        Assert.Equal(
+            AssetVersions.Version("js/app-core.js"),
+            Jobsy.Web.Hosting.WwwrootAssetCatalog.Version("js/app-core.js"));
         Assert.Contains("css/app.min.css", app);
         Assert.Contains("css/critical.css", app);
         Assert.DoesNotContain("<style", app, StringComparison.OrdinalIgnoreCase);
@@ -276,7 +284,8 @@ public class JobMapPrerenderGuardTests
         Assert.DoesNotContain("lib/leaflet/leaflet.min.js", app);
         Assert.DoesNotContain("lib/leaflet/leaflet.css", app);
         Assert.DoesNotContain("lib/maplibre/maplibre-gl.js", app);
-        Assert.DoesNotContain("lib/maplibre/maplibre-gl.css", app);
+        Assert.DoesNotContain("rel=\"stylesheet\" href=\"/lib/maplibre/maplibre-gl.css", app, StringComparison.Ordinal);
+        Assert.DoesNotContain("rel=\"stylesheet\" href=\"lib/maplibre/maplibre-gl.css", app, StringComparison.Ordinal);
         Assert.DoesNotContain("<script src=\"https://unpkg.com/leaflet", app);
 
         var bundle = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "wwwroot", "js", "app-core.js"));

@@ -487,7 +487,12 @@ public partial class MeController : ControllerBase
                 ? row.IntermediaryLogoUrl
                 : row.CompanyLogoUrl;
             var workType = WorkTypeLabels.ResolveLabels(row.WorkTypes, row.WorkTypeLabels).FirstOrDefault();
-            var pictureUrl = VacancyImageUrls.ForCard(row.ImageUrl, logo, row.VacancyId, workType);
+            var pictureUrl = VacancyImageUrls.ForCard(
+                row.ImageUrl,
+                logo,
+                row.VacancyId,
+                workType,
+                vacancyTitle: row.Title);
             var pictureKind = VacancyImageUrls.ForCardKind(pictureUrl, logo);
             var history = historyLookup[row.Id].ToList();
             var timeline = ApplicationTimelineBuilder.Build(

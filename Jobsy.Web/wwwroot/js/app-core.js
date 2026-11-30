@@ -717,7 +717,7 @@ window.jobsyMaps = (function () {
         "/js/jobsyMapLibre.min.js?v=20261027-54"
     ];
     var discoveryScripts = [
-        "/js/jobMap.min.js?v=20261104-cluster1"
+        "/js/jobMap.min.js?v=20261130-02"
     ];
     var detailScripts = [
         "/js/vacancyDetailMap.min.js?v=20261004-13"

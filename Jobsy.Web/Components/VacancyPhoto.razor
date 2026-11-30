@@ -4,19 +4,26 @@
 
 @if (!string.IsNullOrWhiteSpace(DisplaySrc))
 {
-    <img class="vacancy-photo @(ShowingLogo ? "vacancy-photo--logo" : null) @Class"
-         src="@DisplaySrc"
-         srcset="@SrcSetOrNull"
-         sizes="@SizesOrNull"
-         alt="@Alt"
-         width="@Width"
-         height="@Height"
-         loading="@(Eager ? "eager" : "lazy")"
-         decoding="async"
-         fetchpriority="@(Eager ? "high" : "auto")"
-         data-logo-fallback="photo"
-         data-fallback-src="@AlternateSrcOrNull"
-         draggable="false" />
+    <span class="vacancy-photo-frame @(IsExamplePhoto ? "vacancy-photo-frame--example" : null) @FrameClass">
+        <img class="vacancy-photo @(ShowingLogo ? "vacancy-photo--logo" : null) @(IsExamplePhoto ? "vacancy-photo--beroep" : null) @Class"
+             src="@DisplaySrc"
+             srcset="@SrcSetOrNull"
+             sizes="@SizesOrNull"
+             alt="@Alt"
+             width="@Width"
+             height="@Height"
+             loading="@(Eager ? "eager" : "lazy")"
+             decoding="async"
+             fetchpriority="@(Eager ? "high" : "auto")"
+             data-logo-fallback="photo"
+             data-fallback-src="@AlternateSrcOrNull"
+             draggable="false"
+             style="@PhotoStyle" />
+        @if (IsExamplePhoto)
+        {
+            <span class="vacancy-photo__example-label">@ExampleLabel</span>
+        }
+    </span>
 }
 
 @code {
@@ -24,12 +31,16 @@
     [Parameter] public string? FallbackSrc { get; set; }
     [Parameter] public Guid? VacancyId { get; set; }
     [Parameter] public string? WorkType { get; set; }
+    [Parameter] public string? EscoOccupationId { get; set; }
+    [Parameter] public string? VacancyTitle { get; set; }
     [Parameter] public string? Class { get; set; }
+    [Parameter] public string? FrameClass { get; set; }
     [Parameter] public string Alt { get; set; } = "";
     [Parameter] public bool Eager { get; set; }
     [Parameter] public string Sizes { get; set; } = "(max-width: 700px) 50vw, 360px";
     [Parameter] public int Width { get; set; } = VacancyImageUrls.IntrinsicWidth;
     [Parameter] public int Height { get; set; } = VacancyImageUrls.IntrinsicHeight;
+    [Parameter] public bool English { get; set; }
 
     private bool CloudflareResizing => Config.GetValue("Cloudflare:ImageResizing", false);
 
@@ -39,7 +50,9 @@
         Width,
         CloudflareResizing,
         VacancyId,
-        WorkType);
+        WorkType,
+        EscoOccupationId,
+        VacancyTitle);
 
     private string? AlternateSrcOrNull => VacancyImageUrls.AlternateSrc(Src, FallbackSrc, DisplaySrc);
 
@@ -52,6 +65,36 @@
                    && string.Equals(logo, DisplaySrc, StringComparison.OrdinalIgnoreCase);
         }
     }
+
+    private bool IsExamplePhoto =>
+        OccupationPhotoUrls.IsOccupationPhoto(DisplaySrc) && !IsCustomVacancyPhoto(Src);
+
+    private static bool IsCustomVacancyPhoto(string? imageUrl)
+    {
+        var normalized = VacancyImageUrls.Normalize(imageUrl);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return false;
+        }
+
+        if (VacancyImageUrls.IsInlineDataUri(normalized))
+        {
+            return true;
+        }
+
+        if (OccupationPhotoUrls.IsOccupationPhoto(normalized))
+        {
+            return false;
+        }
+
+        return VacancyImageUrls.IsSafeSameOriginPath(normalized)
+               || normalized.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+               || normalized.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private string ExampleLabel => English ? "Example photo" : "Voorbeeldfoto";
+
+    private string? PhotoStyle => IsExamplePhoto ? "object-fit:cover;object-position:center 18%;" : null;
 
     private string? SrcSetOrNull => VacancyImageUrls.SrcSet(DisplaySrc, CloudflareResizing);
 

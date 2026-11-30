@@ -297,7 +297,10 @@ public sealed class VacancyDiscoveryIndex : IVacancyDiscoveryIndex, IDisposable
             VacancyUseInferredCompetencies: vacancy.VacancyUseInferredCompetencies,
             PublicMapRadiusKm: vacancy.IntermediaryCompanyId is not null
                 ? AcceptCandidatePricingRules.NormalizeAgencyRadiusKm(vacancy.PublicMapRadiusKm)
-                : null);
+                : null,
+            OccupationEscoId: VacancyOccupationEsco.Resolve(
+                vacancy.Title,
+                VacancyCategoryFieldsJson.Deserialize(vacancy.CategoryFieldsJson)));
     }
 
     private static IReadOnlyList<VacancyDiscoveryRecord> VisibleToday(

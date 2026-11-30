@@ -8,6 +8,7 @@
 @using Jobsy.Core.Enums
 @using Jobsy.Core.Media
 @using Jobsy.Core.Rules
+@using Microsoft.AspNetCore.Components.Forms
 
 <PageTitle>@PageHeading · Lobsy</PageTitle>
 
@@ -376,10 +377,43 @@
                     {
                         <div class="vac-wizard__step" data-testid="vac-wizard-step-2">
 <VacancyRichTextEditor @bind-Value="_description" Required="true" />
-                <label>
-                    Afbeelding-url
-                    <input @bind="_imageUrl" @bind:event="oninput" placeholder="https://…" />
-                </label>
+                <div class="vac-wizard-photo" data-testid="vac-wizard-photo">
+                    <p class="vac-wizard-photo__lead">Foto van de werkplek (optioneel)</p>
+                    @if (!string.IsNullOrWhiteSpace(ResolvedCustomPhoto))
+                    {
+                        <div class="vac-wizard-photo__preview vac-wizard-photo__preview--own">
+                            <img src="@ResolvedCustomPhoto" alt="" width="320" height="213" />
+                            <p class="muted">Je eigen foto wordt getoond.</p>
+                            <button type="button" class="btn btn-ghost" @onclick="ClearVacancyPhoto">Eigen foto verwijderen</button>
+                        </div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(DefaultOccupationPhotoUrl))
+                    {
+                        <div class="vac-wizard-photo__preview vac-wizard-photo__preview--default">
+                            <span class="vacancy-photo-frame vacancy-photo-frame--example">
+                                <img class="vacancy-photo vacancy-photo--beroep" src="@DefaultOccupationPhotoUrl" alt="" width="320" height="320" style="object-fit:cover;object-position:center 18%;" />
+                                <span class="vacancy-photo__example-label">Voorbeeldfoto</span>
+                            </span>
+                            <p class="muted">Zonder eigen foto tonen we deze beroepsfoto op de vacature.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="muted">Kies later een beroep bij de functietitel — dan tonen we een passende voorbeeldfoto.</p>
+                    }
+                    <label class="vac-wizard-photo__upload">
+                        <span>Eigen foto uploaden (JPG, PNG of WebP, max. 400 KB)</span>
+                        <InputFile OnChange="OnVacancyPhotoSelectedAsync" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" />
+                    </label>
+                    <label class="vac-wizard-photo__url">
+                        Of plak een afbeelding-url
+                        <input @bind="_imageUrl" @bind:event="oninput" placeholder="https://…" />
+                    </label>
+                    @if (!string.IsNullOrWhiteSpace(_imageMessage))
+                    {
+                        <p class="form-hint form-hint--warn" role="status">@_imageMessage</p>
+                    }
+                </div>
                 <label>
                     Video-url
                     <input @bind="_videoUrl" @bind:event="oninput" placeholder="https://… (YouTube/Vimeo)" />

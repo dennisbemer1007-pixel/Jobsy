@@ -14,6 +14,7 @@ using Jobsy.Web.Localization;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 
@@ -132,6 +133,7 @@ public partial class VacancyCreateWizard : IDisposable
     private bool _suitableFor65Plus;
     private string _description = "";
     private string _imageUrl = "";
+    private string? _imageMessage;
     private string _videoUrl = "";
     private string _salaryTableId = "";
     private int? _minimumEmployers;
@@ -1636,6 +1638,91 @@ public partial class VacancyCreateWizard : IDisposable
         }
 
         _categoryFields[VacancyCategoryExtraFields.HoursPerWeek] = $"{min:0.#}–{max:0.#}";
+    }
+
+    private string? ResolvedCustomPhoto
+    {
+        get
+        {
+            var normalized = VacancyImageUrls.Normalize(_imageUrl);
+            return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
+        }
+    }
+
+    private string? DefaultOccupationPhotoUrl
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(ResolvedCustomPhoto))
+            {
+                return null;
+            }
+
+            var esco = _occupationEscoConfirmed
+                ? _occupationEscoId
+                : VacancyOccupationEsco.Resolve(
+                    _title,
+                    _categoryFields.Count > 0 ? _categoryFields : null);
+            return OccupationPhotoUrls.ResolveUrl(esco, _title);
+        }
+    }
+
+    private async Task OnVacancyPhotoSelectedAsync(InputFileChangeEventArgs e)
+    {
+        _imageMessage = null;
+        var file = e.File;
+        if (file is null)
+        {
+            return;
+        }
+
+        var type = (file.ContentType ?? "").Trim().ToLowerInvariant();
+        if (type is not ("image/jpeg" or "image/jpg" or "image/png" or "image/webp"))
+        {
+            _imageMessage = "Kies een JPG-, PNG- of WebP-bestand.";
+            return;
+        }
+
+        if (file.Size > HtmlSanitize.MaxImageBytes)
+        {
+            _imageMessage = "De foto is te groot (maximaal 400 KB).";
+            return;
+        }
+
+        try
+        {
+            await using var stream = file.OpenReadStream(HtmlSanitize.MaxImageBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var bytes = ms.ToArray();
+            if (bytes.Length == 0)
+            {
+                _imageMessage = "Het bestand is leeg.";
+                return;
+            }
+
+            var payload = Convert.ToBase64String(bytes);
+            var mime = type == "image/jpg" ? "image/jpeg" : type;
+            var candidate = $"data:{mime};base64,{payload}";
+            var normalized = HtmlSanitize.NormalizeImageInput(candidate, out var error);
+            if (normalized is null)
+            {
+                _imageMessage = error ?? "De foto kon niet worden gelezen.";
+                return;
+            }
+
+            _imageUrl = normalized;
+        }
+        catch (Exception)
+        {
+            _imageMessage = "Het uploaden van de foto is mislukt. Probeer het opnieuw.";
+        }
+    }
+
+    private void ClearVacancyPhoto()
+    {
+        _imageUrl = "";
+        _imageMessage = null;
     }
 
     private void OnTitleInput()

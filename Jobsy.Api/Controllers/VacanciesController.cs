@@ -840,7 +840,12 @@ public class VacanciesController : ControllerBase
             return File(bytes, contentType);
         }
 
-        var target = VacancyImageUrls.ForPublicList(record.ImageUrl, id, workType)
+        var target = VacancyImageUrls.ForPublicList(
+                         record.ImageUrl,
+                         id,
+                         workType,
+                         record.OccupationEscoId,
+                         record.Title)
                      ?? VacancyImageUrls.Placeholder(id, workType);
         if (target.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
         {
@@ -2752,7 +2757,12 @@ public class VacanciesController : ControllerBase
     {
         var workType = record.WorkTypeLabelList.FirstOrDefault() ?? record.WorkTypeLabels;
         var thumbnail = VacancyImageUrls.ForCard(
-            record.ImageUrl, record.CompanyLogoUrl, record.Id, workType);
+            record.ImageUrl,
+            record.CompanyLogoUrl,
+            record.Id,
+            workType,
+            record.OccupationEscoId,
+            record.Title);
         var highlighted = VacancyHighlightRules.IsActive(
             record.IsHighlighted, record.HighlightedUntil, DateTime.UtcNow);
         return new VacancyCardDto(
@@ -2906,7 +2916,13 @@ public class VacanciesController : ControllerBase
             r.CompanyName,
             r.CompanyAddress,
             VacancyImageUrls.Normalize(r.CompanyLogoUrl),
-            VacancyImageUrls.ForCard(r.ImageUrl, r.CompanyLogoUrl, r.Id, workType),
+            VacancyImageUrls.ForCard(
+                r.ImageUrl,
+                r.CompanyLogoUrl,
+                r.Id,
+                workType,
+                r.OccupationEscoId,
+                r.Title),
             r.Latitude,
             r.Longitude,
             r.RequiredTransportLabels,
@@ -3041,6 +3057,9 @@ public class VacanciesController : ControllerBase
                 ? "DraftIncomplete"
                 : v.Status.ToString();
         var barrier = includeDescription ? MapBarrier(v.BarrierRequirementsJson) : default;
+        var occupationEscoId = VacancyOccupationEsco.Resolve(
+            v.Title,
+            VacancyCategoryFieldsJson.Deserialize(v.CategoryFieldsJson));
 
         return new VacancyListItemDto(
             v.Id,
@@ -3060,7 +3079,9 @@ public class VacanciesController : ControllerBase
                     v.ImageUrl,
                     display.DisplayLogoUrl,
                     v.Id,
-                    VacancyImageUrls.FirstSlug(v.WorkTypes)),
+                    VacancyImageUrls.FirstSlug(v.WorkTypes),
+                    occupationEscoId,
+                    v.Title),
             display.Latitude,
             display.Longitude,
             TransportLabels.Expand(v.RequiredTransport),
