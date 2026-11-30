@@ -12,6 +12,7 @@ paths = [
   '''(^|/)appsettings\.Development\.json$''',
   '''PlatformSettingsCatalog\.cs$''',
   '''docs/psychometrie/data/.*\.json$''',
+  '''Jobsy\.Core/Data/Occupations/occupation-photos\.index\.json$''',
 ]
 regexes = [
   '''local-dev-[A-Za-z0-9_-]+''',
