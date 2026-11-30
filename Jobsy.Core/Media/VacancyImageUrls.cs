@@ -183,7 +183,7 @@ public static class VacancyImageUrls
            && !IsLocalVacancySvg(normalized) // legacy category icons → Placeholder WebP
            && IsSafeSameOriginPath(normalized);
 
-  private static bool IsEmployerUploadedPhoto(string? normalized)
+    private static bool IsEmployerUploadedPhoto(string? normalized)
         => IsUsableSameOriginPhoto(normalized) && !IsLocalVacancyFallbackPhoto(normalized);
 
     /// <summary>Decode a stored <c>data:image/…;base64,</c> photo for the public image endpoint.</summary>
