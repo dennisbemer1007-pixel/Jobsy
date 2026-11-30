@@ -83,7 +83,9 @@ public sealed record VacancyDiscoveryRecord(
     /// <summary>Precomputed at index refresh — avoids re-inferring on every match score request.</summary>
     CompetencyScores? InferredCompetencies = null,
     /// <summary>Precomputed at index refresh — avoids re-inferring on every match score request.</summary>
-    IReadOnlyList<string>? InferredRiasecTags = null);
+    IReadOnlyList<string>? InferredRiasecTags = null,
+    /// <summary>ESCO occupation for beroepsfoto fallback (category field or title resolve).</summary>
+    string? OccupationEscoId = null);
 
 /// <summary>Discovery snapshot of one engagement claim (no proof text / URLs).</summary>
 public sealed record VacancyEngagementItem(string ItemId, bool Checked);

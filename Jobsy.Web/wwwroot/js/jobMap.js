@@ -1465,9 +1465,18 @@ window.jobMap = (function () {
             const fb = logoSrc && logoSrc !== photoSrc
                 ? " data-fallback-src=\"" + escapeAttr(logoSrc) + "\""
                 : "";
-            mediaInner +=
-                "<img class=\"map-popup__photo\" src=\"" + escapeAttr(photoSrc) +
-                "\" alt=\"\" width=\"88\" height=\"88\" loading=\"lazy\" decoding=\"async\" data-logo-fallback=\"photo\"" + fb + " />";
+            const isExamplePhoto = photoSrc.indexOf("/images/beroepen/") === 0;
+            const exampleLabel = isExamplePhoto
+                ? "<span class=\"vacancy-photo__example-label\">Voorbeeldfoto</span>"
+                : "";
+            const imgHtml =
+                "<img class=\"map-popup__photo" + (isExamplePhoto ? " vacancy-photo--beroep" : "") +
+                "\" src=\"" + escapeAttr(photoSrc) +
+                "\" alt=\"\" width=\"88\" height=\"88\" loading=\"lazy\" decoding=\"async\" data-logo-fallback=\"photo\"" +
+                (isExamplePhoto ? " style=\"object-fit:cover;object-position:center 18%;\"" : "") + fb + " />";
+            mediaInner += isExamplePhoto
+                ? "<span class=\"vacancy-photo-frame vacancy-photo-frame--example\">" + imgHtml + exampleLabel + "</span>"
+                : imgHtml;
         } else if (logoSrc) {
             mediaClassFinal = "map-popup__media map-popup__media--logo-only";
             mediaInner +=

@@ -1,4 +1,5 @@
 using Jobsy.Core.Enums;
+using Jobsy.Core.Rules;
 
 namespace Jobsy.Core.Media;
 
@@ -75,7 +76,12 @@ public static class VacancyImageUrls
     /// become a local work-type photo (or company logo via <see cref="Resolve"/>).
     /// Prefer <see cref="ForCard"/> for card/list/popup so inline photos and logos match detail.
     /// </summary>
-    public static string? ForPublicList(string? imageUrl, Guid? vacancyId = null, string? workType = null)
+    public static string? ForPublicList(
+        string? imageUrl,
+        Guid? vacancyId = null,
+        string? workType = null,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
     {
         var normalized = Normalize(imageUrl);
         if (string.IsNullOrWhiteSpace(normalized)
@@ -86,7 +92,7 @@ public static class VacancyImageUrls
             || IsLocalVacancySvg(normalized))
         {
             return vacancyId is Guid id && id != Guid.Empty
-                ? Placeholder(id, workType)
+                ? ResolveFallbackChain(id, workType, occupationEscoId, vacancyTitle)
                 : null;
         }
 
@@ -106,11 +112,17 @@ public static class VacancyImageUrls
     /// <c>/api/vacancies/{id}/image</c>.
     /// </para>
     /// </summary>
-    public static string ForCard(string? imageUrl, string? logoUrl, Guid id, string? workType)
+    public static string ForCard(
+        string? imageUrl,
+        string? logoUrl,
+        Guid id,
+        string? workType,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
     {
         if (id == Guid.Empty)
         {
-            return Placeholder(Guid.Empty, workType);
+            return ResolveFallbackChain(Guid.Empty, workType, occupationEscoId, vacancyTitle);
         }
 
         var photo = Normalize(imageUrl);
@@ -131,7 +143,7 @@ public static class VacancyImageUrls
             return logo!;
         }
 
-        return Placeholder(id, workType);
+        return ResolveFallbackChain(id, workType, occupationEscoId, vacancyTitle);
     }
 
     /// <summary>
@@ -144,6 +156,11 @@ public static class VacancyImageUrls
             && string.Equals(pictureUrl, logo, StringComparison.OrdinalIgnoreCase))
         {
             return "logo";
+        }
+
+        if (OccupationPhotoUrls.IsOccupationPhoto(pictureUrl))
+        {
+            return "example";
         }
 
         if (IsLocalVacancyFallbackPhoto(pictureUrl)
@@ -283,17 +300,29 @@ public static class VacancyImageUrls
         return NormalizeRelative(trimmed);
     }
 
-    public static string Resolve(string? imageUrl, Guid? vacancyId = null, string? workType = null)
-        => Resolve(imageUrl, fallbackUrl: null, vacancyId, workType);
+    public static string Resolve(
+        string? imageUrl,
+        Guid? vacancyId = null,
+        string? workType = null,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
+        => Resolve(imageUrl, fallbackUrl: null, vacancyId, workType, occupationEscoId, vacancyTitle);
 
-    public static string Resolve(string? imageUrl, Guid vacancyId, WorkType workTypes)
-        => Resolve(imageUrl, fallbackUrl: null, vacancyId, FirstSlug(workTypes));
+    public static string Resolve(
+        string? imageUrl,
+        Guid vacancyId,
+        WorkType workTypes,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
+        => Resolve(imageUrl, fallbackUrl: null, vacancyId, FirstSlug(workTypes), occupationEscoId, vacancyTitle);
 
     public static string Resolve(
         string? imageUrl,
         string? fallbackUrl,
         Guid? vacancyId,
-        string? workType)
+        string? workType,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
     {
         var primary = UsableSource(imageUrl);
         if (primary is not null)
@@ -309,10 +338,10 @@ public static class VacancyImageUrls
 
         if (vacancyId is Guid id && id != Guid.Empty)
         {
-            return Placeholder(id, workType);
+            return ResolveFallbackChain(id, workType, occupationEscoId, vacancyTitle);
         }
 
-        return string.Empty;
+        return ResolveFallbackChain(Guid.Empty, workType, occupationEscoId, vacancyTitle);
     }
 
     public static string ForDisplay(
@@ -320,8 +349,10 @@ public static class VacancyImageUrls
         int width,
         bool cloudflareResizing,
         Guid? vacancyId = null,
-        string? workType = null)
-        => ForDisplay(imageUrl, fallbackUrl: null, width, cloudflareResizing, vacancyId, workType);
+        string? workType = null,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
+        => ForDisplay(imageUrl, fallbackUrl: null, width, cloudflareResizing, vacancyId, workType, occupationEscoId, vacancyTitle);
 
     public static string ForDisplay(
         string? imageUrl,
@@ -329,13 +360,16 @@ public static class VacancyImageUrls
         int width,
         bool cloudflareResizing,
         Guid? vacancyId = null,
-        string? workType = null)
+        string? workType = null,
+        string? occupationEscoId = null,
+        string? vacancyTitle = null)
     {
-        var resolved = Resolve(imageUrl, fallbackUrl, vacancyId, workType);
+        var resolved = Resolve(imageUrl, fallbackUrl, vacancyId, workType, occupationEscoId, vacancyTitle);
         if (string.IsNullOrWhiteSpace(resolved)
             || resolved.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
             || resolved.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
-            || IsLocalVacancyFallbackPhoto(resolved))
+            || IsLocalVacancyFallbackPhoto(resolved)
+            || OccupationPhotoUrls.IsOccupationPhoto(resolved))
         {
             // Local category WebPs ship with their own 400/800 srcset; skip CF wrap.
             return resolved;
@@ -653,6 +687,25 @@ public static class VacancyImageUrls
         }
 
         return string.IsNullOrWhiteSpace(file) ? "flex" : file;
+    }
+
+    private static string ResolveFallbackChain(
+        Guid vacancyId,
+        string? workType,
+        string? occupationEscoId,
+        string? vacancyTitle)
+    {
+        var esco = !string.IsNullOrWhiteSpace(occupationEscoId)
+            ? occupationEscoId.Trim()
+            : VacancyOccupationEsco.Resolve(vacancyTitle, categoryFields: null);
+
+        var occupationPhoto = OccupationPhotoUrls.ResolveUrl(esco, vacancyTitle);
+        if (!string.IsNullOrWhiteSpace(occupationPhoto))
+        {
+            return occupationPhoto;
+        }
+
+        return Placeholder(vacancyId, workType);
     }
 
     private static string ReplaceWidth(string cdnUrl, int width)
