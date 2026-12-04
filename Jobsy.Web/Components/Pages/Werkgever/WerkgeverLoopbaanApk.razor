@@ -1,0 +1,11 @@
+@page "/werkgever/loopbaan-apk"
+@page "/werkgever/loopbaan-apk/teams/{TeamId:guid}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "EnterpriseManager,Admin")]
+@attribute [RequiresFeature(PlatformFeature.EmployerLoopbaanApk)]
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [NoBlazorRuntime]
+@using Jobsy.Core.Features
+
+<PageTitle>Loopbaan-APK · Lobsy</PageTitle>
+
+<p class="state-message muted">Deze route wordt door het SSR-beheerportaal bediend.</p>

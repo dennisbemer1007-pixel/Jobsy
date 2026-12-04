@@ -55,7 +55,7 @@ public class FreePublishProductTests
     public async Task Publish_is_free_during_promo_but_highlight_still_costs()
     {
         await using var db = CreateDb();
-        SeedFreePublish(db, FreePublishRules.DefaultUntil);
+        SeedFreePublish(db, FreePublishTestDates.ActiveUntil);
         SeedSpendCosts(db);
         var (companyId, vacancyId) = await SeedDraftVacancyAsync(db, tokenBalance: 2m);
         var vacancy = await db.Vacancies.Include(v => v.Company).SingleAsync(v => v.Id == vacancyId);
@@ -96,8 +96,9 @@ public class FreePublishProductTests
     public async Task Welcome_token_skipped_during_free_publish_period()
     {
         await using var db = CreateDb();
-        SeedFreePublish(db, FreePublishRules.DefaultUntil);
+        SeedFreePublish(db, FreePublishTestDates.ActiveUntil);
         var sut = CreateRegistration(db);
+        var activeUntil = FreePublishTestDates.ActiveUntil;
 
         var submit = await sut.SubmitAsync(new RegistrationSubmitRequest(
             "99990011",
@@ -116,7 +117,7 @@ public class FreePublishProductTests
 
         var activated = await sut.ActivateAsync(token!);
         Assert.False(activated.WelcomeTokenGranted);
-        Assert.Equal(FreePublishRules.DefaultUntil, activated.FreePublishUntil);
+        Assert.Equal(activeUntil, activated.FreePublishUntil);
 
         var branch = await db.Companies.SingleAsync(c => c.Id == activated.BranchCompanyId);
         Assert.False(branch.HasReceivedWelcomeToken);
@@ -158,8 +159,9 @@ public class FreePublishProductTests
     public async Task Full_flow_register_publish_free_highlight_costs_tokens()
     {
         await using var db = CreateDb();
-        SeedFreePublish(db, FreePublishRules.DefaultUntil);
+        SeedFreePublish(db, FreePublishTestDates.ActiveUntil);
         SeedSpendCosts(db);
+        var activeUntil = FreePublishTestDates.ActiveUntil;
 
         // 1) Aanmelden + activeren tijdens gratis-periode → geen welkomsttoken
         var registration = CreateRegistration(db);
@@ -181,7 +183,7 @@ public class FreePublishProductTests
             .SingleAsync();
         var activated = await registration.ActivateAsync(activationToken!);
         Assert.False(activated.WelcomeTokenGranted);
-        Assert.Equal(FreePublishRules.DefaultUntil, activated.FreePublishUntil);
+        Assert.Equal(activeUntil, activated.FreePublishUntil);
         Assert.Equal("EnterpriseManager", activated.Role);
 
         var companyId = activated.BranchCompanyId!.Value;
@@ -270,7 +272,7 @@ public class FreePublishProductTests
     public async Task Intermediary_and_organization_publish_also_free_during_promo()
     {
         await using var db = CreateDb();
-        SeedFreePublish(db, FreePublishRules.DefaultUntil);
+        SeedFreePublish(db, FreePublishTestDates.ActiveUntil);
         SeedSpendCosts(db);
         var products = CreateProducts(db);
 

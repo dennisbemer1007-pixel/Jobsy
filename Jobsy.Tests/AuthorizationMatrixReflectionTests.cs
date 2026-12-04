@@ -313,6 +313,12 @@ public class AuthorizationMatrixReflectionTests : IClassFixture<RoleFunctionalWe
                 return new HashSet<string>(StringComparer.Ordinal);
             }
 
+            if (string.Equals(attr.Policy, JobsyPolicies.WerkgeverApkEmployeeSession, StringComparison.Ordinal)
+                || string.Equals(attr.Policy, JobsyPolicies.ParentPassportSession, StringComparison.Ordinal))
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
+
             var roles = new HashSet<string>(StringComparer.Ordinal);
             if (!string.IsNullOrWhiteSpace(attr.Roles))
             {
