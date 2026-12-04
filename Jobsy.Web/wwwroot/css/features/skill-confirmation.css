@@ -26,3 +26,18 @@
 .skill-conf-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .skill-conf-chip{font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--border,#ddd5cc);background:#fff;cursor:pointer}
 .skill-conf-chip.is-on{border-color:#c9a227;background:#faf6e8}
+.skill-conf-pill--wait{background:#fff8e7;color:#a65b00;border-color:#f59e0b}
+.skill-conf-passport-page{max-width:40rem;margin:0 auto;padding:16px 16px 120px}
+.skill-conf-status-card{margin:16px 0;padding:14px;border-radius:12px;border:1px dashed var(--border,#ddd5cc);background:var(--gold-soft,#faf6e8)}
+.skill-conf-timeline{list-style:none;margin:14px 0 0;padding:0}
+.skill-conf-timeline__item{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:6px 0;font-size:.9rem}
+.skill-conf-timeline__dot{width:10px;height:10px;border-radius:50%;border:2px solid #c9a227;background:#fff}
+.skill-conf-timeline__item--done .skill-conf-timeline__dot{background:#15803d;border-color:#15803d}
+.skill-conf-timeline__item--next .skill-conf-timeline__dot{background:#c9a227;border-color:#c9a227}
+.skill-conf-timeline__item--end .skill-conf-timeline__dot{background:#0a2044;border-color:#0a2044}
+.skill-conf-timeline__when{color:var(--muted,#5a6a7d);font-size:.85rem}
+.skill-conf-skill__actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.skill-conf-partner-preview{margin-top:12px}
+.skill-conf-partner-preview__eyebrow{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#5a6a7d);margin:0 0 6px}
+.skill-conf-partner-preview__note{font-size:.88rem;margin:0 0 10px}
+.skill-conf-partner-preview__legend{margin-top:12px}

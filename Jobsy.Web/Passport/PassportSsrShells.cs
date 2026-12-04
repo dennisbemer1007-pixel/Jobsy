@@ -178,6 +178,10 @@ internal static class PassportSsrShells
         if (!compact)
         {
             PassportSsrEmployerPreviewHtml.Append(sb, culture, data.Profile, data.ProofPanel);
+            if (data.Flags.SkillConfirmationEnabled)
+            {
+                PassportSsrSkillPartnerPreviewHtml.Append(sb, culture, data.PartnerSkills);
+            }
         }
 
         sb.Append("<div class=\"passport-card__actions");

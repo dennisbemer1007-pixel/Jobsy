@@ -77,6 +77,43 @@ public sealed class SkillConfirmationTests
         return token;
     }
 
+    [Fact]
+    public async Task Purge_removes_old_closed_requests()
+    {
+        await using var db = CreateDb();
+        var userId = Guid.NewGuid();
+        db.Users.Add(new User
+        {
+            Id = userId,
+            Email = "purge@example.com",
+            Role = UserRole.Candidate,
+            IsActive = true
+        });
+        var old = DateTime.UtcNow.AddDays(-90);
+        var request = new SkillConfirmationRequest
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            ReferentName = "X",
+            ReferentEmail = "x@y.nl",
+            SuggestedRole = "collega",
+            Status = SkillConfirmationStatus.Expired,
+            CandidateSendConsentAtUtc = old,
+            CandidateProfileConsentAtUtc = old,
+            ConsentVersion = SkillConfirmationRules.ConsentVersion,
+            CreatedAtUtc = old,
+            UpdatedAtUtc = old,
+            ClosesAtUtc = old.AddDays(60)
+        };
+        db.SkillConfirmationRequests.Add(request);
+        await db.SaveChangesAsync();
+
+        var sut = CreateSut(db, new CapturingMailer());
+        var removed = await sut.PurgeRetentionAsync(DateTime.UtcNow);
+        Assert.Equal(1, removed);
+        Assert.Empty(await db.SkillConfirmationRequests.ToListAsync());
+    }
+
     private static SkillConfirmationService CreateSut(JobsyDbContext db, CapturingMailer mail)
         => new(db, mail, new UserNotificationService(db), new AlwaysOnSkillFeatures(), new FakeCompetencies());
 

@@ -34,7 +34,7 @@ internal static class ReferenceVerificationDemoSeeder
     {
         try
         {
-            await EnsureUserAndReferencesAsync(db);
+            await EnsureUserAndReferencesAsync(db, logger);
             await EnsureIncompleteGateUserAsync(db);
         }
         catch (Exception ex)
@@ -43,7 +43,7 @@ internal static class ReferenceVerificationDemoSeeder
         }
     }
 
-    private static async Task EnsureUserAndReferencesAsync(JobsyDbContext db)
+    private static async Task EnsureUserAndReferencesAsync(JobsyDbContext db, ILogger logger)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == ReferenceVerificationDemoIds.UserId);
         if (user is null)
@@ -71,6 +71,7 @@ internal static class ReferenceVerificationDemoSeeder
 
         await EnsureDnaCompleteAsync(db, user.Id);
         await EnsureReferenceRowsAsync(db, user.Id);
+        await SkillConfirmationDemoSeeder.EnsureForReferenceDemoUserAsync(db, user.Id, logger);
         await db.SaveChangesAsync();
     }
 

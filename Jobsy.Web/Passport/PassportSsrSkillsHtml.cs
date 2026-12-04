@@ -21,7 +21,9 @@ internal static class PassportSsrSkillsHtml
     internal static void Append(StringBuilder sb, CultureState culture, Panel panel)
     {
         sb.Append("<div class=\"skill-conf-passport\" data-testid=\"passport-skills-tab\">");
-        sb.Append("<p class=\"skill-conf-passport__lead\">");
+        sb.Append("<p><a class=\"btn btn-secondary\" href=\"/candidate/paspoort/vaardigheden\">");
+        sb.Append(WebUtility.HtmlEncode(culture["SkillConf.Passport.ManageLink"]));
+        sb.Append("</a></p><p class=\"skill-conf-passport__lead\">");
         sb.Append(WebUtility.HtmlEncode(culture["SkillConf.Passport.Lead"]));
         sb.Append("</p>");
         AppendLegend(sb, culture);
@@ -72,6 +74,13 @@ internal static class PassportSsrSkillsHtml
         sb.Append("<div class=\"skill-conf-skill\"><div class=\"skill-conf-skill__name\">");
         sb.Append(WebUtility.HtmlEncode(skill.Label));
         sb.Append("</div><div class=\"skill-conf-skill__meta\">");
+        if (skill.PendingRequestId is not null)
+        {
+            sb.Append("<span class=\"skill-conf-pill skill-conf-pill--wait\">");
+            sb.Append(WebUtility.HtmlEncode(culture["SkillConf.Passport.Pill.wait"]));
+            sb.Append("</span>");
+        }
+
         sb.Append(PillHtml(culture, skill));
         sb.Append("</div>");
         if (skill.Origin == "confirmed" && !string.IsNullOrWhiteSpace(skill.ConfirmerName))
@@ -125,8 +134,10 @@ internal static class PassportSsrSkillsHtml
         sb.Append(WebUtility.HtmlEncode(culture.Format("SkillConf.Wait.Title", pending.ReferentName)));
         sb.Append("</h2><p class=\"muted\">");
         sb.Append(WebUtility.HtmlEncode(culture.Format("SkillConf.Wait.Closes", pending.ClosesAtUtc.ToString("d MMMM yyyy"))));
-        sb.Append("</p><a class=\"btn btn-secondary\" href=\"/candidate/paspoort/vaardigheid/vraag\">");
-        sb.Append(WebUtility.HtmlEncode(culture["SkillConf.Wait.AskOther"]));
+        sb.Append("</p><a class=\"btn btn-secondary\" href=\"/candidate/paspoort/vaardigheid/status/");
+        sb.Append(pending.Id.ToString("D"));
+        sb.Append("\">");
+        sb.Append(WebUtility.HtmlEncode(culture["SkillConf.Passport.ManageLink"]));
         sb.Append("</a></div>");
     }
 }

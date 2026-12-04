@@ -9,6 +9,7 @@
 @inject CultureState Culture
 @inject IFeatureFlags FeatureFlags
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.WebUtilities
 
 <PageTitle>@Culture["SkillConf.Ask.Title"] · Lobsy</PageTitle>
 
@@ -93,6 +94,17 @@ else
         if (_enabled)
         {
             _skills = await Api.GetSkillConfirmationSkillsAsync();
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            if (Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query).TryGetValue("skills", out var raw))
+            {
+                foreach (var part in raw.ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (Guid.TryParse(part, out var id))
+                    {
+                        _selected.Add(id);
+                    }
+                }
+            }
         }
 
         _ready = true;
@@ -126,6 +138,7 @@ else
         if (ok)
         {
             _sent = true;
+            Navigation.NavigateTo("/candidate/paspoort/vaardigheden", forceLoad: true);
         }
         else
         {

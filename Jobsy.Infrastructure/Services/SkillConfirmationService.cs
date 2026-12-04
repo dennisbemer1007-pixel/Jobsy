@@ -6,6 +6,7 @@ using Jobsy.Core.Interfaces;
 using Jobsy.Core.Localization;
 using Jobsy.Core.Passport;
 using Jobsy.Core.Rules;
+using Jobsy.Core.Privacy;
 using Jobsy.Core.Security;
 using Jobsy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -40,37 +41,91 @@ public sealed class SkillConfirmationService(
             .Include(a => a.Request)
             .Where(a => a.Request.UserId == userId)
             .ToListAsync(cancellationToken);
+        var pendingSkillIds = await db.SkillConfirmationRequestSkills.AsNoTracking()
+            .Include(x => x.Request)
+            .Where(x => x.Request.UserId == userId
+                        && x.Request.Status == SkillConfirmationStatus.Pending
+                        && x.Request.ClosesAtUtc > now)
+            .GroupBy(x => x.PassportSkillId)
+            .Select(g => new { SkillId = g.Key, RequestId = g.OrderByDescending(x => x.Request.CreatedAtUtc).First().RequestId })
+            .ToDictionaryAsync(x => x.SkillId, x => x.RequestId, cancellationToken);
 
         return skills.Select(skill =>
         {
+            var latestYes = answers
+                .Where(a => a.PassportSkillId == skill.Id
+                            && string.Equals(a.Choice, SkillConfirmationChoice.Yes, StringComparison.Ordinal))
+                .OrderByDescending(a => a.ValidUntilUtc)
+                .FirstOrDefault();
             var yes = answers
                 .Where(a => a.PassportSkillId == skill.Id && SkillConfirmationRules.IsPartnerVisibleYes(a, now))
                 .OrderByDescending(a => a.ValidUntilUtc)
                 .FirstOrDefault();
+            var displayYes = yes
+                               ?? (latestYes is not null
+                                   && latestYes.ValidUntilUtc is DateTime until
+                                   && until > now
+                                   ? latestYes
+                                   : null);
             var any = answers
                 .Where(a => a.PassportSkillId == skill.Id && SkillConfirmationRules.IsCandidateVisibleAnswer(a))
                 .OrderByDescending(a => a.Request.CompletedAtUtc)
                 .FirstOrDefault();
-            var origin = yes is not null
+            var origin = displayYes is not null
                 ? SkillConfirmationRules.OriginConfirmed
                 : !string.IsNullOrWhiteSpace(skill.TestName)
                     ? SkillConfirmationRules.OriginTest
                     : SkillConfirmationRules.OriginSelf;
+            var hidden = skill.HiddenFromEmployers || (displayYes?.HiddenFromEmployers ?? false);
+            pendingSkillIds.TryGetValue(skill.Id, out var pendingRequestId);
+            var canRenew = latestYes is not null
+                           && (latestYes.ValidUntilUtc is null || latestYes.ValidUntilUtc <= now);
             return new SkillConfirmationSkillRow(
                 skill.Id,
                 skill.Label,
                 skill.TestName,
                 origin,
-                skill.HiddenFromEmployers || (yes?.HiddenFromEmployers ?? false),
-                yes?.RoleText,
-                yes?.Request.ReferentName,
-                yes?.Request.CompletedAtUtc,
-                yes?.ValidUntilUtc,
+                hidden,
+                displayYes?.RoleText,
+                displayYes?.Request.ReferentName,
+                displayYes?.Request.CompletedAtUtc,
+                displayYes?.ValidUntilUtc,
                 any is not null && any.Choice != SkillConfirmationChoice.Yes
                     ? any.Choice
                     : null,
-                any?.RequestId);
+                yes?.RequestId ?? latestYes?.RequestId,
+                pendingRequestId,
+                canRenew);
         }).ToList();
+    }
+
+    public async Task<SkillConfirmationRequestDetail?> GetRequestAsync(
+        Guid userId,
+        Guid requestId,
+        CancellationToken cancellationToken = default)
+    {
+        var r = await db.SkillConfirmationRequests.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == requestId && x.UserId == userId, cancellationToken);
+        if (r is null)
+        {
+            return null;
+        }
+
+        var now = DateTime.UtcNow;
+        var linked = await db.SkillConfirmationRequestSkills.AsNoTracking()
+            .Include(x => x.PassportSkill)
+            .Where(x => x.RequestId == r.Id)
+            .ToListAsync(cancellationToken);
+        return new SkillConfirmationRequestDetail(
+            r.Id,
+            SkillConfirmationRules.DisplayStatus(r, now),
+            r.ReferentName,
+            r.SuggestedRole,
+            r.CreatedAtUtc,
+            r.ClosesAtUtc,
+            linked.Select(l => l.PassportSkill.Label).ToList(),
+            SkillConfirmationRules.BuildWaitTimeline(r, now),
+            r.TwoWeekNoticeSentAtUtc is not null);
     }
 
     public async Task<IReadOnlyList<SkillConfirmationRequestRow>> ListPendingRequestsAsync(
@@ -439,6 +494,57 @@ public sealed class SkillConfirmationService(
         return "ok";
     }
 
+    public async Task<IReadOnlyList<SkillConfirmationPartnerSkill>> PartnerPassportSkillsAsync(
+        Guid userId,
+        string language,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await ListSkillsAsync(userId, language, cancellationToken);
+        return rows
+            .Where(r => r.Origin switch
+            {
+                var o when o == SkillConfirmationRules.OriginConfirmed => !r.HiddenFromEmployers,
+                var o when o == SkillConfirmationRules.OriginTest => true,
+                var o when o == SkillConfirmationRules.OriginSelf => true,
+                _ => false
+            })
+            .Select(r => new SkillConfirmationPartnerSkill(
+                r.Label,
+                r.Origin,
+                r.TestName,
+                r.ConfirmerRole,
+                r.ConfirmerName,
+                r.ConfirmedAtUtc,
+                r.ValidUntilUtc))
+            .ToList();
+    }
+
+    public async Task<int> PurgeRetentionAsync(DateTime utcNow, CancellationToken cancellationToken = default)
+    {
+        var cutoff = utcNow.AddDays(-PrivacyConstants.SkillConfirmationClosedRetentionDays);
+        var ids = await db.SkillConfirmationRequests
+            .Where(r => SkillConfirmationRules.IsTerminalStatus(r.Status) && r.UpdatedAtUtc < cutoff)
+            .OrderBy(r => r.UpdatedAtUtc)
+            .Select(r => r.Id)
+            .Take(500)
+            .ToListAsync(cancellationToken);
+        if (ids.Count == 0)
+        {
+            return 0;
+        }
+
+        db.SkillConfirmationTokens.RemoveRange(
+            await db.SkillConfirmationTokens.Where(t => ids.Contains(t.RequestId)).ToListAsync(cancellationToken));
+        db.SkillConfirmationAnswers.RemoveRange(
+            await db.SkillConfirmationAnswers.Where(a => ids.Contains(a.RequestId)).ToListAsync(cancellationToken));
+        db.SkillConfirmationRequestSkills.RemoveRange(
+            await db.SkillConfirmationRequestSkills.Where(x => ids.Contains(x.RequestId)).ToListAsync(cancellationToken));
+        db.SkillConfirmationRequests.RemoveRange(
+            await db.SkillConfirmationRequests.Where(r => ids.Contains(r.Id)).ToListAsync(cancellationToken));
+        await db.SaveChangesAsync(cancellationToken);
+        return ids.Count;
+    }
+
     public async Task<IReadOnlyList<SkillConfirmationPartnerFact>> PartnerFactsAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -583,9 +689,9 @@ public sealed class SkillConfirmationService(
                 title,
                 body,
                 "SkillConfPending",
-                "/candidate/paspoort/vaardigheden",
+                $"/candidate/paspoort/vaardigheid/status/{request.Id:D}",
                 title,
-                "/candidate/paspoort/vaardigheden",
+                $"/candidate/paspoort/vaardigheid/status/{request.Id:D}",
                 nameof(SkillConfirmationRequest),
                 request.Id),
             cancellationToken);
@@ -739,7 +845,9 @@ public sealed record SkillConfirmationSkillRow(
     DateTime? ConfirmedAtUtc,
     DateTime? ValidUntilUtc,
     string? CandidateOnlyChoice,
-    Guid? LastRequestId);
+    Guid? ConfirmedRequestId,
+    Guid? PendingRequestId,
+    bool CanRenew);
 
 public sealed record SkillConfirmationRequestRow(
     Guid Id,
@@ -770,6 +878,26 @@ public sealed record SkillConfirmationPublicView(
 public sealed record SkillConfirmationPublicSkill(Guid SkillId, string Label);
 
 public sealed record SkillConfirmationSubmitAnswer(Guid SkillId, string? Choice, string? Comment);
+
+public sealed record SkillConfirmationRequestDetail(
+    Guid Id,
+    string DisplayStatus,
+    string ReferentName,
+    string SuggestedRole,
+    DateTime CreatedAtUtc,
+    DateTime ClosesAtUtc,
+    IReadOnlyList<string> SkillLabels,
+    IReadOnlyList<SkillConfirmationRules.SkillConfirmationTimelineStep> Timeline,
+    bool TwoWeekNoticeSent);
+
+public sealed record SkillConfirmationPartnerSkill(
+    string Label,
+    string Origin,
+    string? TestName,
+    string? ConfirmerRole,
+    string? ConfirmerName,
+    DateTime? ConfirmedAtUtc,
+    DateTime? ValidUntilUtc);
 
 public sealed record SkillConfirmationPartnerFact(
     string Label,

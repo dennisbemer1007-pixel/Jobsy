@@ -171,6 +171,17 @@ public sealed class DataRetentionHostedService : BackgroundService
                         || (t.UsedAtUtc != null && t.UsedAtUtc < tokenCutoff))
             .ExecuteDeleteAsync(cancellationToken);
 
+        var skillConfirmationPurged = 0;
+        try
+        {
+            var skills = scope.ServiceProvider.GetRequiredService<SkillConfirmationService>();
+            skillConfirmationPurged = await skills.PurgeRetentionAsync(now, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Skill confirmation retention purge failed.");
+        }
+
         var oneTimeLinks = scope.ServiceProvider.GetRequiredService<IOneTimeLinkService>();
         var oneTimeLinksRemoved = await oneTimeLinks.PurgeExpiredAsync(cancellationToken);
 
@@ -188,14 +199,14 @@ public sealed class DataRetentionHostedService : BackgroundService
             db, now, cancellationToken);
 
         if (logsRemoved + accessLogsRemoved + auditRemoved + regsRemoved + clicksRemoved + sharesRemoved + impressionsRemoved + visitsRemoved
-            + unverifiedAppsRemoved + notificationsRemoved + tokensRemoved + oneTimeLinksRemoved + dirtyActionUrls.Count
+            + unverifiedAppsRemoved + notificationsRemoved + tokensRemoved + skillConfirmationPurged + oneTimeLinksRemoved + dirtyActionUrls.Count
             + withdrawnWithSnapshots.Count + staleScreenshotCount + salesClicksRemoved + salesAppsCleared
             + reportsPurged + reportEmailsCleared > 0)
         {
             _logger.LogInformation(
-                "Retention purge: logs={Logs}, personalDataAccessLogs={AccessLogs}, adminAudit={Audit}, registrations={Regs}, clicks={Clicks}, shares={Shares}, impressions={Impressions}, visits={Visits}, unverifiedApps={UnverifiedApps}, notifications={Notifications}, actionTokens={Tokens}, oneTimeLinks={OneTimeLinks}, scrubbedActionUrls={Scrubbed}, scrubbedWithdrawnApps={WithdrawnScrubbed}, feedbackScreenshots={Screenshots}, salesLinkClicks={SalesClicks}, salesApplications={SalesApps}, contentReports={Reports}, contentReportEmails={ReportEmails}",
+                "Retention purge: logs={Logs}, personalDataAccessLogs={AccessLogs}, adminAudit={Audit}, registrations={Regs}, clicks={Clicks}, shares={Shares}, impressions={Impressions}, visits={Visits}, unverifiedApps={UnverifiedApps}, notifications={Notifications}, actionTokens={Tokens}, skillConfirmation={SkillConfirmation}, oneTimeLinks={OneTimeLinks}, scrubbedActionUrls={Scrubbed}, scrubbedWithdrawnApps={WithdrawnScrubbed}, feedbackScreenshots={Screenshots}, salesLinkClicks={SalesClicks}, salesApplications={SalesApps}, contentReports={Reports}, contentReportEmails={ReportEmails}",
                 logsRemoved, accessLogsRemoved, auditRemoved, regsRemoved, clicksRemoved, sharesRemoved, impressionsRemoved, visitsRemoved,
-                unverifiedAppsRemoved, notificationsRemoved, tokensRemoved, oneTimeLinksRemoved, dirtyActionUrls.Count,
+                unverifiedAppsRemoved, notificationsRemoved, tokensRemoved, skillConfirmationPurged, oneTimeLinksRemoved, dirtyActionUrls.Count,
                 withdrawnWithSnapshots.Count, staleScreenshotCount, salesClicksRemoved, salesAppsCleared,
                 reportsPurged, reportEmailsCleared);
         }

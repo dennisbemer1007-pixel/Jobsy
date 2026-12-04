@@ -39,6 +39,24 @@ public class MeSkillConfirmationController : ControllerBase
         return Ok(rows);
     }
 
+    [HttpGet("requests/{requestId:guid}")]
+    public async Task<ActionResult> GetRequest(Guid requestId, CancellationToken cancellationToken)
+    {
+        var user = await _users.FindByPrincipalAsync(User, cancellationToken);
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        if (!await _skills.IsFeatureEnabledAsync(cancellationToken))
+        {
+            return NotFound();
+        }
+
+        var detail = await _skills.GetRequestAsync(user.Id, requestId, cancellationToken);
+        return detail is null ? NotFound() : Ok(detail);
+    }
+
     [HttpGet("requests")]
     public async Task<ActionResult> ListRequests(CancellationToken cancellationToken)
     {
@@ -123,6 +141,25 @@ public class MeSkillConfirmationController : ControllerBase
             body?.Hidden == true,
             cancellationToken);
         return ok ? Ok(new { ok = true }) : BadRequest(new { error });
+    }
+
+    [HttpGet("partner-passport")]
+    public async Task<ActionResult> PartnerPassport(CancellationToken cancellationToken)
+    {
+        var user = await _users.FindByPrincipalAsync(User, cancellationToken);
+        if (user is null)
+        {
+            return NotFound();
+        }
+
+        if (!await _skills.IsFeatureEnabledAsync(cancellationToken))
+        {
+            return Ok(Array.Empty<object>());
+        }
+
+        var prefs = MeController.ParsePreferences(user.PreferencesJson);
+        var language = Jobsy.Core.Localization.JobsyLanguages.Normalize(prefs.Language);
+        return Ok(await _skills.PartnerPassportSkillsAsync(user.Id, language, cancellationToken));
     }
 
     [HttpGet("partner-facts")]

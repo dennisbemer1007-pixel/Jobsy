@@ -433,7 +433,15 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
     }
 
     private bool ResolveSkillConfirmationEnabled(PlatformFeatureSettings? row)
-        => ResolveAdminBool(row, "SkillConfirmationEnabled", row?.SkillConfirmationEnabled ?? false, false, configurationKey: null);
+    {
+        var baseline = row?.SkillConfirmationEnabled ?? false;
+        if (bool.TryParse(_configuration["Jobsy:SkillConfirmationEnabled"], out var configured))
+        {
+            baseline = configured;
+        }
+
+        return ResolveAdminBool(row, "SkillConfirmationEnabled", baseline, false, configurationKey: null);
+    }
 
     private bool ResolveTestJourneyIllustrationEnabled(PlatformFeatureSettings? row)
         => ResolveAdminBool(row, "TestJourneyIllustrationEnabled", row?.TestJourneyIllustrationEnabled ?? false, false, "TestJourneyIllustrationEnabled");

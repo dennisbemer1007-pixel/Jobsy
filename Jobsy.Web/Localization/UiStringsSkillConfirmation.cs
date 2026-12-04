@@ -56,7 +56,27 @@ internal static class UiStringsSkillConfirmation
         Add("SkillConf.Public.Processing",
             "Ik ga akkoord dat Lobsy mijn naam, rol en antwoord bewaart voor het paspoort van {0}.",
             "I agree that Lobsy stores my name, role and answer for {0}'s passport.");
+        Add("SkillConf.Partner.Title", "Bewezen vaardigheden", "Proven skills");
         Add("SkillConf.Partner.Note", "Je ziet alleen bevestigingen met ‘ja’.", "You only see confirmations with ‘yes’.");
+        Add("SkillConf.Passport.Pill.wait", "Wacht op bevestiging", "Awaiting confirmation");
+        Add("SkillConf.Passport.ManageLink", "Open vaardigheden", "Open skills");
+        Add("SkillConf.Status.Title", "{0} heeft nog niet geantwoord", "{0} has not answered yet");
+        Add("SkillConf.Status.Lead",
+            "Je hebt {0} ({1}) op {2} gevraagd om {3} vaardigheden te bevestigen. Het verzoek sluit op {4}. Je kunt ook iemand anders vragen.",
+            "You asked {0} ({1}) on {2} to confirm {3} skills. The request closes on {4}. You can ask someone else too.");
+        Add("SkillConf.Status.Timeline.Sent", "Verzoek verstuurd", "Request sent");
+        Add("SkillConf.Status.Timeline.Reminder1", "Herinnering 1 verstuurd", "Reminder 1 sent");
+        Add("SkillConf.Status.Timeline.Reminder2", "Herinnering 2 verstuurd", "Reminder 2 sent");
+        Add("SkillConf.Status.Timeline.Reminder3", "Herinnering 3 verstuurd", "Reminder 3 sent");
+        Add("SkillConf.Status.Timeline.Reminder4", "Laatste herinnering", "Final reminder");
+        Add("SkillConf.Status.Timeline.NextReminder", "Volgende herinnering", "Next reminder");
+        Add("SkillConf.Status.Timeline.Close", "Verzoek sluit", "Request closes");
+        Add("SkillConf.Actions.Renew", "Vernieuw", "Renew");
+        Add("SkillConf.Actions.Hide", "Verberg voor werkgevers", "Hide from employers");
+        Add("SkillConf.Actions.Show", "Toon voor werkgevers", "Show to employers");
+        Add("SkillConf.Actions.Revoke", "Verzoek intrekken", "Withdraw request");
+        Add("SkillConf.Actions.HiddenHint", "Alleen jij ziet dit", "Only you see this");
+        Add("SkillConf.Ask.SentBanner", "Verzoek verstuurd", "Request sent");
         Add("AdminSettings.SkillConfirmationEnabled.Title", "Bewezen vaardigheden", "Proven skills");
         Add("AdminSettings.SkillConfirmationEnabled.Desc",
             "Uit = geen vaardigheden-tab, geen mails en geen bevestigingspagina.",

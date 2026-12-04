@@ -115,6 +115,56 @@ public static class SkillConfirmationRules
         return null;
     }
 
+    public static bool IsTerminalStatus(string status)
+        => status is SkillConfirmationStatus.Confirmed
+            or SkillConfirmationStatus.Declined
+            or SkillConfirmationStatus.Revoked
+            or SkillConfirmationStatus.Expired;
+
+    public static IReadOnlyList<SkillConfirmationTimelineStep> BuildWaitTimeline(
+        SkillConfirmationRequest request,
+        DateTime utcNow)
+    {
+        var steps = new List<SkillConfirmationTimelineStep>
+        {
+            new("sent", request.CreatedAtUtc, request.CreatedAtUtc, "done")
+        };
+
+        var reminders = new (int Index, int Day, DateTime? Sent)[]
+        {
+            (1, Reminder1Day, request.Reminder1SentAtUtc),
+            (2, Reminder2Day, request.Reminder2SentAtUtc),
+            (3, Reminder3Day, request.Reminder3SentAtUtc),
+            (4, Reminder4Day, request.Reminder4SentAtUtc)
+        };
+
+        var assignedNext = false;
+        foreach (var (index, day, sent) in reminders)
+        {
+            var scheduled = request.CreatedAtUtc.AddDays(day);
+            string phase;
+            if (sent is not null)
+            {
+                phase = "done";
+            }
+            else if (!assignedNext && request.Status == SkillConfirmationStatus.Pending && request.ClosesAtUtc > utcNow)
+            {
+                phase = "next";
+                assignedNext = true;
+            }
+            else
+            {
+                phase = "upcoming";
+            }
+
+            steps.Add(new SkillConfirmationTimelineStep($"reminder{index}", scheduled, sent, phase));
+        }
+
+        var closePhase = request.ClosesAtUtc <= utcNow ? "done" : "end";
+        steps.Add(new SkillConfirmationTimelineStep("close", request.ClosesAtUtc, null, closePhase));
+        return steps;
+    }
+
     public static bool ShouldSendCandidateTwoWeekNotice(SkillConfirmationRequest request, DateTime utcNow)
     {
         if (request.Status != SkillConfirmationStatus.Pending || request.ClosesAtUtc <= utcNow)
@@ -130,6 +180,12 @@ public static class SkillConfirmationRules
         var day = (int)Math.Floor((utcNow - request.CreatedAtUtc).TotalDays);
         return day >= CandidateNoticeDay;
     }
+
+    public sealed record SkillConfirmationTimelineStep(
+        string Key,
+        DateTime ScheduledAtUtc,
+        DateTime? CompletedAtUtc,
+        string Phase);
 
     private static string? Clean(string? value, int max, int min)
     {
