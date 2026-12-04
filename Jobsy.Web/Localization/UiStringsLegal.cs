@@ -310,6 +310,12 @@ public static class UiStringsLegal
             "Jednorazowe linki i kody akcji",
             "Linkuri unice și coduri de acțiune",
             "روابط لمرة واحدة ورموز الإجراءات");
+        Add("Legal.Retention.SkillConfirmation",
+            "Afgesloten verzoeken bewezen vaardigheden",
+            "Closed skill confirmation requests",
+            "Zamknięte prośby o potwierdzenie umiejętności",
+            "Solicitări închise de confirmare a competențelor",
+            "طلبات تأكيد المهارات المغلقة");
         Add("Legal.Retention.PlatformLogs",
             "Platformlogs en feedback-screenshots",
             "Platform logs and feedback screenshots",
