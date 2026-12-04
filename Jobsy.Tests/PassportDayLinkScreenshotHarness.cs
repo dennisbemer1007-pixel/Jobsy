@@ -174,7 +174,8 @@ internal static class PassportDayLinkScreenshotHarness
             fitPanel,
             ProactiveMatchingEnabled: false,
             careerPanel,
-            proofPanel);
+            proofPanel,
+            SkillsPanel: null);
         return PassportSsrShells.BuildBody(culture, data, antiforgeryToken: "", openDataSection: null);
     }
 

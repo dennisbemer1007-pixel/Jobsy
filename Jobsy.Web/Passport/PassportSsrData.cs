@@ -29,7 +29,8 @@ internal static class PassportSsrData
         PassportSsrFitHtml.Panel? FitPanel,
         bool ProactiveMatchingEnabled,
         PassportSsrCareerHtml.Panel CareerPanel,
-        PassportSsrProofHtml.Panel ProofPanel);
+        PassportSsrProofHtml.Panel ProofPanel,
+        PassportSsrSkillsHtml.Panel? SkillsPanel);
 
     internal static async Task<PageData?> LoadAsync(
         JobsyApiClient api,
@@ -117,6 +118,12 @@ internal static class PassportSsrData
             HintText = PassportSsrProofHtml.FormatHint(culture, proofPanelRaw.Strength)
         };
 
+        PassportSsrSkillsHtml.Panel? skillsPanel = null;
+        if (flags.SkillConfirmationEnabled)
+        {
+            skillsPanel = await PassportSsrSkillsHtml.LoadPanelAsync(api, cancellationToken);
+        }
+
         return new PageData(
             tab,
             errorMessage,
@@ -135,6 +142,7 @@ internal static class PassportSsrData
             fitPanel,
             flags.ProactiveMatchingEnabled,
             careerPanel,
-            proofPanel);
+            proofPanel,
+            skillsPanel);
     }
 }

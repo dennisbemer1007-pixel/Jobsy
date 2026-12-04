@@ -1,0 +1,112 @@
+@page "/vaardigheid-bevestiging/{Token}"
+@attribute [AllowAnonymous]
+@layout PublicLayout
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@using Jobsy.Web.Components.Layout.Public
+@using Jobsy.Web.Localization
+@using Jobsy.Web.Services
+@inject CultureState Culture
+@inject JobsyApiClient Api
+
+<PageTitle>@Culture["SkillConf.Ask.Title"] · Lobsy</PageTitle>
+
+<section class="skill-conf-public pub-section">
+    @if (_thanks)
+    {
+        <div class="pub-card"><p role="status">@Culture["RefVerif.Public.Thanks"]</p></div>
+    }
+    else if (_problem is not null)
+    {
+        <div class="pub-card"><p role="alert">@_problem</p></div>
+    }
+    else if (_view is not null && _view.State == "open")
+    {
+        <div class="pub-card">
+            <div class="who-initial" aria-hidden="true">@Initial(_view.ReferentName)</div>
+            <h1>@Culture.Format("RefVerif.Public.Greeting", _view.ReferentName, _view.CandidateName)</h1>
+            <p class="muted">@Culture["SkillConf.Ask.WorkEmailNote"]</p>
+            @foreach (var skill in _view.Skills)
+            {
+                <div class="skill-conf-skill">
+                    <div class="skill-conf-skill__name">@skill.Label</div>
+                    <div class="ref-verif-pills" role="radiogroup">
+                        @foreach (var choice in _choices)
+                        {
+                            <button type="button" class="ref-verif-pills__btn @ChoiceClass(skill.SkillId, choice)" @onclick="() => SetChoice(skill.SkillId, choice)">@ChoiceLabel(choice)</button>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="form-field">
+                <label>@Culture["SkillConf.Ask.RoleLabel"]</label>
+                <input class="form-control" @bind="_role" maxlength="80" />
+            </div>
+            <label><input type="checkbox" @bind="_truth" /> @Culture["SkillConf.Public.Truth"]</label>
+            <label><input type="checkbox" @bind="_processing" /> @Culture.Format("SkillConf.Public.Processing", _view.CandidateName)</label>
+            <button class="btn btn-gold btn-block" type="button" @onclick="SubmitAsync">@Culture["SkillConf.Passport.Cta"]</button>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+    private JobsyApiClient.SkillConfirmationPublicView? _view;
+    private string? _problem;
+    private bool _thanks;
+    private string _role = "";
+    private bool _truth;
+    private bool _processing;
+    private readonly Dictionary<Guid, string> _answers = [];
+    private static readonly string[] _choices = ["yes", "unknown", "no"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _view = await Api.OpenSkillConfirmationPublicAsync(Token);
+        if (_view is null)
+        {
+            _problem = Culture["RefVerif.Public.Invalid"];
+            return;
+        }
+
+        if (_view.State != "open")
+        {
+            _problem = Culture["RefVerif.Public.Invalid"];
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_view is null)
+        {
+            return;
+        }
+
+        var payload = _view.Skills
+            .Select(s => new JobsyApiClient.SkillConfirmationSubmitAnswer(s.SkillId, _answers.GetValueOrDefault(s.SkillId), null))
+            .ToList();
+        var (ok, err) = await Api.SubmitSkillConfirmationPublicAsync(Token, _role, _truth, _processing, payload);
+        if (ok)
+        {
+            _thanks = true;
+        }
+        else
+        {
+            _problem = err ?? Culture["Common.Error.TryAgain"];
+        }
+    }
+
+    private void SetChoice(Guid skillId, string choice) => _answers[skillId] = choice;
+
+    private string ChoiceClass(Guid skillId, string choice)
+        => _answers.TryGetValue(skillId, out var c) && c == choice ? "is-active" : "";
+
+    private string ChoiceLabel(string choice) => choice switch
+    {
+        "yes" => Culture["RefVerif.Public.Yes"],
+        "no" => Culture["RefVerif.Public.No"],
+        _ => "Weet ik niet"
+    };
+
+    private static string Initial(string name)
+        => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[0].ToString().ToUpperInvariant();
+}

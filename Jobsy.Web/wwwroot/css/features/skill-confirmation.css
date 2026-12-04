@@ -1,0 +1,28 @@
+/* Bewezen vaardigheden — matches mockups (cream/gold, no large blue blocks) */
+.skill-conf-passport__lead{margin-bottom:12px;color:var(--muted,#5a6a7d);font-size:.92rem}
+.skill-conf-legend{background:var(--surface,#fffcfa);border:1px solid var(--border,#ddd5cc);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.9rem}
+.skill-conf-legend__row{display:flex;gap:8px;align-items:flex-start;margin-top:8px;flex-wrap:wrap}
+.skill-conf-passport__card{background:var(--surface,#fffcfa);border:1px solid var(--border,#ddd5cc);border-radius:12px;padding:4px 14px 10px}
+.skill-conf-skill{padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--border,#ddd5cc) 70%,transparent)}
+.skill-conf-skill:last-child{border-bottom:0}
+.skill-conf-skill__name{font-weight:600;color:var(--brand-deep,#0a2044)}
+.skill-conf-skill__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.skill-conf-skill__who,.skill-conf-skill__date{font-size:.88rem;color:var(--muted,#5a6a7d);margin-top:4px}
+.skill-conf-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid transparent}
+.skill-conf-pill--self{background:#f5f2ee;color:#5a6a7d;border-color:#ddd5cc}
+.skill-conf-pill--test{background:#faf6e8;color:#5c4a0f;border-color:#e4c65a}
+.skill-conf-pill--ok{background:#ecfdf3;color:#14532d;border-color:#86efac}
+.skill-conf-pill--role{background:#fff;border-color:#ddd5cc;color:#0a2044}
+.skill-conf-pill--soon{background:#faf6e8;color:#5c4a0f}
+.skill-conf-passport__cta{margin-top:10px}
+.skill-conf-passport__cta-lead{margin:14px 0 8px;font-size:.92rem;color:var(--muted,#5a6a7d)}
+.skill-conf-passport__badge-row{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.skill-conf-wait{margin-top:18px;padding:14px;border-radius:12px;border:1px dashed var(--border,#ddd5cc);background:var(--gold-soft,#faf6e8)}
+.skill-conf-public{max-width:40rem;margin:0 auto;padding:16px}
+.skill-conf-public .pub-card{border-radius:12px;border:1px solid var(--border,#ddd5cc);background:var(--surface,#fffcfa);padding:16px}
+.skill-conf-public .who-initial{width:40px;height:40px;border-radius:50%;background:var(--brand-deep,#0a2044);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:visible;line-height:1}
+.skill-conf-ask-page{max-width:36rem;margin:0 auto;padding:16px 16px 120px}
+.skill-conf-ask-page .detail-card{border-radius:12px;border:1px solid var(--border,#ddd5cc);background:var(--surface,#fffcfa);padding:16px}
+.skill-conf-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.skill-conf-chip{font-size:.8rem;padding:4px 10px;border-radius:999px;border:1px solid var(--border,#ddd5cc);background:#fff;cursor:pointer}
+.skill-conf-chip.is-on{border-color:#c9a227;background:#faf6e8}

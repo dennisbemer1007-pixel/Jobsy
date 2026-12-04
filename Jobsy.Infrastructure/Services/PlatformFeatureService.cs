@@ -259,6 +259,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
         ApplyAdminBoolUpdate(row, "CompanyMapInitiativeEnabled", update.CompanyMapInitiativeEnabled, v => row.CompanyMapInitiativeEnabled = v);
         ApplyAdminBoolUpdate(row, "AfterMatchEnabled", update.AfterMatchEnabled, v => row.AfterMatchEnabled = v);
         ApplyAdminBoolUpdate(row, "ReferenceVerificationEnabled", update.ReferenceVerificationEnabled, v => row.ReferenceVerificationEnabled = v);
+        ApplyAdminBoolUpdate(row, "SkillConfirmationEnabled", update.SkillConfirmationEnabled, v => row.SkillConfirmationEnabled = v);
         ApplyAdminBoolUpdate(row, "SensitiveExperienceEnabled", update.SensitiveExperienceEnabled, v => row.SensitiveExperienceEnabled = v);
         ApplyAdminBoolUpdate(row, "TrainingPartnersEnabled", update.TrainingPartnersEnabled, v => row.TrainingPartnersEnabled = v);
         ApplyAdminBoolUpdate(row, "UwvFeaturesEnabled", update.UwvFeaturesEnabled, v => row.UwvFeaturesEnabled = v);
@@ -430,6 +431,9 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
 
         return ResolveAdminBool(row, "ReferenceVerificationEnabled", baseline, false, configurationKey: null);
     }
+
+    private bool ResolveSkillConfirmationEnabled(PlatformFeatureSettings? row)
+        => ResolveAdminBool(row, "SkillConfirmationEnabled", row?.SkillConfirmationEnabled ?? false, false, configurationKey: null);
 
     private bool ResolveTestJourneyIllustrationEnabled(PlatformFeatureSettings? row)
         => ResolveAdminBool(row, "TestJourneyIllustrationEnabled", row?.TestJourneyIllustrationEnabled ?? false, false, "TestJourneyIllustrationEnabled");
@@ -629,6 +633,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             row?.CompanyMapInitiativeEnabled ?? true,
             row?.AfterMatchEnabled ?? _options.NaDeMatchEnabled,
             ResolveReferenceVerificationEnabled(row),
+            ResolveSkillConfirmationEnabled(row),
             ResolveSensitiveExperienceEnabled(row),
             ResolveTrainingPartnersEnabled(row),
             ResolveUwvFeaturesEnabled(row),

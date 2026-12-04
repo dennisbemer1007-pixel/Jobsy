@@ -66,6 +66,7 @@ public sealed class FeatureFlags : IFeatureFlags
                 snap.CompanyMapInitiativeEnabled,
                 snap.AfterMatchEnabled,
                 snap.ReferenceVerificationEnabled,
+                snap.SkillConfirmationEnabled,
                 snap.SensitiveExperienceEnabled,
                 snap.TrainingPartnersEnabled,
                 snap.TestJourneyIllustrationEnabled,

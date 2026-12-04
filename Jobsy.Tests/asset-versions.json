@@ -343,6 +343,10 @@
     "sha256": "d0989145b5915226b95d9ddfc63eb8366ab06e50636e51953cd2bb06f1f46069",
     "v": "20261017-02"
   },
+  "css/features/skill-confirmation.css": {
+    "sha256": "1700fdc3f556098e70c25be64df49a1b0f1a2143914afff9c2b5f1459a9685f2",
+    "v": "20261204-01"
+  },
   "css/features/sollicitaties-page.css": {
     "sha256": "e1f4b5e511ccdad3d13130feac6ed73b62ca2e5e798fce9e0727d04e752f43b1",
     "v": "20261025-18"

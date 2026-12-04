@@ -64,6 +64,9 @@ public static class PrivacyConstants
     /// <summary>Used or expired one-time invite / API-key reveal links older than this are purged.</summary>
     public const int OneTimeLinkRetentionDays = 30;
 
+    /// <summary>Closed or expired skill-confirmation requests and tokens purged after this grace (days).</summary>
+    public const int SkillConfirmationClosedRetentionDays = 30;
+
     /// <summary>Screenshots on any feedback are dropped after this many days (AVG minimization).</summary>
     public const int FeedbackScreenshotRetentionDays = 90;
 

@@ -537,6 +537,68 @@ public static partial class TransactionalEmails
             culture: c), baseUrl);
     }
 
+    public static ComposedEmail SkillConfirmationRequest(
+        string? baseUrl,
+        string refereeName,
+        string candidateName,
+        IReadOnlyList<string> skillLabels,
+        string confirmUrl,
+        DateTime closesAtUtc,
+        EmailCulture? culture = null)
+    {
+        var c = culture ?? EmailCulture.Nl;
+        var who = EmailBidi.Isolate(c, candidateName);
+        var close = AmsterdamCloseDate(closesAtUtc);
+        var skillList = string.Join(", ", skillLabels);
+        return Finish(Doc(
+            "SkillConfirmation",
+            Sf(c, "Email.SkillConfAsk.Subject", who),
+            S(c, "Email.SkillConfAsk.Preheader"),
+            S(c, "Email.SkillConfAsk.Heading"),
+            [
+                P(T(c, "Email.SkillConfAsk.P1", EmailArg.Bold(candidateName))),
+                P(S(c, "Email.SkillConfAsk.Skills") + " " + skillList),
+                P(Sf(c, "Email.SkillConfAsk.Close", close)),
+                N(S(c, "Email.SkillConfAsk.Note"))
+            ],
+            Button(S(c, "Email.SkillConfAsk.Cta"), confirmUrl),
+            greeting: GreetOther(c, refereeName),
+            eyebrow: new EmailEyebrow(S(c, "Email.SkillConfAsk.Eyebrow"), EmailTone.Sun),
+            culture: c), baseUrl);
+    }
+
+    public static ComposedEmail SkillConfirmationReminder(
+        string? baseUrl,
+        string refereeName,
+        string candidateName,
+        IReadOnlyList<string> skillLabels,
+        string confirmUrl,
+        DateTime closesAtUtc,
+        EmailCulture? culture = null)
+    {
+        var c = culture ?? EmailCulture.Nl;
+        var who = EmailBidi.Isolate(c, candidateName);
+        var close = AmsterdamCloseDate(closesAtUtc);
+        var skillList = string.Join(", ", skillLabels);
+        return Finish(Doc(
+            "SkillConfirmationReminder",
+            Sf(c, "Email.SkillConfReminder.Subject", who),
+            S(c, "Email.SkillConfReminder.Preheader"),
+            S(c, "Email.SkillConfReminder.Heading"),
+            [
+                P(T(c, "Email.SkillConfReminder.P1", EmailArg.Bold(candidateName))),
+                P(skillList.Trim()),
+                P(Sf(c, "Email.SkillConfReminder.Close", close))
+            ],
+            Button(S(c, "Email.SkillConfReminder.Cta"), confirmUrl),
+            greeting: GreetOther(c, refereeName),
+            eyebrow: new EmailEyebrow(S(c, "Email.SkillConfReminder.Eyebrow"), EmailTone.Sun),
+            culture: c), baseUrl);
+    }
+
+    private static string AmsterdamCloseDate(DateTime closesAtUtc)
+        => Jobsy.Core.Time.AmsterdamTime.FormatDate(closesAtUtc);
+
     public static ComposedEmail ProactiveMatchSuggestion(
         string vacancyTitle,
         string companyLabel,

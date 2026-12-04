@@ -210,7 +210,8 @@ internal static class PassportSsrShells
         var tabs = PassportTabs.Visible(
             data.Flags.EmployersEnabled,
             data.Flags.FutureJobsForYouEnabled,
-            data.Flags.ReferenceVerificationEnabled);
+            data.Flags.ReferenceVerificationEnabled,
+            data.Flags.SkillConfirmationEnabled);
         sb.Append("<div class=\"passport-tabs-shell\"><div class=\"passport-tabs\" role=\"tablist\" data-passport-tab-order=\"");
         sb.Append(WebUtility.HtmlEncode(string.Join(",", tabs)));
         sb.Append("\" aria-label=\"");
@@ -284,6 +285,12 @@ internal static class PassportSsrShells
         AppendPanelShell(sb, PassportTabs.Career, data.ActiveTab, () => AppendCareerPanel(sb, culture, data));
         AppendPanelShell(sb, PassportTabs.Proof, data.ActiveTab, () =>
             AppendProofPanel(sb, culture, data, antiforgeryToken, openProofItem));
+        if (data.Flags.SkillConfirmationEnabled && data.SkillsPanel is not null)
+        {
+            AppendPanelShell(sb, PassportTabs.Skills, data.ActiveTab, () =>
+                PassportSsrSkillsHtml.Append(sb, culture, data.SkillsPanel));
+        }
+
         if (data.Flags.ReferenceVerificationEnabled)
         {
             AppendPanelShell(sb, PassportTabs.References, data.ActiveTab, () => AppendReferencesPanel(sb, culture));
@@ -321,6 +328,7 @@ internal static class PassportSsrShells
         PassportTabs.Career => NavIcons.Career,
         PassportTabs.Proof => NavIcons.Stone,
         PassportTabs.References => NavIcons.Shared,
+        PassportTabs.Skills => NavIcons.Stone,
         PassportTabs.Data => NavIcons.Profile,
         _ => NavIcons.DnaHelix
     };
@@ -548,6 +556,7 @@ internal static class PassportSsrShells
             PassportTabs.Career => "Passport.Tab.Career",
             PassportTabs.Proof => "Passport.Tab.Proof",
             PassportTabs.References => "Passport.Tab.References",
+            PassportTabs.Skills => "Passport.Tab.Skills",
             PassportTabs.Data => "Passport.Tab.Data.Compact",
             _ => "Passport.Tab.Dna",
         }];

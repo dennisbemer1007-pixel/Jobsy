@@ -62,6 +62,7 @@ public static class FeatureFlagRegistry
             Def("PhoneVerificationEnabled", FeatureFlagAdminGroup.Kandidaat, null, pub, false),
             Def("WhatsAppRemindersEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.WhatsAppReminders, pub, false),
             Def("ReferenceVerificationEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.ReferenceVerification, pub, false),
+            Def("SkillConfirmationEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.SkillConfirmation, pub, false),
             Def("AfterMatchEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.AfterMatch, pub, false),
             Def("ActivityLogEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.ActivityLog, pub, false, "JobsyFeatures:ActivityLogEnabled"),
             Def("CandidateCoachTonePreferencesEnabled", FeatureFlagAdminGroup.Kandidaat, PlatformFeature.CandidateCoachTonePreferences, pub, false, "JobsyFeatures:CandidateCoachTonePreferencesEnabled"),

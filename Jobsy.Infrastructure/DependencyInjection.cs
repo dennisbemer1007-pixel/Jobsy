@@ -772,6 +772,7 @@ public static class DependencyInjection
         services.AddScoped<IUserNotificationService, UserNotificationService>();
         services.AddScoped<ReferenceConfirmationService>();
         services.AddScoped<ReferenceVerificationService>();
+        services.AddScoped<SkillConfirmationService>();
         services.AddScoped<UwvCandidateToolkitService>();
         services.AddScoped<ICandidateActionTokenService, CandidateActionTokenService>();
         services.AddScoped<ICursorCloudAgentClient, CursorCloudAgentClient>();
@@ -809,6 +810,7 @@ public static class DependencyInjection
         services.AddHostedService<VacancyEngagementReminderHostedService>();
         services.AddHostedService<Jobs.ExternalVacancyReminderHostedService>();
         services.AddHostedService<Jobs.ReferenceVerificationReminderHostedService>();
+        services.AddHostedService<Jobs.SkillConfirmationReminderHostedService>();
         services.AddHostedService<Jobs.ProactiveMatchingHostedService>();
         services.AddHostedService<ComebackReminderHostedService>();
         services.AddHostedService<VatBufferTransferHostedService>();

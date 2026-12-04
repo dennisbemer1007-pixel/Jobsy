@@ -86,6 +86,9 @@ public enum PlatformFeature
     /// <summary>Geverifieerde referenties on the candidate passport. Default false.</summary>
     ReferenceVerification,
 
+    /// <summary>Bewezen vaardigheden (skill confirmation) on the DNA passport. Default false.</summary>
+    SkillConfirmation,
+
     /// <summary>Privacy controls for sensitive work history. Default false.</summary>
     SensitiveExperience,
 

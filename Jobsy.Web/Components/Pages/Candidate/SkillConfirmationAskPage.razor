@@ -1,0 +1,135 @@
+@page "/candidate/paspoort/vaardigheid/vraag"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Candidate")]
+@using Jobsy.Core.Features
+@using Jobsy.Web.Features
+@using Jobsy.Web.Localization
+@using Jobsy.Web.Services
+@inject JobsyApiClient Api
+@inject CultureState Culture
+@inject IFeatureFlags FeatureFlags
+@inject NavigationManager Navigation
+
+<PageTitle>@Culture["SkillConf.Ask.Title"] · Lobsy</PageTitle>
+
+<div class="skill-conf-ask-page panel-page">
+@if (!_ready)
+{
+    <p class="state-message">@Culture["Common.Loading"]</p>
+}
+else if (!_enabled)
+{
+    <p class="state-message">@Culture["Common.Error.TryAgain"]</p>
+}
+else
+{
+    <p class="crumb"><a href="/candidate/paspoort/vaardigheden">Paspoort</a> › <b>@Culture["SkillConf.Ask.Title"]</b></p>
+    <div class="detail-card">
+        @if (_sent)
+        {
+            <p role="status">@Culture["Common.Saved"]</p>
+            <a href="/candidate/paspoort/vaardigheden">@Culture["Passport.Title"]</a>
+        }
+        else
+        {
+            <h1>@Culture["SkillConf.Ask.Title"]</h1>
+            <p class="muted">@Culture["SkillConf.Ask.WorkEmailNote"]</p>
+            @foreach (var skill in _skills)
+            {
+                <label class="skill-conf-chip @(_selected.Contains(skill.Id) ? "is-on" : null)">
+                    <input type="checkbox" hidden checked="@_selected.Contains(skill.Id)" @onchange="() => Toggle(skill.Id)" />
+                    @skill.Label
+                </label>
+            }
+            <div class="form-field">
+                <label>@Culture["RefVerif.Request.Name"]</label>
+                <input class="form-control" @bind="_name" maxlength="80" />
+            </div>
+            <div class="form-field">
+                <label>@Culture["RefVerif.Request.Email"]</label>
+                <input class="form-control" type="email" @bind="_email" maxlength="254" />
+            </div>
+            <div class="form-field">
+                <label>@Culture["SkillConf.Ask.RoleLabel"]</label>
+                <input class="form-control" @bind="_role" maxlength="80" placeholder="docent, collega, moeder…" />
+            </div>
+            <div class="skill-conf-chip-row">
+                @foreach (var ex in _roleExamples)
+                {
+                    <button type="button" class="skill-conf-chip" @onclick="() => _role = ex">@ex</button>
+                }
+            </div>
+            <label><input type="checkbox" @bind="_consentSend" /> @Culture.Format("SkillConf.Ask.ConsentSend", _name.Length > 0 ? _name : "deze persoon")</label>
+            <label><input type="checkbox" @bind="_consentProfile" /> @Culture["SkillConf.Ask.ConsentProfile"]</label>
+            @if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <p class="state-message error" role="alert">@_error</p>
+            }
+            <button class="btn btn-gold btn-block" type="button" disabled="@_busy" @onclick="SendAsync">@Culture["SkillConf.Passport.Cta"]</button>
+        }
+    </div>
+}
+</div>
+
+@code {
+    private bool _ready;
+    private bool _enabled;
+    private bool _sent;
+    private bool _busy;
+    private string _name = "";
+    private string _email = "";
+    private string _role = "";
+    private bool _consentSend;
+    private bool _consentProfile;
+    private string? _error;
+    private HashSet<Guid> _selected = [];
+    private IReadOnlyList<JobsyApiClient.SkillConfirmationSkillItem> _skills = [];
+    private static readonly string[] _roleExamples = ["docent Engels", "stagebegeleider", "collega", "moeder", "teamleider"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var flags = await FeatureFlags.GetAsync();
+        _enabled = flags.SkillConfirmationEnabled;
+        if (_enabled)
+        {
+            _skills = await Api.GetSkillConfirmationSkillsAsync();
+        }
+
+        _ready = true;
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!_selected.Add(id))
+        {
+            _selected.Remove(id);
+        }
+
+        if (_selected.Count > 5)
+        {
+            _selected.Remove(id);
+        }
+    }
+
+    private async Task SendAsync()
+    {
+        _busy = true;
+        _error = null;
+        var (ok, err) = await Api.SendSkillConfirmationRequestAsync(
+            _selected.ToList(),
+            _name,
+            _email,
+            _role,
+            _consentSend,
+            _consentProfile);
+        _busy = false;
+        if (ok)
+        {
+            _sent = true;
+        }
+        else
+        {
+            _error = err ?? Culture["Common.Error.TryAgain"];
+        }
+    }
+}
