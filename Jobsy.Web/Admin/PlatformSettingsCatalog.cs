@@ -251,6 +251,19 @@ public static class PlatformSettingsCatalog
                 ShowOnDashboard: true));
         }
 
+        if (FieldExists("SkillConfirmationEnabled"))
+        {
+            list.Add(new PlatformSettingDescriptor(
+                Key: "SkillConfirmationEnabled",
+                Group: GroupPlatformMode,
+                TitleKey: "AdminSettings.SkillConfirmationEnabled.Title",
+                DescriptionKey: "AdminSettings.SkillConfirmationEnabled.Desc",
+                Kind: PlatformSettingKind.Bool,
+                Read: s => s.SkillConfirmationEnabled,
+                Write: v => new PlatformFeatureUpdate(SkillConfirmationEnabled: ToBool(v)),
+                ShowOnDashboard: true));
+        }
+
         if (FieldExists("TestsV2Enabled"))
         {
             list.Add(new PlatformSettingDescriptor(
@@ -983,6 +996,7 @@ public static class PlatformSettingsCatalog
         bool? passportPdfV2Enabled = null;
         bool? passportPdfDnaBlocksEnabled = null;
         bool? referenceVerificationEnabled = null;
+        bool? skillConfirmationEnabled = null;
         bool? testsV2Enabled = null;
         bool? testItemExamplesEnabled = null;
         bool? testProgressInsightEnabled = null;
@@ -1053,6 +1067,7 @@ public static class PlatformSettingsCatalog
             if (p.PassportPdfV2Enabled is not null) passportPdfV2Enabled = p.PassportPdfV2Enabled;
             if (p.PassportPdfDnaBlocksEnabled is not null) passportPdfDnaBlocksEnabled = p.PassportPdfDnaBlocksEnabled;
             if (p.ReferenceVerificationEnabled is not null) referenceVerificationEnabled = p.ReferenceVerificationEnabled;
+            if (p.SkillConfirmationEnabled is not null) skillConfirmationEnabled = p.SkillConfirmationEnabled;
             if (p.TestsV2Enabled is not null) testsV2Enabled = p.TestsV2Enabled;
             if (p.TestItemExamplesEnabled is not null) testItemExamplesEnabled = p.TestItemExamplesEnabled;
             if (p.TestProgressInsightEnabled is not null) testProgressInsightEnabled = p.TestProgressInsightEnabled;
@@ -1213,6 +1228,7 @@ public static class PlatformSettingsCatalog
             PassportPdfV2Enabled: passportPdfV2Enabled,
             PassportPdfDnaBlocksEnabled: passportPdfDnaBlocksEnabled,
             ReferenceVerificationEnabled: referenceVerificationEnabled,
+            SkillConfirmationEnabled: skillConfirmationEnabled,
             TestsV2Enabled: testsV2Enabled,
             TestItemExamplesEnabled: testItemExamplesEnabled,
             TestProgressInsightEnabled: testProgressInsightEnabled,

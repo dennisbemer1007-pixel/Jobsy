@@ -76,6 +76,9 @@ public sealed class EmailLinks
     public string WorkExperienceReference(string token)
         => Absolute("/werk-referentie/" + Uri.EscapeDataString(token));
 
+    public string SkillConfirmation(string token)
+        => Absolute("/vaardigheid-bevestiging/" + Uri.EscapeDataString(token));
+
     // Dependencies B — WerkgeverNav targets
     public string EmployerHome => Absolute("/werkgever");
     public string EmployerApplications(Guid? applicationId = null)

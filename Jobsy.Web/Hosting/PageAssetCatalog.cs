@@ -76,6 +76,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/kompas-illustrated.css"),
         WwwrootAssetCatalog.Url("css/features/reference-verification-hero.css"),
         WwwrootAssetCatalog.Url("css/features/reference-verification.css"),
+        WwwrootAssetCatalog.Url("css/features/skill-confirmation.css"),
         WwwrootAssetCatalog.Url("css/features/ontdekkingsreis.css"),
         WwwrootAssetCatalog.Url("css/features/tests.css"),
         WwwrootAssetCatalog.Url("css/features/carriere.css"),

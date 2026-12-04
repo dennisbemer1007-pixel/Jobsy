@@ -1,0 +1,237 @@
+@page "/candidate/paspoort/vaardigheden"
+@page "/candidate/paspoort/vaardigheid/status/{RequestId:guid}"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Candidate")]
+@using Jobsy.Web.Features
+@using Jobsy.Web.Localization
+@using Jobsy.Web.Services
+@inject JobsyApiClient Api
+@inject CultureState Culture
+@inject IFeatureFlags FeatureFlags
+@inject NavigationManager Navigation
+
+<PageTitle>@Culture["Passport.Tab.Skills"] · Lobsy</PageTitle>
+
+<div class="skill-conf-passport-page panel-page">
+@if (!_ready)
+{
+    <p class="state-message">@Culture["Common.Loading"]</p>
+}
+else if (!_enabled)
+{
+    <p class="state-message">@Culture["Common.Error.TryAgain"]</p>
+}
+else
+{
+    <p class="crumb"><a href="/candidate/paspoort">@Culture["Passport.Title"]</a> › <b>@Culture["Passport.Tab.Skills"]</b></p>
+    <h1>@Culture["Passport.Tab.Skills"]</h1>
+
+    @if (_status is not null && _status.DisplayStatus == "pending")
+    {
+        <div class="skill-conf-status-card" data-testid="skill-conf-status-card">
+            <h2>@Culture.Format("SkillConf.Status.Title", _status.ReferentName)</h2>
+            <p class="muted">@StatusLead()</p>
+            <ul class="skill-conf-timeline">
+                @foreach (var step in _status.Timeline)
+                {
+                    <li class="skill-conf-timeline__item skill-conf-timeline__item--@step.Phase">
+                        <span class="skill-conf-timeline__dot" aria-hidden="true"></span>
+                        <span>@TimelineLabel(step)</span>
+                        <span class="skill-conf-timeline__when">@FormatWhen(step)</span>
+                    </li>
+                }
+            </ul>
+            <div class="skill-conf-skill__actions">
+                <a class="btn btn-gold btn-sm" href="/candidate/paspoort/vaardigheid/vraag" data-testid="skill-conf-ask-other">@Culture["SkillConf.Wait.AskOther"]</a>
+                <button type="button" class="btn-text danger" disabled="@_busy" @onclick="RevokeAsync">@Culture["SkillConf.Actions.Revoke"]</button>
+            </div>
+        </div>
+    }
+
+    <p class="skill-conf-passport__lead">@Culture["SkillConf.Passport.Lead"]</p>
+    <div class="skill-conf-legend">
+        <p><b>@Culture["SkillConf.Passport.Legend.Title"]</b></p>
+        <div class="skill-conf-legend__row"><span class="skill-conf-pill skill-conf-pill--self">@Culture["SkillConf.Passport.Pill.self"]</span> @Culture["SkillConf.Passport.Legend.Self"]</div>
+        <div class="skill-conf-legend__row"><span class="skill-conf-pill skill-conf-pill--test">@Culture.Format("SkillConf.Passport.Pill.TestName", "Lobsy")</span> @Culture["SkillConf.Passport.Legend.Test"]</div>
+        <div class="skill-conf-legend__row"><span class="skill-conf-pill skill-conf-pill--ok">@Culture["SkillConf.Passport.Pill.ok"]</span> @Culture["SkillConf.Passport.Legend.Confirmed"]</div>
+    </div>
+
+    <div class="skill-conf-passport__card">
+        @foreach (var skill in _skills)
+        {
+            <div class="skill-conf-skill" data-testid="skill-conf-skill-row">
+                <div class="skill-conf-skill__name">@skill.Label</div>
+                <div class="skill-conf-skill__meta">
+                    @if (skill.PendingRequestId is not null)
+                    {
+                        <span class="skill-conf-pill skill-conf-pill--wait">@Culture["SkillConf.Passport.Pill.wait"]</span>
+                    }
+                    @PillBlock(skill)
+                </div>
+                @if (skill.Origin == "confirmed" && !string.IsNullOrWhiteSpace(skill.ConfirmerName))
+                {
+                    <p class="skill-conf-skill__who">@skill.ConfirmerName</p>
+                }
+                @if (skill.ValidUntilUtc is DateTime until && skill.ConfirmedAtUtc is DateTime at)
+                {
+                    <p class="skill-conf-skill__date">@Culture.Format("SkillConf.Passport.ValidLine", at.ToString("d MMMM yyyy"), until.ToString("d MMMM yyyy"))</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(skill.CandidateOnlyChoice))
+                {
+                    <p class="skill-conf-skill__private muted">@Culture["SkillConf.Passport.OnlyYou"]: @skill.CandidateOnlyChoice</p>
+                }
+                @if (skill.Origin == "confirmed" && skill.ConfirmedRequestId is Guid reqId)
+                {
+                    <div class="skill-conf-skill__actions">
+                        @if (skill.CanRenew)
+                        {
+                            <a class="btn btn-secondary btn-sm" href="@RenewHref(skill.Id)" data-testid="skill-conf-renew">@Culture["SkillConf.Actions.Renew"]</a>
+                        }
+                        <button type="button" class="btn-text" disabled="@_busy" @onclick="() => ToggleHiddenAsync(reqId, skill)">
+                            @(skill.HiddenFromEmployers ? Culture["SkillConf.Actions.Show"] : Culture["SkillConf.Actions.Hide"])
+                        </button>
+                        @if (skill.HiddenFromEmployers)
+                        {
+                            <span class="muted skill-conf-skill__hidden-hint">@Culture["SkillConf.Actions.HiddenHint"]</span>
+                        }
+                    </div>
+                }
+                else if (skill.CanRenew)
+                {
+                    <div class="skill-conf-skill__actions">
+                        <a class="btn btn-secondary btn-sm" href="@RenewHref(skill.Id)">@Culture["SkillConf.Actions.Renew"]</a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <p class="skill-conf-passport__cta-lead">@Culture["SkillConf.Passport.CtaLead"]</p>
+    <a class="btn btn-gold btn-block skill-conf-passport__cta" href="/candidate/paspoort/vaardigheid/vraag" data-testid="skill-conf-ask-cta">@Culture["SkillConf.Passport.Cta"]</a>
+}
+</div>
+
+@code {
+    [Parameter] public Guid? RequestId { get; set; }
+
+    private bool _ready;
+    private bool _enabled;
+    private bool _busy;
+    private IReadOnlyList<JobsyApiClient.SkillConfirmationSkillItem> _skills = [];
+    private JobsyApiClient.SkillConfirmationRequestDetail? _status;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var flags = await FeatureFlags.GetAsync();
+        _enabled = flags.SkillConfirmationEnabled;
+        if (_enabled)
+        {
+            await ReloadAsync();
+        }
+
+        _ready = true;
+    }
+
+    private async Task ReloadAsync()
+    {
+        _skills = await Api.GetSkillConfirmationSkillsAsync();
+        var pending = (await Api.GetSkillConfirmationRequestsAsync()).FirstOrDefault(r => r.DisplayStatus == "pending");
+        var statusId = RequestId ?? pending?.Id;
+        _status = statusId is Guid id ? await Api.GetSkillConfirmationRequestAsync(id) : null;
+    }
+
+    private static string RenewHref(Guid skillId)
+        => $"/candidate/paspoort/vaardigheid/vraag?skills={skillId:D}";
+
+    private RenderFragment PillBlock(JobsyApiClient.SkillConfirmationSkillItem skill) => builder =>
+    {
+        switch (skill.Origin)
+        {
+            case "confirmed":
+                builder.OpenElement(0, "span");
+                builder.AddAttribute(1, "class", "skill-conf-pill skill-conf-pill--ok");
+                builder.AddContent(2, Culture["SkillConf.Passport.Pill.ok"]);
+                builder.CloseElement();
+                builder.OpenElement(3, "span");
+                builder.AddAttribute(4, "class", "skill-conf-pill skill-conf-pill--role");
+                builder.AddContent(5, skill.ConfirmerRole ?? "");
+                builder.CloseElement();
+                break;
+            case "test":
+                builder.OpenElement(6, "span");
+                builder.AddAttribute(7, "class", "skill-conf-pill skill-conf-pill--test");
+                builder.AddContent(8, Culture.Format("SkillConf.Passport.Pill.TestName", skill.TestName ?? "Lobsy"));
+                builder.CloseElement();
+                break;
+            default:
+                builder.OpenElement(9, "span");
+                builder.AddAttribute(10, "class", "skill-conf-pill skill-conf-pill--self");
+                builder.AddContent(11, Culture["SkillConf.Passport.Pill.self"]);
+                builder.CloseElement();
+                break;
+        }
+    };
+
+    private string StatusLead()
+    {
+        if (_status is null)
+        {
+            return "";
+        }
+
+        return Culture.Format(
+            "SkillConf.Status.Lead",
+            _status.ReferentName,
+            _status.SuggestedRole,
+            _status.CreatedAtUtc.ToString("d MMMM yyyy"),
+            _status.SkillLabels.Count,
+            _status.ClosesAtUtc.ToString("d MMMM yyyy"));
+    }
+
+    private string TimelineLabel(JobsyApiClient.SkillConfirmationTimelineStep step)
+        => step.Key switch
+        {
+            "sent" => Culture["SkillConf.Status.Timeline.Sent"],
+            "reminder1" => step.Phase == "next" && step.CompletedAtUtc is null
+                ? Culture["SkillConf.Status.Timeline.NextReminder"]
+                : Culture["SkillConf.Status.Timeline.Reminder1"],
+            "reminder2" => step.Phase == "next" && step.CompletedAtUtc is null
+                ? Culture["SkillConf.Status.Timeline.NextReminder"]
+                : Culture["SkillConf.Status.Timeline.Reminder2"],
+            "reminder3" => step.Phase == "next" && step.CompletedAtUtc is null
+                ? Culture["SkillConf.Status.Timeline.NextReminder"]
+                : Culture["SkillConf.Status.Timeline.Reminder3"],
+            "reminder4" => step.Phase == "next" && step.CompletedAtUtc is null
+                ? Culture["SkillConf.Status.Timeline.NextReminder"]
+                : Culture["SkillConf.Status.Timeline.Reminder4"],
+            "close" => Culture["SkillConf.Status.Timeline.Close"],
+            _ => step.Key
+        };
+
+    private static string FormatWhen(JobsyApiClient.SkillConfirmationTimelineStep step)
+    {
+        var at = step.CompletedAtUtc ?? step.ScheduledAtUtc;
+        return at.ToString("d MMM");
+    }
+
+    private async Task RevokeAsync()
+    {
+        if (_status is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        await Api.RevokeSkillConfirmationRequestAsync(_status.Id);
+        _busy = false;
+        Navigation.NavigateTo("/candidate/paspoort/vaardigheden", forceLoad: true);
+    }
+
+    private async Task ToggleHiddenAsync(Guid requestId, JobsyApiClient.SkillConfirmationSkillItem skill)
+    {
+        _busy = true;
+        await Api.SetSkillConfirmationVisibilityAsync(requestId, skill.Id, !skill.HiddenFromEmployers);
+        await ReloadAsync();
+        _busy = false;
+    }
+}

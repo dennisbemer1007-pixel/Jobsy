@@ -300,6 +300,22 @@ public static partial class TransactionalEmails
                 "Je sollicitatie heeft een nieuwe status.",
                 "/candidate/applications/voorbeeld",
                 c),
+            "skillconfirmation" => SkillConfirmationRequest(
+                ctx.PublicWebBaseUrl,
+                ctx.RecipientName,
+                "Jan de Vries",
+                ["Klanten helpen", "Op tijd komen"],
+                links.SkillConfirmation(new string('a', 64)),
+                new DateTime(2027, 1, 19, 23, 59, 0, DateTimeKind.Utc),
+                c),
+            "skillconfirmationreminder" => SkillConfirmationReminder(
+                ctx.PublicWebBaseUrl,
+                ctx.RecipientName,
+                "Jan de Vries",
+                ["Klanten helpen", "Op tijd komen"],
+                links.SkillConfirmation(new string('b', 64)),
+                new DateTime(2027, 1, 19, 23, 59, 0, DateTimeKind.Utc),
+                c),
             _ => throw new ArgumentException($"Onbekend mailtype: {key}")
         };
     }

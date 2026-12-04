@@ -12,9 +12,10 @@ public static class PassportTabs
     public const string Career = "career";
     public const string Proof = "proof";
     public const string References = "references";
+    public const string Skills = "skills";
     public const string Data = "data";
 
-    public static readonly string[] All = [Dna, Tests, Fit, Career, Proof, References, Data];
+    public static readonly string[] All = [Dna, Tests, Fit, Career, Proof, Skills, References, Data];
 
     public static string Normalize(string? raw)
     {
@@ -40,6 +41,8 @@ public static class PassportTabs
                 => Proof,
             References or "referenties" or "referentie"
                 => References,
+            Skills or "vaardigheden" or "vaardigheid"
+                => Skills,
             Data or "gegevens" or "profile" or "profiel" or "mijn-gegevens" or "mijn gegevens"
                 => Data,
             _ => Dna
@@ -55,17 +58,29 @@ public static class PassportTabs
     /// so the self-check and the new block stay reachable without turning employers on.
     /// </summary>
     public static IReadOnlyList<string> Visible(bool employersEnabled, bool futureJobsEnabled)
-        => Visible(employersEnabled, futureJobsEnabled, referenceVerificationEnabled: false);
+        => Visible(employersEnabled, futureJobsEnabled, referenceVerificationEnabled: false, skillConfirmationEnabled: false);
 
     public static IReadOnlyList<string> Visible(
         bool employersEnabled,
         bool futureJobsEnabled,
         bool referenceVerificationEnabled)
+        => Visible(employersEnabled, futureJobsEnabled, referenceVerificationEnabled, skillConfirmationEnabled: false);
+
+    public static IReadOnlyList<string> Visible(
+        bool employersEnabled,
+        bool futureJobsEnabled,
+        bool referenceVerificationEnabled,
+        bool skillConfirmationEnabled)
     {
         var tabs = (employersEnabled || futureJobsEnabled ? All : All.Where(t => t != Fit).ToArray()).ToList();
         if (!referenceVerificationEnabled)
         {
             tabs.Remove(References);
+        }
+
+        if (!skillConfirmationEnabled)
+        {
+            tabs.Remove(Skills);
         }
 
         return tabs;
@@ -78,7 +93,7 @@ public static class PassportTabs
         => Neighbor(current, delta, employersEnabled, futureJobsEnabled: false);
 
     public static string Neighbor(string current, int delta, bool employersEnabled, bool futureJobsEnabled)
-        => Neighbor(current, delta, employersEnabled, futureJobsEnabled, referenceVerificationEnabled: false);
+        => Neighbor(current, delta, employersEnabled, futureJobsEnabled, referenceVerificationEnabled: false, skillConfirmationEnabled: false);
 
     public static string Neighbor(
         string current,
@@ -86,8 +101,17 @@ public static class PassportTabs
         bool employersEnabled,
         bool futureJobsEnabled,
         bool referenceVerificationEnabled)
+        => Neighbor(current, delta, employersEnabled, futureJobsEnabled, referenceVerificationEnabled, skillConfirmationEnabled: false);
+
+    public static string Neighbor(
+        string current,
+        int delta,
+        bool employersEnabled,
+        bool futureJobsEnabled,
+        bool referenceVerificationEnabled,
+        bool skillConfirmationEnabled)
     {
-        var tabs = Visible(employersEnabled, futureJobsEnabled, referenceVerificationEnabled);
+        var tabs = Visible(employersEnabled, futureJobsEnabled, referenceVerificationEnabled, skillConfirmationEnabled);
         var index = tabs.ToList().IndexOf(Normalize(current));
         if (index < 0)
         {

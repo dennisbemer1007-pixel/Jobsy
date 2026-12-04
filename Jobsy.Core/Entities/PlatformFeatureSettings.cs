@@ -196,6 +196,9 @@ public class PlatformFeatureSettings
     /// <summary>Work-experience reference verification for candidates. Default false.</summary>
     public bool ReferenceVerificationEnabled { get; set; }
 
+    /// <summary>Bewezen vaardigheden (skill confirmation) on the passport. Default false.</summary>
+    public bool SkillConfirmationEnabled { get; set; }
+
     /// <summary>Gevoelige werkervaring: Alleen voor mij, neutrale titels, andere periode. Default false.</summary>
     public bool SensitiveExperienceEnabled { get; set; }
 

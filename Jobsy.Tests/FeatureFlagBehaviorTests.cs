@@ -12,6 +12,7 @@ public sealed class FeatureFlagBehaviorTests
     [InlineData(PlatformFeature.SensitiveExperience)]
     [InlineData(PlatformFeature.TrainingPartners)]
     [InlineData(PlatformFeature.ReferenceVerification)]
+    [InlineData(PlatformFeature.SkillConfirmation)]
     [InlineData(PlatformFeature.Employers)]
     [InlineData(PlatformFeature.UwvFeatures)]
     public void Snapshot_is_enabled_maps_platform_feature(PlatformFeature feature)
@@ -23,6 +24,7 @@ public sealed class FeatureFlagBehaviorTests
             SensitiveExperienceEnabled: feature == PlatformFeature.SensitiveExperience,
             TrainingPartnersEnabled: feature == PlatformFeature.TrainingPartners,
             ReferenceVerificationEnabled: feature == PlatformFeature.ReferenceVerification,
+            SkillConfirmationEnabled: feature == PlatformFeature.SkillConfirmation,
             UwvFeaturesEnabled: feature == PlatformFeature.UwvFeatures);
         Assert.True(snap.IsEnabled(feature));
     }

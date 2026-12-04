@@ -183,6 +183,10 @@ public static class EmailTemplateRegistry
             "Werkervaring bevestigen", "Mail met link naar feiten en competenties."),
         Def("WorkExperienceReferenceReminder", "WorkExperienceReferenceReminder", "Referent", EmailKind.Essential, "ReferenceAsked", false,
             "Herinnering referentie", "Hooguit één herinnering per verzoek."),
+        Def("SkillConfirmation", "SkillConfirmation", "Referent", EmailKind.Essential, "ReferenceAsked", false,
+            "Vaardigheden bevestigen", "Mail met link naar vaardigheden."),
+        Def("SkillConfirmationReminder", "SkillConfirmationReminder", "Referent", EmailKind.Essential, "ReferenceAsked", false,
+            "Herinnering vaardigheden", "Automatische herinnering aan bevestiger."),
     ];
 
     private static readonly HashSet<string> GoodNewsKeys = new(

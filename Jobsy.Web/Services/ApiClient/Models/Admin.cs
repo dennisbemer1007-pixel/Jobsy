@@ -273,6 +273,7 @@ public sealed class PlatformFeatureItem
     public bool ActivityLogEnabled { get; set; }
     public bool CandidateCoachTonePreferencesEnabled { get; set; }
     public bool ReferenceVerificationEnabled { get; set; }
+    public bool SkillConfirmationEnabled { get; set; }
     public bool TestJourneyIllustrationEnabled { get; set; }
     public bool OnboardingFinaleV2Enabled { get; set; }
     public bool OccupationDayInLifeEnabled { get; set; } = true;
@@ -340,6 +341,7 @@ public sealed class PlatformFeaturePatch
     public bool? ActivityLogEnabled { get; set; }
     public bool? CandidateCoachTonePreferencesEnabled { get; set; }
     public bool? ReferenceVerificationEnabled { get; set; }
+    public bool? SkillConfirmationEnabled { get; set; }
     public bool? TestJourneyIllustrationEnabled { get; set; }
     public bool? OnboardingFinaleV2Enabled { get; set; }
     public bool? OccupationDayInLifeEnabled { get; set; }

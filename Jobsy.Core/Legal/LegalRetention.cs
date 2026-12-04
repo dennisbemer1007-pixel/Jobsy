@@ -47,6 +47,10 @@ public static class LegalRetention
                 nameof(PrivacyConstants.OneTimeLinkRetentionDays)
             ]),
         new(
+            "Legal.Retention.SkillConfirmation",
+            () => FormatDays(PrivacyConstants.SkillConfirmationClosedRetentionDays),
+            [nameof(PrivacyConstants.SkillConfirmationClosedRetentionDays)]),
+        new(
             "Legal.Retention.PlatformLogs",
             () => FormatDays(Math.Max(
                 PrivacyConstants.PlatformLogRetentionDays,

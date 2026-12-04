@@ -514,6 +514,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
                     ActivityLogEnabled: request.ActivityLogEnabled,
                     CandidateCoachTonePreferencesEnabled: request.CandidateCoachTonePreferencesEnabled,
                     ReferenceVerificationEnabled: request.ReferenceVerificationEnabled,
+                    SkillConfirmationEnabled: request.SkillConfirmationEnabled,
                     TestJourneyIllustrationEnabled: request.TestJourneyIllustrationEnabled,
                     OnboardingFinaleV2Enabled: request.OnboardingFinaleV2Enabled,
                     OccupationDayInLifeEnabled: request.OccupationDayInLifeEnabled,
@@ -637,6 +638,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
             before.CandidateCoachTonePreferencesEnabled.ToString(),
             after.CandidateCoachTonePreferencesEnabled.ToString());
         Add("ReferenceVerificationEnabled", before.ReferenceVerificationEnabled.ToString(), after.ReferenceVerificationEnabled.ToString());
+        Add("SkillConfirmationEnabled", before.SkillConfirmationEnabled.ToString(), after.SkillConfirmationEnabled.ToString());
         Add("TestJourneyIllustrationEnabled", before.TestJourneyIllustrationEnabled.ToString(), after.TestJourneyIllustrationEnabled.ToString());
         Add("OnboardingFinaleV2Enabled", before.OnboardingFinaleV2Enabled.ToString(), after.OnboardingFinaleV2Enabled.ToString());
         Add("TestEditModeEnabled", before.TestEditModeEnabled.ToString(), after.TestEditModeEnabled.ToString());
@@ -692,6 +694,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
             companyMapInitiativeEnabled = snap.CompanyMapInitiativeEnabled,
             afterMatchEnabled = snap.AfterMatchEnabled,
             referenceVerificationEnabled = snap.ReferenceVerificationEnabled,
+            skillConfirmationEnabled = snap.SkillConfirmationEnabled,
             sensitiveExperienceEnabled = snap.SensitiveExperienceEnabled,
             trainingPartnersEnabled = snap.TrainingPartnersEnabled,
             uwvFeaturesEnabled = snap.UwvFeaturesEnabled,
@@ -1036,6 +1039,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
             snap.ActivityLogEnabled,
             snap.CandidateCoachTonePreferencesEnabled,
             snap.ReferenceVerificationEnabled,
+            snap.SkillConfirmationEnabled,
             snap.TestJourneyIllustrationEnabled,
             snap.OnboardingFinaleV2Enabled,
             snap.OccupationDayInLifeEnabled,

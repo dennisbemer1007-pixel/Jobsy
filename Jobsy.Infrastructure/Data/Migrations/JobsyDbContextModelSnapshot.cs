@@ -5843,6 +5843,40 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.ToTable("PassportPartnerCodes");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.PassportSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HiddenFromEmployers")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("TestName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PassportSkills", (string)null);
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.PendingTokenAction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6285,6 +6319,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
                     b.Property<int>("SessionInactivityTimeoutMinutes")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("SkillConfirmationEnabled")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("StudentPassportEnabled")
                         .ValueGeneratedOnAdd()
@@ -8327,6 +8364,181 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("SiteVisits");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Choice")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTime>("ConfirmerProcessingConsentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ConfirmerTruthConsentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HiddenFromEmployers")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PassportSkillId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RoleText")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("ValidUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PassportSkillId");
+
+                    b.HasIndex("RequestId", "PassportSkillId");
+
+                    b.ToTable("SkillConfirmationAnswers", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CandidateProfileConsentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CandidateSendConsentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ClosesAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConsentVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReferentEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("ReferentName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("Reminder1SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("Reminder2SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("Reminder3SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("Reminder4SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("SuggestedRole")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("TwoWeekNoticeSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SkillConfirmationRequests", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationRequestSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PassportSkillId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PassportSkillId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("SkillConfirmationRequestSkills", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("SkillConfirmationTokens", (string)null);
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.SupplierOnboardingCheckout", b =>
@@ -12091,6 +12303,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Navigation("PassportPartner");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.PassportSkill", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.PendingTokenAction", b =>
                 {
                     b.HasOne("Jobsy.Core.Entities.Company", "Company")
@@ -12526,6 +12749,66 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationAnswer", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.PassportSkill", "PassportSkill")
+                        .WithMany()
+                        .HasForeignKey("PassportSkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Jobsy.Core.Entities.SkillConfirmationRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PassportSkill");
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationRequest", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationRequestSkill", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.PassportSkill", "PassportSkill")
+                        .WithMany()
+                        .HasForeignKey("PassportSkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Jobsy.Core.Entities.SkillConfirmationRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PassportSkill");
+
+                    b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.SkillConfirmationToken", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.SkillConfirmationRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.SupplierOnboardingCheckout", b =>
