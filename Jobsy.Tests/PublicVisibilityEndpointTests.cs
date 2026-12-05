@@ -45,6 +45,8 @@ public class PublicVisibilityEndpointTests : IClassFixture<RoleFunctionalWebAppF
         ("VacanciesController", "GetCultureFit", "filtered"),
         // errors 03: similar vacancies for a 410 page, straight off the public discovery index.
         ("VacanciesController", "GetSimilar", "filtered"),
+        ("VacanciesController", "GetBanenkaartCatalog", "filtered"),
+        ("VacanciesController", "GetMapPopupPhoto", "filtered"),
         ("PublicCompaniesController", "GetByKvk", "filtered"),
         ("PublicCompaniesController", "GetByVestiging", "filtered"),
         ("PublicCompaniesController", "GetVacanciesByKvk", "filtered"),

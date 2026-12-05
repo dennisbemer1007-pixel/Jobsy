@@ -886,8 +886,14 @@ public sealed class AfterMatchService : IAfterMatchService
         return application;
     }
 
-    private Task ClearInterviewCancelChangesAsync(Guid interviewId, CancellationToken cancellationToken)
-        => _db.InterviewChanges
+    private async Task ClearInterviewCancelChangesAsync(Guid interviewId, CancellationToken cancellationToken)
+    {
+        var stale = await _db.InterviewChanges
             .Where(c => c.InterviewId == interviewId && c.Kind == InterviewChangeKind.Cancel)
-            .ExecuteDeleteAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+        if (stale.Count > 0)
+        {
+            _db.InterviewChanges.RemoveRange(stale);
+        }
+    }
 }

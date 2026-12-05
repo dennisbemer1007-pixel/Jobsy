@@ -1,3 +1,4 @@
+using Jobsy.Core.Authorization;
 using Jobsy.Core.Ops;
 using Jobsy.Infrastructure.Data;
 using Jobsy.Infrastructure.Ops;
@@ -17,7 +18,7 @@ public partial class MeController
     /// Acceptatie only: refresh werkgever after-match demo apps (77777771-0001 … 0006) and trim Den Haag Centrum inbox junk.
     /// </summary>
     [HttpPost("acceptatie-after-match-demo-ensure")]
-    [Authorize(Roles = "BranchManager,RegionalManager,EnterpriseManager,Intermediary,Admin")]
+    [Authorize(Roles = JobsyRoles.EmployerMutateRolesWithAdmin)]
     public async Task<ActionResult<AcceptatieAfterMatchDemoEnsureResponse>> EnsureAcceptatieAfterMatchDemo(
         CancellationToken cancellationToken)
     {

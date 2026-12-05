@@ -43,11 +43,11 @@ public class FutureJobsForYouTests
         Assert.Contains(PassportTabs.Fit, PassportTabs.Visible(employersEnabled: false, futureJobsEnabled: true));
         Assert.Contains(PassportTabs.Fit, PassportTabs.Visible(employersEnabled: true, futureJobsEnabled: false));
 
-        var shells = File.ReadAllText(Path.Combine(
+        var fitHtml = File.ReadAllText(Path.Combine(
             TestRepo.FindRoot(),
-            "Jobsy.Web/Passport/PassportSsrShells.cs"));
-        Assert.Contains("FutureJobsForYouEnabled", shells, StringComparison.Ordinal);
-        Assert.Contains("Passport.Fit.Soon", shells, StringComparison.Ordinal);
+            "Jobsy.Web/Passport/PassportSsrFitHtml.cs"));
+        Assert.Contains("FutureJobsForYouEnabled", fitHtml, StringComparison.Ordinal);
+        Assert.Contains("Passport.Fit.Soon", fitHtml, StringComparison.Ordinal);
     }
 
     [Fact]

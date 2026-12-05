@@ -10,7 +10,7 @@ namespace Jobsy.Api.Controllers;
 [ApiController]
 [Route("api/werkgever-apk/manager")]
 [WerkgeverApkFeatureGate]
-[Authorize(Policy = JobsyPolicies.RequireEmployer)]
+[Authorize(Roles = JobsyRoles.EnterpriseManager + "," + JobsyRoles.Admin)]
 public sealed class WerkgeverApkManagerController : ControllerBase
 {
     private readonly IWerkgeverApkManagerPortalService _portal;
