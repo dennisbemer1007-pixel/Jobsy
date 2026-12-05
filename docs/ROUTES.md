@@ -181,7 +181,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/candidate/paspoort/vaardigheden` | `Pages/Candidate/SkillConfirmationPassportPage.razor` | Candidate |
 | `/candidate/paspoort/vaardigheid/status/{RequestId:guid}` | `Pages/Candidate/SkillConfirmationPassportPage.razor` | Candidate |
 | `/candidate/paspoort/vaardigheid/vraag` | `Pages/Candidate/SkillConfirmationAskPage.razor` | Candidate |
-| `/candidate/passport` | `Pages/Candidate/CandidatePassportRedirect.razor` | any (no Authorize attribute) |
+| `/candidate/passport` | `Pages/Candidate/CandidatePassportRedirect.razor` | Candidate |
 | `/candidate/privacy` | `Pages/Candidate/CandidatePrivacy.razor` | Candidate |
 | `/candidate/proactive-matching` | `Pages/Candidate/ProactiveMatching.razor` | Candidate |
 | `/candidate/profile` | `Pages/Candidate/CandidateProfileSsr.razor` | Candidate |
