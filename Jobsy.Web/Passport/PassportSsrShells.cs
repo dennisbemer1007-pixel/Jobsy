@@ -2,12 +2,12 @@ using System.Net;
 using System.Text;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
+using Jobsy.Web.Auth;
 using Jobsy.Web.Components.Candidate.Dna;
+using Jobsy.Web.Hosting;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Media;
-using Jobsy.Web.Auth;
 using Jobsy.Web.Navigation;
-using Jobsy.Web.Hosting;
 using Jobsy.Web.Onboarding;
 
 namespace Jobsy.Web.Passport;
@@ -26,7 +26,7 @@ internal static class PassportSsrShells
         var sb = new StringBuilder();
         sb.Append("<div class=\"passport-page-wrap\">");
 
-        sb.Append("<div class=\"panel-page passport-page passport-page--illustrated passport-page--compact-preview-c");
+        sb.Append("<div class=\"panel-page passport-page passport-page--illustrated passport-page--cv-plain");
         sb.Append("\" data-testid=\"passport-page-ssr\" data-passport-ssr=\"1\">");
         PassportSsrHeroHtml.Append(sb, culture, data.FirstName);
         sb.Append("<div class=\"passport-layout\">");
@@ -174,10 +174,14 @@ internal static class PassportSsrShells
         sb.Append("</div><p class=\"passport-card__layers-text\">");
         sb.Append(WebUtility.HtmlEncode(culture.Format("Passport.Layers", card.FilledLayers, card.LayerTotal)));
         sb.Append("</p></div>");
+        PassportSsrPanelsHtml.AppendCardFacts(sb, culture, card, compact);
         if (!compact)
         {
-            PassportSsrPanelsHtml.AppendCardFacts(sb, culture, card, compact: false);
             PassportSsrEmployerPreviewHtml.Append(sb, culture, data.Profile, data.ProofPanel);
+            if (data.Flags.SkillConfirmationEnabled)
+            {
+                PassportSsrSkillPartnerPreviewHtml.Append(sb, culture, data.PartnerSkills);
+            }
         }
 
         sb.Append("<div class=\"passport-card__actions");
@@ -210,7 +214,8 @@ internal static class PassportSsrShells
         var tabs = PassportTabs.Visible(
             data.Flags.EmployersEnabled,
             data.Flags.FutureJobsForYouEnabled,
-            data.Flags.ReferenceVerificationEnabled);
+            data.Flags.ReferenceVerificationEnabled,
+            data.Flags.SkillConfirmationEnabled);
         sb.Append("<div class=\"passport-tabs-shell\"><div class=\"passport-tabs\" role=\"tablist\" data-passport-tab-order=\"");
         sb.Append(WebUtility.HtmlEncode(string.Join(",", tabs)));
         sb.Append("\" aria-label=\"");
@@ -284,6 +289,12 @@ internal static class PassportSsrShells
         AppendPanelShell(sb, PassportTabs.Career, data.ActiveTab, () => AppendCareerPanel(sb, culture, data));
         AppendPanelShell(sb, PassportTabs.Proof, data.ActiveTab, () =>
             AppendProofPanel(sb, culture, data, antiforgeryToken, openProofItem));
+        if (data.Flags.SkillConfirmationEnabled && data.SkillsPanel is not null)
+        {
+            AppendPanelShell(sb, PassportTabs.Skills, data.ActiveTab, () =>
+                PassportSsrSkillsHtml.Append(sb, culture, data.SkillsPanel));
+        }
+
         if (data.Flags.ReferenceVerificationEnabled)
         {
             AppendPanelShell(sb, PassportTabs.References, data.ActiveTab, () => AppendReferencesPanel(sb, culture));
@@ -321,6 +332,7 @@ internal static class PassportSsrShells
         PassportTabs.Career => NavIcons.Career,
         PassportTabs.Proof => NavIcons.Stone,
         PassportTabs.References => NavIcons.Shared,
+        PassportTabs.Skills => NavIcons.Stone,
         PassportTabs.Data => NavIcons.Profile,
         _ => NavIcons.DnaHelix
     };
@@ -414,6 +426,12 @@ internal static class PassportSsrShells
         sb.Append("</span><input name=\"phoneNumber\" type=\"tel\" autocomplete=\"tel\" value=\"");
         sb.Append(WebUtility.HtmlEncode(profile.PhoneNumber ?? ""));
         sb.Append("\" data-testid=\"passport-data-phone\" data-passport-static-field=\"1\" autocomplete=\"tel\" inputmode=\"tel\" /></label>");
+        var birthText = profile.DateOfBirth is DateOnly dob ? dob.ToString("d-M-yyyy", System.Globalization.CultureInfo.InvariantCulture) : "";
+        sb.Append("<label><span>");
+        sb.Append(WebUtility.HtmlEncode(culture["Profile.DateOfBirth"]));
+        sb.Append("</span><input name=\"birthDateText\" type=\"text\" inputmode=\"numeric\" autocomplete=\"bday\" class=\"jobsy-date-field__text\" data-testid=\"passport-data-birth\" value=\"");
+        sb.Append(WebUtility.HtmlEncode(birthText));
+        sb.Append("\" /></label>");
         sb.Append("<label><span>");
         sb.Append(WebUtility.HtmlEncode(culture["Profile.AboutMe"]));
         sb.Append("</span><textarea name=\"aboutMe\" rows=\"4\" data-testid=\"passport-data-about\">");
@@ -542,6 +560,7 @@ internal static class PassportSsrShells
             PassportTabs.Career => "Passport.Tab.Career",
             PassportTabs.Proof => "Passport.Tab.Proof",
             PassportTabs.References => "Passport.Tab.References",
+            PassportTabs.Skills => "Passport.Tab.Skills",
             PassportTabs.Data => "Passport.Tab.Data.Compact",
             _ => "Passport.Tab.Dna",
         }];

@@ -1,0 +1,33 @@
+KEY: SkillConfirmationReminder
+SUBJECT: Herinnering: Jan de Vries wacht nog op jou
+PREHEADER: Korte herinnering
+KIND: Essential
+--- TEXT ---
+Hallo Alex,
+
+Nog even tijd
+=============
+
+Jan de Vries wacht nog op jouw antwoord over deze vaardigheden:
+
+Klanten helpen, Op tijd komen
+
+Het verzoek sluit op 20 januari 2027.
+
+Bevestigen: https://lobsy.nl/vaardigheid-bevestiging/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+Team Lobsy
+
+Iemand noemde jou als persoon die dit werk kan bevestigen.
+Hulp: mailto:support@lobsy.nl
+Privacy: https://lobsy.nl/privacy
+Lobsy
+--- STRUCTURE ---
+h1: Nog even tijd
+marker: table data-lobsy-layout=2
+marker: a data-lobsy-cta=
+a: Lobsy -> https://lobsy.nl
+a: Bevestigen -> https://lobsy.nl/vaardigheid-bevestiging/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+a: Hulp -> mailto:support@lobsy.nl
+a: Privacy -> https://lobsy.nl/privacy
+img: src=https://lobsy.nl/images/email/lobsy-mark-72.png?v=20260930-mail2 alt=Lobsy width=36 height=36

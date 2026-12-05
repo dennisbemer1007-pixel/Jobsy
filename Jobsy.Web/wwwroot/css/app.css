@@ -2389,6 +2389,89 @@ button.filter-bar__search:hover {
         linear-gradient(160deg, color-mix(in srgb, var(--pearl-mid) 70%, var(--brand)), var(--pearl-cool));
 }
 
+.vacancy-photo-frame {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.job-card__media .vacancy-photo-frame,
+.kb-list-row__media .vacancy-photo-frame,
+.highlight-carousel__media .vacancy-photo-frame,
+.kb-detail__photo .vacancy-photo-frame {
+    position: absolute;
+    inset: 0;
+}
+
+.kb-detail__photo {
+    position: relative;
+}
+
+.kb-detail__photo .vacancy-photo-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.kb-detail__photo .vacancy-photo-frame .vacancy-photo {
+    width: 100%;
+    height: 100%;
+}
+
+.map-popup__media .vacancy-photo-frame {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.vacancy-photo--beroep {
+    object-fit: cover;
+    object-position: center 18%;
+}
+
+.vac-wizard-photo__lead {
+    font-weight: 600;
+    margin: 0.75rem 0 0.35rem;
+}
+
+.vac-wizard-photo__preview {
+    margin: 0.5rem 0 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-width: 20rem;
+}
+
+.vac-wizard-photo__preview img,
+.vac-wizard-photo__preview .vacancy-photo-frame {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.vac-wizard-photo__upload input[type="file"] {
+    display: block;
+    margin-top: 0.35rem;
+}
+
+.vacancy-photo__example-label {
+    position: absolute;
+    bottom: 0.35rem;
+    right: 0.35rem;
+    z-index: 2;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    border-radius: 4px;
+    background: rgba(18, 32, 51, 0.78);
+    color: #fff;
+    pointer-events: none;
+}
+
 .job-card__footer {
     flex: 0 0 auto;
     padding: 0.45rem 0.1rem 0.2rem;
@@ -7526,6 +7609,13 @@ a.engagement-btn {
     line-height: 1.3;
 }
 
+.mock-interview-modal__brand .ai-generated-label {
+    margin: 0.3rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: var(--muted);
+}
+
 .mock-interview-modal__close {
     flex: none;
     width: 2rem;
@@ -8432,8 +8522,8 @@ a.engagement-btn {
     scrollbar-width: thin;
 }
 
-.app-shell.has-bottom-nav .app-main,
-.app-shell:has(.bottom-nav) .app-main {
+.app-shell.has-bottom-nav:not(:has(.passport-page--cv-plain)) .app-main,
+.app-shell:has(.bottom-nav):not(:has(.passport-page--cv-plain)) .app-main {
     padding-bottom: calc(var(--bottom-nav-clearance) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -8503,8 +8593,8 @@ button.bottom-nav__item {
         padding: 0.4rem 0.15rem;
     }
 
-    .app-shell.has-bottom-nav:not(:has(.jobsy-discovery)) .app-main,
-    .app-shell:has(.bottom-nav):not(:has(.jobsy-discovery)) .app-main {
+    .app-shell.has-bottom-nav:not(:has(.jobsy-discovery)):not(:has(.passport-page--cv-plain)) .app-main,
+    .app-shell:has(.bottom-nav):not(:has(.jobsy-discovery)):not(:has(.passport-page--cv-plain)) .app-main {
         padding-bottom: calc(var(--bottom-nav-h, 4.75rem) + 48px + env(safe-area-inset-bottom, 0px));
     }
 
@@ -8572,8 +8662,8 @@ button.bottom-nav__item {
         display: block !important;
     }
 
-    .app-shell--candidate.has-bottom-nav .app-main,
-    .app-shell--candidate:has(.bottom-nav) .app-main {
+    .app-shell--candidate.has-bottom-nav:not(:has(.passport-page--cv-plain)) .app-main,
+    .app-shell--candidate:has(.bottom-nav):not(:has(.passport-page--cv-plain)) .app-main {
         padding-bottom: calc(var(--bottom-nav-clearance) + env(safe-area-inset-bottom, 0px));
     }
 
@@ -16739,6 +16829,7 @@ html.cookie-consent-known .cookie-consent {
         background: var(--surface);
         border-top: 1px solid var(--border);
         box-shadow: 0 -8px 18px rgba(15, 23, 42, 0.12);
+        box-sizing: border-box;
     }
 
     /* Clearance for sticky Opslaan + bottom nav so the last field stays visible. */
@@ -19865,6 +19956,13 @@ body {
     pointer-events: none;
 }
 
+/* Do not cover mock-interview / dialog chrome while the banner stays mounted (Later = not dismissed). */
+body[data-jobsy-dialog-open="1"] .push-prompt:not(.push-prompt--onboarding),
+body:has(.mock-interview-modal.lobsy-dialog[aria-modal="true"]) .push-prompt:not(.push-prompt--onboarding) {
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .push-prompt__card {
     pointer-events: auto;
     max-width: 28rem;
@@ -21669,7 +21767,7 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
 }
 
 /* Candidate coach: reserve space in the scrollable content column, not under the in-flow footer. */
-.app-shell:has([data-lobsy-coach]) .app-main__content {
+.app-shell:has([data-lobsy-coach]):not(:has(.passport-page--cv-plain)) .app-main__content {
     padding-bottom: calc(64px + 24px + 16px);
 }
 
@@ -21709,6 +21807,29 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
 .app-shell.has-bottom-nav .lobsy-coach-dock,
 .app-shell:has(.bottom-nav) .lobsy-coach-dock {
     bottom: calc(var(--bottom-nav-h, 64px) + var(--sticky-footer-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 1024px) {
+    .app-shell.has-bottom-nav:has(.candidate-dob-gate--plain) .lobsy-coach-dock,
+    .app-shell:has(.bottom-nav):has(.candidate-dob-gate--plain) .lobsy-coach-dock,
+    .app-shell.has-bottom-nav:has(.candidate-dob-gate--plain) .lobsy-coach-dock--variant-b,
+    .app-shell:has(.bottom-nav):has(.candidate-dob-gate--plain) .lobsy-coach-dock--variant-b,
+    .app-shell.has-bottom-nav:has(.profile-page--candidate .profile-save-bar):not(:has(.passport-page--illustrated))
+        .lobsy-coach-dock,
+    .app-shell:has(.bottom-nav):has(.profile-page--candidate .profile-save-bar):not(:has(.passport-page--illustrated))
+        .lobsy-coach-dock,
+    .app-shell.has-bottom-nav:has(.profile-page--candidate .profile-save-bar):not(:has(.passport-page--illustrated))
+        .lobsy-coach-dock--variant-b,
+    .app-shell:has(.bottom-nav):has(.profile-page--candidate .profile-save-bar):not(:has(.passport-page--illustrated))
+        .lobsy-coach-dock--variant-b {
+        bottom: calc(
+            var(--bottom-nav-h, 4.75rem)
+            + max(var(--sticky-footer-h, 0px), var(--profile-save-bar-h, 4.25rem))
+            + 88px
+            + 16px
+            + env(safe-area-inset-bottom, 0px)
+        );
+    }
 }
 
 @media (max-width: 639px) {
@@ -21938,7 +22059,7 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
 }
 
 @media (max-width: 639px) {
-    .app-shell:has([data-lobsy-coach]) .app-main {
+    .app-shell:has([data-lobsy-coach]):not(:has(.passport-page--cv-plain)) .app-main {
         padding-bottom: calc(
             var(--bottom-nav-h, 0px)
             + 48px
@@ -21984,7 +22105,7 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
         );
     }
 
-    .app-shell:has(.passport-page--illustrated) .app-main,
+    .app-shell:has(.passport-page--illustrated:not(.passport-page--cv-plain)) .app-main,
     .app-shell:has(.panel-page--cand-ill) .app-main {
         padding-bottom: calc(
             var(--bottom-nav-h, 0px)

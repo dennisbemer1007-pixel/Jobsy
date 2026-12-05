@@ -68,7 +68,7 @@ public class CandidateProfileServiceTests
         Assert.Contains("@page \"/profiel\"", page);
         Assert.Contains("@page \"/candidate/profile\"", page);
         Assert.DoesNotContain("profile-hub-kompas", page);
-        var editor = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Pages/Candidate/Profile.razor"));
+        var editor = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Pages/Candidate/CandidateProfileBewerkenSsr.razor"));
         Assert.Contains("@page \"/candidate/profile/bewerken\"", editor);
 
         var kompas = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Candidate/CandidateKompas.razor"));

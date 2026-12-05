@@ -38,6 +38,20 @@ public sealed class AfterMatchServiceFlowTests
         Assert.Equal(InterviewStatus.Proposing, proposing.InterviewStatus);
         Assert.Equal(2, proposing.OpenSlots.Count);
 
+        var chosenSlotId = proposing.OpenSlots[0].Id;
+        var scheduled = await service.SelectSlotAsync(
+            appId,
+            candidateId,
+            isEmployer: false,
+            new SelectSlotRequest(chosenSlotId));
+        Assert.Equal(InterviewStatus.Scheduled, scheduled.InterviewStatus);
+
+        var interview = await db.Interviews.Include(i => i.Slots).FirstAsync(i => i.ApplicationId == appId);
+        var slot = interview.Slots.Single(s => s.Id == chosenSlotId);
+        slot.StartUtc = DateTime.UtcNow.AddDays(-2);
+        slot.EndUtc = DateTime.UtcNow.AddDays(-2).AddMinutes(30);
+        await db.SaveChangesAsync();
+
         var outcome = await service.RecordOutcomeAsync(
             appId,
             employerId,

@@ -682,9 +682,9 @@ public static class UiStrings
             ["Profile.LobsyCvHint"] = "Dit is het CV dat Lobsy na acceptatie met de werkgever deelt. Tot die tijd ziet de werkgever geen PDF en geen persoonsgegevens.",
             ["Profile.LobsyCvDownloaded"] = "Lobsy-CV gedownload.",
             ["Profile.OwnCv"] = "Eigen CV",
-            ["Profile.OwnCvLead"] = "Upload je eigen CV (PDF of Word). OpenAI leest de tekst en vult lege profielvelden alleen als ze écht duidelijk in het CV staan (doorgifte naar de VS mogelijk).",
-            ["Profile.OwnCvLead.Mistral"] = "Upload je eigen CV (PDF of Word). Mistral AI in Parijs leest de tekst en vult lege profielvelden alleen als ze écht duidelijk in het CV staan. Dat is verwerking in de EU. Account en facturen van Mistral kunnen buiten de EU staan.",
-            ["Profile.OwnCvLead.Mistral.Global"] = "Upload je eigen CV (PDF of Word). Mistral AI in Parijs leest de tekst en vult lege profielvelden alleen als ze écht duidelijk in het CV staan. Mistral belooft geen plek voor die verwerking. Account en facturen van Mistral kunnen buiten de EU staan.",
+            ["Profile.OwnCvLead"] = "Upload je CV (PDF of Word). We lezen je CV en geven voorstellen voor je profiel. Jij kiest wat klopt. Zonder jouw OK komt er niets in je profiel.",
+            ["Profile.OwnCvLead.Mistral"] = "Upload je CV (PDF of Word). We lezen je CV en geven voorstellen voor je profiel. Jij kiest wat klopt. Zonder jouw OK komt er niets in je profiel.",
+            ["Profile.OwnCvLead.Mistral.Global"] = "Upload je CV (PDF of Word). We lezen je CV en geven voorstellen voor je profiel. Jij kiest wat klopt. Zonder jouw OK komt er niets in je profiel.",
             ["Profile.OwnCvPresent"] = "Je hebt een eigen CV toegevoegd: {0}",
             ["Profile.OwnCvFilled"] = "Ingevuld vanuit je CV: {0}. Controleer de velden en sla op als je nog iets wilt aanpassen.",
             ["Profile.UploadCv"] = "CV uploaden",
@@ -3867,6 +3867,7 @@ public static class UiStrings
         UiStringsValues.MergeAll(nl, en, pl, ro, ar);
         UiStringsAssessmentV2.MergeAll(nl, en, pl, ro, ar);
         UiStringsWhoAmI.MergeAll(nl, en, pl, ro, ar);
+        UiStringsAi.MergeAll(nl, en, pl, ro, ar);
         UiStringsEncourage.MergeAll(nl, en, pl, ro, ar);
         UiStringsApplyBasics.MergeAll(nl, en, pl, ro, ar);
         UiStringsHowLobsyRoles.MergeAll(nl, en, pl, ro, ar);
@@ -3924,6 +3925,7 @@ public static class UiStrings
         UiStringsReadAloud.MergeAll(nl, en, pl, ro, ar);
         UiStringsReferee.MergeAll(nl, en, pl, ro, ar);
         UiStringsReferenceVerification.MergeAll(nl, en, pl, ro, ar);
+        UiStringsSkillConfirmation.MergeAll(nl, en, pl, ro, ar);
         // Wave 1: last merge wins, so pl/ro/ar overlays replace English copies.
         UiStringsGolf1.MergeAll(nl, en, pl, ro, ar);
         UiStringsRun8.MergeAll(nl, en, pl, ro, ar);

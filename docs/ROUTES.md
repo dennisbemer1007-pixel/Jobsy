@@ -35,7 +35,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | role list | `[Authorize(Roles="…")]` (Jobsy role claim names) |
 | `any (no Authorize attribute)` | No attribute — Web has no FallbackPolicy |
 
-## Table (292 routes)
+## Table (300 routes)
 
 | Route | Component | Access |
 |-------|-----------|--------|
@@ -163,6 +163,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/candidate/external/add` | `Pages/Candidate/CandidateExternalVacancyAddSsr.razor` | Candidate |
 | `/candidate/external/{Id:guid}` | `Pages/Candidate/CandidateExternalVacancyDetailSsr.razor` | Candidate |
 | `/candidate/external/{Id:guid}/apply` | `Pages/Candidate/ExternalVacancyApply.razor` | Candidate |
+| `/candidate/geboortedatum` | `Pages/Candidate/CandidateDateOfBirthSsr.razor` | Candidate |
 | `/candidate/gevoelig-demo` | `Pages/Candidate/GevoeligDemo.razor` | Candidate |
 | `/candidate/gevoelig-demo/{Screen}` | `Pages/Candidate/GevoeligDemo.razor` | Candidate |
 | `/candidate/hoe-werkt-lobsy` | `Pages/Candidate/HowLobsyWorks.razor` | Candidate |
@@ -177,7 +178,10 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/candidate/paspoort` | `Pages/Candidate/CandidatePassportSsr.razor` | Candidate |
 | `/candidate/paspoort/referentie/vraag/{EntryId:guid}` | `Pages/Candidate/ReferenceVerificationRequestPage.razor` | Candidate |
 | `/candidate/paspoort/referenties/{RequestId:guid}` | `Pages/Candidate/ReferenceVerificationDetailPage.razor` | Candidate |
-| `/candidate/passport` | `Pages/Candidate/CandidatePassportRedirect.razor` | Candidate |
+| `/candidate/paspoort/vaardigheden` | `Pages/Candidate/SkillConfirmationPassportPage.razor` | Candidate |
+| `/candidate/paspoort/vaardigheid/status/{RequestId:guid}` | `Pages/Candidate/SkillConfirmationPassportPage.razor` | Candidate |
+| `/candidate/paspoort/vaardigheid/vraag` | `Pages/Candidate/SkillConfirmationAskPage.razor` | Candidate |
+| `/candidate/passport` | `Pages/Candidate/CandidatePassportRedirect.razor` | any (no Authorize attribute) |
 | `/candidate/privacy` | `Pages/Candidate/CandidatePrivacy.razor` | Candidate |
 | `/candidate/proactive-matching` | `Pages/Candidate/ProactiveMatching.razor` | Candidate |
 | `/candidate/profile` | `Pages/Candidate/CandidateProfileSsr.razor` | Candidate |
@@ -283,6 +287,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/toestemming` | `Pages/Public/ParentalConsent.razor` | anonymous |
 | `/tokens/checkout-return` | `Pages/TokensCheckoutReturn.razor` | BranchManager, EnterpriseManager, Intermediary, Admin |
 | `/tokens/checkout-stub` | `Pages/TokensCheckoutStub.razor` | BranchManager, EnterpriseManager, Intermediary, Admin |
+| `/vaardigheid-bevestiging/{Token}` | `Pages/Public/SkillConfirmationPublicPage.razor` | anonymous |
 | `/vacancies/{Id:guid}` | `Pages/VacancyDetail.razor` | anonymous |
 | `/vestiging/{CompanyId:guid}` | `Pages/VestigingLanding.razor` | anonymous |
 | `/wachtwoord-vergeten` | `Pages/Account/ForgotPassword.razor` | anonymous |
@@ -291,6 +296,8 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/werkgever/kandidaatinzichten` | `Pages/Werkgever/CandidateInsights.razor` | BranchManager, RegionalManager, EnterpriseManager |
 | `/werkgever/kandidatenkaart` | `Pages/Werkgever/Kandidatenkaart.razor` | BranchManager, RegionalManager, EnterpriseManager |
 | `/werkgever/koppelingen` | `Pages/Werkgever/Koppelingen.razor` | EnterpriseManager, Admin |
+| `/werkgever/loopbaan-apk` | `Pages/Werkgever/WerkgeverLoopbaanApk.razor` | EnterpriseManager, Admin |
+| `/werkgever/loopbaan-apk/teams/{TeamId:guid}` | `Pages/Werkgever/WerkgeverLoopbaanApk.razor` | EnterpriseManager, Admin |
 | `/werkgever/meldingen` | `Pages/Werkgever/Meldingen.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary |
 | `/werkgever/open-voor-initiatief` | `Pages/Werkgever/OpenForInitiative.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/organisatie/profiel` | `Pages/Werkgever/CompanyProfile.razor` | BranchManager, EnterpriseManager, Admin, Intermediary |
@@ -305,6 +312,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/werkgever/sollicitaties/initiatieven` | `Pages/Werkgever/InitiativeApplications.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/sollicitaties/pipeline` | `Pages/Werkgever/Applicants.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/sollicitaties/{ApplicationId:guid}` | `Pages/Werkgever/ApplicationCandidate.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
+| `/werkgever/sollicitaties/{ApplicationId:guid}/after-match` | `Pages/Werkgever/WerkgeverAfterMatchPanelSsr.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/sollicitaties/{ApplicationId:guid}/after-match/blazor` | `Pages/Werkgever/WerkgeverAfterMatch.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/sollicitaties/{ApplicationId:guid}/after-match/cancel-ssr` | `Pages/Werkgever/WerkgeverAfterMatchCancelSsr.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/sollicitaties/{ApplicationId:guid}/after-match/messages-ssr` | `Pages/Werkgever/WerkgeverAfterMatchMessagesSsr.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |

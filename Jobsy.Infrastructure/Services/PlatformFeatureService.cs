@@ -259,6 +259,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
         ApplyAdminBoolUpdate(row, "CompanyMapInitiativeEnabled", update.CompanyMapInitiativeEnabled, v => row.CompanyMapInitiativeEnabled = v);
         ApplyAdminBoolUpdate(row, "AfterMatchEnabled", update.AfterMatchEnabled, v => row.AfterMatchEnabled = v);
         ApplyAdminBoolUpdate(row, "ReferenceVerificationEnabled", update.ReferenceVerificationEnabled, v => row.ReferenceVerificationEnabled = v);
+        ApplyAdminBoolUpdate(row, "SkillConfirmationEnabled", update.SkillConfirmationEnabled, v => row.SkillConfirmationEnabled = v);
         ApplyAdminBoolUpdate(row, "SensitiveExperienceEnabled", update.SensitiveExperienceEnabled, v => row.SensitiveExperienceEnabled = v);
         ApplyAdminBoolUpdate(row, "TrainingPartnersEnabled", update.TrainingPartnersEnabled, v => row.TrainingPartnersEnabled = v);
         ApplyAdminBoolUpdate(row, "UwvFeaturesEnabled", update.UwvFeaturesEnabled, v => row.UwvFeaturesEnabled = v);
@@ -429,6 +430,17 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
         }
 
         return ResolveAdminBool(row, "ReferenceVerificationEnabled", baseline, false, configurationKey: null);
+    }
+
+    private bool ResolveSkillConfirmationEnabled(PlatformFeatureSettings? row)
+    {
+        var baseline = row?.SkillConfirmationEnabled ?? false;
+        if (bool.TryParse(_configuration["Jobsy:SkillConfirmationEnabled"], out var configured))
+        {
+            baseline = configured;
+        }
+
+        return ResolveAdminBool(row, "SkillConfirmationEnabled", baseline, false, configurationKey: null);
     }
 
     private bool ResolveTestJourneyIllustrationEnabled(PlatformFeatureSettings? row)
@@ -629,6 +641,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             row?.CompanyMapInitiativeEnabled ?? true,
             row?.AfterMatchEnabled ?? _options.NaDeMatchEnabled,
             ResolveReferenceVerificationEnabled(row),
+            ResolveSkillConfirmationEnabled(row),
             ResolveSensitiveExperienceEnabled(row),
             ResolveTrainingPartnersEnabled(row),
             ResolveUwvFeaturesEnabled(row),

@@ -1,0 +1,32 @@
+KEY: SkillConfirmationReminder
+SUBJECT: Reminder: ⁨Jan de Vries⁩ is still waiting
+PREHEADER: Short reminder
+KIND: Essential
+--- TEXT ---
+مرحبًا ⁨Alex⁩،
+
+Still time
+
+⁨Jan de Vries⁩ is still waiting for your answer about these skills:
+
+Klanten helpen, Op tijd komen
+
+The request closes on 20 januari 2027.
+
+Confirm: https://lobsy.nl/vaardigheid-bevestiging/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+فريق Lobsy
+
+سمّاك أحدهم شخصاً يستطيع تأكيد هذا العمل.
+المساعدة: mailto:support@lobsy.nl
+الخصوصية: https://lobsy.nl/privacy
+Lobsy
+--- STRUCTURE ---
+h1: Still time
+marker: table data-lobsy-layout=2
+marker: a data-lobsy-cta=
+a: Lobsy -> https://lobsy.nl
+a: Confirm -> https://lobsy.nl/vaardigheid-bevestiging/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+a: المساعدة -> mailto:support@lobsy.nl
+a: الخصوصية -> https://lobsy.nl/privacy
+img: src=https://lobsy.nl/images/email/lobsy-mark-72.png?v=20260930-mail2 alt=Lobsy width=36 height=36

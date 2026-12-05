@@ -310,6 +310,12 @@ public static class UiStringsLegal
             "Jednorazowe linki i kody akcji",
             "Linkuri unice și coduri de acțiune",
             "روابط لمرة واحدة ورموز الإجراءات");
+        Add("Legal.Retention.SkillConfirmation",
+            "Afgesloten verzoeken bewezen vaardigheden",
+            "Closed skill confirmation requests",
+            "Zamknięte prośby o potwierdzenie umiejętności",
+            "Solicitări închise de confirmare a competențelor",
+            "طلبات تأكيد المهارات المغلقة");
         Add("Legal.Retention.PlatformLogs",
             "Platformlogs en feedback-screenshots",
             "Platform logs and feedback screenshots",
@@ -358,6 +364,12 @@ public static class UiStringsLegal
             "Zgłoszenia o ofercie lub stronie firmy (e-mail krócej)",
             "Raportări despre un job sau o pagină de firmă (e-mailul mai scurt)",
             "التبليغات عن وظيفة أو صفحة شركة (البريد لفترة أقصر)");
+        Add("Legal.Retention.SchoolPupil",
+            "School: leerlingcodes en uitslagen per klas",
+            "School: pupil codes and class results",
+            "Szkoła: kody uczniów i wyniki klasy",
+            "Școală: coduri de elevi și rezultate pe clasă",
+            "المدرسة: رموز التلاميذ ونتائج الصف");
         Add("Legal.Retention.Account",
             "Account, tests en uitslagen",
             "Account, tests and results",

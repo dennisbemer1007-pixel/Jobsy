@@ -1,0 +1,12 @@
+@page "/werkgever/loopbaan-apk"
+@page "/werkgever/loopbaan-apk/teams/{TeamId:guid}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "EnterpriseManager,Admin")]
+@attribute [RequiresFeature(PlatformFeature.Employers)]
+@attribute [RequiresFeature(PlatformFeature.EmployerLoopbaanApk)]
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [NoBlazorRuntime]
+@using Jobsy.Core.Features
+@using Jobsy.Web.Localization
+@inject CultureState Culture
+
+<PageTitle>@Culture["WgNav.LoopbaanApk"] · Lobsy</PageTitle>

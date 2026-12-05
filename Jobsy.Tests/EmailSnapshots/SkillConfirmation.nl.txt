@@ -1,0 +1,37 @@
+KEY: SkillConfirmation
+SUBJECT: Jan de Vries vraagt je om vaardigheden te bevestigen
+PREHEADER: Je ziet alleen de naam en de gekozen vaardigheden
+KIND: Essential
+--- TEXT ---
+Hallo Alex,
+
+Kun je dit bevestigen?
+======================
+
+Jan de Vries vraagt je om te kijken of hij of zij deze vaardigheden echt
+kan:
+
+Vaardigheden Klanten helpen, Op tijd komen
+
+Dit verzoek sluit op 20 januari 2027.
+
+Kreeg je deze mail per ongeluk? Je kunt hem negeren.
+
+Bevestigen: https://lobsy.nl/vaardigheid-bevestiging/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+Team Lobsy
+
+Iemand noemde jou als persoon die dit werk kan bevestigen.
+Hulp: mailto:support@lobsy.nl
+Privacy: https://lobsy.nl/privacy
+Lobsy
+--- STRUCTURE ---
+h1: Kun je dit bevestigen?
+marker: table data-lobsy-layout=2
+marker: table data-lobsy-block=note
+marker: a data-lobsy-cta=
+a: Lobsy -> https://lobsy.nl
+a: Bevestigen -> https://lobsy.nl/vaardigheid-bevestiging/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+a: Hulp -> mailto:support@lobsy.nl
+a: Privacy -> https://lobsy.nl/privacy
+img: src=https://lobsy.nl/images/email/lobsy-mark-72.png?v=20260930-mail2 alt=Lobsy width=36 height=36

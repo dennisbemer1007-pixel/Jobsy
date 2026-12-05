@@ -189,6 +189,21 @@ internal static class CandidateOwnedDataCleanup
             db.WorkExperienceReferenceRequests.RemoveRange(workExpRefs);
         }
 
+        var skillRequests = await db.SkillConfirmationRequests.Where(r => r.UserId == user.Id).ToListAsync(cancellationToken);
+        if (skillRequests.Count > 0)
+        {
+            var skillRequestIds = skillRequests.Select(r => r.Id).ToList();
+            db.SkillConfirmationTokens.RemoveRange(
+                await db.SkillConfirmationTokens.Where(t => skillRequestIds.Contains(t.RequestId)).ToListAsync(cancellationToken));
+            db.SkillConfirmationAnswers.RemoveRange(
+                await db.SkillConfirmationAnswers.Where(a => skillRequestIds.Contains(a.RequestId)).ToListAsync(cancellationToken));
+            db.SkillConfirmationRequestSkills.RemoveRange(
+                await db.SkillConfirmationRequestSkills.Where(x => skillRequestIds.Contains(x.RequestId)).ToListAsync(cancellationToken));
+            db.SkillConfirmationRequests.RemoveRange(skillRequests);
+        }
+
+        await RemoveRangeAsync(db, db.PassportSkills.Where(s => s.UserId == user.Id), cancellationToken);
+
         await RemoveRangeAsync(db, db.CandidateReferences.Where(r => r.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateCompetencies.Where(c => c.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateCulturePersonalityProfiles.Where(c => c.UserId == user.Id), cancellationToken);

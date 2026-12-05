@@ -79,6 +79,7 @@ public sealed class WebFeatureFlags : IFeatureFlags
                 dto?.CompanyMapInitiativeEnabled ?? true,
                 dto?.AfterMatchEnabled ?? false,
                 dto?.ReferenceVerificationEnabled ?? false,
+                dto?.SkillConfirmationEnabled ?? false,
                 dto?.SensitiveExperienceEnabled ?? false,
                 dto?.TrainingPartnersEnabled ?? false,
                 dto?.TestJourneyIllustrationEnabled ?? false,
@@ -211,6 +212,9 @@ public sealed class WebFeatureFlags : IFeatureFlags
 
         [JsonPropertyName("referenceVerificationEnabled")]
         public bool ReferenceVerificationEnabled { get; set; }
+
+        [JsonPropertyName("skillConfirmationEnabled")]
+        public bool SkillConfirmationEnabled { get; set; }
 
         [JsonPropertyName("sensitiveExperienceEnabled")]
         public bool SensitiveExperienceEnabled { get; set; }

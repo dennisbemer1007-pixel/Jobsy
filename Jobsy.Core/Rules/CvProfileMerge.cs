@@ -17,40 +17,11 @@ public static class CvProfileMerge
         var filled = new List<string>();
 
         var first = existingFirstName;
-        if (string.IsNullOrWhiteSpace(first) && !string.IsNullOrWhiteSpace(extracted.FirstName))
-        {
-            first = extracted.FirstName.Trim();
-            filled.Add("voornaam");
-        }
-
         var last = existingLastName;
-        if (string.IsNullOrWhiteSpace(last) && !string.IsNullOrWhiteSpace(extracted.LastName))
-        {
-            last = extracted.LastName.Trim();
-            filled.Add("achternaam");
-        }
-
         var phone = existingPhone;
-        var extractedPhone = CandidatePhoneRules.Normalize(extracted.PhoneNumber);
-        if (string.IsNullOrWhiteSpace(phone)
-            && !string.IsNullOrWhiteSpace(extractedPhone)
-            && CandidatePhoneRules.IsValid(extractedPhone))
-        {
-            phone = extractedPhone;
-            filled.Add("telefoon");
-        }
 
+        // AI never writes AboutMe; the candidate writes that field themselves.
         var about = existing.AboutMe;
-        if (string.IsNullOrWhiteSpace(about) && !string.IsNullOrWhiteSpace(extracted.AboutMe))
-        {
-            about = extracted.AboutMe.Trim();
-            if (about.Length > 2000)
-            {
-                about = about[..2000];
-            }
-
-            filled.Add("over mij");
-        }
 
         var licenses = MergeDistinct(existing.DrivingLicenses, extracted.DrivingLicenses);
         if (licenses.Count > (existing.DrivingLicenses?.Count ?? 0))
@@ -82,17 +53,45 @@ public static class CvProfileMerge
             filled.Add("certificaten");
         }
 
+        var educationDirection = existing.EducationDirection;
+        if (string.IsNullOrWhiteSpace(educationDirection)
+            && !string.IsNullOrWhiteSpace(extracted.EducationSchool))
+        {
+            educationDirection = extracted.EducationSchool.Trim();
+        }
+
         var prefs = existing with
         {
             AboutMe = about,
             DrivingLicenses = licenses,
             Educations = educations,
+            EducationDirection = educationDirection,
             Roles = roles,
             Employers = employers,
             Certificates = certificates
         };
 
         return new CvProfileMergeResult(first, last, phone, prefs, filled);
+    }
+
+    /// <summary>Apply only confirmed CV-suggestion field keys (see <see cref="CvExtractionFieldKeys"/>).</summary>
+    public static CvProfileMergeResult ApplyConfirmed(
+        string? existingFirstName,
+        string? existingLastName,
+        string? existingPhone,
+        CandidatePreferencesDto existing,
+        CvExtractedProfile extracted,
+        IReadOnlyCollection<string> confirmedKeys)
+    {
+        var keys = new HashSet<string>(confirmedKeys, StringComparer.OrdinalIgnoreCase);
+        var slice = new CvExtractedProfile(
+            DrivingLicenses: keys.Contains(CvExtractionFieldKeys.DrivingLicenses) ? extracted.DrivingLicenses : null,
+            Educations: keys.Contains(CvExtractionFieldKeys.Educations) ? extracted.Educations : null,
+            EducationSchool: keys.Contains(CvExtractionFieldKeys.Educations) ? extracted.EducationSchool : null,
+            Roles: keys.Contains(CvExtractionFieldKeys.Roles) ? extracted.Roles : null,
+            Employers: keys.Contains(CvExtractionFieldKeys.Employers) ? extracted.Employers : null,
+            Certificates: keys.Contains(CvExtractionFieldKeys.Certificates) ? extracted.Certificates : null);
+        return Apply(existingFirstName, existingLastName, existingPhone, existing, slice);
     }
 
     private static List<string> MergeDistinct(IReadOnlyList<string>? existing, IReadOnlyList<string>? incoming)
@@ -129,21 +128,59 @@ public static class CvProfileMerge
         var list = (existing ?? [])
             .Where(e => !string.IsNullOrWhiteSpace(e.EmployerName))
             .ToList();
-        var seen = list
-            .Select(e => e.EmployerName.Trim())
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var item in incoming ?? [])
         {
-            if (string.IsNullOrWhiteSpace(item.EmployerName) || !seen.Add(item.EmployerName.Trim()))
+            if (string.IsNullOrWhiteSpace(item.EmployerName))
             {
                 continue;
             }
 
-            list.Add(item with { EmployerName = item.EmployerName.Trim() });
+            var trimmed = item with { EmployerName = item.EmployerName.Trim() };
+            var dupIdx = FindIncomingDuplicateIndex(list, trimmed);
+            if (dupIdx >= 0)
+            {
+                list[dupIdx] = CvWorkExperienceHarvest.PreferRicher(list[dupIdx], trimmed);
+                continue;
+            }
+            if (!string.IsNullOrWhiteSpace(trimmed.EndMonth))
+            {
+                trimmed = trimmed with { IsCurrent = false };
+            }
+            else if (trimmed.IsCurrent is not true)
+            {
+                trimmed = trimmed with { IsCurrent = false };
+            }
+
+            list.Add(trimmed);
         }
 
-        return list;
+        return CvWorkExperienceHarvest.DedupeEmployers(list);
+    }
+
+    private static int FindIncomingDuplicateIndex(
+        List<CandidateEmployerHistoryDto> list,
+        CandidateEmployerHistoryDto candidate)
+    {
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (CvWorkExperienceHarvest.EmployerRoleKey(list[i]) == CvWorkExperienceHarvest.EmployerRoleKey(candidate))
+            {
+                return i;
+            }
+
+            var empA = CvExtractionGrounding.Normalize(list[i].EmployerName);
+            var empB = CvExtractionGrounding.Normalize(candidate.EmployerName);
+            var roleA = CvExtractionGrounding.Normalize(list[i].Role);
+            var roleB = CvExtractionGrounding.Normalize(candidate.Role);
+            if ((roleA.Length == 0 || roleB.Length == 0 || string.Equals(roleA, roleB, StringComparison.Ordinal))
+                && (empA.Contains(empB, StringComparison.Ordinal) || empB.Contains(empA, StringComparison.Ordinal)))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static List<CandidateCertificateDto> MergeCertificates(
@@ -153,20 +190,16 @@ public static class CvProfileMerge
         var list = (existing ?? [])
             .Where(c => !string.IsNullOrWhiteSpace(c.Name))
             .ToList();
-        var seen = list
-            .Select(c => c.Name.Trim())
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
         foreach (var item in incoming ?? [])
         {
-            if (string.IsNullOrWhiteSpace(item.Name) || !seen.Add(item.Name.Trim()))
+            if (string.IsNullOrWhiteSpace(item.Name))
             {
                 continue;
             }
 
-            list.Add(item with { Name = item.Name.Trim() });
+            list.Add(item with { Name = CvCertificateNormalize.DisplayName(item.Name) });
         }
 
-        return list;
+        return CvCertificateNormalize.Dedupe(list);
     }
 }

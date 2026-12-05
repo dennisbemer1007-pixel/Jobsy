@@ -300,7 +300,9 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
                 vacancy.ImageUrl,
                 vacancy.CompanyLogoUrl,
                 vacancy.Id,
-                vacancy.WorkTypeLabelList?.FirstOrDefault());
+                vacancy.WorkTypeLabelList?.FirstOrDefault(),
+                vacancy.OccupationEscoId,
+                vacancy.Title);
             var logoUrl = VacancyImageUrls.Normalize(vacancy.CompanyLogoUrl);
             result.Add(new CandidateMatchedVacancyDto(
                 vacancy.Id,
@@ -384,7 +386,12 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
         {
             list.Add(match with
             {
-                ImageUrl = VacancyImageUrls.ForCard(match.ImageUrl, match.CompanyLogoUrl, match.Id, null),
+                ImageUrl = VacancyImageUrls.ForCard(
+                    match.ImageUrl,
+                    match.CompanyLogoUrl,
+                    match.Id,
+                    workType: null,
+                    vacancyTitle: match.Title),
                 CompanyLogoUrl = VacancyImageUrls.Normalize(match.CompanyLogoUrl)
             });
         }

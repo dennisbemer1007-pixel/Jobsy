@@ -54,6 +54,11 @@ public class JobsyDbContext : DbContext
     public DbSet<ReferenceMisuseReport> ReferenceMisuseReports => Set<ReferenceMisuseReport>();
     public DbSet<WorkExperienceReferenceRequest> WorkExperienceReferenceRequests => Set<WorkExperienceReferenceRequest>();
     public DbSet<WorkExperienceReferenceToken> WorkExperienceReferenceTokens => Set<WorkExperienceReferenceToken>();
+    public DbSet<PassportSkill> PassportSkills => Set<PassportSkill>();
+    public DbSet<SkillConfirmationRequest> SkillConfirmationRequests => Set<SkillConfirmationRequest>();
+    public DbSet<SkillConfirmationRequestSkill> SkillConfirmationRequestSkills => Set<SkillConfirmationRequestSkill>();
+    public DbSet<SkillConfirmationToken> SkillConfirmationTokens => Set<SkillConfirmationToken>();
+    public DbSet<SkillConfirmationAnswer> SkillConfirmationAnswers => Set<SkillConfirmationAnswer>();
     public DbSet<CandidateCompetency> CandidateCompetencies => Set<CandidateCompetency>();
     public DbSet<CandidateCulturePersonalityProfile> CandidateCulturePersonalityProfiles => Set<CandidateCulturePersonalityProfile>();
     public DbSet<CandidateValuesProfile> CandidateValuesProfiles => Set<CandidateValuesProfile>();
@@ -832,6 +837,8 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.ContentType).HasMaxLength(128).IsRequired();
             entity.Property(e => e.Content).IsRequired();
             entity.Property(e => e.FilledFieldsJson).HasMaxLength(1000);
+            entity.Property(e => e.SuggestedFieldsJson).HasMaxLength(16000);
+            entity.Property(e => e.ConfirmedFieldsJson).HasMaxLength(1000);
             entity.HasIndex(e => e.UserId).IsUnique();
             entity.HasOne(e => e.User)
                 .WithMany()
@@ -968,6 +975,80 @@ public class JobsyDbContext : DbContext
             entity.HasOne(e => e.Request)
                 .WithMany()
                 .HasForeignKey(e => e.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PassportSkill>(entity =>
+        {
+            entity.ToTable("PassportSkills");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Label).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.TestName).HasMaxLength(80);
+            entity.HasIndex(e => e.UserId);
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SkillConfirmationRequest>(entity =>
+        {
+            entity.ToTable("SkillConfirmationRequests");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ReferentName).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.ReferentEmail).HasMaxLength(254).IsRequired();
+            entity.Property(e => e.SuggestedRole).HasMaxLength(80).IsRequired();
+            entity.Property(e => e.Status).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.ConsentVersion).HasMaxLength(32).IsRequired();
+            entity.HasIndex(e => e.UserId);
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SkillConfirmationRequestSkill>(entity =>
+        {
+            entity.ToTable("SkillConfirmationRequestSkills");
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.RequestId);
+            entity.HasOne(e => e.Request)
+                .WithMany()
+                .HasForeignKey(e => e.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.PassportSkill)
+                .WithMany()
+                .HasForeignKey(e => e.PassportSkillId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SkillConfirmationToken>(entity =>
+        {
+            entity.ToTable("SkillConfirmationTokens");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TokenHash).HasMaxLength(64).IsRequired();
+            entity.HasIndex(e => e.TokenHash).IsUnique();
+            entity.HasOne(e => e.Request)
+                .WithMany()
+                .HasForeignKey(e => e.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SkillConfirmationAnswer>(entity =>
+        {
+            entity.ToTable("SkillConfirmationAnswers");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Choice).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.Comment).HasMaxLength(400);
+            entity.Property(e => e.RoleText).HasMaxLength(80).IsRequired();
+            entity.HasIndex(e => new { e.RequestId, e.PassportSkillId });
+            entity.HasOne(e => e.Request)
+                .WithMany()
+                .HasForeignKey(e => e.RequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.PassportSkill)
+                .WithMany()
+                .HasForeignKey(e => e.PassportSkillId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

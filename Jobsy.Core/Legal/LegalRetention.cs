@@ -47,6 +47,10 @@ public static class LegalRetention
                 nameof(PrivacyConstants.OneTimeLinkRetentionDays)
             ]),
         new(
+            "Legal.Retention.SkillConfirmation",
+            () => FormatDays(PrivacyConstants.SkillConfirmationClosedRetentionDays),
+            [nameof(PrivacyConstants.SkillConfirmationClosedRetentionDays)]),
+        new(
             "Legal.Retention.PlatformLogs",
             () => FormatDays(Math.Max(
                 PrivacyConstants.PlatformLogRetentionDays,
@@ -105,6 +109,10 @@ public static class LegalRetention
                 nameof(PrivacyConstants.ContentReportRetentionDays),
                 nameof(PrivacyConstants.ContentReportEmailRetentionDays)
             ]),
+        new(
+            "Legal.Retention.SchoolPupil",
+            () => "aan het einde van het schooljaar (klascodes en uitslagen)",
+            []),
         new(
             "Legal.Retention.Account",
             () => UntilAccountDeleted,

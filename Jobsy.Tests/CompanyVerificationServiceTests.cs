@@ -73,7 +73,7 @@ public class CompanyVerificationServiceTests
     public async Task Welcome_token_skipped_during_promo_at_verification()
     {
         await using var db = CreateDb();
-        SeedFeatures(db, FreePublishRules.DefaultUntil);
+        SeedFeatures(db, FreePublishTestDates.ActiveUntil);
         var registration = CreateRegistration(db);
         var submit = await registration.SubmitAsync(new RegistrationSubmitRequest(
             "99990102", "99990102_0001", RegistrationScope.BranchOnly,

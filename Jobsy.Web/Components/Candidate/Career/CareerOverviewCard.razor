@@ -207,7 +207,11 @@
             <circle cx="12" cy="12" r="9" />
             <path d="m15.5 8.5-2 5-5 2 2-5z" />
         </svg>
-        <span>@(Plan.FromAi ? Culture["Career.Source.Ai"] : Culture["Career.Source.Local"])</span>
+        <AiGeneratedLabel Visible="Plan.FromAi" />
+        else
+        {
+            <span>@Culture["Career.Source.Local"]</span>
+        }
     </p>
 
     @if (Plan.LanguageDiffers)

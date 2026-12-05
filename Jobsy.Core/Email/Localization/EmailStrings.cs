@@ -17,21 +17,21 @@ public static partial class EmailStrings
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> All { get; } =
         new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["nl"] = EmailStringsReferee.Merge(
+            ["nl"] = EmailStringsSkillConfirmation.Merge(EmailStringsReferee.Merge(
                 Merge(Merge(Merge(EmailStringsNl.Map, EmailStringsComeback.For("nl")), EmailStringsAfterMatch.For("nl")), EmailStringsKandidatenkaart.For("nl")),
-                "nl"),
-            ["en"] = EmailStringsReferee.Merge(
+                "nl"), "nl"),
+            ["en"] = EmailStringsSkillConfirmation.Merge(EmailStringsReferee.Merge(
                 Merge(Merge(Merge(EmailStringsEn.Map, EmailStringsComeback.For("en")), EmailStringsAfterMatch.For("en")), EmailStringsKandidatenkaart.For("en")),
-                "en"),
-            ["pl"] = EmailStringsReferee.Merge(
+                "en"), "en"),
+            ["pl"] = EmailStringsSkillConfirmation.Merge(EmailStringsReferee.Merge(
                 Merge(Merge(Merge(EmailStringsPl.Map, EmailStringsComeback.For("pl")), EmailStringsAfterMatch.For("pl")), EmailStringsKandidatenkaart.For("en")),
-                "pl"),
-            ["ro"] = EmailStringsReferee.Merge(
+                "pl"), "pl"),
+            ["ro"] = EmailStringsSkillConfirmation.Merge(EmailStringsReferee.Merge(
                 Merge(Merge(Merge(EmailStringsRo.Map, EmailStringsComeback.For("ro")), EmailStringsAfterMatch.For("ro")), EmailStringsKandidatenkaart.For("en")),
-                "ro"),
-            ["ar"] = EmailStringsReferee.Merge(
+                "ro"), "ro"),
+            ["ar"] = EmailStringsSkillConfirmation.Merge(EmailStringsReferee.Merge(
                 Merge(Merge(Merge(EmailStringsAr.Map, EmailStringsComeback.For("ar")), EmailStringsAfterMatch.For("ar")), EmailStringsKandidatenkaart.For("en")),
-                "ar")
+                "ar"), "ar")
         };
 
     private static IReadOnlyDictionary<string, string> Merge(

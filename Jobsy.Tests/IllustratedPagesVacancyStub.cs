@@ -161,6 +161,15 @@ public static class IllustratedPagesVacancyStub
             .ToList();
 
         var page = filtered.Skip(skip).Take(take).Select(ToListItem).ToList();
+        if (IllustratedPagesApiStub.BeroepenPhotoEvidence && page.Count > 0)
+        {
+            page[0].Title = "Kok";
+            page[0].ImageUrl = null;
+            page[0].EscoId = "90f75f67-495d-49fa-ab57-2f320e251d7e";
+            page[0].WorkTypes = ["Horeca"];
+            page[0].CompanyName = "Brasserie Westland";
+        }
+
         return new VacancyListPage
         {
             Items = page,

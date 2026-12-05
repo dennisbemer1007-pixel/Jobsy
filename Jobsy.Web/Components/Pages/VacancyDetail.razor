@@ -96,6 +96,9 @@
                                               FallbackSrc="@_vacancy.CompanyLogoUrl"
                                               VacancyId="_vacancy.Id"
                                               WorkType="@(_vacancy.WorkTypes.FirstOrDefault())"
+                                              EscoOccupationId="@_vacancy.EscoId"
+                                              VacancyTitle="@_vacancy.Title"
+                                              English="@(Culture.Language.StartsWith("en", StringComparison.OrdinalIgnoreCase))"
                                               Class="detail-card__image vacancy-media__photo"
                                               Width="720"
                                               Height="480"
@@ -1292,8 +1295,15 @@
 
     private bool HasPhoto =>
         _vacancy is not null
-        && (!string.IsNullOrWhiteSpace(VacancyImageUrls.Normalize(_vacancy.ImageUrl))
-            || !string.IsNullOrWhiteSpace(VacancyImageUrls.Normalize(_vacancy.CompanyLogoUrl)));
+        && !string.IsNullOrWhiteSpace(VacancyImageUrls.ForDisplay(
+            _vacancy.ImageUrl,
+            _vacancy.CompanyLogoUrl,
+            720,
+            cloudflareResizing: false,
+            _vacancy.Id,
+            _vacancy.WorkTypes.FirstOrDefault(),
+            _vacancy.EscoId,
+            _vacancy.Title));
 
     private bool HasLocation =>
         _vacancy is not null

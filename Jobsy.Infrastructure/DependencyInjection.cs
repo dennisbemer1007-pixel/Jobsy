@@ -532,11 +532,6 @@ public static class DependencyInjection
         services.AddSingleton<IPupilPassportPdfService, Scholen.Passport.PupilPassportPdfService>();
         services.AddSingleton<IParentPassportAnswersPdfService, Scholen.Passport.ParentPassportAnswersPdfService>();
         services.AddSingleton<PupilPassportPdfModelBuilder>();
-        services.AddScoped<IPupilG78MirrorRenderer, PupilG78MirrorService>();
-        services.AddHttpClient(PupilG78MirrorService.HttpClientName, client =>
-        {
-            client.Timeout = TimeSpan.FromSeconds(14);
-        });
         services.AddSingleton<IAuthorizationHandler, PupilSessionAuthorizationHandler>();
         services.AddSingleton<IAuthorizationHandler, ParentPassportSessionAuthorizationHandler>();
         services.AddScoped<IWerkgeverApkEmployeeCodeService, WerkgeverApkEmployeeCodeService>();
@@ -777,6 +772,7 @@ public static class DependencyInjection
         services.AddScoped<IUserNotificationService, UserNotificationService>();
         services.AddScoped<ReferenceConfirmationService>();
         services.AddScoped<ReferenceVerificationService>();
+        services.AddScoped<SkillConfirmationService>();
         services.AddScoped<UwvCandidateToolkitService>();
         services.AddScoped<ICandidateActionTokenService, CandidateActionTokenService>();
         services.AddScoped<ICursorCloudAgentClient, CursorCloudAgentClient>();
@@ -814,6 +810,7 @@ public static class DependencyInjection
         services.AddHostedService<VacancyEngagementReminderHostedService>();
         services.AddHostedService<Jobs.ExternalVacancyReminderHostedService>();
         services.AddHostedService<Jobs.ReferenceVerificationReminderHostedService>();
+        services.AddHostedService<Jobs.SkillConfirmationReminderHostedService>();
         services.AddHostedService<Jobs.ProactiveMatchingHostedService>();
         services.AddHostedService<ComebackReminderHostedService>();
         services.AddHostedService<VatBufferTransferHostedService>();

@@ -13,6 +13,9 @@ namespace Jobsy.Tests;
 public static class IllustratedPagesApiStub
 {
     public static readonly Guid SampleVacancyId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+    /// <summary>Stub JSON for Kok zonder eigen foto (beroepsfoto-evidence captures).</summary>
+    public static bool BeroepenPhotoEvidence { get; set; }
     public static readonly Guid PhotoVacancyId = Guid.Parse("22222222-2222-2222-2222-222222222222");
     public static readonly Guid SampleCompanyId = Guid.Parse("a1000000-0000-0000-0000-000000000001");
     public static readonly Guid SampleApplicationId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
@@ -30,6 +33,20 @@ public static class IllustratedPagesApiStub
     /// <summary>When true, kompas payloads use a minimal paspoort profile (many empty fields).</summary>
     public static bool PassportMinimalProfileCapture { get; set; }
 
+    /// <summary>When true (via <c>JOBSY_PR1488_CAPTURE=1</c>), stub CV-like paspoort profile for evidence screenshots.</summary>
+    public static bool Pr1488PaspoortCapture =>
+        string.Equals(Environment.GetEnvironmentVariable("JOBSY_PR1488_CAPTURE"), "1", StringComparison.Ordinal);
+
+    public static bool Pr1488GeboortedatumCapture =>
+        string.Equals(Environment.GetEnvironmentVariable("JOBSY_PR1488_CAPTURE_DOB"), "1", StringComparison.Ordinal);
+
+    internal static readonly DateOnly StubAdultDateOfBirth = new(1998, 4, 12);
+
+    private const string StubAdultDateOfBirthJson = """
+        "dateOfBirth": "1998-04-12",
+        "hasDateOfBirth": true,
+        """;
+
     private static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -40,7 +57,9 @@ public static class IllustratedPagesApiStub
     {
         if (path.Contains("/kompas/dna", StringComparison.OrdinalIgnoreCase))
         {
-            var k = minimalPassportProfile || PassportMinimalProfileCapture
+            var k = Pr1488PaspoortCapture
+                ? BuildPr1488Kompas()
+                : minimalPassportProfile || PassportMinimalProfileCapture
                 ? BuildMinimalKompas()
 #if ILLUSTRATED_CAPTURE_HOST
                 : BuildMinimalKompas();
@@ -86,6 +105,11 @@ public static class IllustratedPagesApiStub
 
         if (path.Contains("/kompas", StringComparison.OrdinalIgnoreCase))
         {
+            if (Pr1488PaspoortCapture)
+            {
+                return Serialize(BuildPr1488Kompas());
+            }
+
             if (minimalPassportProfile || PassportMinimalProfileCapture)
             {
                 return Serialize(BuildMinimalKompas());
@@ -330,6 +354,11 @@ public static class IllustratedPagesApiStub
 
         if (path.Contains("/me/profile", StringComparison.OrdinalIgnoreCase))
         {
+            if (Pr1488PaspoortCapture || Pr1488GeboortedatumCapture)
+            {
+                return Pr1488ProfileJson(Pr1488GeboortedatumCapture && !Pr1488PaspoortCapture);
+            }
+
             if (emptyAppsAndLikes)
             {
                 return """
@@ -338,6 +367,7 @@ public static class IllustratedPagesApiStub
                       "firstName": "Onboarding",
                       "lastName": "E2E",
                       "role": "Candidate",
+                    """ + StubAdultDateOfBirthJson + """
                       "openForWork": true,
                       "preferences": {}
                     }
@@ -353,6 +383,7 @@ public static class IllustratedPagesApiStub
                   "firstName": "Sam",
                   "lastName": "de Wit",{{testConsentLine}}
                   "role": "Candidate",
+                  {{StubAdultDateOfBirthJson}}
                   "openForWork": true,
                   "homeLatitude": 51.9935,
                   "homeLongitude": 4.2085,
@@ -381,6 +412,11 @@ public static class IllustratedPagesApiStub
         if (path.Contains("/me/values", StringComparison.OrdinalIgnoreCase))
         {
             return """{"status":"Completed","answeredCount":25,"questionCount":25}""";
+        }
+
+        if (path.Contains("/public/companies/", StringComparison.OrdinalIgnoreCase))
+        {
+            return SamplePublicCompanyApiJson(path);
         }
 
         if (path.Contains("vacanc", StringComparison.OrdinalIgnoreCase))
@@ -453,11 +489,6 @@ public static class IllustratedPagesApiStub
                   "drijfverenDriverKeys": ["security", "connection", "growth"]
                 }
                 """;
-        }
-
-        if (path.Contains("/public/companies/", StringComparison.OrdinalIgnoreCase))
-        {
-            return SamplePublicCompanyApiJson(path);
         }
 
         return "{}";
@@ -534,6 +565,11 @@ public static class IllustratedPagesApiStub
 
     private static string SampleVacancyJson(bool withPhoto = false)
     {
+        if (BeroepenPhotoEvidence && !withPhoto)
+        {
+            return KokEvidenceVacancyJson();
+        }
+
         const string descriptionSections =
             "<h2>Wat ga je doen?</h2><p>Je helpt met voeren, schoonmaken en aandacht voor de dieren.</p>" +
             "<h2>Wat vragen we?</h2><p>Je bent zorgvuldig en vindt het fijn om met dieren te werken.</p>" +
@@ -567,6 +603,40 @@ public static class IllustratedPagesApiStub
               "companyLogoUrl": null,
               "travelMinutes": 9,
               "matchGaps": ["Werken in het weekend"],
+              "description": "{{descriptionSections}}"
+            }
+            """;
+    }
+
+    private static string KokEvidenceVacancyJson()
+    {
+        const string descriptionSections =
+            "<h2>Wat ga je doen?</h2><p>Je bereidt gerechten en werkt mee in een drukke keuken.</p>" +
+            "<h2>Wat vragen we?</h2><p>Je houdt van koken en werkt netjes en veilig.</p>" +
+            "<h2>Wat bieden we?</h2><p>Een gezellig team en vaste roosters.</p>";
+        return $$"""
+            {
+              "id": "{{SampleVacancyId}}",
+              "title": "Kok",
+              "companyName": "Brasserie Westland",
+              "companyAddress": "Kasweg 12, Naaldwijk",
+              "status": "Active",
+              "openForWorkRequired": false,
+              "wageVisible": true,
+              "hourlyWage": 16.5,
+              "minHoursPerWeek": 24,
+              "maxHoursPerWeek": 38,
+              "flexibleTimes": false,
+              "latitude": 51.9944,
+              "longitude": 4.2097,
+              "workTypes": ["Horeca"],
+              "startDate": "2026-01-01",
+              "endDate": "2026-12-31",
+              "kind": "Job",
+              "imageUrl": null,
+              "companyLogoUrl": null,
+              "travelMinutes": 12,
+              "categoryFields": { "occupationEscoId": "90f75f67-495d-49fa-ab57-2f320e251d7e" },
               "description": "{{descriptionSections}}"
             }
             """;
@@ -747,6 +817,179 @@ public static class IllustratedPagesApiStub
             }]
             """;
 
+    private static string Pr1488ProfileJson(bool geboortedatumOnly)
+    {
+        var dobBlock = geboortedatumOnly
+            ? """
+              "dateOfBirth": null,
+              "hasDateOfBirth": false,
+              """
+            : StubAdultDateOfBirthJson;
+        var extraRootBlock = geboortedatumOnly
+            ? ""
+            : """
+              ,
+              "testAiConsentAt": "2026-10-01T12:00:00Z",
+              "uploadedCv": {
+                "fileName": "ReportLabDeLindeCv.pdf",
+                "contentType": "application/pdf",
+                "sizeBytes": 1737,
+                "uploadedAtUtc": "2026-11-19T10:00:00Z",
+                "extractedAtUtc": "2026-11-19T10:01:00Z",
+                "filledFields": [],
+                "pendingProposalFields": ["werkervaring", "opleiding", "certificaten", "rijbewijs"],
+                "confirmedFields": [],
+                "suggestedProfile": {
+                  "employers": [
+                    { "employerName": "Huisartsenpraktijk De Linde", "role": "Verpleegkundige", "startMonth": "2019-01", "endMonth": "2024-12" },
+                    { "employerName": "Dierenasiel Scheveningen", "role": "Vrijwilliger", "startMonth": "2022-01", "endMonth": null }
+                  ],
+                  "educations": ["MBO Verpleegkunde niveau 4"],
+                  "educationSchool": "ROC Mondriaan",
+                  "drivingLicenses": ["B"],
+                  "certificates": [
+                    { "name": "BHV", "year": 2023 },
+                    { "name": "VCA-basis", "year": 2022 }
+                  ]
+                }
+              }
+              """;
+        var employersBlock = geboortedatumOnly
+            ? "{}"
+            : """
+              {
+                "homeAddress": "Kasweg 12, 2671 AB Naaldwijk",
+                "maxTravelMinutes": 25,
+                "preferredTransport": "OV",
+                "aboutMe": "Verpleegkundige met ervaring in de eerste lijn.",
+                "employers": [
+                  {
+                    "employerName": "Huisartsenpraktijk De Linde",
+                    "role": "Verpleegkundige",
+                    "startMonth": "2019-01",
+                    "endMonth": "2024-12",
+                    "isCurrent": false,
+                    "showsAsCurrent": false
+                  },
+                  {
+                    "employerName": "Dierenasiel Scheveningen",
+                    "role": "Vrijwilliger",
+                    "startMonth": "2022-01",
+                    "endMonth": null,
+                    "isCurrent": false,
+                    "showsAsCurrent": false
+                  }
+                ],
+                "educations": ["MBO Verpleegkunde niveau 4"],
+                "educationSchool": "ROC Mondriaan",
+                "drivingLicenses": ["B"],
+                "certificates": [
+                  { "name": "BHV", "year": 2023 },
+                  { "name": "VCA-basis", "year": 2022 }
+                ]
+              }
+              """;
+        return $$"""
+            {
+              "fullName": "Sanne de Vries",
+              "firstName": "Sanne",
+              "lastName": "de Vries",
+              "role": "Candidate",
+              {{dobBlock}}
+              "openForWork": true,
+              "emailVerified": true,
+              "phoneVerified": true,
+              "preferences": {{employersBlock}}{{extraRootBlock}}
+            }
+            """;
+    }
+
+    private static CandidateKompasState BuildPr1488Kompas()
+    {
+        var kompas = PassportDeepOnboardingScreenshotTests.BuildKompas(completed: true);
+        kompas.Profile!.FullName = "Sanne de Vries";
+        kompas.Profile.FirstName = "Sanne";
+        kompas.Profile.LastName = "de Vries";
+        kompas.Profile.Role = "Candidate";
+        kompas.Profile.DateOfBirth = StubAdultDateOfBirth;
+        kompas.Profile.HasDateOfBirth = true;
+        kompas.Profile.OpenForWork = true;
+        kompas.Profile.EmailVerified = true;
+        kompas.Profile.PhoneVerified = true;
+        kompas.Profile.TestAiConsentAt = new DateTime(2026, 10, 1, 12, 0, 0, DateTimeKind.Utc);
+        kompas.Profile.Preferences = new CandidatePreferences
+        {
+            HomeAddress = "Kasweg 12, 2671 AB Naaldwijk",
+            MaxTravelMinutes = 25,
+            PreferredTransport = "OV",
+            AboutMe = "Verpleegkundige met ervaring in de eerste lijn.",
+            Employers =
+            [
+                new CandidateEmployerHistory
+                {
+                    EmployerName = "Huisartsenpraktijk De Linde",
+                    Role = "Verpleegkundige",
+                    StartMonth = "2019-01",
+                    EndMonth = "2024-12",
+                    IsCurrent = false
+                },
+                new CandidateEmployerHistory
+                {
+                    EmployerName = "Dierenasiel Scheveningen",
+                    Role = "Vrijwilliger",
+                    StartMonth = "2022-01",
+                    EndMonth = null,
+                    IsCurrent = false
+                }
+            ],
+            Educations = ["MBO Verpleegkunde niveau 4"],
+            DrivingLicenses = ["B"],
+            Certificates =
+            [
+                new CandidateCertificate { Name = "BHV", Year = 2023 },
+                new CandidateCertificate { Name = "VCA-basis", Year = 2022 }
+            ]
+        };
+        kompas.Profile.UploadedCv = new CandidateUploadedCvInfo
+        {
+            FileName = "ReportLabDeLindeCv.pdf",
+            ContentType = "application/pdf",
+            SizeBytes = 1737,
+            UploadedAtUtc = new DateTime(2026, 11, 19, 10, 0, 0, DateTimeKind.Utc),
+            ExtractedAtUtc = new DateTime(2026, 11, 19, 10, 1, 0, DateTimeKind.Utc),
+            PendingProposalFields = ["werkervaring", "opleiding", "certificaten", "rijbewijs"],
+            SuggestedProfile = new CvExtractedProfile(
+                Educations: ["MBO Verpleegkunde niveau 4"],
+                EducationSchool: "ROC Mondriaan",
+                DrivingLicenses: ["B"],
+                Employers:
+                [
+                    new CandidateEmployerHistoryDto(
+                        "Huisartsenpraktijk De Linde",
+                        Role: "Verpleegkundige",
+                        StartMonth: "2019-01",
+                        EndMonth: "2024-12"),
+                    new CandidateEmployerHistoryDto(
+                        "Dierenasiel Scheveningen",
+                        Role: "Vrijwilliger",
+                        StartMonth: "2022-01",
+                        EndMonth: null)
+                ],
+                Certificates:
+                [
+                    new CandidateCertificateDto("BHV", 2023),
+                    new CandidateCertificateDto("VCA-basis", 2022)
+                ])
+        };
+        if (kompas.WhoAmI is not null)
+        {
+            kompas.WhoAmI.Story =
+                "Sanne pakt taken concreet op en houdt het overzicht, ook als het druk wordt.";
+        }
+
+        return kompas;
+    }
+
     private static CandidateKompasState BuildMinimalKompas()
     {
 #if ILLUSTRATED_CAPTURE_HOST
@@ -758,6 +1001,8 @@ public static class IllustratedPagesApiStub
                 FullName = "Sanne de Vries",
                 FirstName = "Sanne",
                 Role = "Candidate",
+                DateOfBirth = StubAdultDateOfBirth,
+                HasDateOfBirth = true,
                 Preferences = new CandidatePreferences()
             },
             WhoAmI = null
@@ -768,6 +1013,8 @@ public static class IllustratedPagesApiStub
         kompas.Profile!.FullName = "Sanne de Vries";
         kompas.Profile.FirstName = "Sanne";
         kompas.Profile.Role = "Candidate";
+        kompas.Profile.DateOfBirth = StubAdultDateOfBirth;
+        kompas.Profile.HasDateOfBirth = true;
         kompas.Profile.Preferences = new CandidatePreferences();
         kompas.WhoAmI = null;
         return kompas;
@@ -783,6 +1030,30 @@ public static class IllustratedPagesApiStub
 
         if (path.Contains("/vacancies", StringComparison.OrdinalIgnoreCase))
         {
+            if (BeroepenPhotoEvidence)
+            {
+                return $$"""
+                    [
+                      {
+                        "id": "{{SampleVacancyId}}",
+                        "title": "Kok",
+                        "companyName": "Brasserie Westland",
+                        "companyId": "{{SampleCompanyId}}",
+                        "companyAddress": "Kasweg 12, Naaldwijk",
+                        "kvkNumber": "71001001",
+                        "vestigingsnummer": "0001",
+                        "workTypes": ["Horeca"],
+                        "categoryName": "Horeca",
+                        "latitude": 51.9944,
+                        "longitude": 4.2097,
+                        "kind": "Job",
+                        "imageUrl": null,
+                        "escoId": "90f75f67-495d-49fa-ab57-2f320e251d7e"
+                      }
+                    ]
+                    """;
+            }
+
             return $$"""
                 [
                   {

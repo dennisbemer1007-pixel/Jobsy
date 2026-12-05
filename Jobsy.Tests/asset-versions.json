@@ -16,8 +16,8 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "45b812ca198fb2c64e66217395e086f3dc7563cd639b08a0074ea1b4812fbeaf",
-    "v": "20261028-02"
+    "sha256": "d281ea1f2552762a1f5ec7c50c102cb94e5a9c884e770bf3817dc7f35eb830a6",
+    "v": "20261130-01"
   },
   "css/critical.css": {
     "sha256": "b9d2e31d51f56f7fad8d277961429f4f4f1bf39282b6e3f021721e104003fab2",
@@ -96,7 +96,7 @@
     "v": "20261117-03"
   },
   "css/features/candidate-no-blazor-chrome.css": {
-    "sha256": "a16cea6f64ddf3dd4da4eb2c17fb74aa2e9616d0a1860b657dd27f7398fb76ee",
+    "sha256": "6e720c658fd80ef4db052aca73e644bc7dc514135b9d0d3a769a145d2a3a306a",
     "v": "20261025-68"
   },
   "css/features/carriere.css": {
@@ -140,7 +140,7 @@
     "v": "20261005-07"
   },
   "css/features/kandidaat-banen.css": {
-    "sha256": "d8a494f75a9e4479b2b466d8ec31b53664ba44307d1ad2a5da1190ad1c0cf217",
+    "sha256": "41f1044afe3f312089418cb5e07898e91f00e927defae569d8aedfc8bb91bbe0",
     "v": "20261025-59"
   },
   "css/features/kandidaatinzichten.css": {
@@ -156,7 +156,7 @@
     "v": "20261011-03"
   },
   "css/features/kompas-illustrated.css": {
-    "sha256": "d0419d9b26ffcce7b35d25d34899cdbd5f672da6efc0c3f966e64d6382b74317",
+    "sha256": "bc33649d19b254b2a4d7f65660fa5c11319cd17ab419bd909a82c729434c071d",
     "v": "20261025-87"
   },
   "css/features/kreeft-reiskaart.css": {
@@ -196,7 +196,7 @@
     "v": "20261115-03"
   },
   "css/features/lobsy-coach-variant-b.css": {
-    "sha256": "594d9e20d0c48e4dbab4131cd43cdf47589b2d3394f6bfafff4bbcee855db09f",
+    "sha256": "cd0a1c5e84a9cca3e1f0d94f85c73a155f86945e278835c2e95d2d77a776950d",
     "v": "20261115-04"
   },
   "css/features/match-desktop.css": {
@@ -208,7 +208,7 @@
     "v": "20261004-10"
   },
   "css/features/mijn-paspoort.css": {
-    "sha256": "d55199c713c4c8244205ccbba5e015c9973da79f3f9b9c2c521f98d80a37f5ad",
+    "sha256": "d56b7602af6b5c781c0f9e7ff311490a582a0e3fbba45ad8b8a9677610d3a837",
     "v": "20261015-09"
   },
   "css/features/na-de-match.css": {
@@ -343,6 +343,10 @@
     "sha256": "d0989145b5915226b95d9ddfc63eb8366ab06e50636e51953cd2bb06f1f46069",
     "v": "20261017-02"
   },
+  "css/features/skill-confirmation.css": {
+    "sha256": "349b19b8c78cb5fc220b69245868dd9465db03bde852b787da1ba4c0fe870467",
+    "v": "20261204-01"
+  },
   "css/features/sollicitaties-page.css": {
     "sha256": "e1f4b5e511ccdad3d13130feac6ed73b62ca2e5e798fce9e0727d04e752f43b1",
     "v": "20261025-18"
@@ -404,8 +408,8 @@
     "v": "20261025-87"
   },
   "js/app-core.js": {
-    "sha256": "dcfaa397d46565b694c99964c411f34ab1fcd148bf410f115d60d65905e2a2ea",
-    "v": "20261026-87"
+    "sha256": "805fa854694d9ee83db69b6671c4e6004362ed15913b97f1d7af64609c8c78f4",
+    "v": "20261130-03"
   },
   "js/app-extras.js": {
     "sha256": "323fc447112ffc39f9097784a8612120a0e33d30ff6e4de59970f26932405be0",
@@ -428,8 +432,8 @@
     "v": "20261025-87"
   },
   "js/banenkaart-maps-boot.js": {
-    "sha256": "19551c4636f006fa05fcde102e3ce6618aa18b784a5dc0e7223d727873fe3710",
-    "v": "20261104-cluster1"
+    "sha256": "12d3722ceb0e2801f570f542bac1b5b713f5743b182bec9768291a470883324a",
+    "v": "20261130-02"
   },
   "js/banenkaart-ov-travel.js": {
     "sha256": "38b6f01aec8c8b2ebc464e2c062ae0ae3f2a087b8fc2c120120afb35c8274c64",
@@ -500,8 +504,8 @@
     "v": "20261004-13"
   },
   "js/jobMap.min.js": {
-    "sha256": "4328a1465485151392918ee8bcfa1226a351bfd2e7b0b94c06e35970b70a3816",
-    "v": "20261104-cluster1"
+    "sha256": "db8a35f5a8073ee07433f8e0d783fe280083963f3589f39baf166cd66aff2f9c",
+    "v": "20261130-02"
   },
   "js/jobsy-basemap-warm.js": {
     "sha256": "48aa6e4ea0948e5a40499bb9204614cc03c7b91a2e0da5755a197115fac83677",
@@ -536,11 +540,11 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "47332fc4176d3ac2e3c806ddb6d9c3e701d675e652f983c67a147a2f8ada52c0",
+    "sha256": "140081f6e9fd1b571c7004bef726c03658a634c3251c69d5ff0a0dc19a98322d",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {
-    "sha256": "4f42ccf24b1fb2989b9037567dab5accedc9aec76a663cacc51050566b2bf6ec",
+    "sha256": "6120bd1ac94f8c3f005d92773b88d6579d6808be420c529cf645f1810b42b8fb",
     "v": "20261021-02"
   },
   "js/match-ssr.js": {
@@ -632,8 +636,8 @@
     "v": "20261026-04"
   },
   "js/passport-ssr-proof.js": {
-    "sha256": "398007640d5dde9d7cb33d068694c5543253b3e679d7ad9a5b8107eb24a00943",
-    "v": "20261026-61"
+    "sha256": "71b357d609965a72f57d465ba1601825002668af99867eb5ee57cd2c6e3a89c6",
+    "v": "20261118-62"
   },
   "js/passport-ssr-tabs.js": {
     "sha256": "ad43e6d4f99e0678cd763192f47bdb250400dbce8f562a89a76411646092b971",
