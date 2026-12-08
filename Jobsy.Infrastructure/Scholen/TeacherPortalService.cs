@@ -142,13 +142,23 @@ public sealed class TeacherPortalService : ITeacherPortalService
         }
 
         var year = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow));
+        var userSchoolId = await _db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => u.SchoolId)
+            .FirstOrDefaultAsync(cancellationToken);
+
         var classIds = await _db.TeacherClassAssignments.AsNoTracking()
             .Where(a => a.TeacherUserId == userId)
             .Select(a => a.SchoolClassId)
             .ToListAsync(cancellationToken);
 
         var classes = await _db.SchoolClasses.AsNoTracking()
-            .Where(c => classIds.Contains(c.Id) && c.SchoolYearStart == year)
+            .Include(c => c.School)
+            .Where(c => classIds.Contains(c.Id)
+                        && c.SchoolYearStart == year
+                        && (userSchoolId == null || userSchoolId == Guid.Empty || c.SchoolId == userSchoolId)
+                        && c.School != null
+                        && c.School.IsActive)
             .OrderByDescending(c => c.Level == SchoolLevel.Groep78)
             .ThenBy(c => c.Name)
             .ToListAsync(cancellationToken);
@@ -173,12 +183,6 @@ public sealed class TeacherPortalService : ITeacherPortalService
         if (!await _scope.CanTeachClassAsync(user, classId, cancellationToken))
         {
             return null;
-        }
-
-        var schoolId = await SchoolIdOfClassAsync(classId, cancellationToken);
-        if (schoolId is Guid sid)
-        {
-            await _schoolPortal.EnsureTestWindowsClosedAsync(sid, cancellationToken);
         }
 
         var schoolClass = await _db.SchoolClasses.AsNoTracking()
@@ -1059,12 +1063,6 @@ public sealed class TeacherPortalService : ITeacherPortalService
             "pdf",
             SubjectPupilCodeId: codeId), cancellationToken);
     }
-
-    private async Task<Guid?> SchoolIdOfClassAsync(Guid classId, CancellationToken cancellationToken)
-        => await _db.SchoolClasses.AsNoTracking()
-            .Where(c => c.Id == classId)
-            .Select(c => (Guid?)c.SchoolId)
-            .FirstOrDefaultAsync(cancellationToken);
 
     private static Guid? GetUserId(ClaimsPrincipal user)
     {

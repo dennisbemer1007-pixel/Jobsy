@@ -179,6 +179,59 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     }
 
     [Fact]
+    public async Task Teacher_without_mfa_gets_403_on_pupil_group_insights()
+    {
+        await EnableSchoolsAsync(true, perCode: true);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var schoolId = Guid.NewGuid();
+        var classId = Guid.NewGuid();
+        var teacherId = Guid.NewGuid();
+        var year = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow));
+        db.Schools.Add(new School
+        {
+            Id = schoolId,
+            Name = "MFA",
+            BrinCode = "MF01",
+            IsActive = true,
+            CreatedAtUtc = DateTime.UtcNow,
+            ProcessorAgreementSignedOn = DateOnly.FromDateTime(DateTime.UtcNow),
+        });
+        db.SchoolClasses.Add(new SchoolClass
+        {
+            Id = classId,
+            SchoolId = schoolId,
+            Name = "7A",
+            Level = SchoolLevel.Groep78,
+            QuestionSet = PupilQuestionSet.Groep78,
+            Year = 7,
+            SchoolYearStart = year,
+            PupilCount = 5,
+            CreatedAtUtc = DateTime.UtcNow,
+        });
+        db.Users.Add(new User
+        {
+            Id = teacherId,
+            Email = "no-mfa-teacher@example.com",
+            FullName = "No MFA",
+            Role = UserRole.Teacher,
+            SchoolId = schoolId,
+            IsActive = true,
+        });
+        db.TeacherClassAssignments.Add(new TeacherClassAssignment
+        {
+            TeacherUserId = teacherId,
+            SchoolClassId = classId,
+            CreatedAtUtc = DateTime.UtcNow,
+        });
+        await db.SaveChangesAsync();
+
+        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        var response = await client.GetAsync($"api/teacher/classes/{classId}/group");
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Group_k_anonymity_and_dream_jobs_overig()
     {
         await EnableSchoolsAsync(true, perCode: true);

@@ -10,12 +10,13 @@
     gap: var(--space-4);
     min-height: 56px;
     padding: 0 var(--space-4);
-    background:var(--brand-deep, var(--brand));
-    color: #fff;
+    background: linear-gradient(180deg, var(--pearl-shine, #fffcfa) 0%, var(--pearl, #f7f4f0) 55%, var(--gold-soft, #faf6e8) 100%);
+    border-bottom: 1px solid var(--border);
+    color: var(--brand-deep, #0a2044);
 }.sch-topbar__brand {
     font-weight: 700;
     font-size: var(--text-md, 1rem);
-    color: inherit;
+    color: var(--brand-deep, #0a2044);
     text-decoration: none;
     white-space: nowrap;
 }.sch-topbar__scope {
@@ -65,6 +66,7 @@
     display: flex;
     flex: 1;
     min-height: 0;
+    overflow-x: hidden;
 }.sch-sidebar {
     width: 248px;
     flex-shrink: 0;

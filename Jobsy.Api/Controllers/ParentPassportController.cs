@@ -1,6 +1,7 @@
 using Jobsy.Api.Security;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Scholen;
 using Jobsy.Infrastructure.Scholen;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -15,8 +16,15 @@ namespace Jobsy.Api.Controllers;
 public sealed class ParentPassportController : ControllerBase
 {
     private readonly IParentPassportService _parent;
+    private readonly IParentPassportLoginProtection _loginProtection;
 
-    public ParentPassportController(IParentPassportService parent) => _parent = parent;
+    public ParentPassportController(
+        IParentPassportService parent,
+        IParentPassportLoginProtection loginProtection)
+    {
+        _parent = parent;
+        _loginProtection = loginProtection;
+    }
 
     [HttpPost("session")]
     [AllowAnonymous]
@@ -26,7 +34,10 @@ public sealed class ParentPassportController : ControllerBase
         CancellationToken cancellationToken)
     {
         NoStore();
-        var (ok, error, status) = await _parent.OpenSessionAsync(request.Code, cancellationToken);
+        var partition = _loginProtection.ClientPartition(
+            HttpContext.Connection.RemoteIpAddress?.ToString(),
+            Request.Headers.UserAgent.ToString());
+        var (ok, error, status) = await _parent.OpenSessionAsync(request.Code, partition, cancellationToken);
         if (ok is null)
         {
             return StatusCode(status, error);

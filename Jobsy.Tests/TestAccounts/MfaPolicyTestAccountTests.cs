@@ -39,4 +39,11 @@ public class MfaPolicyTestAccountTests
         Assert.False(MfaPolicy.IsRequired(UserRole.Ambassadeur));
         Assert.False(MfaPolicy.IsRequired(UserRole.Candidate));
     }
+
+    [Fact]
+    public void Test_teacher_still_requires_mfa_when_test_runtime_active()
+    {
+        Assert.True(MfaPolicy.IsRequiredFor(UserRole.Teacher, isTestAccount: true, testAccountsActive: true));
+        Assert.True(MfaPolicy.IsRequiredFor(UserRole.SchoolAdmin, isTestAccount: true, testAccountsActive: true));
+    }
 }

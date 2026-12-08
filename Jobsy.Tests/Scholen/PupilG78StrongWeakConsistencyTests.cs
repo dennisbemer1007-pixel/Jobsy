@@ -68,6 +68,20 @@ public sealed class PupilG78StrongWeakConsistencyTests
         }
     }
 
+    [Fact]
+    public void Strength_on_dimension_removes_conflicting_growth_category()
+    {
+        var fixture = PupilG78RealisticFixtures.HelpsOthers();
+        var pkg = PupilG78FactStory.Build(fixture.Result, fixture.Progress, "nl");
+        var answers = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(fixture.Progress.AnswersJson!)!;
+        foreach (var g in pkg.GrowthCompetencies)
+        {
+            Assert.False(
+                PupilG78StrengthGuard.PagePublishesCategoryAsStrength(pkg.UsedItemIds, g.Category, answers),
+                $"growth still listed for strength dimension {g.Category}");
+        }
+    }
+
     public static IEnumerable<object[]> Fixtures() =>
     [
         [PupilG78RealisticFixtures.HelpsOthers()],

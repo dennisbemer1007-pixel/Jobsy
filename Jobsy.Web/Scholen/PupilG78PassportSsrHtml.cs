@@ -309,13 +309,9 @@ public static class PupilG78PassportSsrHtml
                 sb.Append("</div><h4>");
                 sb.Append(E(job.Title));
                 sb.Append("</h4>");
-                if (job.MatchPercent is >= 70)
-                {
-                    sb.Append("<p class=\"lp-g78__job-match\">");
-                    sb.Append(E(culture.Format("LeerlingPassport.G78.Jobs.MatchSuggest", job.MatchPercent.Value)));
-                    sb.Append("</p>");
-                }
-
+                sb.Append("<p class=\"lp-g78__job-match\">");
+                sb.Append(E(culture["LeerlingPassport.G78.Jobs.MatchSuggest"]));
+                sb.Append("</p>");
                 if (string.IsNullOrWhiteSpace(job.WhyFit))
                 {
                     sb.Append("<p>");

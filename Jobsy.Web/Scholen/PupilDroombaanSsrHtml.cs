@@ -235,7 +235,7 @@ public static class PupilDroombaanSsrHtml
                 sb.Append(WebUtility.HtmlEncode(job.Title));
                 sb.Append("\" /><p class=\"ll-g78-job-suggestion__k\">").Append(WebUtility.HtmlEncode(job.DomainLabel));
                 sb.Append("</p><p class=\"ll-g78-job-suggestion__title\">").Append(WebUtility.HtmlEncode(job.Title));
-                sb.Append("</p><p class=\"ll-g78-job-suggestion__match\">").Append(job.MatchPercent).Append("% match</p>");
+                sb.Append("</p><p class=\"ll-g78-job-suggestion__match\">").Append(WebUtility.HtmlEncode(culture["LeerlingPassport.G78.Jobs.MatchSuggest"])).Append("</p>");
                 sb.Append("<p class=\"ll-g78-job-suggestion__blurb\">").Append(WebUtility.HtmlEncode(job.Blurb));
                 sb.Append("</p><button type=\"submit\" class=\"btn btn-ghost\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.PickSuggestion"]));
                 sb.Append("</button></form></article>");

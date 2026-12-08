@@ -290,8 +290,12 @@ public static class PupilVerhaalCopy
         d["LeerlingStory.LikesTitle"] = "Je houdt van";
         d["LeerlingStory.DislikesTitle"] = "Niet zo leuk vind je";
         d["LeerlingStory.JobsTitle"] = "Beroepen om eens te bekijken";
-        d["LeerlingStory.Privacy"] = "Je leraar kan dit verhaal ook zien, met jouw code. Niemand anders.";
-        d["LeerlingStory.Privacy.Vo"] = "Je docent kan dit verhaal ook zien, met jouw code. Niemand anders.";
+        d["LeerlingStory.Privacy"] =
+            "Je leraar en de schoolbeheerder van jouw school kunnen jouw resultaat zien. " +
+            "Je ouder kan het paspoort en je antwoorden bekijken met jouw code op /ouder.";
+        d["LeerlingStory.Privacy.Vo"] =
+            "Je docent of mentor en de schoolbeheerder van jouw school kunnen jouw resultaat zien. " +
+            "Je ouder kan het paspoort bekijken met jouw code op /ouder.";
         d["LeerlingStory.Pdf"] = "PDF";
         d["LeerlingStory.CheckDream"] = "Check je droombaan";
         d["LeerlingStory.Tile.ZoBenJij"] = "Zo ben jij";

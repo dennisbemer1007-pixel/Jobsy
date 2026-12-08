@@ -527,7 +527,15 @@ public static class UiStringsScholen
         nl["Leerling.G78.Result.LikesTitle"] = "Je houdt van";
         nl["Leerling.G78.Result.JobsTitle"] = "Beroepen om eens te bekijken";
         nl["Leerling.G78.Result.ReadJobs"] = "Laat de beroepen voorlezen";
-        nl["Leerling.G78.Result.TeacherNote"] = "Je leraar kan dit verhaal ook zien, met jouw code. Niemand anders.";
+        nl["Leerling.G78.Result.TeacherNote"] =
+            "Je leraar en de schoolbeheerder van jouw school kunnen jouw resultaat zien. " +
+            "Je ouder kan het paspoort en je antwoorden bekijken met jouw code op /ouder.";
+        nl["School.Results.VisibilityNote"] =
+            "Alleen de schoolbeheerder ziet hier interessecode en top-drijfveer per code. " +
+            "De leraar van de klas ziet het volledige verhaal. Ouders zien alleen hun kind met de code.";
+        nl["School.Parents.LetterPrivacy"] =
+            "Met de code op /ouder kunnen ouders het paspoort en een PDF met antwoorden bekijken. " +
+            "De leraar en schoolbeheerder zien schoolresultaten; anderen niet.";
         nl["Leerling.G78.Result.Passport"] = "Jouw DNA-paspoort";
         nl["Leerling.G78.Result.Coach"] = "Kijk, dit ben jij.";
         nl["Leerling.G78.Result.GrowthTitle"] = "Hier kun je nog in groeien";
