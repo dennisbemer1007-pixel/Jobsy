@@ -26,6 +26,12 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
 
     public TeacherPortalApiTests(RoleFunctionalWebAppFactory factory) => _factory = factory;
 
+    private HttpClient TeacherClient(Guid teacherId, bool mfaVerified = true)
+        => JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId, mfaVerified: mfaVerified);
+
+    private HttpClient SchoolStaffClient(Guid userId, bool mfaVerified = true)
+        => JobsyTestAuth.CreateAuthenticatedClient(_factory, userId, mfaVerified: mfaVerified);
+
     [Fact]
     public async Task Teacher_sees_only_assigned_classes_foreign_is_404()
     {
@@ -35,7 +41,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var foreignClass = await SeedForeignClassAsync();
         var teacherId = await SeedTeacherAsync(schoolId, [class2B, class3A]);
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
 
         var mine = await client.GetFromJsonAsync<List<TeacherAssignedClassDto>>("api/teacher/classes", Json);
         Assert.NotNull(mine);
@@ -74,13 +80,43 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     }
 
     [Fact]
+    public async Task Teacher_class_list_ignores_other_school_prior_year_and_inactive_school_assignments()
+    {
+        await EnableSchoolsAsync(true, perCode: true);
+        var (_, schoolId, class7A) = await SeedSchoolWithClassAsync("7A", codeCount: 3);
+        var currentYear = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow));
+        var ownClassIds = new List<Guid> { class7A };
+        for (var i = 1; i <= 5; i++)
+        {
+            ownClassIds.Add(await SeedExtraClassAsync(schoolId, $"7{i}", 2));
+        }
+
+        var foreignClass = await SeedForeignClassAsync();
+        var inactiveSchoolClass = await SeedClassOnInactiveSchoolAsync("8X");
+        var priorYearClass = await SeedClassWithYearAsync(schoolId, "7OLD", currentYear - 1);
+
+        var teacherId = await SeedTeacherAsync(
+            schoolId,
+            ownClassIds
+                .Concat([foreignClass, inactiveSchoolClass, priorYearClass])
+                .ToList());
+
+        using var client = TeacherClient(teacherId);
+        var mine = await client.GetFromJsonAsync<List<TeacherAssignedClassDto>>("api/teacher/classes", Json);
+        Assert.NotNull(mine);
+        Assert.Equal(6, mine!.Count);
+        Assert.All(mine, c => Assert.Equal(currentYear, c.SchoolYearStart));
+        Assert.DoesNotContain(mine, c => c.ClassName is "FX" or "8X" or "7OLD");
+    }
+
+    [Fact]
     public async Task Teacher_add_codes_parallel_requests_do_not_return_500()
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (_, schoolId, classId) = await SeedSchoolWithClassAsync("8B", codeCount: 5);
         var teacherId = await SeedTeacherAsync(schoolId, [classId]);
-        using var client1 = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
-        using var client2 = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client1 = TeacherClient(teacherId);
+        using var client2 = TeacherClient(teacherId);
 
         var add1 = client1.PostAsJsonAsync($"api/teacher/classes/{classId}/codes", new AddCodesRequest(1));
         var add2 = client2.PostAsJsonAsync($"api/teacher/classes/{classId}/codes", new AddCodesRequest(1));
@@ -102,7 +138,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (_, schoolId, classId) = await SeedSchoolWithClassAsync("8B", codeCount: SchoolPortalService.MaxCodesPerClass);
         var teacherId = await SeedTeacherAsync(schoolId, [classId]);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
 
         var add = await client.PostAsJsonAsync($"api/teacher/classes/{classId}/codes", new AddCodesRequest(1));
         Assert.Equal(HttpStatusCode.BadRequest, add.StatusCode);
@@ -131,7 +167,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
                 .Select(c => c.Id).FirstAsync();
         }
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
         Assert.Equal(HttpStatusCode.OK,
             (await client.GetAsync($"api/teacher/classes/{classA}/codes/{codeA}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
@@ -162,7 +198,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
                 .Select(c => c.Id).FirstAsync();
         }
 
-        using var adminClient = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var adminClient = SchoolStaffClient(adminId);
         Assert.Equal(HttpStatusCode.NotFound,
             (await adminClient.GetAsync($"api/teacher/classes/{classId}/codes/{codeId}")).StatusCode);
 
@@ -226,7 +262,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         });
         await db.SaveChangesAsync();
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId, mfaVerified: false);
         var response = await client.GetAsync($"api/teacher/classes/{classId}/group");
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -237,7 +273,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (_, schoolId, classId) = await SeedSchoolWithClassAsync("2B", codeCount: 10);
         var teacherId = await SeedTeacherAsync(schoolId, [classId]);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
 
         await SeedCompletedResultsAsync(classId, count: 4, dreamKeys: ["arts", "arts", "kok", "piloot"]);
         var hidden = await client.GetFromJsonAsync<TeacherGroupInsightsDto>(
@@ -314,7 +350,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             }
         }
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
         var json = await (await client.GetAsync($"api/teacher/classes/{classId}/codes/{codeId}")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("AnswersJson", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("answersJson", json, StringComparison.OrdinalIgnoreCase);
@@ -349,7 +385,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             await db.SaveChangesAsync();
         }
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
         var detail = await client.GetFromJsonAsync<TeacherCodeDetailDto>(
             $"api/teacher/classes/{classId}/codes/{codeId}", Json);
         Assert.NotNull(detail);
@@ -396,7 +432,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             await db.SaveChangesAsync();
         }
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
         var group = await client.GetFromJsonAsync<TeacherGroupInsightsDto>(
             $"api/teacher/classes/{classId}/group", Json);
         Assert.NotNull(group);
@@ -413,7 +449,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (_, schoolId, classId) = await SeedSchoolWithClassAsync("2B", codeCount: 5);
         var teacherId = await SeedTeacherAsync(schoolId, [classId]);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = TeacherClient(teacherId);
 
         var open = await client.PostAsJsonAsync(
             $"api/teacher/classes/{classId}/test-window",
@@ -428,7 +464,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId, teacherId) = await SeedGroep78WithBuiltResultsAsync(5);
 
-        using var teacher = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var teacher = TeacherClient(teacherId);
         var overview = await teacher.GetFromJsonAsync<TeacherClassOverviewDto>(
             $"api/teacher/classes/{classId}/overview", Json);
         Assert.NotNull(overview);
@@ -447,7 +483,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         Assert.NotNull(dreams);
         Assert.True(dreams!.Visible);
 
-        using var admin = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var admin = SchoolStaffClient(adminId);
         var results = await admin.GetFromJsonAsync<SchoolPortalResultsDto>(
             $"api/school/classes/{classId}/results", Json);
         Assert.NotNull(results);
@@ -527,6 +563,8 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var bank = registry.Get(PupilQuestionSet.Groep78).Bank;
         var answers = bank.AllItems.ToDictionary(i => i.Id, _ => 4);
         var answersJson = JsonSerializer.Serialize(answers);
+        var vakScoresJson = PupilVakScores.Serialize(
+            PupilVakScores.AllSubjectKeys.ToDictionary(k => k, _ => (4, 4)));
         var now = DateTime.UtcNow;
         foreach (var code in generated)
         {
@@ -537,6 +575,7 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
                 CurrentIndex = bank.AllItems.Count,
                 LikesJson = """["dieren","sport"]""",
                 DislikesJson = """["lang-stilzitten"]""",
+                VakScoresJson = vakScoresJson,
                 StartedAtUtc = now.AddMinutes(-25),
                 UpdatedAtUtc = now,
                 CompletedAtUtc = now
@@ -691,6 +730,61 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await db.SaveChangesAsync();
         var codes = scope.ServiceProvider.GetRequiredService<Infrastructure.Scholen.IPupilCodeService>();
         await codes.GenerateAsync(codeCount, schoolClass);
+        return classId;
+    }
+
+    private async Task<Guid> SeedClassWithYearAsync(Guid schoolId, string name, int schoolYearStart)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var classId = Guid.NewGuid();
+        db.SchoolClasses.Add(new SchoolClass
+        {
+            Id = classId,
+            SchoolId = schoolId,
+            Name = name,
+            Level = SchoolLevel.Groep78,
+            Year = 7,
+            QuestionSet = PupilQuestionSet.Groep78,
+            SchoolYearStart = schoolYearStart,
+            PupilCount = 2,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        return classId;
+    }
+
+    private async Task<Guid> SeedClassOnInactiveSchoolAsync(string name)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var schoolId = Guid.NewGuid();
+        db.Schools.Add(new School
+        {
+            Id = schoolId,
+            Name = "Inactive",
+            City = "X",
+            AllowedEmailDomains = "[]",
+            IsActive = false,
+            ProcessorAgreementSignedOn = DateOnly.FromDateTime(DateTime.UtcNow),
+            ProcessorAgreementVersion = "1.0",
+            CreatedAtUtc = DateTime.UtcNow,
+            CreatedByUserId = _factory.AdminId
+        });
+        var classId = Guid.NewGuid();
+        db.SchoolClasses.Add(new SchoolClass
+        {
+            Id = classId,
+            SchoolId = schoolId,
+            Name = name,
+            Level = SchoolLevel.Groep78,
+            Year = 7,
+            QuestionSet = PupilQuestionSet.Groep78,
+            SchoolYearStart = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow)),
+            PupilCount = 2,
+            CreatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
         return classId;
     }
 

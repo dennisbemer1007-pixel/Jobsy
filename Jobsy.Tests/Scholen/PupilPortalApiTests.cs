@@ -202,7 +202,7 @@ public class PupilPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             Assert.True(cls.LoginPausedUntilUtc > DateTime.UtcNow);
         }
 
-        using var teacher = JobsyTestAuth.CreateAuthenticatedClient(_factory, seed.TeacherId!.Value);
+        using var teacher = JobsyTestAuth.CreateAuthenticatedClient(_factory, seed.TeacherId!.Value, mfaVerified: true);
         var clear = await teacher.PostAsync(
             $"api/teacher/classes/{seed.ClassId:D}/login-pause/clear", null);
         Assert.Equal(HttpStatusCode.OK, clear.StatusCode);
