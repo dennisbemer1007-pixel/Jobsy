@@ -372,9 +372,9 @@ public static class UiStringsScholen
 
         // —— Leerling ——
         nl["Leerling.LoginTitle"] = "Inloggen met code";
-        nl["Leerling.Login.Heading"] = "Log in met je code";
-        nl["Leerling.Login.Lead"] = "Kies je school en je klas. Typ dan de code van je kaartje.";
-        nl["Leerling.Login.Bubble"] = "Hoi! Fijn dat je er bent.";
+        nl["Leerling.Login.Heading"] = "Start met je code";
+        nl["Leerling.Login.Lead"] = "Kies je school en je klas. Zet daarna de code van je kaartje erin.";
+        nl["Leerling.Login.Bubble"] = "Hoi! Ik ben Lobsy. Samen ontdekken we wat bij jou past.";
         nl["Leerling.Login.School"] = "Jouw school";
         nl["Leerling.Login.SchoolPlaceholder"] = "Kies je school";
         nl["Leerling.Login.Class"] = "Jouw klas";
