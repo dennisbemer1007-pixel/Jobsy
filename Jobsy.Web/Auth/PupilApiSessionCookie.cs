@@ -16,7 +16,7 @@ namespace Jobsy.Web.Auth;
 /// </summary>
 public static class PupilApiSessionCookie
 {
-    public const string Name = "Lobsy.Leerling.Api";
+    public const string Name = PupilAuthDefaults.ApiSessionCookieName;
 
     public static bool TryReadTicket(string setCookieHeader, out string value)
     {

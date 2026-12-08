@@ -1645,6 +1645,11 @@ public sealed class PupilPortalService : IPupilPortalService
             return false;
         }
 
+        if (def.Set == PupilQuestionSet.Groep78 && !VakkenComplete(def, code.Progress))
+        {
+            return false;
+        }
+
         try
         {
             await _results.BuildAsync(code.Id, cancellationToken);

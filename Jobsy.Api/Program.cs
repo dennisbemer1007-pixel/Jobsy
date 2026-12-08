@@ -518,6 +518,7 @@ if (!app.Environment.IsDevelopment())
     });
 }
 
+app.UseMiddleware<Jobsy.Api.Security.PupilApiSessionCookieForwardingMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<Jobsy.Api.Security.RateLimitPrincipalMiddleware>();
 app.UseRateLimiter();

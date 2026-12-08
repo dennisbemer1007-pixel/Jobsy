@@ -254,7 +254,7 @@ internal static class PupilGroep78MockHtml
         PupilStoryTileDto tile)
         => $"""
             <div class="rtile">
-            <div class="rtile-img" style="background-image:url('/leerling/werelden/img/{PupilLeerlingSsrParts.E(imageStem)}.jpg')"></div>
+            <div class="rtile-img" style="background-image:{PupilWereldPhotoCatalog.CssBackgroundImageSet(imageStem)}"></div>
             <div class="rtile-body"><p class="kicker">{PupilLeerlingSsrParts.E(tile.KidLabel)}</p><p class="rtile-txt">{PupilLeerlingSsrParts.E(tile.Explanation)}</p>
             {PupilGroep78SsrParts.Groep78SpeakButton(tile.Explanation, $"ll-tile-{tile.ModelKey}", culture)}
             </div></div>

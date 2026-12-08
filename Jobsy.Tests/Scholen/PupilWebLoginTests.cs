@@ -126,7 +126,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         var resume = await client.GetAsync("/leerling/verder");
@@ -188,7 +188,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.Eilandtuin),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         var start = await client.GetAsync("/leerling/start");
@@ -215,7 +215,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.Eilandtuin),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         var reis = await client.GetAsync("/leerling/reis");
@@ -243,7 +243,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         var theme = await api.SendAsync(themeReq);
         Assert.Equal(HttpStatusCode.OK, theme.StatusCode);
         var first = await GetProgressAsync(api, apiTicket);
@@ -293,7 +293,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         var first = await GetProgressAsync(api, apiTicket);
@@ -616,7 +616,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         var firstItem = (await GetProgressAsync(api, apiTicket)).Body!.CurrentItemId;
@@ -791,7 +791,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         string apiTicket)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/pupil/progress");
-        request.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        request.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         var response = await api.SendAsync(request);
         if (!response.IsSuccessStatusCode)
         {
@@ -835,7 +835,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         {
             Content = JsonContent.Create(new PupilAnswerRequest(value), options: JobsyApiClient.ApiJson)
         };
-        request.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        request.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         return await api.SendAsync(request);
     }
 
@@ -847,7 +847,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie),
                 options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
 
         for (var step = 0; step < 80; step++)
@@ -867,7 +867,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                         new PupilChipsRequest(["sport"], ["rekenen"], null, null),
                         options: JobsyApiClient.ApiJson)
                 };
-                chips.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+                chips.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
                 var savedChips = await api.SendAsync(chips);
                 Assert.Equal(HttpStatusCode.OK, savedChips.StatusCode);
                 continue;
@@ -882,7 +882,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 {
                     Content = JsonContent.Create(new PupilPuzzleRequest("done"), options: JobsyApiClient.ApiJson)
                 };
-                puzzle.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+                puzzle.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
                 var savedPuzzle = await api.SendAsync(puzzle);
                 Assert.Equal(HttpStatusCode.OK, savedPuzzle.StatusCode);
                 continue;
@@ -897,7 +897,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 {
                     Content = JsonContent.Create(new PupilVakScoresRequest(inputs), options: JobsyApiClient.ApiJson)
                 };
-                vakken.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+                vakken.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
                 var savedVakken = await api.SendAsync(vakken);
                 Assert.Equal(HttpStatusCode.OK, savedVakken.StatusCode);
                 continue;
@@ -1051,7 +1051,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
             {
                 Content = JsonContent.Create(new PupilAnswerRequest(value), options: JobsyApiClient.ApiJson)
             };
-            req.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+            req.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
             return await api.SendAsync(req);
         }
 
@@ -1267,7 +1267,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         {
             Content = JsonContent.Create(new PupilJourneyThemeRequest(themeKey), options: JobsyApiClient.ApiJson)
         };
-        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        themeReq.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
     }
 
@@ -1279,7 +1279,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
                 new PupilChipsRequest(["sport"], ["rekenen"], null, null),
                 options: JobsyApiClient.ApiJson)
         };
-        chips.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        chips.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(chips)).StatusCode);
     }
 
@@ -1291,7 +1291,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         {
             Content = JsonContent.Create(new PupilPuzzleRequest("done"), options: JobsyApiClient.ApiJson)
         };
-        puzzle.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        puzzle.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(puzzle)).StatusCode);
     }
 
@@ -1304,7 +1304,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         {
             Content = JsonContent.Create(new PupilVakScoresRequest(inputs), options: JobsyApiClient.ApiJson)
         };
-        vakken.Headers.TryAddWithoutValidation("Cookie", PupilAuthDefaults.CookieName + "=" + apiTicket);
+        vakken.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(vakken)).StatusCode);
     }
 
