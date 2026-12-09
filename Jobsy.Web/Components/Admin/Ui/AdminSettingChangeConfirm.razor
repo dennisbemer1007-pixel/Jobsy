@@ -1,0 +1,74 @@
+@using Jobsy.Web.Admin
+@inject CultureState Culture
+
+@if (IsOpen && Entry is not null)
+{
+    <div class="admin-confirm-backdrop" @onclick="OnCancel"></div>
+    <div class="admin-confirm-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="admin-confirm-title"
+         @onkeydown="OnKey">
+        <h2 id="admin-confirm-title">@Culture["AdminPillar.Confirm.Title"]</h2>
+        <p class="admin-confirm-setting">@Culture[Entry.TitleKey]</p>
+        @if (Entry.Kind == PlatformSettingKind.Bool)
+        {
+            <div class="admin-confirm-switches" aria-hidden="true">
+                <span class="admin-confirm-sw @((bool)FromValue! ? "is-on" : null)">@Culture["AdminPillar.Switch.On"]</span>
+                <span class="admin-confirm-arrow">→</span>
+                <span class="admin-confirm-sw @((bool)ToValue! ? "is-on" : null)">@Culture[ToValue is true ? "AdminPillar.Switch.On" : "AdminPillar.Switch.Off"]</span>
+            </div>
+        }
+        else
+        {
+            <p class="admin-confirm-values"><span class="muted">@Format(FromValue)</span> → <strong>@Format(ToValue)</strong></p>
+        }
+        <div class="admin-confirm-block">
+            <strong>@(ToValue is true ? Culture["AdminPillar.Confirm.ImpactOn"] : Culture["AdminPillar.Confirm.ImpactOff"])</strong>
+            <ul>
+                @foreach (var line in ImpactLines)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(WhoAffected))
+        {
+            <p class="admin-confirm-who"><strong>@Culture["AdminPillar.Confirm.Who"]</strong> @WhoAffected</p>
+        }
+        <div class="admin-confirm-actions">
+            <button type="button" class="btn-compact" @onclick="OnCancel">@Culture["Common.Cancel"]</button>
+            <button type="button" class="btn-compact btn-compact--primary" @onclick="OnConfirm">
+                @(ToValue is true ? Culture["AdminPillar.Confirm.YesOn"] : Culture["AdminPillar.Confirm.YesOff"])
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public PlatformSettingDescriptor? Entry { get; set; }
+    [Parameter] public object? FromValue { get; set; }
+    [Parameter] public object? ToValue { get; set; }
+    [Parameter] public IReadOnlyList<string> ImpactLines { get; set; } = [];
+    [Parameter] public string? WhoAffected { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await OnCancel.InvokeAsync();
+        }
+    }
+
+    private string Format(object? value)
+        => value switch
+        {
+            null => "—",
+            bool b => b ? Culture["AdminPillar.Switch.On"] : Culture["AdminPillar.Switch.Off"],
+            DateOnly d => d.ToString("dd-MM-yyyy"),
+            _ => value.ToString() ?? "—"
+        };
+}

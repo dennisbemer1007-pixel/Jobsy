@@ -1,0 +1,15 @@
+@page "/admin/onboarding/instellingen"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Web.Admin
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Sections
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Onboarding"] · @Culture["AdminPillar.Sub.Instellingen"]</PageTitle>
+
+<AdminPageShell Title="@string.Format(Culture["AdminPillar.Settings.For"], Culture["AdminPillar.Onboarding"])"
+                Lead="@Culture["AdminSettings.FeaturesLeadAudit"]">
+    <PlatformSettingsEditor GroupKeys="@PlatformSettingsCatalog.FeaturesGroupKeys"
+                            PillarFilter="AdminSettingsPillar.Onboarding" />
+</AdminPageShell>

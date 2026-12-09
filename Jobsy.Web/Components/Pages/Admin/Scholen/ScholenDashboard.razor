@@ -1,0 +1,101 @@
+@page "/admin/scholen/dashboard"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Core.Contracts.Scholen
+@using Jobsy.Core.Enums
+@using Jobsy.Core.Scholen
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Ui.Enterprise
+@using Jobsy.Web.Navigation
+@inject JobsyApiClient Api
+@inject CultureState Culture
+@inject NavigationManager Nav
+
+<PageTitle>@Culture["AdminPillar.Scholen"] · @Culture["AdminPillar.Sub.Dashboard"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Scholen"]"
+                Lead="@Culture["AdminPillar.Overview.PillarLead.Scholen"]"
+                Wide="true"
+                Actions="@_actions">
+    @if (_loading)
+    {
+        <p class="state-message">@Culture["Common.Loading"]</p>
+    }
+    else if (_report is not null)
+    {
+        <div class="admin-pijler-grid4">
+            <div class="admin-pijler-kpi"><span class="l">@Culture["AdminScholen.Report.Kpi.Schools"]</span><span class="n">@Fmt(_report.ActiveSchools ?? 0)</span></div>
+            <div class="admin-pijler-kpi"><span class="l">@Culture["AdminScholen.Report.Kpi.Classes"]</span><span class="n">@Fmt(_report.ClassCount ?? 0)</span></div>
+            <div class="admin-pijler-kpi"><span class="l">@Culture["AdminScholen.Report.Kpi.Started"]</span><span class="n">@Fmt(_report.StartedCount ?? 0)</span></div>
+            <div class="admin-pijler-kpi"><span class="l">@Culture["AdminScholen.Report.Kpi.Completed"]</span><span class="n">@Fmt(_report.CompletedCount ?? 0)</span></div>
+        </div>
+        <div class="admin-pijler-grid2" style="margin-top:1rem">
+            <section class="admin-pijler-card">
+                <h2>@Culture["AdminPillar.Dash.Attention"]</h2>
+                <p class="muted">@Culture["AdminScholen.Agreement.Missing"]</p>
+                <a href="/admin/scholen">@Culture["AdminPillar.Sub.Beheren"]</a>
+            </section>
+            <section class="admin-pijler-card">
+                <h2>Per niveau en leerjaar</h2>
+                <EntDataTable Empty="@(_report.PerLevelYear.Count == 0)">
+                    <Header>
+                        <th>@Culture["AdminScholen.Report.Filter.Level"]</th>
+                        <th>@Culture["AdminScholen.Report.Filter.Leerjaar"]</th>
+                        <th class="t">@Culture["AdminScholen.Col.Classes"]</th>
+                        <th class="t">@Culture["AdminScholen.Report.Kpi.Started"]</th>
+                    </Header>
+                    <Rows>
+                        @foreach (var row in _report.PerLevelYear)
+                        {
+                            <tr>
+                                <td>@Culture[SchoolLevelRules.LabelKey(row.Level)]</td>
+                                <td>@row.Year</td>
+                                <td class="tabular">@FmtCount(row.ClassCount, row.Masked)</td>
+                                <td class="tabular">@FmtCount(row.StartedCount, row.Masked)</td>
+                            </tr>
+                        }
+                    </Rows>
+                </EntDataTable>
+            </section>
+        </div>
+        <section class="admin-pijler-card" style="margin-top:1rem">
+            <h2>@Culture["AdminPillar.Dash.Quick"]</h2>
+            <div class="admin-pijler-tiles">
+                <a class="admin-pijler-tile" href="/admin/scholen"><b>@Culture["AdminScholen.ListTitle"]</b></a>
+                <a class="admin-pijler-tile" href="/admin/scholen/rapportage"><b>@Culture["AdminScholen.Nav.Report"]</b></a>
+                <a class="admin-pijler-tile" href="/admin/scholen/accounts"><b>@Culture["AdminPillar.Sub.Accounts"]</b></a>
+            </div>
+        </section>
+    }
+</AdminPageShell>
+
+@code {
+    private SchoolReportViewDto? _report;
+    private bool _loading = true;
+    private RenderFragment? _actions => builder =>
+    {
+        builder.OpenElement(0, "button");
+        builder.AddAttribute(1, "type", "button");
+        builder.AddAttribute(2, "class", "admin-btn-pri");
+        builder.AddAttribute(3, "onclick", EventCallback.Factory.Create(this, () => Nav.NavigateTo("/admin/scholen?create=1")));
+        builder.AddContent(4, Culture["AdminPillar.Action.School"]);
+        builder.CloseElement();
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _report = await Api.GetAdminSchoolReportAsync();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string Fmt(int v) => v.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"));
+
+    private string FmtCount(int? c, bool masked)
+        => masked || c is null ? "< 5" : c.Value.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("nl-NL"));
+}

@@ -1,0 +1,52 @@
+@using Jobsy.Web.Navigation
+@inject NavigationManager Navigation
+@inject CultureState Culture
+@inject AdminTodoCountsStore TodoCounts
+@implements IDisposable
+
+@if (_chips.Count > 0)
+{
+    <nav class="admin-beheren-chips" aria-label="@Culture["AdminPillar.BeherenNav"]">
+        @foreach (var chip in _chips)
+        {
+            var hrefNorm = AdminNav.Normalize(chip.Href);
+            var active = string.Equals(_path, hrefNorm, StringComparison.OrdinalIgnoreCase)
+                         || (_path.StartsWith(hrefNorm + "/", StringComparison.OrdinalIgnoreCase) && hrefNorm != "/admin/scholen");
+            var count = string.IsNullOrEmpty(chip.CountKey) ? 0 : TodoCounts.Get(chip.CountKey);
+            <a class="admin-beheren-chip @(active ? "is-active" : null)"
+               href="@chip.Href"
+               aria-current="@(active ? "page" : null)">
+                @Culture[chip.LabelKey]
+                @if (count > 0)
+                {
+                    <span class="admin-count-pill">@count</span>
+                }
+            </a>
+        }
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired] public AdminMainPillar Pillar { get; set; }
+
+    private string _path = "/";
+    private IReadOnlyList<AdminBeherenChipItem> _chips = [];
+
+    protected override void OnInitialized()
+    {
+        _chips = AdminPillarNav.BeherenChips(Pillar);
+        _path = CurrentPath();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _path = CurrentPath();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private string CurrentPath()
+        => AdminNav.Normalize("/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

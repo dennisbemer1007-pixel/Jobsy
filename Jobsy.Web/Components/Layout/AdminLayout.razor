@@ -11,33 +11,11 @@
 <div class="admin-shell" dir="@(Culture.IsRightToLeft ? "rtl" : null)">
     <PageSeoHead />
     <Jobsy.Web.Components.Errors.MaintenanceAdminBanner />
-    <AdminTopBar EnvLabel="@BadgeLabel" OnMenuClick="OpenDrawer" />
+    <AdminTopBar EnvLabel="@BadgeLabel" />
+
+    <AdminMainTabs />
 
     <div class="admin-shell__body">
-        <div class="admin-shell__sidebar admin-shell__sidebar--desktop">
-            <AdminSidebar />
-        </div>
-
-        @if (_drawerOpen)
-        {
-            <div class="admin-drawer-backdrop" @onclick="CloseDrawer"></div>
-            <div class="admin-drawer admin-drawer--start is-open"
-                 role="dialog"
-                 aria-modal="true"
-                 aria-label="@Culture["AdminShell.Beheer"]">
-                <div class="admin-drawer__header">
-                    <strong>@Culture["AdminShell.Beheer"]</strong>
-                    <button type="button" class="admin-drawer__close" @onclick="CloseDrawer"
-                            aria-label="@Culture["AdminShell.CloseMenu"]">
-                        <span aria-hidden="true">@((MarkupString)NavIconSvg.WithIntrinsicSize(NavIcons.Close))</span>
-                    </button>
-                </div>
-                <div class="admin-drawer__body" @onclick="CloseDrawer">
-                    <AdminSidebar />
-                </div>
-            </div>
-        }
-
         <main class="admin-main">
             <CircuitErrorBoundary BoundaryTag="admin">
                 @Body
@@ -60,7 +38,6 @@
 </div>
 
 @code {
-    private bool _drawerOpen;
     private bool _ssrBusinessAssistant;
     private bool _isInteractive = true;
 
@@ -84,11 +61,7 @@
 
     private void OnCultureChanged() => InvokeAsync(StateHasChanged);
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        _drawerOpen = false;
-        InvokeAsync(StateHasChanged);
-    }
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
 
     private string BadgeLabel
     {
@@ -107,9 +80,6 @@
             return Env.Value;
         }
     }
-
-    private void OpenDrawer() => _drawerOpen = true;
-    private void CloseDrawer() => _drawerOpen = false;
 
     public void Dispose()
     {

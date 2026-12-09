@@ -1,0 +1,51 @@
+@page "/admin/vacatures/dashboard"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using System.Globalization
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Shell
+@inject JobsyApiClient Api
+@inject CultureState Culture
+@inject AdminTodoCountsStore TodoCounts
+
+<PageTitle>@Culture["AdminPillar.Vacatures"] · @Culture["AdminPillar.Sub.Dashboard"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Vacatures"]" Lead="@Culture["AdminPillar.Overview.PillarLead.Vacatures"]" Wide="true">
+    <div class="admin-pijler-grid4">
+        <div class="admin-pijler-kpi"><span class="l">@Culture["AdminDash.Kpi.Vacancies"]</span><span class="n">@Fmt(_vacancies)</span></div>
+        <div class="admin-pijler-kpi"><span class="l">@Culture["AdminDash.Kpi.Employers"]</span><span class="n">@Fmt(_employers)</span></div>
+        <div class="admin-pijler-kpi"><span class="l">@Culture["AdminDash.Kpi.Applications"]</span><span class="n">@Fmt(_applications)</span></div>
+        <div class="admin-pijler-kpi"><span class="l">@Culture["AdminNav.Moderation"]</span><span class="n">@Fmt(_moderation)</span></div>
+    </div>
+    <section class="admin-pijler-card" style="margin-top:1rem">
+        <h2>@Culture["AdminPillar.Dash.Quick"]</h2>
+        <div class="admin-pijler-tiles">
+            <a class="admin-pijler-tile" href="/admin/vacatures"><b>@Culture["AdminNav.Vacancies"]</b></a>
+            <a class="admin-pijler-tile" href="/admin/vacatures/moderatie"><b>@Culture["AdminNav.Moderation"]</b></a>
+            <a class="admin-pijler-tile" href="/admin/vacatures/accounts"><b>@Culture["AdminPillar.Sub.Accounts"]</b></a>
+        </div>
+    </section>
+</AdminPageShell>
+
+@code {
+    private int _vacancies;
+    private int _employers;
+    private int _applications;
+    private int _moderation;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var metricsTask = Api.GetEmployerMetricsSummaryAsync("week");
+        var todoTask = Api.GetAdminTodoAsync();
+        await Task.WhenAll(metricsTask, todoTask);
+        TodoCounts.Apply(await todoTask);
+        var metrics = (await metricsTask).ToList();
+        int M(string key) => (int)(metrics.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase))?.Value ?? 0);
+        _vacancies = M("active_vacancies");
+        _employers = M("companies_employers");
+        _applications = M("applications");
+        _moderation = TodoCounts.Get("moderation");
+    }
+
+    private static string Fmt(int v) => v.ToString("N0", CultureInfo.GetCultureInfo("nl-NL"));
+}

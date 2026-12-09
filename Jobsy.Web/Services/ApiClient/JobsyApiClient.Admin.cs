@@ -1626,6 +1626,22 @@ public sealed partial class JobsyApiClient
         return await response.Content.ReadFromJsonAsync<Jobsy.Core.Contracts.Scholen.SchoolStaffInviteResultDto>(cancellationToken: ct);
     }
 
+    public async Task<Jobsy.Core.Contracts.Scholen.SchoolStaffInviteResultDto?> InviteAdminSchoolTeacherAsync(
+        Guid schoolId,
+        Jobsy.Core.Contracts.Scholen.InviteTeacherRequest request,
+        CancellationToken ct = default)
+    {
+        var response = await _http.PostAsJsonAsync(
+            $"api/admin/schools/{schoolId}/invite-teacher", request, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            throw new InvalidOperationException(TryExtractMessage(body) ?? body);
+        }
+
+        return await response.Content.ReadFromJsonAsync<Jobsy.Core.Contracts.Scholen.SchoolStaffInviteResultDto>(cancellationToken: ct);
+    }
+
     public async Task<Jobsy.Core.Contracts.Scholen.SchoolReportViewDto?> GetAdminSchoolReportAsync(
         int? schoolYearStart = null,
         Guid? schoolId = null,

@@ -35,7 +35,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | role list | `[Authorize(Roles="…")]` (Jobsy role claim names) |
 | `any (no Authorize attribute)` | No attribute — Web has no FallbackPolicy |
 
-## Table (300 routes)
+## Table (309 routes)
 
 | Route | Component | Access |
 |-------|-----------|--------|
@@ -91,6 +91,9 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/admin/match-calibration` | `Pages/Admin/MatchCalibrationAdmin.razor` | Admin |
 | `/admin/moderation` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/notifications` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
+| `/admin/onboarding` | `Pages/Admin/Onboarding/OnboardingDashboard.razor` | Admin |
+| `/admin/onboarding/accounts` | `Pages/Admin/Onboarding/OnboardingAccounts.razor` | Admin |
+| `/admin/onboarding/instellingen` | `Pages/Admin/Onboarding/OnboardingInstellingen.razor` | Admin |
 | `/admin/organisaties` | `Pages/Admin/CompaniesAdmin.razor` | Admin |
 | `/admin/organisaties/aanvragen` | `Pages/Admin/OrganisationRequestsAdmin.razor` | Admin |
 | `/admin/organisaties/regios` | `Pages/Admin/CnamesAdmin.razor` | Admin |
@@ -100,6 +103,9 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/admin/sales` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/sales-managers` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/scholen` | `Pages/Admin/Scholen/ScholenList.razor` | Admin |
+| `/admin/scholen/accounts` | `Pages/Admin/Scholen/ScholenAccounts.razor` | Admin |
+| `/admin/scholen/dashboard` | `Pages/Admin/Scholen/ScholenDashboard.razor` | Admin |
+| `/admin/scholen/instellingen` | `Pages/Admin/Scholen/ScholenInstellingen.razor` | Admin |
 | `/admin/scholen/rapportage` | `Pages/Admin/Scholen/ScholenRapportage.razor` | Admin |
 | `/admin/scholen/{SchoolId:guid}` | `Pages/Admin/Scholen/ScholenDetail.razor` | Admin |
 | `/admin/settings` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
@@ -112,8 +118,11 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/admin/vacancies` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/vacancy-categories` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/vacatures` | `Pages/Admin/VacanciesAdmin.razor` | Admin |
+| `/admin/vacatures/accounts` | `Pages/Admin/Vacatures/VacaturesAccounts.razor` | Admin |
 | `/admin/vacatures/ats` | `Pages/Admin/AtsVacanciesAdmin.razor` | Admin |
 | `/admin/vacatures/categorieen` | `Pages/Admin/CategorieenSalarisPage.razor` | Admin |
+| `/admin/vacatures/dashboard` | `Pages/Admin/Vacatures/VacaturesDashboard.razor` | Admin |
+| `/admin/vacatures/instellingen` | `Pages/Admin/Vacatures/VacaturesInstellingen.razor` | Admin |
 | `/admin/vacatures/moderatie` | `Pages/Admin/VacanciesModerationPage.razor` | Admin |
 | `/admin/wages` | `Pages/Admin/AdminLegacyRedirect.razor` | Admin |
 | `/admin/werkgeververificatie` | `Pages/Admin/WerkgeverVerificatieAdmin.razor` | Admin |

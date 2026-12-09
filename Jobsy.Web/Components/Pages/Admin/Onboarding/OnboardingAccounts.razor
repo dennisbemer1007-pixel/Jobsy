@@ -1,0 +1,12 @@
+@page "/admin/onboarding/accounts"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Sections
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Onboarding"] · @Culture["AdminPillar.Sub.Accounts"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Sub.Accounts"]" Wide="true">
+    <UsersAdminSection BasePath="/admin/onboarding/accounts" PresetTab="candidate" HideRoleTabs="true" />
+</AdminPageShell>

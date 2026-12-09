@@ -84,10 +84,12 @@ else if (_snapshot is not null)
                         ? string.Format(Culture["AdminSettings.DirtyMeta"], FormatDisplay(entry, _baseline[entry.Key]))
                         : LastChangedMeta(entry.Key);
                     var sourceOverride = entry.Kind == PlatformSettingKind.Bool && IsOverridden(entry.Key);
+                    var mirrorBadge = PillarMirrorBadge(entry);
+                    var badge = entry.BadgeKey is null ? mirrorBadge : CombineMeta(Culture[entry.BadgeKey], mirrorBadge);
                     <AdminToggleRow Title="@Culture[entry.TitleKey]"
                                     Description="@Culture[entry.DescriptionKey]"
                                     Meta="@meta"
-                                    Badge="@(entry.BadgeKey is null ? null : Culture[entry.BadgeKey])"
+                                    Badge="@badge"
                                     SourceBadge="@(entry.Kind == PlatformSettingKind.Bool ? FlagSourceBadge(entry.Key) : null)"
                                     SourceIsOverride="@sourceOverride"
                                     IsDirty="@dirty"
@@ -244,18 +246,20 @@ else if (_snapshot is not null)
     }
 }
 
-<LobsyFriendlyDialog IsOpen="_confirmOpen"
-                     Title="@(_confirmEntry is null ? "" : Culture[_confirmEntry.TitleKey])"
-                     Lead="@ConfirmLead(_confirmEntry, _confirmValue)"
-                     OnClose="() => { _confirmOpen = false; return Task.CompletedTask; }">
-    <div class="inline-actions">
-        <button type="button" class="btn-compact" @onclick="() => _confirmOpen = false">@Culture["Common.Cancel"]</button>
-        <button type="button" class="btn-compact btn-compact--primary" @onclick="ConfirmPendingAsync">@Culture["Common.Confirm"]</button>
-    </div>
-</LobsyFriendlyDialog>
+<AdminSettingChangeConfirm IsOpen="_confirmOpen"
+                            Entry="_confirmEntry"
+                            FromValue="_confirmFrom"
+                            ToValue="_confirmValue"
+                            ImpactLines="_confirmImpactLines"
+                            WhoAffected="_confirmWho"
+                            OnCancel="CancelConfirm"
+                            OnConfirm="ConfirmPendingAsync" />
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<string> GroupKeys { get; set; } = [];
+    [Parameter] public AdminSettingsPillar? PillarFilter { get; set; }
+    [Parameter] public bool ConfirmAllChanges { get; set; } = true;
+    [Parameter] public bool ShowPillarMirrorBadge { get; set; }
 
     private PlatformFeatureSnapshot? _snapshot;
     private readonly Dictionary<string, object?> _baseline = new(StringComparer.Ordinal);
@@ -269,7 +273,10 @@ else if (_snapshot is not null)
     private bool _confirmOpen;
     private bool _whatsAppConfigured;
     private PlatformSettingDescriptor? _confirmEntry;
+    private object? _confirmFrom;
     private object? _confirmValue;
+    private IReadOnlyList<string> _confirmImpactLines = [];
+    private string? _confirmWho;
     private readonly Dictionary<string, object?> _confirmedValues = new(StringComparer.Ordinal);
     private string _reason = "";
     private List<AdminAuditItem> _recentChanges = [];
@@ -385,6 +392,10 @@ else if (_snapshot is not null)
     protected override async Task OnInitializedAsync()
     {
         _entries = PlatformSettingsCatalog.ForGroups(GroupKeys).ToList();
+        if (PillarFilter is { } pillar)
+        {
+            _entries = _entries.Where(e => AdminSettingsPillarCatalog.PillarFor(e.Key) == pillar).ToList();
+        }
         try
         {
             var item = await Api.GetPlatformFeaturesAsync() ?? new PlatformFeatureItem();
@@ -449,13 +460,28 @@ else if (_snapshot is not null)
         var next = !(CurrentValue(entry) is true);
         if (NeedsConfirm(entry, next))
         {
-            _confirmEntry = entry;
-            _confirmValue = next;
-            _confirmOpen = true;
+            OpenConfirm(entry, next);
             return;
         }
 
         SetDraft(entry, next);
+    }
+
+    private void OpenConfirm(PlatformSettingDescriptor entry, object? next)
+    {
+        _confirmEntry = entry;
+        _confirmFrom = CurrentValue(entry);
+        _confirmValue = next;
+        _confirmImpactLines = BuildImpactLines(entry, next);
+        _confirmWho = Culture["AdminPillar.Confirm.WhoDefault"];
+        _confirmOpen = true;
+    }
+
+    private Task CancelConfirm()
+    {
+        _confirmOpen = false;
+        _confirmEntry = null;
+        return Task.CompletedTask;
     }
 
     private Task ConfirmPendingAsync()
@@ -480,15 +506,39 @@ else if (_snapshot is not null)
 
         if (entry.Min is int min) n = Math.Max(min, n);
         if (entry.Max is int max) n = Math.Min(max, n);
+        if (NeedsConfirm(entry, n))
+        {
+            OpenConfirm(entry, n);
+            return;
+        }
+
         SetDraft(entry, n);
     }
 
-    private void SetDraftDate(PlatformSettingDescriptor entry, DateOnly? date) => SetDraft(entry, date);
+    private void SetDraftDate(PlatformSettingDescriptor entry, DateOnly? date)
+    {
+        if (NeedsConfirm(entry, date))
+        {
+            OpenConfirm(entry, date);
+            return;
+        }
+
+        SetDraft(entry, date);
+    }
 
     private void ClearDate(PlatformSettingDescriptor entry) => SetDraft(entry, null);
 
     private void SetText(PlatformSettingDescriptor entry, ChangeEventArgs e)
-        => SetDraft(entry, e.Value?.ToString() ?? "");
+    {
+        var next = e.Value?.ToString() ?? "";
+        if (NeedsConfirm(entry, next))
+        {
+            OpenConfirm(entry, next);
+            return;
+        }
+
+        SetDraft(entry, next);
+    }
 
     private void SetDraft(PlatformSettingDescriptor entry, object? value)
     {
@@ -683,8 +733,18 @@ else if (_snapshot is not null)
         return entry.ImpactKey is null ? null : Culture[entry.ImpactKey];
     }
 
-    private static bool NeedsConfirm(PlatformSettingDescriptor entry, object? next)
+    private bool NeedsConfirm(PlatformSettingDescriptor entry, object? next)
     {
+        if (entry.Kind == PlatformSettingKind.Policy)
+        {
+            return false;
+        }
+
+        if (ConfirmAllChanges)
+        {
+            return !ValuesEqual(CurrentValue(entry), next);
+        }
+
         var when = entry.ConfirmWhen;
         if (when == PlatformSettingConfirmWhen.None && entry.ConfirmOnChange)
         {
@@ -698,6 +758,45 @@ else if (_snapshot is not null)
             PlatformSettingConfirmWhen.Both => next is bool,
             _ => false
         };
+    }
+
+    private string? PillarMirrorBadge(PlatformSettingDescriptor entry)
+    {
+        if (!ShowPillarMirrorBadge)
+        {
+            return null;
+        }
+
+        var pillar = AdminSettingsPillarCatalog.PillarFor(entry.Key);
+        if (pillar == AdminSettingsPillar.None)
+        {
+            return null;
+        }
+
+        return string.Format(Culture["AdminPillar.Settings.Mirror"], Culture[AdminSettingsPillarCatalog.PillarLabelKey(pillar)]);
+    }
+
+    private IReadOnlyList<string> BuildImpactLines(PlatformSettingDescriptor entry, object? next)
+    {
+        var lines = new List<string>();
+        var lead = ConfirmLead(entry, next);
+        if (!string.IsNullOrWhiteSpace(lead))
+        {
+            lines.Add(lead);
+        }
+
+        var desc = Culture[entry.DescriptionKey];
+        if (!string.IsNullOrWhiteSpace(desc) && desc != entry.DescriptionKey)
+        {
+            lines.Add(desc);
+        }
+
+        if (lines.Count == 0)
+        {
+            lines.Add(Culture["AdminPillar.Confirm.Neutral"]);
+        }
+
+        return lines;
     }
 
     private bool AlreadyConfirmed(PlatformSettingDescriptor entry, object? value)

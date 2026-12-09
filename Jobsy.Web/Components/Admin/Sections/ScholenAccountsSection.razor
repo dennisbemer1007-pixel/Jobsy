@@ -1,0 +1,153 @@
+@using Jobsy.Core.Authorization
+@using Jobsy.Core.Contracts.Scholen
+@using Jobsy.Web.Components.Ui.Enterprise
+@inject JobsyApiClient Api
+@inject CultureState Culture
+
+<div class="admin-pijler-grid2">
+    <section class="admin-pijler-card">
+        <h2>@Culture["AdminScholen.Accounts.CreateTitle"]</h2>
+        <label>
+            @Culture["AdminScholen.Field.School"]
+            <select class="input" @bind="_schoolIdText">
+                <option value="">—</option>
+                @foreach (var s in _schools)
+                {
+                    <option value="@s.Id.ToString("D")">@s.Name</option>
+                }
+            </select>
+        </label>
+        <h3>@Culture["AdminScholen.Accounts.SchoolAdmin"]</h3>
+        <label>@Culture["AdminScholen.Invite.Name"]<InputText class="input" @bind-Value="_adminName" /></label>
+        <label>@Culture["AdminScholen.Invite.Email"]<InputText class="input" @bind-Value="_adminEmail" /></label>
+        <h3>@Culture["AdminScholen.Accounts.Teachers"]</h3>
+        <label>
+            @Culture["AdminScholen.Accounts.TeachersHelp"]
+            <textarea class="input" rows="4" @bind="_teacherEmails"></textarea>
+        </label>
+        <p class="muted">@Culture["AdminScholen.Accounts.TwoFaNote"]</p>
+        @if (!string.IsNullOrEmpty(_message))
+        {
+            <p class="state-message">@_message</p>
+        }
+        <button type="button" class="admin-btn-pri" disabled="@_busy" @onclick="SendInvitesAsync">@Culture["AdminScholen.Accounts.Send"]</button>
+    </section>
+    <section class="admin-pijler-card">
+        <h2>@Culture["AdminScholen.Accounts.ListTitle"]</h2>
+        @if (_loading)
+        {
+            <p class="state-message">@Culture["Common.Loading"]</p>
+        }
+        else
+        {
+            <EntDataTable Empty="@(_staff.Count == 0)">
+                <Header>
+                    <th>@Culture["AdminScholen.Field.School"]</th>
+                    <th>@Culture["AdminScholen.Col.Name"]</th>
+                    <th>E-mail</th>
+                    <th>@Culture["AdminUsers.Col.Role"]</th>
+                    <th>2FA</th>
+                </Header>
+                <Rows>
+                    @foreach (var u in _staff)
+                    {
+                        <tr>
+                            <td>@u.SchoolName</td>
+                            <td>@u.FullName</td>
+                            <td>@u.Email</td>
+                            <td>@RoleLabel(u.Role)</td>
+                            <td>@(u.AuthenticatorEnabled ? Culture["AdminPillar.Switch.On"] : Culture["AdminPillar.Switch.Off"])</td>
+                        </tr>
+                    }
+                </Rows>
+            </EntDataTable>
+        }
+    </section>
+</div>
+
+@code {
+    private List<SchoolListItemDto> _schools = [];
+    private List<SchoolStaffRow> _staff = [];
+    private string _schoolIdText = "";
+    private string _adminName = "";
+    private string _adminEmail = "";
+    private string _teacherEmails = "";
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _schools = (await Api.GetAdminSchoolsAsync()).ToList();
+        await ReloadStaffAsync();
+        _loading = false;
+    }
+
+    private async Task ReloadStaffAsync()
+    {
+        _staff = [];
+        foreach (var school in _schools)
+        {
+            var detail = await Api.GetAdminSchoolAsync(school.Id);
+            if (detail is null) continue;
+            foreach (var a in detail.SchoolAdmins)
+            {
+                _staff.Add(new(school.Name, a.TeacherDisplayName, a.Email, JobsyRoles.SchoolAdmin, a.AuthenticatorEnabled));
+            }
+
+            foreach (var t in detail.SchoolTeachers)
+            {
+                _staff.Add(new(school.Name, t.TeacherDisplayName, t.Email, JobsyRoles.Teacher, t.AuthenticatorEnabled));
+            }
+        }
+
+        _staff = _staff.OrderBy(s => s.SchoolName).ThenBy(s => s.Role).ThenBy(s => s.FullName, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private string RoleLabel(string role)
+        => role switch
+        {
+            JobsyRoles.SchoolAdmin => Culture["AdminScholen.Accounts.SchoolAdmin"],
+            JobsyRoles.Teacher => Culture["AdminScholen.Accounts.TeacherRole"],
+            _ => role
+        };
+
+    private async Task SendInvitesAsync()
+    {
+        if (!Guid.TryParse(_schoolIdText, out var schoolId))
+        {
+            _message = Culture["AdminScholen.Accounts.PickSchool"];
+            return;
+        }
+
+        _busy = true;
+        _message = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_adminEmail))
+            {
+                await Api.InviteAdminSchoolAdminAsync(schoolId, new InviteSchoolAdminRequest(_adminName, _adminEmail));
+            }
+
+            foreach (var line in _teacherEmails.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var email = line;
+                var name = email.Split('@')[0];
+                await Api.InviteAdminSchoolTeacherAsync(schoolId, new InviteTeacherRequest(name, email, []));
+            }
+
+            _message = Culture["AdminScholen.Accounts.Sent"];
+            await ReloadStaffAsync();
+        }
+        catch (Exception ex)
+        {
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed record SchoolStaffRow(string SchoolName, string FullName, string Email, string Role, bool AuthenticatorEnabled);
+}

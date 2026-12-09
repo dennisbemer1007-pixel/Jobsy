@@ -1,0 +1,46 @@
+@using Jobsy.Web.Navigation
+@inject NavigationManager Navigation
+@inject CultureState Culture
+@inject AdminTodoCountsStore TodoCounts
+@implements IDisposable
+
+<div class="admin-mtwrap">
+    <nav class="admin-maintabs" aria-label="@Culture["AdminPillar.MainNav"]">
+        @foreach (var tab in AdminPillarNav.MainTabs)
+        {
+            var active = AdminPillarNav.MainTabIsActive(_path, tab);
+            var count = TodoCounts.GroupSum(string.IsNullOrEmpty(tab.TodoCountKey) ? [] : [tab.TodoCountKey]);
+            <a class="admin-maintab @(active ? "is-active" : null)"
+               href="@tab.DefaultHref"
+               aria-current="@(active ? "page" : null)">
+                <span class="admin-maintab__icon" aria-hidden="true">@((MarkupString)NavIconSvg.WithIntrinsicSize(tab.IconSvg))</span>
+                <span>@Culture[tab.LabelKey]</span>
+                @if (count > 0)
+                {
+                    <span class="admin-count-pill">@count</span>
+                }
+            </a>
+        }
+    </nav>
+</div>
+
+@code {
+    private string _path = "/";
+
+    protected override void OnInitialized()
+    {
+        _path = CurrentPath();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _path = CurrentPath();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private string CurrentPath()
+        => AdminNav.Normalize("/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

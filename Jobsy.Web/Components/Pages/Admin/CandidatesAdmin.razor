@@ -3,10 +3,13 @@
 @attribute [Authorize(Roles = "Admin")]
 @using Jobsy.Web.Components.Admin
 @using Jobsy.Web.Components.Admin.Sections
+@using Jobsy.Web.Components.Admin.Shell
+@using Jobsy.Web.Navigation
 @inject CultureState Culture
 
-<PageTitle>@Culture["AdminNav.Candidates"] · Lobsy</PageTitle>
+<PageTitle>@Culture["AdminPillar.Onboarding"] · @Culture["AdminPillar.Sub.Beheren"]</PageTitle>
 
-<AdminPageShell Title="@Culture["AdminNav.Candidates"]" Lead="@Culture["AdminUsers.CandidatesLead"]">
+<AdminPageShell Title="@Culture["AdminPillar.Onboarding"]" Lead="@Culture["AdminUsers.CandidatesLead"]">
+    <AdminBeherenChips Pillar="AdminMainPillar.Onboarding" />
     <UsersAdminSection BasePath="/admin/kandidaten" PresetTab="kandidaten" HideRoleTabs="true" />
 </AdminPageShell>
