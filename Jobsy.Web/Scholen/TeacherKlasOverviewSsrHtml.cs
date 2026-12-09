@@ -76,14 +76,6 @@ public static class TeacherKlasOverviewSsrHtml
         sb.Append($"/leraar/klas/{classId:D}/testvenster");
         sb.Append("\">");
         sb.Append(E(culture["School.Col.Window"]));
-        sb.Append("</a><a class=\"btn-compact\" href=\"");
-        sb.Append($"/leraar/klas/{classId:D}/codelist.pdf");
-        sb.Append("\">");
-        sb.Append(E(culture["School.CodeList.Pdf"]));
-        sb.Append("</a><a class=\"btn-compact\" href=\"");
-        sb.Append($"/leraar/klas/{classId:D}/codelist.csv");
-        sb.Append("\">");
-        sb.Append(E(culture["School.CodeList.Csv"]));
         sb.Append("</a><a class=\"btn-compact btn-compact--gold\" href=\"");
         sb.Append($"/leraar/klas/{classId:D}/exporteren");
         sb.Append("\">");

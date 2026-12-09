@@ -160,9 +160,19 @@ public sealed class SchoolClassesController : ControllerBase
     }
 
     [HttpGet("{classId:guid}/codelist.pdf")]
-    public async Task<IActionResult> CodeListPdf(Guid classId, CancellationToken cancellationToken)
+    public async Task<IActionResult> CodeListPdf(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
     {
-        var (bytes, fileName, error) = await _portal.BuildCodeListPdfAsync(User, classId, cancellationToken);
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildCodeListPdfAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
         if (error == "not_found" || bytes is null)
         {
             return NotFound();
@@ -173,9 +183,47 @@ public sealed class SchoolClassesController : ControllerBase
     }
 
     [HttpGet("{classId:guid}/codelist.csv")]
-    public async Task<IActionResult> CodeListCsv(Guid classId, CancellationToken cancellationToken)
+    public async Task<IActionResult> CodeListCsv(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
     {
-        var (bytes, fileName, error) = await _portal.BuildCodeListCsvAsync(User, classId, cancellationToken);
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildCodeListCsvAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
+
+    [HttpGet("{classId:guid}/per-code.csv")]
+    public async Task<IActionResult> PerCodeCsv(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildSchoolPerCodeCsvAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "per_code_disabled")
+        {
+            return Conflict();
+        }
+
         if (error == "not_found" || bytes is null)
         {
             return NotFound();

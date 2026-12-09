@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
@@ -389,13 +390,13 @@ public static class SchoolPortalSsrHtml
         sb.Append(classId.ToString("D"));
         sb.Append("?edit=1\">");
         sb.Append(E(culture["School.Class.Edit"]));
-        sb.Append("</a><a class=\"btn-compact\" href=\"/school/klassen/");
+        sb.Append("</a><a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"/school/klassen/");
         sb.Append(classId.ToString("D"));
-        sb.Append("/codelist.pdf\">");
+        sb.Append("/codelist.pdf\" href=\"#\">");
         sb.Append(E(culture["School.CodeList.Pdf"]));
-        sb.Append("</a><a class=\"btn-compact\" href=\"/school/klassen/");
+        sb.Append("</a><a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"/school/klassen/");
         sb.Append(classId.ToString("D"));
-        sb.Append("/codelist.csv\">");
+        sb.Append("/codelist.csv\" href=\"#\">");
         sb.Append(E(culture["School.CodeList.Csv"]));
         sb.Append("</a><form method=\"post\" action=\"/school/klassen/");
         sb.Append(classId.ToString("D"));
@@ -411,7 +412,11 @@ public static class SchoolPortalSsrHtml
             sb.Append("</p>");
         }
 
-        sb.Append("</header>");
+        sb.Append("</header><section class=\"sch-card\" data-sch-export-confirm><h2>");
+        sb.Append(E("Voor je downloadt"));
+        sb.Append("</h2><label class=\"sch-export-confirm\"><input type=\"checkbox\" data-sch-export-checkbox /> ");
+        sb.Append(E("Ik bewaar dit bestand veilig en verwijder het als ik klaar ben."));
+        sb.Append("</label></section><script src=\"/js/teacher-export.js\" defer></script>");
 
         if (editMode && editModel is not null)
         {
@@ -845,9 +850,23 @@ public static class SchoolPortalSsrHtml
                 sb.Append("</p>");
             }
 
-            sb.Append("<form method=\"post\" action=\"/school/leraren/invite\">");
+            sb.Append("<form method=\"post\" action=\"/school/leraren/invite\" data-sch-invite-form>");
             sb.Append(antiforgery);
-            sb.Append("<label>");
+            sb.Append("<fieldset class=\"sch-role-cards\"><legend>");
+            sb.Append(E("Rol"));
+            sb.Append("</legend><label class=\"sch-role-card\"><input type=\"radio\" name=\"role\" value=\"");
+            sb.Append(JobsyRoles.Teacher);
+            sb.Append("\" checked /> <strong>");
+            sb.Append(E("Leraar"));
+            sb.Append("</strong><span class=\"muted\">");
+            sb.Append(E("Eigen klassen, codes en paspoorten."));
+            sb.Append("</span></label><label class=\"sch-role-card\"><input type=\"radio\" name=\"role\" value=\"");
+            sb.Append(JobsyRoles.SchoolAdmin);
+            sb.Append("\" /> <strong>");
+            sb.Append(E("Schoolbeheerder"));
+            sb.Append("</strong><span class=\"muted\">");
+            sb.Append(E("Hele school, leraren, privacy en exports."));
+            sb.Append("</span></label></fieldset><label>");
             sb.Append(E(culture["School.Teachers.Field.Name"]));
             sb.Append(" <input class=\"sch-field\" type=\"text\" name=\"name\" value=\"");
             sb.Append(E(inviteName));
@@ -863,9 +882,29 @@ public static class SchoolPortalSsrHtml
                 sb.Append("</p>");
             }
 
-            sb.Append("<div class=\"sch-info-box\">");
+            sb.Append("<div class=\"sch-card sch-invite-preview\"><h3>");
+            sb.Append(E("Dit ziet "));
+            sb.Append("<span data-sch-preview-name>");
+            sb.Append(E(string.IsNullOrWhiteSpace(inviteName) ? "Daan" : inviteName));
+            sb.Append("</span></h3><p>");
+            sb.Append(E("Als "));
+            sb.Append("<span data-sch-preview-role>leraar</span>");
+            sb.Append(E(" krijgt "));
+            sb.Append(E("de collega toegang tot: "));
+            sb.Append("<span data-sch-preview-classes>—</span>");
+            sb.Append("</p></div><details class=\"sch-card\"><summary>");
+            sb.Append(E("Wat gebeurt er daarna?"));
+            sb.Append("</summary><ol class=\"sch-steps\"><li>");
+            sb.Append(E("Collega krijgt een mail met een link."));
+            sb.Append("</li><li>");
+            sb.Append(E("Inloggen met het schoolsaccount (wachtwoord of Microsoft/Google)."));
+            sb.Append("</li><li>");
+            sb.Append(E("Tweestapscontrole (2FA) instellen — verplicht voor scholen."));
+            sb.Append("</li><li>");
+            sb.Append(E("Daarna ziet de collega precies wat je hierboven laat zien."));
+            sb.Append("</li></ol></details><div class=\"sch-info-box\">");
             sb.Append(E(culture["School.Teachers.ScopeNote"]));
-            sb.Append("</div><fieldset class=\"sch-check-list\"><legend>");
+            sb.Append("</div><fieldset class=\"sch-check-list\" data-sch-invite-classes><legend>");
             sb.Append(E(culture["School.Teachers.Field.Classes"]));
             sb.Append("</legend>");
             foreach (var c in classes)
@@ -880,10 +919,24 @@ public static class SchoolPortalSsrHtml
 
                 sb.Append(" /> ");
                 sb.Append(E(c.ClassName));
+                if (c.TeacherNames.Count > 0)
+                {
+                    sb.Append(" <span class=\"muted\">(");
+                    sb.Append(E("ook: "));
+                    sb.Append(E(string.Join(", ", c.TeacherNames)));
+                    sb.Append(")</span>");
+                }
+                else
+                {
+                    sb.Append(" <span class=\"muted\">(");
+                    sb.Append(E("nog geen leraar"));
+                    sb.Append(")</span>");
+                }
+
                 sb.Append("</label>");
             }
 
-            sb.Append("</fieldset><div class=\"sch-info-box sch-info-box--locked\"><strong>");
+            sb.Append("</fieldset><script src=\"/js/school-invite-preview.js\" defer></script><div class=\"sch-info-box sch-info-box--locked\"><strong>");
             sb.Append(E(culture["School.Teachers.MfaLocked"]));
             sb.Append("</strong><p>");
             sb.Append(E(culture["School.Teachers.MfaLockedHelp"]));
@@ -952,7 +1005,45 @@ public static class SchoolPortalSsrHtml
         sb.Append(E(culture["School.Results.Title"]));
         sb.Append("</h1><p class=\"muted\">");
         sb.Append(E(culture["School.Results.Lead"]));
-        sb.Append("</p></header>");
+        sb.Append("</p>");
+        if (selectedClassId is Guid exportClass && results is not null)
+        {
+            sb.Append("<div class=\"sch-admin-toolbar sch-toolbar-wrap\">");
+            sb.Append("<span class=\"muted\">");
+            sb.Append(E("Exporteren:"));
+            sb.Append("</span>");
+            var totalsHref = "/school/resultaten/klassentotalen.csv";
+            if (filterSet is PupilQuestionSet fsExport)
+            {
+                totalsHref += "?set=" + fsExport.ToString();
+            }
+
+            sb.Append("<a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"");
+            sb.Append(E(totalsHref));
+            sb.Append("\" href=\"#\">");
+            sb.Append(E("Totalen per klas (CSV)"));
+            sb.Append("</a>");
+            if (results.PerCodeEnabled)
+            {
+                sb.Append("<a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"");
+                sb.Append(E($"/school/resultaten/{exportClass:D}/per-code.csv"));
+                sb.Append("\" href=\"#\">");
+                sb.Append(E("Per code (CSV)"));
+                sb.Append("</a>");
+            }
+
+            sb.Append("</div>");
+        }
+
+        sb.Append("</header>");
+        if (selectedClassId is not null && results is not null)
+        {
+            sb.Append("<section class=\"sch-card\" data-sch-export-confirm><h2>");
+            sb.Append(E("Voor je downloadt"));
+            sb.Append("</h2><label class=\"sch-export-confirm\"><input type=\"checkbox\" data-sch-export-checkbox /> ");
+            sb.Append(E("Ik bewaar dit bestand veilig en verwijder het als ik klaar ben."));
+            sb.Append("</label></section><script src=\"/js/teacher-export.js\" defer></script>");
+        }
 
         if (hasBothSets && filterSet is PupilQuestionSet set)
         {
@@ -1317,6 +1408,65 @@ public static class SchoolPortalSsrHtml
         }
 
         sb.Append("</ul></section>");
+
+        sb.Append("<section class=\"sch-card\"><h2>");
+        sb.Append(E("Downloads door collega's"));
+        sb.Append("</h2><p class=\"muted\">");
+        sb.Append(E("Lobsy logt wie leerlinggegevens exporteert. Alleen jouw school ziet dit overzicht."));
+        sb.Append("</p>");
+        if (privacy.RecentDownloads.Count == 0)
+        {
+            sb.Append("<p class=\"muted\">");
+            sb.Append(E("Nog geen downloads gelogd."));
+            sb.Append("</p>");
+        }
+        else
+        {
+            SchoolPortalSsrHelpers.AppendDataTableOpen(sb);
+            sb.Append("<thead><tr><th scope=\"col\">");
+            sb.Append(E("Wanneer"));
+            sb.Append("</th><th scope=\"col\">");
+            sb.Append(E("Wie"));
+            sb.Append("</th><th scope=\"col\">");
+            sb.Append(E("Wat"));
+            sb.Append("</th><th scope=\"col\">");
+            sb.Append(E("Klas"));
+            sb.Append("</th></tr></thead><tbody>");
+            foreach (var row in privacy.RecentDownloads)
+            {
+                sb.Append("<tr class=\"ent-data-table__row\"><td data-label=\"");
+                sb.Append(E("Wanneer"));
+                sb.Append("\">");
+                sb.Append(E(SchoolPortalSsrHelpers.FormatAmsterdamShort(row.OccurredAtUtc)));
+                sb.Append("</td><td data-label=\"");
+                sb.Append(E("Wie"));
+                sb.Append("\">");
+                sb.Append(E(row.ActorDisplayName));
+                sb.Append(" <span class=\"sch-chip\">");
+                sb.Append(E(row.ActorRole));
+                sb.Append("</span></td><td data-label=\"");
+                sb.Append(E("Wat"));
+                sb.Append("\">");
+                sb.Append(E($"{row.Resource} · {row.Action}"));
+                if (!string.IsNullOrWhiteSpace(row.Detail))
+                {
+                    sb.Append(" <span class=\"muted\">(");
+                    sb.Append(E(row.Detail));
+                    sb.Append(")</span>");
+                }
+
+                sb.Append("</td><td data-label=\"");
+                sb.Append(E("Klas"));
+                sb.Append("\">");
+                sb.Append(E(row.ClassName ?? "—"));
+                sb.Append("</td></tr>");
+            }
+
+            sb.Append("</tbody>");
+            SchoolPortalSsrHelpers.AppendDataTableClose(sb);
+        }
+
+        sb.Append("</section>");
 
         sb.Append("<section class=\"sch-card\" id=\"ouderbrief\"><h2>");
         sb.Append(E(culture["School.Privacy.Ouderbrief"]));

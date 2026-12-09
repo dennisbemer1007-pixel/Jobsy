@@ -115,10 +115,17 @@ public sealed class TeacherClassesController : ControllerBase
     public async Task<IActionResult> ReportPdf(
         Guid classId,
         Guid codeId,
+        [FromQuery] string? confirmed,
         CancellationToken cancellationToken)
     {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
         var (bytes, fileName, error) = await _portal.BuildPupilReportPdfAsync(
-            User, classId, codeId, cancellationToken);
+            User, classId, codeId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
         if (error == "not_found" || bytes is null)
         {
             return NotFound();
@@ -174,9 +181,19 @@ public sealed class TeacherClassesController : ControllerBase
     }
 
     [HttpGet("{classId:guid}/codelist.pdf")]
-    public async Task<IActionResult> CodeListPdf(Guid classId, CancellationToken cancellationToken)
+    public async Task<IActionResult> CodeListPdf(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
     {
-        var (bytes, fileName, error) = await _portal.BuildCodeListPdfAsync(User, classId, cancellationToken);
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildCodeListPdfAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
         if (error == "not_found" || bytes is null)
         {
             return NotFound();
@@ -187,9 +204,19 @@ public sealed class TeacherClassesController : ControllerBase
     }
 
     [HttpGet("{classId:guid}/codelist.csv")]
-    public async Task<IActionResult> CodeListCsv(Guid classId, CancellationToken cancellationToken)
+    public async Task<IActionResult> CodeListCsv(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
     {
-        var (bytes, fileName, error) = await _portal.BuildCodeListCsvAsync(User, classId, cancellationToken);
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildCodeListCsvAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
         if (error == "not_found" || bytes is null)
         {
             return NotFound();
@@ -197,6 +224,29 @@ public sealed class TeacherClassesController : ControllerBase
 
         Response.Headers.CacheControl = "no-store";
         return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
+
+    [HttpGet("{classId:guid}/alle-paspoorten.pdf")]
+    public async Task<IActionResult> AllPassportsPdf(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildAllPassportsPdfAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "application/pdf", fileName);
     }
 
     [HttpGet("{classId:guid}/klasoverzicht.csv")]

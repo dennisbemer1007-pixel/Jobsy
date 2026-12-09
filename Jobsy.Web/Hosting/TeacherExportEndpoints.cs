@@ -37,6 +37,13 @@ public static class TeacherExportEndpoints
             CancellationToken ct) => ProxyExportAsync(http, api, classId, "groepsbeeld.pdf", ct))
             .RequireAuthorization(auth);
 
+        app.MapGet("/leraar/klas/{classId:guid}/alle-paspoorten.pdf", (
+            Guid classId,
+            HttpContext http,
+            JobsyApiClient api,
+            CancellationToken ct) => ProxyExportAsync(http, api, classId, "alle-paspoorten.pdf", ct))
+            .RequireAuthorization(auth);
+
         return app;
     }
 

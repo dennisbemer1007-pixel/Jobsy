@@ -33,6 +33,11 @@ public static class SchoolCodeListFileEndpoints
         string fallbackContentType,
         CancellationToken ct)
     {
+        if (!string.Equals(http.Request.Query["confirmed"], "1", StringComparison.Ordinal))
+        {
+            return Results.BadRequest();
+        }
+
         http.Response.Headers.CacheControl = "no-store";
         using var response = await api.GetSchoolCodeListFileAsync(classId, extension, ct);
         if (!response.IsSuccessStatusCode)

@@ -1,0 +1,105 @@
+@page "/admin/scholen/downloads"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Core.Contracts.Scholen
+@using Jobsy.Web.Models
+@using Jobsy.Web.Components.Admin.Shell
+@using Jobsy.Web.Navigation
+@inject JobsyApiClient Api
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminScholen.Nav.Downloads"] · Lobsy</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminScholen.Nav.Downloads"]" Lead="@Culture["AdminScholen.DownloadsLead"]">
+    <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
+
+    <div class="sch-filter-row">
+        <label>
+            @Culture["AdminScholen.Col.Name"]
+            <select class="admin-filter-input" @bind="_schoolId" @bind:after="ReloadAsync">
+                <option value="">@Culture["School.Filter.All"]</option>
+                @foreach (var row in _schools)
+                {
+                    <option value="@row.Id">@row.Name</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (_loading)
+    {
+        <p class="state-message">@Culture["Common.Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(_error))
+    {
+        <p class="state-message error">@_error</p>
+    }
+    else
+    {
+        <table class="ent-data-table">
+            <thead>
+                <tr>
+                    <th scope="col">@Culture["AdminAudit.Col.When"]</th>
+                    <th scope="col">@Culture["AdminDataAccess.Actor"]</th>
+                    <th scope="col">@Culture["AdminAudit.Col.Action"]</th>
+                    <th scope="col">@Culture["AdminDataAccess.Resource"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _logs.Items.Where(i => i.Resource.StartsWith("school.", StringComparison.Ordinal)))
+                {
+                    <tr>
+                        <td>@row.OccurredAt.ToLocalTime().ToString("g")</td>
+                        <td>@(row.ActorName ?? row.ActorRole)</td>
+                        <td>@row.Action</td>
+                        <td>@row.Resource</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</AdminPageShell>
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private List<SchoolListItemDto> _schools = [];
+    private PersonalDataAccessLogPage _logs = new();
+    private string? _schoolId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _schools = (await Api.GetAdminSchoolsAsync()).OrderBy(s => s.Name).ToList();
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            Guid? filter = Guid.TryParse(_schoolId, out var id) ? id : null;
+            _logs = await Api.GetPersonalDataAccessLogAsync(page: 1, pageSize: 100, schoolId: filter);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

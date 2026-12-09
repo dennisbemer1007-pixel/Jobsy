@@ -20,7 +20,8 @@
           link.classList.remove("is-disabled");
           var href = link.getAttribute("data-href");
           if (href) {
-            link.setAttribute("href", href + "?confirmed=1");
+            var sep = href.indexOf("?") >= 0 ? "&" : "?";
+            link.setAttribute("href", href + sep + "confirmed=1");
           }
         } else {
           link.classList.add("is-disabled");

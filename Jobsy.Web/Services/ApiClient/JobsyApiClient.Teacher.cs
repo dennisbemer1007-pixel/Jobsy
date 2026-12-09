@@ -100,7 +100,7 @@ public sealed partial class JobsyApiClient
         string extension,
         CancellationToken ct = default)
         => _http.GetAsync(
-            $"api/teacher/classes/{classId:D}/codelist.{extension}",
+            $"api/teacher/classes/{classId:D}/codelist.{extension}?confirmed=1",
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
@@ -109,7 +109,7 @@ public sealed partial class JobsyApiClient
         Guid codeId,
         CancellationToken ct = default)
         => _http.GetAsync(
-            $"api/teacher/classes/{classId:D}/codes/{codeId:D}/report.pdf",
+            $"api/teacher/classes/{classId:D}/codes/{codeId:D}/report.pdf?confirmed=1",
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 

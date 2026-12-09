@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -55,6 +56,7 @@ public static class TeacherExportSsrHtml
         if (overview.GroupInsights.Visible)
         {
             AppendExportCard(sb, classId, "groepsbeeld.pdf", "Groepsbeeld", "PDF", "Anonieme totalen van de klas.");
+            AppendExportCard(sb, classId, "alle-paspoorten.pdf", "Alle paspoorten", "PDF", "Eén bestand met alle afgeronde paspoorten van de klas.");
         }
         else
         {
@@ -64,6 +66,9 @@ public static class TeacherExportSsrHtml
             sb.Append(E($"Alleen als 5 of meer leerlingen klaar zijn. Nu: {overview.GroupInsights.CompletedCount}."));
             sb.Append("</p></div>");
         }
+
+        AppendPreviewSection(sb, overview);
+        AppendPerPupilSection(sb, classId, overview);
 
         sb.Append("</div><p class=\"muted\">");
         sb.Append(E("Wat zit er niet in? Namen, losse antwoorden of scores. Alleen de uitkomst die de leerling zelf zag."));
@@ -77,6 +82,69 @@ public static class TeacherExportSsrHtml
 
         sb.Append("<script src=\"/js/teacher-export.js\" defer></script>");
         return sb.ToString();
+    }
+
+    private static void AppendPreviewSection(StringBuilder sb, TeacherClassOverviewDto overview)
+    {
+        sb.Append("<h2 class=\"sch-export-section-title\">");
+        sb.Append(E("Voorbeeld (uit jouw klas)"));
+        sb.Append("</h2><div class=\"sch-card sch-export-preview\"><p class=\"muted\">");
+        sb.Append(E("Klasoverzicht (eerste regels):"));
+        sb.Append("</p><pre class=\"sch-export-preview__sample\">");
+        sb.Append(E("code;status;afgerond_op;interessecode;top_waarde;droombaan"));
+        var sample = overview.CodesPreview.Take(3);
+        foreach (var row in sample)
+        {
+            sb.Append('\n');
+            sb.Append(E($"{row.DisplayCode};{row.Status};;;"));
+        }
+
+        sb.Append("</pre>");
+        if (overview.GroupInsights.Visible)
+        {
+            var top = overview.GroupInsights.RiasecBars.Where(b => b.Count > 0).Take(3)
+                .Select(b => $"{b.Letter}: {b.Count.ToString(CultureInfo.InvariantCulture)}");
+            sb.Append("<p class=\"muted\">");
+            sb.Append(E("Groepsbeeld (top interesses):"));
+            sb.Append("</p><p>");
+            sb.Append(E(string.Join(" · ", top)));
+            sb.Append("</p>");
+        }
+
+        sb.Append("</div>");
+    }
+
+    private static void AppendPerPupilSection(StringBuilder sb, Guid classId, TeacherClassOverviewDto overview)
+    {
+        var done = overview.CodesPreview
+            .Where(c => c.Status == PupilCodeStatus.Completed)
+            .OrderBy(c => c.Number)
+            .ToList();
+        sb.Append("<h2 class=\"sch-export-section-title\">");
+        sb.Append(E("Per leerling (paspoort)"));
+        sb.Append("</h2>");
+        if (done.Count == 0)
+        {
+            sb.Append("<p class=\"muted\">");
+            sb.Append(E("Nog geen afgeronde paspoorten."));
+            sb.Append("</p>");
+            return;
+        }
+
+        sb.Append("<ul class=\"sch-export-pupil-list\">");
+        foreach (var row in done)
+        {
+            var href = $"/leraar/klas/{classId:D}/code/{row.Id:D}/report.pdf";
+            sb.Append("<li><span class=\"sch-chip\">");
+            sb.Append(E(row.DisplayCode));
+            sb.Append("</span> <a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"");
+            sb.Append(E(href));
+            sb.Append("\" href=\"#\">");
+            sb.Append(E("Paspoort PDF"));
+            sb.Append("</a></li>");
+        }
+
+        sb.Append("</ul>");
     }
 
     private static void AppendExportCard(

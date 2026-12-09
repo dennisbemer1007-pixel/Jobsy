@@ -830,6 +830,8 @@ public class PersonalDataAccessLogItem
     public string? SubjectEmailMasked { get; set; }
     public string? SubjectRole { get; set; }
     public string? SubjectCompanyName { get; set; }
+    public Guid? SchoolId { get; set; }
+    public Guid? SchoolClassId { get; set; }
 }
 
 public class PersonalDataAccessLogPage

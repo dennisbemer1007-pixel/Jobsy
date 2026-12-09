@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jobsy.Core.Admin;
@@ -71,11 +73,25 @@ public interface ISchoolPortalService
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListCsvAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolClassTotalsCsvAsync(
+        ClaimsPrincipal user,
+        PupilQuestionSet? questionSetFilter,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolPerCodeCsvAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
     Task<(SchoolPortalClassDetailDto? Detail, string? Error, string? ErrorCode)> SetParentalConfirmationAsync(
@@ -688,8 +704,14 @@ public sealed class SchoolPortalService : ISchoolPortalService
     public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default)
     {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
         var pack = await LoadCodeListRowsAsync(user, classId, cancellationToken);
         if (pack is null)
         {
@@ -697,15 +719,21 @@ public sealed class SchoolPortalService : ISchoolPortalService
         }
 
         var bytes = _pdf.Render(pack.Value.SchoolName, pack.Value.ClassName, pack.Value.YearLabel, pack.Value.Rows);
-        await LogCodelistAccessAsync(user, classId, "pdf", cancellationToken);
+        await LogCodelistAccessAsync(user, classId, pack.Value.SchoolId, "pdf", cancellationToken);
         return (bytes, $"codelijst-{SanitizeFile(pack.Value.ClassName)}.pdf", null);
     }
 
     public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListCsvAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default)
     {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
         var pack = await LoadCodeListRowsAsync(user, classId, cancellationToken);
         if (pack is null)
         {
@@ -713,8 +741,107 @@ public sealed class SchoolPortalService : ISchoolPortalService
         }
 
         var bytes = SchoolCodeListCsv.Build(pack.Value.Rows);
-        await LogCodelistAccessAsync(user, classId, "csv", cancellationToken);
+        await LogCodelistAccessAsync(user, classId, pack.Value.SchoolId, "csv", cancellationToken);
         return (bytes, $"codelijst-{SanitizeFile(pack.Value.ClassName)}.csv", null);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolClassTotalsCsvAsync(
+        ClaimsPrincipal user,
+        PupilQuestionSet? questionSetFilter,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        var schoolId = _scope.GetSchoolIdOrThrow(user);
+        var snap = await _features.GetAsync(cancellationToken);
+        var yearStart = SchoolYear.Current(
+            TodayAmsterdam(),
+            snap.SchoolRetentionCutoffMonth,
+            snap.SchoolRetentionCutoffDay);
+
+        var classQuery = _db.SchoolClasses.AsNoTracking()
+            .Where(c => c.SchoolId == schoolId && c.SchoolYearStart == yearStart);
+        if (questionSetFilter is PupilQuestionSet qs)
+        {
+            classQuery = classQuery.Where(c => c.QuestionSet == qs);
+        }
+
+        var classes = await classQuery
+            .OrderBy(c => c.Name)
+            .Select(c => new
+            {
+                c.Id,
+                c.Name,
+                c.Level,
+                c.Year,
+                c.QuestionSet,
+                c.PupilCount,
+                Started = c.PupilCodes!.Count(pc => pc.Progress != null),
+                Completed = c.PupilCodes!.Count(pc => pc.Status == PupilCodeStatus.Completed),
+            })
+            .ToListAsync(cancellationToken);
+
+        var eligible = classes.Where(c => c.Completed >= 5).ToList();
+        var sb = new StringBuilder();
+        sb.AppendLine("klas;niveau;leerjaar;vragenlijst;codes;gestart;afgerond");
+        foreach (var c in eligible)
+        {
+            var setLabel = c.QuestionSet == PupilQuestionSet.Groep78 ? "groep78" : c.QuestionSet.ToString().ToLowerInvariant();
+            sb.Append(EscapeCsvField(c.Name)).Append(';')
+                .Append(c.Level).Append(';')
+                .Append(c.Year.ToString(CultureInfo.InvariantCulture)).Append(';')
+                .Append(setLabel).Append(';')
+                .Append(c.PupilCount.ToString(CultureInfo.InvariantCulture)).Append(';')
+                .Append(c.Started.ToString(CultureInfo.InvariantCulture)).Append(';')
+                .Append(c.Completed.ToString(CultureInfo.InvariantCulture))
+                .AppendLine();
+        }
+
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        await LogSchoolExportAsync(user, schoolId, classId: null, "school.export.klassentotalen-csv", "download", cancellationToken);
+        var suffix = questionSetFilter?.ToString().ToLowerInvariant() ?? "alle";
+        return (bytes, $"Lobsy_klassentotalen_{suffix}_{DateOnly.FromDateTime(DateTime.UtcNow):yyyy-MM-dd}.csv", null);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolPerCodeCsvAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        if (!await _scope.CanManageClassAsync(user, classId, cancellationToken))
+        {
+            return (null, null, "not_found");
+        }
+
+        var snap = await _features.GetAsync(cancellationToken);
+        if (!snap.SchoolPerCodeResultsEnabled)
+        {
+            return (null, null, "per_code_disabled");
+        }
+
+        var schoolClass = await _db.SchoolClasses.AsNoTracking()
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Result)
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Progress)
+            .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
+        if (schoolClass is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        var csv = BuildPerCodeCsvContent(schoolClass);
+        await LogSchoolExportAsync(user, schoolClass.SchoolId, classId, "school.export.per-code-csv", "download", cancellationToken);
+        var safeName = SanitizeFile(schoolClass.Name);
+        return (csv, $"Lobsy_per-code_{safeName}_{DateOnly.FromDateTime(DateTime.UtcNow):yyyy-MM-dd}.csv", null);
     }
 
     public async Task<(SchoolPortalClassDetailDto? Detail, string? Error, string? ErrorCode)> SetParentalConfirmationAsync(
@@ -1261,6 +1388,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
             .Select(s => new SchoolOuderbriefDto(s, OuderbriefTemplate.For(s)))
             .ToList();
 
+        var downloads = await LoadRecentDownloadLogAsync(schoolId, cancellationToken);
+
         return new SchoolPrivacyDto(
             school.ProcessorAgreementSignedOn,
             school.ProcessorAgreementVersion,
@@ -1274,7 +1403,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 c.ParentalInfoConfirmedByUserId is Guid id
                     ? names.GetValueOrDefault(id)
                     : null)).ToList(),
-            letters);
+            letters,
+            downloads);
     }
 
     public async Task<(SchoolEarlyDeleteResult? Result, string? Error)> DeleteCurrentSchoolYearDataAsync(
@@ -1461,7 +1591,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         }
     }
 
-    private async Task<(string SchoolName, string ClassName, string YearLabel, IReadOnlyList<SchoolCodeListRow> Rows)?>
+    private async Task<(Guid SchoolId, string SchoolName, string ClassName, string YearLabel, IReadOnlyList<SchoolCodeListRow> Rows)?>
         LoadCodeListRowsAsync(ClaimsPrincipal user, Guid classId, CancellationToken cancellationToken)
     {
         if (!await _scope.CanManageClassAsync(user, classId, cancellationToken)
@@ -1490,12 +1620,24 @@ public sealed class SchoolPortalService : ISchoolPortalService
             })
             .ToList();
 
-        return (entity.School.Name, entity.Name, SchoolYear.Label(entity.SchoolYearStart), rows);
+        return (entity.SchoolId, entity.School.Name, entity.Name, SchoolYear.Label(entity.SchoolYearStart), rows);
     }
 
     private async Task LogCodelistAccessAsync(
         ClaimsPrincipal user,
         Guid classId,
+        Guid schoolId,
+        string action,
+        CancellationToken cancellationToken)
+    {
+        await LogSchoolExportAsync(user, schoolId, classId, "school.codelist", action, cancellationToken);
+    }
+
+    private async Task LogSchoolExportAsync(
+        ClaimsPrincipal user,
+        Guid schoolId,
+        Guid? classId,
+        string resource,
         string action,
         CancellationToken cancellationToken)
     {
@@ -1506,9 +1648,102 @@ public sealed class SchoolPortalService : ISchoolPortalService
         await _accessLog.LogAsync(new PersonalDataAccessEntry(
             userId,
             role,
-            "school.codelist",
+            resource,
             action,
-            Reason: $"classId={classId:D}"), cancellationToken);
+            SchoolId: schoolId,
+            SchoolClassId: classId), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<SchoolDownloadLogItemDto>> LoadRecentDownloadLogAsync(
+        Guid schoolId,
+        CancellationToken cancellationToken)
+    {
+        var rows = await _db.PersonalDataAccessLogs.AsNoTracking()
+            .Where(l => l.SchoolId == schoolId)
+            .OrderByDescending(l => l.OccurredAt)
+            .Take(80)
+            .ToListAsync(cancellationToken);
+
+        var actorIds = rows.Select(r => r.ActorUserId).Distinct().ToList();
+        var actors = await _db.Users.AsNoTracking()
+            .Where(u => actorIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.FullName, cancellationToken);
+
+        var classIds = rows.Where(r => r.SchoolClassId is Guid).Select(r => r.SchoolClassId!.Value).Distinct().ToList();
+        var classNames = await _db.SchoolClasses.AsNoTracking()
+            .Where(c => classIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+
+        var codeIds = rows.Where(r => r.SubjectPupilCodeId is Guid).Select(r => r.SubjectPupilCodeId!.Value).Distinct().ToList();
+        var codeHints = new Dictionary<Guid, string>();
+        if (codeIds.Count > 0)
+        {
+            var codes = await _db.PupilCodes.AsNoTracking()
+                .Where(c => codeIds.Contains(c.Id))
+                .Select(c => new { c.Id, c.CodeProtected })
+                .ToListAsync(cancellationToken);
+            foreach (var code in codes)
+            {
+                var display = _codes.Unprotect(code.CodeProtected) is { } raw
+                    ? PupilCodeFormat.Display(raw)
+                    : "code";
+                codeHints[code.Id] = display;
+            }
+        }
+
+        return rows.Select(r =>
+        {
+            var className = r.SchoolClassId is Guid cid ? classNames.GetValueOrDefault(cid) : null;
+            string? detail = r.SubjectPupilCodeId is Guid pid
+                ? codeHints.GetValueOrDefault(pid)
+                : null;
+            return new SchoolDownloadLogItemDto(
+                r.OccurredAt,
+                actors.GetValueOrDefault(r.ActorUserId) ?? "—",
+                r.ActorRole,
+                r.Resource,
+                r.Action,
+                className,
+                detail);
+        }).ToList();
+    }
+
+    private byte[] BuildPerCodeCsvContent(SchoolClass schoolClass)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("code;status;afgerond_op;interessecode;top_waarde;droombaan");
+        foreach (var code in schoolClass.PupilCodes.OrderBy(c => c.Number))
+        {
+            var display = _codes.Unprotect(code.CodeProtected) is { } raw
+                ? PupilCodeFormat.Display(raw)
+                : "******";
+            var status = code.Status.ToString();
+            var done = code.Result?.CompletedAtUtc is DateTime d
+                ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : "";
+            var interest = code.Result?.HollandCode ?? "";
+            var value = code.Result?.TopValue ?? "";
+            var dream = code.Result?.DreamJobKey ?? "";
+            sb.Append(EscapeCsvField(display));
+            sb.Append(';').Append(EscapeCsvField(status));
+            sb.Append(';').Append(EscapeCsvField(done));
+            sb.Append(';').Append(EscapeCsvField(interest));
+            sb.Append(';').Append(EscapeCsvField(value));
+            sb.Append(';').Append(EscapeCsvField(dream));
+            sb.AppendLine();
+        }
+
+        return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+    }
+
+    private static string EscapeCsvField(string value)
+    {
+        if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
+        {
+            return $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
+        }
+
+        return value;
     }
 
     private async Task<bool> TeachersBelongToSchoolAsync(

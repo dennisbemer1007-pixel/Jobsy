@@ -881,6 +881,8 @@ public static class UiStringsScholen
         nl["AdminScholen.Settings.Impact"] = "Dit verwijdert bij de volgende run de gegevens van {0} klassen.";
         nl["AdminScholen.Settings.ImpactConfirm"] = "Weet je zeker dat je de afkapdatum wilt vervroegen?";
         nl["AdminScholen.Nav.Report"] = "Scholen-rapportage";
+        nl["AdminScholen.Nav.Downloads"] = "Downloads";
+        nl["AdminScholen.DownloadsLead"] = "School-downloads uit het AVG-log (exports, codelijsten, paspoorten).";
         nl["AdminScholen.Report.Title"] = "Scholen-rapportage";
         nl["AdminScholen.Report.Lead"] = "Anonieme totalen (k≥5) per schooljaar. Geen koppeling naar codes of leerlingen.";
         nl["AdminScholen.Report.LoadFailed"] = "Het rapport kon niet geladen worden. Probeer het opnieuw.";

@@ -47,7 +47,9 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         Assert.Equal(28, detail!.Codes.Count);
         Assert.All(detail.Codes, c => Assert.Matches(@"^[A-Z0-9]{3}-[A-Z0-9]{3}$", c.DisplayCode));
 
-        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        var csvDenied = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        Assert.Equal(HttpStatusCode.BadRequest, csvDenied.StatusCode);
+        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
         Assert.Equal("no-store", csv.Headers.CacheControl?.ToString());
         var csvBytes = await csv.Content.ReadAsByteArrayAsync();
@@ -62,7 +64,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             Assert.True(string.IsNullOrEmpty(cols[2]));
         });
 
-        var pdf = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.pdf");
+        var pdf = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.pdf?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
         var pdfBytes = await pdf.Content.ReadAsByteArrayAsync();
         Assert.True(pdfBytes.Length > 200);
@@ -241,7 +243,9 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var detail = await create.Content.ReadFromJsonAsync<SchoolPortalClassDetailDto>(Json);
         Assert.Equal("7/8", detail!.ClassName);
 
-        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        var csvDenied = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        Assert.Equal(HttpStatusCode.BadRequest, csvDenied.StatusCode);
+        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
         var fileName = csv.Content.Headers.ContentDisposition?.FileNameStar
                        ?? csv.Content.Headers.ContentDisposition?.FileName?.Trim('"');

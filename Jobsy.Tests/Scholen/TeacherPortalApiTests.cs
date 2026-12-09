@@ -919,4 +919,28 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
 
         await db.SaveChangesAsync();
     }
+
+    [Fact]
+    public async Task Class_export_requires_confirmed_and_logs_school_scope()
+    {
+        await EnableSchoolsAsync(true, perCode: true);
+        var (_, schoolId, classId) = await SeedSchoolWithClassAsync("3A", codeCount: 3);
+        var teacherId = await SeedTeacherAsync(schoolId, [classId]);
+        using var client = TeacherClient(teacherId);
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            (await client.GetAsync($"api/teacher/classes/{classId}/codelist.csv")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await client.GetAsync($"api/teacher/classes/{classId}/codelist.csv?confirmed=1")).StatusCode);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        Assert.True(await db.PersonalDataAccessLogs.AnyAsync(l =>
+            l.SchoolId == schoolId
+            && l.SchoolClassId == classId
+            && l.Resource == "school.codelist"
+            && l.Action == "csv"));
+    }
 }

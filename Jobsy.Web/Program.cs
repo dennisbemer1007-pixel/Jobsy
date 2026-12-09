@@ -698,6 +698,7 @@ app.MapTeacherExportEndpoints();
 app.MapSchoolPortalEndpoints();
 app.MapSchoolPortalFormEndpoints();
 app.MapSchoolCodeListFileEndpoints();
+app.MapSchoolResultExportEndpoints();
 app.MapParentPortalEndpoints();
 app.MapParentPassportAuthEndpoints();
 app.MapPupilDroombaanFormEndpoints();

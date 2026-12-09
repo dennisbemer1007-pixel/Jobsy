@@ -181,6 +181,7 @@ public static class AdminPillarNav
             [
                 new("AdminScholen.ListTitle", "/admin/scholen"),
                 new("AdminScholen.Nav.Report", "/admin/scholen/rapportage"),
+                new("AdminScholen.Nav.Downloads", "/admin/scholen/downloads"),
             ],
             AdminMainPillar.Onboarding =>
             [
