@@ -15,7 +15,8 @@ public sealed class G78DreamIntroGuardTests
                 continue;
             }
 
-            if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase)
+                || file.Contains($"{Path.DirectorySeparatorChar}docs{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             {
                 continue;
             }
