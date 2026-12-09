@@ -1,33 +1,35 @@
-# Build prompt — G78 question set v3 (`g78-3`): 80 items, control items, soft "snel ingevuld" signal
+# Build prompt — G78 question set v3 (`g78-3`), revision v2 (COTAN): 80 items, new scoring, control items, soft "snel ingevuld" signal
 
-**Status:** approved by Dennis on 2026-12-09. **Base branch:** `acceptatie`. **Deliver:** one PR into `acceptatie`. Do **not** merge it and do not deploy.
+**Status:** DRAFT v2 — **do not start** until Dennis has approved this revision (it replaces draft 1, commit `572136c`). **Base branch:** `acceptatie`. **Deliver:** one PR into `acceptatie`. Do **not** merge it and do not deploy.
 
-**Language rule:** these instructions are in English. Every Dutch text in this folder (item texts, UI texts in quotes, mockup texts) is final and must be copied **literally**: same words, punctuation, capitals and quotes. Do not rephrase, translate or "improve" any of it.
+**Language rule:** these instructions are in English. Every Dutch text in this folder (item texts, je-forms, UI texts in quotes, mockup texts) is final and must be copied **literally**: same words, punctuation, capitals and quotes. Do not rephrase, translate or "improve" any of it. Do not write new Dutch texts yourself; if a text is missing, list it in the PR as an open point.
 
 Files in this folder:
 
 | File | What it is |
 |---|---|
 | `PROMPT.md` | This file. |
-| `items-g78-3.json` | **Source of truth** for all 80 items: position, id, part/world, role, model, categoryA/categoryB, `textA`, `textB`, `voorbeeld`, text source. |
-| `items-g78-3.md` | The same data as a readable table. |
-| `mockups/screenshots/*.png` | Approved mockups at 390 px and 1280 px wide (a = pupil end screen, b = teacher class overview, c1 = teacher pupil detail, c2 = confirm popup). |
+| `CONSTRUCT.md` | Why the questionnaire looks like this (construct, scales, scoring, pilot plan). Read it; do not build anything from it that is not in this prompt. |
+| `items-g78-3.json` | **Source of truth**: `meta`, `scales` and all 80 `items` (position, id, part/world, role, model, `categoryA`, `categoryB`, `keying`, `keyedSide`, `textA`, `textB`, `voorbeeld`, `jeA`, `jeB`, `textSource`). `changesVsDraft1` is documentation only. |
+| `items-g78-3.md` | The same data as readable tables. |
+| `mockups/screenshots/*.png` | Approved mockups at 390 px and 1280 px wide (a = pupil end screen, b = teacher class overview, c1 = teacher pupil detail, c2 = confirm popup). Unchanged from draft 1. |
 | `mockups/site/*.html` | Mockup HTML. It uses the real app CSS; only the `<style>` block in each page is new. Run `python3 -m http.server` in `mockups/site` to view it. |
+
+**What changed vs draft 1 (for orientation):** new scoring (every item always counts, scores 0–100); the Culture model is gone; Competence 5 × 6, RIASEC 6 × 10 (every letter pair twice), Values 5 × 6; 52 new item ids `9201–9252`; no `.v3` override keys any more; world 4 gets a g78-3 subtitle; je-forms are delivered for all new ids.
 
 ---
 
 ## Step 0 — Read first
 
-1. Read `items-g78-3.json` completely.
+1. Read `items-g78-3.json` completely, and `CONSTRUCT.md` §3–§6.
 2. Read these files on `acceptatie`:
-   - `Jobsy.Core/Scholen/PupilQuestionBankG78V2.cs`
-   - `Jobsy.Core/Scholen/PupilQuestionBankNlStringsG78V2.cs`
-   - `Jobsy.Core/Scholen/QuestionSets/PupilQuestionSetRegistry.cs` (the `_g78V2` definition)
+   - `Jobsy.Core/Scholen/PupilQuestionBank.cs` (`PupilQuestion` record), `PupilQuestionBankG78V2.cs`, `PupilQuestionBankNlStringsG78V2.cs`, `PupilQuestionBankJeFormsG78V2.cs`
+   - `Jobsy.Core/Scholen/QuestionSets/PupilQuestionSetRegistry.cs` (the `_g78V2` definition) and `PupilFlow.cs` (`IsKnownPupilItemId`)
    - `Jobsy.Core/Scholen/PupilG78ScoringVersions.cs`
-   - `Jobsy.Core/Rules/PupilG78ContrastLikertScorer.cs`
+   - `Jobsy.Core/Rules/PupilG78ContrastLikertScorer.cs`, `Jobsy.Core/Rules/LikertAnswerJson.cs` (`ToPercent`)
    - `Jobsy.Core/Scholen/PupilG78ContrastPoleSupport.cs`
    - `Jobsy.Infrastructure/Scholen/PupilResultBuilder.cs` (it only uses A/B scoring when the version is `g78-2`)
-   - `Jobsy.Core/Scholen/PupilFlow.cs` (`IsKnownPupilItemId`)
+   - `Jobsy.Core/Scholen/PupilPassport/PupilPassportPdfModelBuilder.cs` (`BuildCultureSliders`) and every place that renders "Waar ik me thuis voel" / `CultureScoresJson` for groep 7/8
    - `Jobsy.Web/Hosting/PupilLeerlingJourneyEndpoints.cs` and `Jobsy.Web/Scholen/PupilReisReview.cs` (`?at=` / `?prev=` review from PR #1505)
    - `Jobsy.Web/Scholen/TeacherKlasOverviewSsrHtml.cs` and `Jobsy.Web/Scholen/TeacherCodeDetailSsrHtml.cs`
 3. Open all 8 PNGs in `mockups/screenshots/`. Build them literally: same colours, fonts, spacing, rounded cards, lobster position and warm feel.
@@ -36,38 +38,81 @@ Files in this folder:
 
 1. In `PupilG78ScoringVersions`, add `V3 = "g78-3"` and update `IsKnown`.
    - **New** groep 7/8 sessions get `g78-3` when the contrast flag is on. The default for new sessions becomes V3; V1/V2 logic stays unchanged.
-   - **Existing** sessions keep their pinned version (`PupilProgress.QuestionScoringVersion`). A session on `g78-2` continues with the same 60 items and gives the same result as today. Never migrate or re-score existing sessions.
-2. Add a `PupilQuestionBankG78V3` with the 80 items **in the exact order of `position`** from `items-g78-3.json`. Each world has 20 items (Koraalrif 1–20, Schatgrot 21–40, Vuurtoren 41–60, Lagune 61–80).
+   - **Existing** sessions keep their pinned version (`PupilProgress.QuestionScoringVersion`). A session on `g78-2` continues with the same 60 items, texts and scoring and gives the same result as today. Never migrate or re-score existing sessions.
+2. Add a `PupilQuestionBankG78V3` with the 80 items **in the exact order of `position`** from `items-g78-3.json`. Each world has 20 items (Koraalrif 1–20, Schatgrot 21–40, Vuurtoren 41–60, Lagune 61–80). Worlds 3 and 4 contain items of more than one model; that is intended.
 3. In `PupilQuestionSetRegistry`, add a `_g78V3` definition:
    - Same as `_g78V2`, but with 20 items per world.
    - `IslandAfter: 40`.
    - `PuzzleSlots`: `(20, "schelpenrij")`, `(40, "schatkaart")`, `(60, "vuurtorenlampen")`.
    - Adjust `ItemsPerPlate`/`PlateCount` so that 80 items fit (for example 8 × 10). Check how plates are used and keep the visuals identical.
    - Route by pinned version: V1 → `_g78`, V2 → `_g78V2`, V3 → `_g78V3`.
-4. In `PupilFlow.IsKnownPupilItemId`, add 9061–9075 and 9081–9085.
+4. In `PupilFlow.IsKnownPupilItemId`, add exactly these ranges: `9061–9068`, `9081–9085`, `9201–9252`. (Draft 1's `9069–9075` are **not** used.) Keep `9001–9060` and `9101–9200`.
 
-## Step 2 — Item texts (literal)
+## Step 2 — Texts (literal)
 
-1. **Ids 9061–9075 and 9081–9085** (`textSource: "new"`): add `LeerlingQ.{id}.A`, `LeerlingQ.{id}.B` and `LeerlingQ.{id}.Voorbeeld` with `textA`, `textB` and `voorbeeld` from the JSON.
-2. **Ids 9022, 9028, 9049, 9051, 9056 and 9057** (`textSource: "g78-3-override"`): the new texts apply to **g78-3 only**.
-   - Add override keys `LeerlingQ.{id}.v3.A`, `.v3.B` and `.v3.Voorbeeld`, and let the V3 bank use those keys for these 6 ids.
-   - **Do not change** the existing `LeerlingQ.{id}.*` strings: g78-2 sessions must keep showing the old texts.
-3. All other ids (`textSource: "existing"`) reuse the existing g78-2 keys unchanged.
-4. **Other languages:** add the new keys to the existing EN (and other) string tables in the same way as the g78-2 items. Where no approved translation exists, fall back to Dutch exactly as the g78-2 bank does today. Do not invent translations unless the repo already requires them; if a guard requires them, report that in the PR.
-5. Keep the pupil UI unchanged: "Wat past het beste bij jou?", A/B cards, the "Stel je voor" panel and the 1–5 labels.
+1. **Item texts.** For every id with `textSource` `"new-v2"` (9201–9252) or `"g78-3-draft-unchanged"` (9061–9068, 9081–9085): add `LeerlingQ.{id}.A`, `LeerlingQ.{id}.B` and `LeerlingQ.{id}.Voorbeeld` with `textA`, `textB` and `voorbeeld` from the JSON.
+2. Ids with `textSource` `"existing-g78-2"` reuse the existing g78-2 keys **unchanged**. Add a test that the JSON texts of these ids are identical to the existing strings.
+3. **No override keys.** Draft 1's `LeerlingQ.{id}.v3.*` keys for 9022/9028/9049/9051/9056/9057 are dropped: none of these ids is in g78-3. Do **not** change any existing `LeerlingQ.{id}.*` string; g78-2 must keep showing its texts.
+4. **Je-forms.** Add a V3 je-form table (for example `PupilQuestionBankJeFormsG78V3`) with `jeA` / `jeB` from the JSON for 9061–9068 and 9201–9252, keyed by id and side exactly like `PupilQuestionBankJeFormsG78V2`. For 9001–9060 the V3 path falls back to the V2 table (the texts are identical). Control items have no je-forms. All entries must pass `PupilG78QuestionJeForms.HasBareStemAfterJe` = false.
+5. **World subtitle (g78-3 only).** World 4 (`lagune`) gets the subtitle **"Nog meer over jou"** (EN: **"More about you"**) for g78-3 sessions, via a new key such as `Leerling.World.Lagoon.Sub.G78V3`. The existing `Leerling.World.Lagoon.Sub` ("Waar voel je je thuis?") stays for g78-1/g78-2. Worlds 1–3 keep their subtitles.
+6. **Other languages:** add the new keys to the existing EN (and other) string tables in the same way as the g78-2 items. Where no approved translation exists, fall back to Dutch exactly as the g78-2 bank does today. Do not invent translations; if a guard requires them, report that in the PR.
+7. Keep the pupil UI unchanged: "Wat past het beste bij jou?", A/B cards, the "Stel je voor" panel and the 1–5 labels.
 
-## Step 3 — Scale mapping and scoring
+## Step 3 — Scale mapping and scoring (g78-3 only)
 
-1. Map every scored item exactly as in the JSON (`model`, `categoryA`, `categoryB`; `null` = that side credits nothing).
-2. **9051, 9056 and 9057 in g78-3:** side B scores nothing (`categoryB = null`), like 9050. Under g78-2 these ids keep their current mapping. Do not change g78-2 scoring.
-3. **Control items** (role `consistency-pair-1`, `consistency-pair-2`, `attention`) have **no category**.
-   - They never count in any score, Holland code, top value or top culture.
-   - They do not count in paraphrases, growth, strength picks, passport text or `PupilG78ItemDimensionMap`.
-   - Give `PupilQuestion` an explicit role (for example `PupilItemRole.Scored | ConsistencyPair | Attention`). Filter on that role **before** scoring; do not rely on "category is empty".
-4. In `PupilResultBuilder`, use `PupilG78ContrastLikertScorer` for **both** `g78-2` and `g78-3`, with the bank that belongs to the version. Today only `g78-2` takes this path; `g78-3` must not fall back to the Likert catalogs.
-5. Do not change the scorer maths. It is: 1–2 → category A gets `6 − raw`; 4–5 → category B gets `raw`; 3 → 3 for the item's categories; percent = (avg − 1) / 4 × 100.
-6. Do not change the job-match weights (0.45 RIASEC / 0.25 vakken / 0.30 'leuk'-chips) or the other result logic.
-7. Check every place that loops over "all G78 items" (story, tiles, paraphrases, `PupilG78OppositePairs`, page lint/coherence). New scored ids must be handled, or explicitly skipped where the existing tables only list 9001–9060. Control ids must always be skipped. Do not weaken any existing lint or guard.
+### 3a. Mapping
+
+Map every scored item from the JSON:
+
+| JSON | `PupilQuestion` |
+|---|---|
+| `keying: "contrast"` (both categories set) | `Category = categoryA`, `CategoryB = categoryB` |
+| `keying: "single"`, `keyedSide: "A"` (`categoryA` = X, `categoryB` = null) | `Category = X`, `CategoryB = null`, high pole = A |
+| `keying: "single"`, `keyedSide: "B"` (`categoryA` = null, `categoryB` = X) | `Category = X`, `CategoryB = null`, high pole = **B** |
+
+`PupilQuestion.Category` is non-nullable, so add an explicit field for the keyed side (for example `PupilPole HighPole = PupilPole.A`, default A so every existing bank is unchanged). **Do not reuse `Reverse`.**
+
+**Meaning of `null` in g78-3:** a side without a category is the **low pole of the same scale**, not a foil. It still counts (see 3b).
+
+Add one helper and use it everywhere g78-3 needs "which scale does this side support": `ScaleForSide(q, side)` → contrast: A → `Category`, B → `CategoryB`; single: the high-pole side → `Category`, the other side → `null`. Update `PupilG78ContrastPoleSupport.StrengthCategory` so it respects `HighPole` (for every g78-2 item `HighPole` is A, so g78-2 behaviour cannot change; prove that with a test).
+
+### 3b. Scorer
+
+Add a new scorer for g78-3 (for example `PupilG78BipolarScorer`). **Do not change `PupilG78ContrastLikertScorer`**; g78-2 keeps using it.
+
+For every **scored** item that has a valid answer `a` (1–5):
+- if a scale X is on side A (contrast `Category`, or single with high pole A): X gets **`6 − a`** points;
+- if a scale Y is on side B (contrast `CategoryB`, or single with high pole B): Y gets **`a`** points.
+
+Every scored item **always** counts for its scale(s), whatever the pupil chose. Scale % = `LikertAnswerJson.ToPercent(points)` = `round((mean − 1) / 4 × 100, AwayFromZero)`. A scale with no answered items → `null`.
+
+Control items (`role` `consistency-pair-1`, `consistency-pair-2`, `attention`) have no category, never count in any score, Holland code or top value, and are skipped in paraphrases, growth, strength picks, passport text and `PupilG78ItemDimensionMap`. Give `PupilQuestion` an explicit role (for example `PupilItemRole.Scored | ConsistencyPair | Attention`) and filter on the role **before** scoring; do not rely on "category is empty".
+
+Expected results with the real g78-3 bank (put these in unit tests; "others" = all other items answered 3):
+
+| Answers | Expected |
+|---|---|
+| All 80 items answered 3 | every scale 50 |
+| All 80 items answered 1 | every scale 50 |
+| All 80 items answered 5 | every scale 50 |
+| The 6 Extraversie items: first 5 (by position) "veel meer" toward the low pole, the 6th "een beetje meer" toward the low pole; others 3 | Extraversie 4 |
+| The 6 Extraversie items "een beetje meer" toward the high pole; others 3 | Extraversie 75 |
+| The 10 Social items: first 9 (by position) "veel meer" toward S, the 10th "een beetje meer" toward S; others 3 | Social 98; Conventional 43; Realistic, Investigative, Artistic, Enterprising 40 |
+| The 10 Realistic items "een beetje meer" toward R; others 3 | Realistic 75; the other five letters 45 |
+
+("veel meer toward a scale on A" = answer 1, on B = answer 5; "een beetje meer" = 2 or 4.)
+
+### 3c. Results
+
+1. In `PupilResultBuilder`, use `PupilG78ContrastLikertScorer` for `g78-2` and the new scorer for `g78-3`, each with the bank that belongs to the version. `g78-3` must not fall back to the Likert catalogs.
+2. **Culture is not measured in g78-3.** Do not call any culture scoring for g78-3; store `CultureScoresJson = null`. Every groep 7/8 screen, PDF and teacher/group view that shows culture ("Waar ik me thuis voel", culture sliders, top culture, `TopCultures`) must **hide that part** for g78-3 results. Do not show "Nog geen werkomgeving-antwoorden." for g78-3 (it would suggest something is missing). g78-2 results keep showing it.
+3. Holland code, top value, tie rules and the job-match weights stay as they are on `acceptatie` (if PR #1507 "PR A" has been merged by then, keep its weights). Do not change other result logic.
+4. **Thresholds:** scores now run 0–100 instead of 50–100. Do **not** change any threshold. Instead, list in the PR every comparison of a scale or job % against a fixed number that the g78-3 path reaches (for example `PupilG78JobMatchExplanation` `< 55` / `< 50`, `PupilDreamJobNeed.Threshold = 60`, the 70 % "past" limit and the mini-meter bands), with file and line. Dennis decides later.
+5. **Per-id tables.** Many tables only know ids 9001–9060 (`PupilG78OppositePairs`, `PupilG78AnswerConflicts`, `PupilG78CompetenceAnswerParaphrases`, `PupilG78HighAnswerParaphrases`, `PupilG78ItemThemes`, `PupilG78CompetencyExampleItems`, `PupilG78CompetencyZoForms`, `PupilG78JobCompetencyMapping`, `PupilG78QuestionDatForms`, `PupilG78FactTileComposer`, `PupilQuestionStoryParaphrase`, page lint/coherence). For g78-3:
+   - ids that are not in a table are **skipped**; never generate a replacement Dutch sentence from the item stem except through the je-forms from Step 2.4;
+   - evidence lists that only contain ids that are not in g78-3 (for example `[9002, 9012]` in `PupilG78JobCompetencyMapping`) give **no evidence**; the text must then not claim it (facts only, "dat weet ik nog niet");
+   - list in the PR, per table, which g78-3 ids have no entry. Dennis will have those texts written separately.
+6. Check every place that loops over "all G78 items" (story, tiles, paraphrases, opposite pairs, page lint/coherence). New scored ids must be handled or explicitly skipped; control ids must always be skipped. Do not weaken any existing lint or guard.
 
 ## Step 4 — Store time per answer
 
@@ -152,6 +197,8 @@ These texts must show the right count for the class's version. g78-3 → 80. Kee
 | `Jobsy.Web/wwwroot/docs/scholen/lesbrief-lobsy.html` | "In groep 7/8 zijn dat 60 vragen." → **80** |
 | `Jobsy.Web/Help/PageHelpDocs.cs:735` | "Resultaat na 60 vragen" |
 
+Also: `Jobsy.Core/Scholen/QuestionSets/PupilQuestionSetRegistry.cs` comment "Groep78 (60 items)" and `Jobsy.Core/Scholen/PupilQuestionBank.cs` `Count = 60` belong to g78-1; leave them, but do not use them for g78-3 (use the V3 bank count). `School.Class.SetNote.G78.Body` still says "(Nee … Ja!)" (v1 labels); for g78-3 do not change it, list it in the PR.
+
 Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change the duration without Dennis; mention it in the PR.
 
 **Ouderbrief versioning:** if the ouderbrief text changes, bump `ParentalInfoTexts.CurrentVersion` only if the repo requires that for content changes. Mention it in the PR.
@@ -160,14 +207,17 @@ Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change
 
 1. Tests that pin 60 / 15 per world / puzzles 15-30-45 / island 30 must stay valid for **g78-2** and get a **g78-3** counterpart. Never just change 60 → 80 in a g78-2 test.
 2. Add tests for:
-   - V3 bank: 80 items, order and positions exactly equal to `items-g78-3.json` (load the JSON in the test from `docs/g78-3/items-g78-3.json`, or embed a copy as a test fixture).
-   - Texts: every `LeerlingQ.*` key of V3 resolves to the exact JSON text (literal compare).
-   - Registry: 20 per world, puzzles after 20/40/60, island after 40.
-   - Version routing: new session → g78-3; pinned g78-2 session → 60 items and old texts (9022/9028/9049/9051/9056/9057 unchanged).
-   - Scoring: control items excluded (answering them extreme changes no score); 9051/9056/9057 side B gives nothing in g78-3 but still credits in g78-2; `PupilResultBuilder` takes the A/B path for g78-3.
+   - V3 bank: 80 items; order, ids, roles, categories and `HighPole` exactly equal to `items-g78-3.json` (load the JSON in the test from `docs/g78-3/items-g78-3.json`, or embed a copy as a test fixture).
+   - Design: 75 scored + 5 control; every scale count and A/B balance equals `scales` in the JSON (Competence 6 per scale with 3 high on A and 3 on B; RIASEC 10 per letter with 5 on A; Values 6 per value with 3 on A); every RIASEC letter pair appears exactly twice, once in each orientation.
+   - Texts: every `LeerlingQ.*` key of V3 and every V3 je-form resolves to the exact JSON text (literal compare); `existing-g78-2` texts equal the existing strings.
+   - Registry: 20 per world, puzzles after 20/40/60, island after 40; world 4 subtitle "Nog meer over jou" only for g78-3.
+   - Version routing: new session → g78-3; pinned g78-2 session → 60 items, old texts and old scoring (golden test with a fixed g78-2 answer set: identical result before and after this PR).
+   - Scorer: all rows of the table in Step 3b; control items never change any score (answering them 1 or 5 changes nothing); `StrengthCategory` with `HighPole = B`.
+   - Culture: a g78-3 result has `CultureScoresJson = null` and renders no culture section in pupil web, passport PDF, parent view and teacher views; a g78-2 result still does.
    - Detection thresholds at the boundaries: pair gap 2 vs 3; 11 vs 12 in a row; 79 % vs 80 %; median 1.49 s vs 1.5 s; 29 % vs 30 % under 1.0 s; attention 3 vs ≠ 3; the `clear` combination rule; `null` timings.
    - Pupil end screen: prompt only when `clear`, never during the test, only once.
    - Teacher: chip + note render; redo POST clears answers, keeps the code, and needs ownership + antiforgery.
+   - A full g78-3 result for 3 fixed answer sets (all 3; all 1; a mixed set) renders the pupil passport without exceptions and passes page lint/coherence.
 3. Update the G78 parity/golden tests for the V3 bank. Keep the V2 ones.
 
 ## Step 10 — Gate (all must be true before you report done)
@@ -187,4 +237,4 @@ Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change
   4. The confirm popup.
 
   Compare them side by side with `mockups/screenshots/` and fix any visible difference.
-- PR description: short summary per step, test list, screenshots, and open points (ouderbrief version, session duration).
+- PR description: short summary per step, test list, screenshots, and open points: ouderbrief version, session duration, the threshold list (Step 3c.4), the per-table list of ids without texts (Step 3c.5), and any guard that needs translations.
