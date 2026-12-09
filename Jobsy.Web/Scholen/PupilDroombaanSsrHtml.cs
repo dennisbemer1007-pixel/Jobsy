@@ -160,7 +160,19 @@ public static class PupilDroombaanSsrHtml
         {
             whyByKey.TryGetValue(key, out var whyFit);
             var whyPanel = PupilLeerlingSsrParts.Groep78JobWhyPanel(key, title, whyFit);
-            sb.Append(PupilGroep78MockHtml.JobPickCard(culture, key, title, domain, blurb, selected: false, journeyThemeKey, whyPanel));
+            var (meterParts, meterLabel, coachLine) = ResolveJobPickMiniMeter(key, model);
+            sb.Append(PupilGroep78MockHtml.JobPickCard(
+                culture,
+                key,
+                title,
+                domain,
+                blurb,
+                selected: false,
+                journeyThemeKey,
+                whyPanel,
+                meterParts,
+                meterLabel,
+                coachLine));
         }
 
         sb.Append(PupilGroep78MockHtml.JobPickNone(culture, selected: false));
@@ -236,8 +248,8 @@ public static class PupilDroombaanSsrHtml
                 sb.Append("<input type=\"hidden\" name=\"DreamJob\" value=\"");
                 sb.Append(WebUtility.HtmlEncode(job.Title));
                 sb.Append("\" /><p class=\"ll-g78-job-suggestion__k\">").Append(WebUtility.HtmlEncode(job.DomainLabel));
-                sb.Append("</p><p class=\"ll-g78-job-suggestion__title\">").Append(WebUtility.HtmlEncode(job.Title));
-                sb.Append("</p><p class=\"ll-g78-job-suggestion__match\">").Append(WebUtility.HtmlEncode(culture["LeerlingPassport.G78.Jobs.MatchSuggest"])).Append("</p>");
+                sb.Append("</p><div class=\"ll-g78-job-suggestion__title-row\"><p class=\"ll-g78-job-suggestion__title\">").Append(WebUtility.HtmlEncode(job.Title));
+                sb.Append("</p>").Append(PupilG78MiniMeterChipMarkup.ChipHtml(job.MiniMeterParts, job.MiniMeterLabel)).Append("</div>");
                 sb.Append("<p class=\"ll-g78-job-suggestion__blurb\">").Append(WebUtility.HtmlEncode(job.Blurb));
                 sb.Append("</p><button type=\"submit\" class=\"btn btn-ghost\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.PickSuggestion"]));
                 sb.Append("</button></form></article>");
@@ -300,6 +312,22 @@ public static class PupilDroombaanSsrHtml
             "kreeft-kijker.png"));
         sb.Append("</div></div>");
         return sb.ToString();
+    }
+
+    private static (int Parts, string? Label, string? CoachLine) ResolveJobPickMiniMeter(
+        string jobKey,
+        PupilDroombaanPageModel model)
+    {
+        var snapshot = model.Result.G78Scoring;
+        if (snapshot is null)
+        {
+            return (0, null, null);
+        }
+
+        var (result, progress) = PupilG78ScoringSnapshot.ToEntities(snapshot);
+        var meter = PupilG78MiniMeter.Evaluate(jobKey, result, progress);
+        var coach = PupilG78MiniMeter.CoachLinePlain(jobKey, result, progress);
+        return (meter.MatchParts, meter.Label, coach);
     }
 
     private static IReadOnlyList<(string Key, string Title, string Domain, string Blurb)> BuildJobPickList(PupilDroombaanPageModel model)

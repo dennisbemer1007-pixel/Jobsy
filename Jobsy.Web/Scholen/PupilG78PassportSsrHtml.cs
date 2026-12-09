@@ -11,7 +11,7 @@ namespace Jobsy.Web.Scholen;
 /// <summary>SSR markup for the groep 7/8 passport (read-only, no Blazor).</summary>
 public static class PupilG78PassportSsrHtml
 {
-    public static string Render(PupilG78PassportWebDto model, CultureState culture)
+    public static string Render(PupilG78PassportWebDto model, CultureState culture, bool showStaffMatchPercent = false)
     {
         if (!model.Enabled)
         {
@@ -304,14 +304,18 @@ public static class PupilG78PassportSsrHtml
                 var jobKey = PupilGroep78MockHtml.ResolveJobKey(job.Title);
                 sb.Append("<article class=\"lp-g78__card lp-g78__job\">");
                 sb.Append(PupilLeerlingSsrParts.Groep78JobWhyPanel(jobKey, job.Title, job.WhyFit));
-                sb.Append("<div class=\"lp-g78__job-k\">");
+                sb.Append("<div class=\"lp-g78__job-meta\"><div class=\"lp-g78__job-k\">");
                 sb.Append(E(job.DomainLabel));
+                sb.Append("</div>");
+                sb.Append(PupilG78PassportJobMetaHtml.Build(
+                    job.MiniMeterParts,
+                    job.MiniMeterLabel,
+                    job.MatchPercent,
+                    showStaffMatchPercent,
+                    culture.Language));
                 sb.Append("</div><h4>");
                 sb.Append(E(job.Title));
                 sb.Append("</h4>");
-                sb.Append("<p class=\"lp-g78__job-match\">");
-                sb.Append(E(culture["LeerlingPassport.G78.Jobs.MatchSuggest"]));
-                sb.Append("</p>");
                 if (string.IsNullOrWhiteSpace(job.WhyFit))
                 {
                     sb.Append("<p>");

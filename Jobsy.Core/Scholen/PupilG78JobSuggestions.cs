@@ -29,12 +29,15 @@ public static class PupilG78JobSuggestions
             var domain = beroepKey is null
                 ? ""
                 : PupilG78BeroepssoortCatalog.Title(beroepKey, english);
+            var meter = PupilG78MiniMeter.Evaluate(key, result, progress);
             list.Add(new PupilG78JobSuggestionDto(
                 PupilPassportLocalizedCopy.JobTitle(key, language),
                 domain,
                 PupilG78CareerScoring.MatchPercentInt(match.MatchScore),
                 PupilPassportLocalizedCopy.JobBlurb(key, PupilQuestionSet.Groep78, language),
-                PupilG78JobMatchExplanation.BuildHtml(key, result, progress, language)));
+                PupilG78JobMatchExplanation.BuildHtml(key, result, progress, language),
+                meter.MatchParts,
+                meter.Label));
         }
 
         return list;

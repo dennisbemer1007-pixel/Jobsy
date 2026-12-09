@@ -28,14 +28,18 @@ public class PupilG78JobMatchDisplayTests
     }
 
     [Fact]
-    public void BuildGroep78_sets_match_percent_on_cards()
+    public void BuildGroep78_sets_mini_meter_on_cards_not_percent()
     {
         var matches = new[] { new PupilG78JobMatch("fotograaf", 0.823) };
         var result = FixtureResult();
         var progress = FixtureProgress(result.PupilCodeId);
         var cards = PupilPassportJobCards.BuildGroep78(matches, result, progress, "nl");
         Assert.Single(cards);
-        Assert.Equal(82, cards[0].MatchPercent);
+        Assert.InRange(cards[0].MiniMeterParts, 0, 3);
+        if (cards[0].MiniMeterParts > 0)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(cards[0].MiniMeterLabel));
+        }
     }
 
     private static PupilResult FixtureResult() => new()

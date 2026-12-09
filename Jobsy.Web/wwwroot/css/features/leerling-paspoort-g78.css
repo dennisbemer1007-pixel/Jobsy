@@ -369,11 +369,44 @@
     line-height: 1.45;
 }
 
-.lp-g78__job-match {
-    margin: 0 0 8px;
+.lp-g78__job-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+}
+
+.lp-g78__job-meta-fit {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    max-width: 100%;
+}
+
+.lp-g78__job-staff-match {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lp-muted);
+    white-space: nowrap;
+}
+
+.lp-g78__job-meta .g78-mini-meter.chip-meter {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px 0 8px;
+    border-radius: 999px;
+    border: 1px solid #d9bd72;
+    background: #fdf7e6;
+    color: #0a2044;
+    font-size: 12.5px;
     font-weight: 700;
-    font-size: 0.88rem;
-    color: var(--lp-coral, #e07a5a);
+    white-space: nowrap;
 }
 
 .lp-g78__chip.is-no {

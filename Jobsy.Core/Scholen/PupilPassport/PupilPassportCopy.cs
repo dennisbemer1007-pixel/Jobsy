@@ -236,8 +236,9 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Jobs.TitleFew"] = "Banen die bij jou passen";
         d["LeerlingPassport.G78.Jobs.FewSub"] = "Dit zijn de banen die het best bij jou passen.";
         d["LeerlingPassport.G78.Jobs.NoneYet"] =
-            "Nog geen beroepen met minstens 70% match. Vul je vakken-test af; dan worden de suggesties scherper.";
+            "Nog geen beroepen die goed aansluiten. Vul je vakken-test af; dan worden de suggesties scherper.";
         d["LeerlingPassport.G78.Jobs.MatchSuggest"] = "Dit past bij wat jij leuk vindt — een idee om eens te bekijken.";
+        d["LeerlingPassport.G78.Jobs.StaffMatchPercent"] = "Ongeveer {0}% past bij jou";
         d["LeerlingPassport.G78.Dream.Heading"] = "Mijn droombaan";
         d["LeerlingPassport.G78.Dream.Sub"] = "Zo zou je route eruit kunnen zien. Er zijn altijd meerdere wegen.";
         d["LeerlingPassport.G78.Dream.Question"] = "Wat lijkt je het leukst aan dit werk? Ken je iemand die dit doet?";

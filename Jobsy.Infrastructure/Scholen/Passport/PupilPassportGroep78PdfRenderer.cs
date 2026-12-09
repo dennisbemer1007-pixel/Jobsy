@@ -589,10 +589,11 @@ internal static class PupilPassportGroep78PdfRenderer
                                 {
                                     inner.Item().AlignCenter().Height(iconH)
                                         .Svg(PupilPassportG78BijlagenVisuals.JobEmojiGlyph(jobKey)).FitArea();
-                                    if (occ.MatchPercent is > 0)
+                                    if (occ.MiniMeterParts is > 0 and <= 3
+                                        && !string.IsNullOrWhiteSpace(occ.MiniMeterLabel))
                                     {
                                         inner.Item().AlignCenter().PaddingTop(2)
-                                            .Text(T(model, "LeerlingPassport.G78.Jobs.MatchSuggest"))
+                                            .Text(occ.MiniMeterLabel)
                                             .FontSize(spacious ? 8.5f : 8f).SemiBold().FontColor(Kicker);
                                     }
 

@@ -10,6 +10,20 @@ public static class PupilPassportWebMapper
         "LeerlingPassport.Route.Phase.Goal"
     ];
 
+    /// <summary>Removes match % from cards for pupil/parent clients (staff views keep it).</summary>
+    public static PupilG78PassportWebDto WithoutStaffMatchPercents(PupilG78PassportWebDto dto)
+    {
+        if (dto.OccupationCards is not { Count: > 0 })
+        {
+            return dto;
+        }
+
+        return dto with
+        {
+            OccupationCards = dto.OccupationCards.Select(c => c with { MatchPercent = null }).ToList()
+        };
+    }
+
     public static PupilG78PassportWebDto ToGroep78Web(PupilPassportPdfModel m, bool enabled)
     {
         if (m.Variant != PupilPassportVariant.Groep78)
@@ -44,8 +58,11 @@ public static class PupilPassportWebMapper
             c.Title,
             c.Blurb,
             c.FitTags,
+            c.MiniMeterParts,
+            c.MiniMeterLabel,
             c.MatchPercent,
-            c.WhyFit)).ToList();
+            c.WhyFit,
+            DayEscoId: null)).ToList();
 
         var strengths = m.Strengths.Select(s => new PupilG78PassportStrengthDto(
             s.Title,
@@ -147,6 +164,8 @@ public sealed record PupilG78PassportCardDto(
     string Title,
     string Blurb,
     IReadOnlyList<string> FitTags,
+    int MiniMeterParts = 0,
+    string? MiniMeterLabel = null,
     int? MatchPercent = null,
     string? WhyFit = null,
     string? DayEscoId = null);

@@ -21,6 +21,21 @@ public class PupilPassportG78WebTests
     }
 
     [Fact]
+    public void WithoutStaffMatchPercents_clears_card_match_percent()
+    {
+        var model = BuildModel(null);
+        var web = PupilPassportWebMapper.ToGroep78Web(model, enabled: true);
+        if (web.OccupationCards is not { Count: > 0 })
+        {
+            return;
+        }
+
+        Assert.Contains(web.OccupationCards, c => c.MatchPercent is > 0);
+        var pupil = PupilPassportWebMapper.WithoutStaffMatchPercents(web);
+        Assert.All(pupil.OccupationCards!, c => Assert.Null(c.MatchPercent));
+    }
+
+    [Fact]
     public void Web_mapper_uses_phase_labels_not_numeric_route_index()
     {
         var model = BuildModel(null);

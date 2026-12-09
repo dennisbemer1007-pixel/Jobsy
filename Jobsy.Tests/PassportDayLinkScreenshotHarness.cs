@@ -191,7 +191,9 @@ internal static class PassportDayLinkScreenshotHarness
                     "Kok",
                     "Je werkt met eten en mensen.",
                     ["Samen"],
-                    82,
+                    MiniMeterParts: 2,
+                    MiniMeterLabel: PupilG78MiniMeter.LabelGoed,
+                    MatchPercent: 72,
                     WhyFit: null,
                     DayEscoId: withDay ? CookId : null),
             ]);

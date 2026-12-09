@@ -250,9 +250,16 @@
                                 </div>
                             </div>
                         }
-                        <div class="lp-g78__job-k">@job.DomainLabel</div>
+                        <div class="lp-g78__job-meta">
+                            <div class="lp-g78__job-k">@job.DomainLabel</div>
+                            @((MarkupString)Jobsy.Core.Scholen.PupilG78PassportJobMetaHtml.Build(
+                                job.MiniMeterParts,
+                                job.MiniMeterLabel,
+                                job.MatchPercent,
+                                ShowStaffMatchPercent,
+                                Culture.Language))
+                        </div>
                         <h4>@job.Title</h4>
-                        <p class="lp-g78__job-match">@Culture["LeerlingPassport.G78.Jobs.MatchSuggest"]</p>
                         @if (string.IsNullOrWhiteSpace(job.WhyFit))
                         {
                             <p>@job.Blurb</p>
@@ -301,6 +308,7 @@
 
 @code {
     [Parameter] public PupilG78PassportWebDto? Model { get; set; }
+    [Parameter] public bool ShowStaffMatchPercent { get; set; }
     [Parameter] public bool AllowNameEdit { get; set; }
     [Parameter] public string? DisplayName { get; set; }
     [Parameter] public EventCallback<string?> DisplayNameChanged { get; set; }

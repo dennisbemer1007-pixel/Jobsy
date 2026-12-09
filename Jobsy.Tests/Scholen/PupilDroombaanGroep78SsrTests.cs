@@ -101,7 +101,7 @@ public sealed class PupilDroombaanGroep78SsrTests : BunitContext
         foreach (var key in DemoClassJobKeys)
         {
             var copy = PupilGroep78JobPaint.PickCardCopy(key, "nl");
-            Assert.Contains(PupilGroep78JobPaint.PaintImagePath(key), html, StringComparison.Ordinal);
+            Assert.Contains(PupilGroep78JobPaint.PickCardImagePath(key, out _), html, StringComparison.Ordinal);
             Assert.Contains(copy.Blurb, html, StringComparison.Ordinal);
             Assert.Contains($">{copy.Domain}</p>", html, StringComparison.Ordinal);
             Assert.Contains($"ll-job-{key}", html, StringComparison.Ordinal);

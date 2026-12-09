@@ -113,6 +113,29 @@ public static class PupilDreamJobFit
     public static string SerializeSnapshot(PupilFitSnapshot snapshot)
         => JsonSerializer.Serialize(snapshot, JsonOpts);
 
+    public sealed record DreamJobScoringState(
+        CompetencyScores? Competence,
+        RiasecScores? Riasec,
+        SchwartzValuesScores? Values,
+        IReadOnlySet<string> Likes,
+        IReadOnlyList<PupilVakScoreEntry> VakScores);
+
+    public static DreamJobScoringState LoadScoring(PupilResult result, PupilProgress? progress)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return new DreamJobScoringState(
+            Deserialize<CompetencyScores>(result.CompetenceScoresJson),
+            Deserialize<RiasecScores>(result.RiasecScoresJson),
+            Deserialize<SchwartzValuesScores>(result.ValuesScoresJson),
+            ParseChips(progress?.LikesJson),
+            PupilVakScores.Parse(progress?.VakScoresJson));
+    }
+
+    public static bool IsNeedMet(
+        PupilDreamJobNeed need,
+        DreamJobScoringState scoring)
+        => IsMet(need, scoring.Competence, scoring.Riasec, scoring.Values, scoring.Likes, scoring.VakScores);
+
     public static bool IsKnownJobKey(string? key)
     {
         if (string.IsNullOrWhiteSpace(key))
