@@ -128,7 +128,8 @@ public static class PupilReisSsrHtml
             }
 
             sb.Append(PupilGroep78SsrParts.Groep78AnswerScaleForm(def, culture, antiforgeryHtml, answerSavePath, item.Id, selected, error, qLabel));
-            sb.Append(PupilGroep78SsrParts.Groep78PrevFoot(culture, state.CurrentIndex > 0));
+            var prevAt = state.CurrentIndex > 0 ? state.CurrentIndex - 1 : (int?)null;
+            sb.Append(PupilGroep78SsrParts.Groep78PrevFoot(culture, state.CurrentIndex > 0, prevAt));
         }
         else
         {

@@ -86,7 +86,88 @@
     });
   }
 
+  function preserveQuestionCardScroll(beforeGet, afterGet) {
+    var card = beforeGet();
+    if (!card) {
+      return function () {};
+    }
+    var top = card.getBoundingClientRect().top;
+    return function () {
+      var nextCard = afterGet();
+      if (!nextCard) {
+        return;
+      }
+      var delta = nextCard.getBoundingClientRect().top - top;
+      if (Math.abs(delta) > 0.5) {
+        window.scrollBy(0, delta);
+      }
+    };
+  }
+
+  function rebindGroep78MainInteractions(root) {
+    bindReadAloud(root);
+    bindImagineInfo(root);
+    bindGrowthInfo(root);
+    bindAnswerScale(root);
+    bindChips(root);
+    bindVakkenScale(root);
+    bindWereld(root);
+    bindPuzzleIntro(root);
+    bindPuzzle(root);
+    bindIslandSteps(root);
+    bindJobPicks(root);
+    bindJpickSpeakIsolation(root);
+    bindMhboScale(root);
+    bindPauseForms(root);
+    bindReisPrev(root);
+  }
+
+  function swapGroep78ReisMain(html) {
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(html, "text/html");
+    var shell = document.querySelector(".ll-g78-shell");
+    var nextShell = doc.querySelector(".ll-g78-shell");
+    if (!shell || !nextShell) {
+      return false;
+    }
+    var nextReis = nextShell.querySelector(".ll-reis.ll-reis--g78");
+    var curReis = shell.querySelector(".ll-reis.ll-reis--g78");
+    if (!nextReis || !curReis) {
+      return false;
+    }
+    var restoreScroll = preserveQuestionCardScroll(
+      function () {
+        return curReis.querySelector(".card.ll-question");
+      },
+      function () {
+        return shell.querySelector(".card.ll-question");
+      }
+    );
+    var nextScene = nextShell.querySelector('[data-testid="leerling-g78-scene"]');
+    var curScene = shell.querySelector('[data-testid="leerling-g78-scene"]');
+    if (nextScene && curScene) {
+      var nextBand = nextScene.querySelector(".ll-g78-world-band");
+      var curBand = curScene.querySelector(".ll-g78-world-band");
+      if (nextBand && curBand) {
+        curBand.setAttribute("style", nextBand.getAttribute("style") || "");
+      }
+      var nextJourney = nextScene.querySelector(".ll-g78-scene__journey");
+      var curJourney = curScene.querySelector(".ll-g78-scene__journey");
+      if (nextJourney && curJourney) {
+        curJourney.replaceWith(document.importNode(nextJourney, true));
+      }
+    }
+    curReis.replaceWith(document.importNode(nextReis, true));
+    document.title = doc.title || document.title;
+    rebindGroep78MainInteractions(shell);
+    restoreScroll();
+    return true;
+  }
+
   function swapGroep78ShellMain(html) {
+    if (swapGroep78ReisMain(html)) {
+      return true;
+    }
     var parser = new DOMParser();
     var doc = parser.parseFromString(html, "text/html");
     var nextShell = doc.querySelector(".ll-g78-shell");
@@ -121,26 +202,18 @@
       incoming = incoming.nextElementSibling;
     }
     document.title = doc.title || document.title;
-    bindReadAloud(shell);
-    bindImagineInfo(shell);
-    bindGrowthInfo(shell);
-    bindAnswerScale(shell);
-    bindChips(shell);
-    bindVakkenScale(shell);
-    bindWereld(shell);
-    bindPuzzleIntro(shell);
-    bindPuzzle(shell);
-    bindIslandSteps(shell);
-    bindJobPicks(shell);
-    bindJpickSpeakIsolation(shell);
-    bindMhboScale(shell);
-    bindPauseForms(shell);
+    rebindGroep78MainInteractions(shell);
     return true;
   }
 
-  function fetchReisDocument() {
-    var url = "/leerling/reis?_=" + Date.now();
-    return fetch(url, {
+  function fetchReisDocument(url) {
+    var target = url || window.location.pathname + window.location.search;
+    if (target.indexOf("?") === -1) {
+      target += "?_=" + Date.now();
+    } else {
+      target += "&_=" + Date.now();
+    }
+    return fetch(target, {
       method: "GET",
       credentials: "same-origin",
       redirect: "manual",
@@ -224,7 +297,7 @@
       return Promise.resolve();
     }
     var generation = ++reisDocumentGeneration;
-    return fetchReisDocument()
+    return fetchReisDocument(target)
       .then(function (html) {
         if (generation !== reisDocumentGeneration) {
           return;
@@ -1131,6 +1204,64 @@
     });
   }
 
+  function fetchReisHtml(url) {
+    return fetch(url + (url.indexOf("?") === -1 ? "?" : "&") + "_=" + Date.now(), {
+      method: "GET",
+      credentials: "same-origin",
+      redirect: "manual",
+      headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
+    }).then(function (res) {
+      if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+        var loc = res.headers.get("Location");
+        if (loc) {
+          var err = new Error("reis_fetch_redirect");
+          err.redirectPath = loc;
+          throw err;
+        }
+      }
+      if (!res.ok) {
+        throw new Error("reis_fetch_" + res.status);
+      }
+      return res.text();
+    });
+  }
+
+  function bindReisPrev(root) {
+    root.querySelectorAll('[data-testid="ll-reis-prev"] a[data-ll-reis-prev]').forEach(function (link) {
+      if (link.getAttribute("data-ll-bound") === "1") {
+        return;
+      }
+      link.setAttribute("data-ll-bound", "1");
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        var href = link.getAttribute("href");
+        if (!href) {
+          return;
+        }
+        var generation = ++reisDocumentGeneration;
+        fetchReisHtml(href)
+          .then(function (html) {
+            if (generation !== reisDocumentGeneration) {
+              return;
+            }
+            if (swapGroep78ReisMain(html)) {
+              if (window.history && typeof window.history.replaceState === "function") {
+                window.history.replaceState(null, "", href);
+              }
+              return;
+            }
+            window.location.assign(href);
+          })
+          .catch(function (err) {
+            if (generation !== reisDocumentGeneration) {
+              return;
+            }
+            window.location.assign((err && err.redirectPath) || href);
+          });
+      });
+    });
+  }
+
   function bindPauseForms(root) {
     root.querySelectorAll("form[data-ll-pause-form]").forEach(function (form) {
       if (form.getAttribute("data-ll-bound") === "1") return;
@@ -1242,6 +1373,7 @@
     bindJpickSpeakIsolation(root);
     bindMhboScale(root);
     bindPauseForms(root);
+    bindReisPrev(root);
   }
 
   if (document.readyState === "loading") {

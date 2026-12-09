@@ -1,36 +1,73 @@
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
 
 namespace Jobsy.Web.Scholen;
 
-/// <summary>Read-only “Vorige vraag” view for /leerling/reis?prev=1 (does not change saved progress).</summary>
+/// <summary>Read-only review for /leerling/reis?prev=N or ?at=&lt;globalIndex&gt; (saved progress unchanged).</summary>
 internal static class PupilReisReview
 {
     public static PupilProgressStateDto? WithPreviousQuestion(
         PupilProgressStateDto progress,
         PupilQuestionSetDef def)
+        => WithPrevSteps(progress, def, 1);
+
+    public static PupilProgressStateDto? WithPrevSteps(
+        PupilProgressStateDto progress,
+        PupilQuestionSetDef def,
+        int steps)
     {
-        if (string.IsNullOrWhiteSpace(progress.CurrentItemId))
+        if (steps <= 0)
         {
             return null;
         }
 
-        var current = def.Bank.GetById(progress.CurrentItemId);
-        if (current is null || current.GlobalIndex <= 0)
+        var anchor = ResolveAnchorItem(progress, def);
+        if (anchor is null)
         {
             return null;
         }
 
-        var previous = def.Bank.GetByGlobalIndex(current.GlobalIndex - 1);
-        if (previous is null)
+        return WithAtGlobalIndex(progress, def, anchor.GlobalIndex - steps);
+    }
+
+    public static PupilProgressStateDto? WithAtGlobalIndex(
+        PupilProgressStateDto progress,
+        PupilQuestionSetDef def,
+        int atGlobalIndex)
+    {
+        var anchor = ResolveAnchorItem(progress, def);
+        if (anchor is null)
+        {
+            return null;
+        }
+
+        if (atGlobalIndex < 0 || atGlobalIndex > anchor.GlobalIndex)
+        {
+            return null;
+        }
+
+        var item = def.Bank.GetByGlobalIndex(atGlobalIndex);
+        if (item is null)
         {
             return null;
         }
 
         return progress with
         {
-            CurrentItemId = previous.Id,
-            CurrentIndex = previous.GlobalIndex,
+            CurrentItemId = item.Id,
+            CurrentIndex = item.GlobalIndex,
+            CurrentWorldKey = item.WorldKey ?? progress.CurrentWorldKey,
         };
+    }
+
+    private static PupilQuestionItem? ResolveAnchorItem(PupilProgressStateDto progress, PupilQuestionSetDef def)
+    {
+        if (string.IsNullOrWhiteSpace(progress.CurrentItemId))
+        {
+            return null;
+        }
+
+        return def.Bank.GetById(progress.CurrentItemId);
     }
 }

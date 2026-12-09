@@ -42,5 +42,26 @@ public sealed class PupilReisReviewTests
         Assert.Equal(first.Id, review!.CurrentItemId);
         Assert.Equal(first.GlobalIndex, review.CurrentIndex);
         Assert.Equal(second.Id, progress.CurrentItemId);
+
+        var tenth = def.Bank.AllItems[10];
+        var seventh = def.Bank.AllItems[7];
+        var deeper = progress with
+        {
+            CurrentIndex = tenth.GlobalIndex,
+            AnsweredCount = 10,
+            CurrentItemId = tenth.Id,
+            CurrentWorldKey = tenth.WorldKey,
+        };
+
+        var threeBack = PupilReisReview.WithPrevSteps(deeper, def, 3);
+        Assert.NotNull(threeBack);
+        Assert.Equal(seventh.Id, threeBack!.CurrentItemId);
+
+        var atReview = PupilReisReview.WithAtGlobalIndex(deeper, def, seventh.GlobalIndex);
+        Assert.NotNull(atReview);
+        Assert.Equal(seventh.Id, atReview!.CurrentItemId);
+
+        Assert.Null(PupilReisReview.WithAtGlobalIndex(deeper, def, tenth.GlobalIndex + 1));
+        Assert.Null(PupilReisReview.WithPrevSteps(deeper, def, 99));
     }
 }
