@@ -88,7 +88,7 @@ public class PupilG78JobMatchExplanationTests
         var result = TechResult();
         var progress = ProgressWithLikes([], CareerAnswers("9016", 5, "9006", 1, "9001", 1, "9002", 5));
         var plain = PupilG78JobMatchExplanation.Build("hovenier", result, progress, "nl");
-        Assert.Contains("lager", plain, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("minder naar voren", plain, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

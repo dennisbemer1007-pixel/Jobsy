@@ -72,13 +72,13 @@
     {
         _supportEmail = Jobsy.Web.Hosting.SupportContact.Email(Configuration);
         var user = HttpContextAccessor.HttpContext?.User;
-        if (RoleClaimMatching.HasRole(user, JobsyRoles.Teacher))
+        if (user is not null && RoleClaimMatching.HasRole(user, JobsyRoles.Teacher))
         {
             _primaryLabel = Culture["Status.NotFound.ToTeacherClasses"];
             _primaryHref = "/leraar";
             _secondaryHref = "";
         }
-        else if (RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin))
+        else if (user is not null && RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin))
         {
             _primaryLabel = Culture["Status.NotFound.ToSchoolPortal"];
             _primaryHref = "/school";

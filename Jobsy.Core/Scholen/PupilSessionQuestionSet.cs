@@ -1,4 +1,5 @@
 using Jobsy.Core.Entities.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen.QuestionSets;
 
 namespace Jobsy.Core.Scholen;

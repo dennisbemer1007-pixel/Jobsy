@@ -583,6 +583,8 @@ public static class UiStringsScholen
             "De leraar en schoolbeheerder zien schoolresultaten; anderen niet.";
         nl["Leerling.G78.Result.Passport"] = "Jouw DNA-paspoort";
         nl["Leerling.G78.Result.Coach"] = "Kijk, dit ben jij.";
+        nl["Leerling.G78.Result.Coach.AllebeiEven"] =
+            "Je koos vaak 'Allebei even'. Dat mag! Daardoor weet ik nog niet zo veel over jou. Wat ik wél weet, zie je hieronder.";
         nl["Leerling.G78.Result.GrowthTitle"] = "Hier kun je nog in groeien";
         nl["Leerling.G78.Result.GrowthFootnote"] = "Dit kun je later nog ontdekken.";
         nl["Leerling.G78.Result.GrowthInfoAria"] = "Meer uitleg";

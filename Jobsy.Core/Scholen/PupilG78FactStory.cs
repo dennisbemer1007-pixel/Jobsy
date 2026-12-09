@@ -44,6 +44,11 @@ public sealed record PupilG78StoryPackage(
 public static class PupilG78FactStory
 {
     public const string ParagraphBreak = "\n\n";
+
+    public const string EmptyBlockText =
+        "Hier weet ik nog niet genoeg over. Je antwoorden gingen hier niet duidelijk één kant op.";
+
+    public const string CoachAllebeiEvenKey = "Leerling.G78.Result.Coach.AllebeiEven";
     private static readonly PupilQuestionBank BankV1 = new();
     private static readonly PupilQuestionBankG78V2 BankV2 = new();
 

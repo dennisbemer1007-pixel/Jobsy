@@ -413,7 +413,7 @@ public static class PupilG78JobMatchExplanation
 
                 if (contrastV2)
                 {
-                    var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
+                    var qFull = PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
                     return PupilG78ContrastAnswerPhrases.TryGetCareerLetter(qFull, value, out var contrastLetter)
                            && contrastLetter == jobLetter;
                 }
@@ -433,7 +433,7 @@ public static class PupilG78JobMatchExplanation
         string sub;
         if (contrastV2)
         {
-            var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
+            var qFull = PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
             if (!answers.TryGetValue(item.Id, out var raw)
                 || !PupilG78ContrastAnswerPhrases.TryGetSubordinate(qFull, raw, out sub))
             {
@@ -496,7 +496,7 @@ public static class PupilG78JobMatchExplanation
 
                          if (contrastV2)
                          {
-                             var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
+                             var qFull = PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
                              return PupilG78ContrastAnswerPhrases.TryGetCareerLetter(qFull, value, out var contrastLetter)
                                     && contrastLetter == jobLetter;
                          }
@@ -522,7 +522,7 @@ public static class PupilG78JobMatchExplanation
             string sub;
             if (contrastV2)
             {
-                var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
+                var qFull = PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
                 if (!PupilG78ContrastAnswerPhrases.TryGetSubordinate(qFull, raw, out sub))
                 {
                     continue;
@@ -655,7 +655,7 @@ public static class PupilG78JobMatchExplanation
         {
             var byString = JsonSerializer.Deserialize<Dictionary<string, int>>(json, JsonOpts) ?? [];
             var map = new Dictionary<int, int>();
-            var items = contrastV2 ? (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).AllItems : G78Bank.AllItems;
+            var items = contrastV2 ? PupilG78QuestionBanks.ForSession(true).AllItems : G78Bank.AllItems;
             foreach (var item in items)
             {
                 if (byString.TryGetValue(item.Id, out var value) && LikertAnswerJson.IsValidAnswer(value))

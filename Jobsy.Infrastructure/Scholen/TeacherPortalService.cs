@@ -1155,8 +1155,15 @@ public sealed class TeacherPortalService : ITeacherPortalService
             var done = code.Result?.CompletedAtUtc is DateTime d
                 ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 : "";
-            var interest = code.Result?.HollandCode ?? "";
-            var value = code.Result?.TopValue ?? "";
+            var questionSet = schoolClass.QuestionSet;
+            var interest = PupilG78StaffResultsDisplay.InterestDisplay(
+                code.Result, code.Progress, questionSet);
+            var valueKey = PupilG78StaffResultsDisplay.TopValueKey(
+                code.Result, code.Progress, questionSet);
+            var value = valueKey
+                        ?? (questionSet == PupilQuestionSet.Groep78 && code.Result is not null
+                            ? PupilG78Signal.NoClearPictureNl
+                            : "");
             var dream = code.Result?.DreamJobKey ?? "";
             sb.Append(EscapeCsv(display));
             sb.Append(';').Append(EscapeCsv(status));

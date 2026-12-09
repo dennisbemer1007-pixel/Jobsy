@@ -106,6 +106,20 @@ internal static class G78ContrastScreenshotHarness
         }
     }
 
+    internal static async Task LoadDroombaanLayoutAsync(IPage page, string repoRoot, string body)
+    {
+        var html = PassportDayLinkScreenshotHarness.PupilShellDocument(body);
+        var cssPaths = PassportDayLinkScreenshotHarness.StylesheetPaths(
+            repoRoot,
+            PageAssetCatalog.StylesheetsForPupilSsr("/leerling/droombaan"));
+        await InstallWwwrootRoutingAsync(page, repoRoot);
+        await page.SetContentAsync(html, new PageSetContentOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+        foreach (var css in cssPaths)
+        {
+            await page.AddStyleTagAsync(new PageAddStyleTagOptions { Path = css });
+        }
+    }
+
     internal static async Task PrepareDitBenJijPageAsync(
         IPage page,
         string repoRoot,
