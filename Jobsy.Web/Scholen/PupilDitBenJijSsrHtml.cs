@@ -17,7 +17,8 @@ public static class PupilDitBenJijSsrHtml
         string? themeKey,
         IPupilQuestionSetRegistry registry,
         bool passportV2,
-        string pdfHref)
+        string pdfHref,
+        PupilProgressStateDto? progress = null)
     {
         if (!groep78)
         {
@@ -103,9 +104,7 @@ public static class PupilDitBenJijSsrHtml
         sb.Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.Pdf"])).Append("</a>");
         sb.Append("""<a class="btn btn-main" href="/leerling/droombaan">""").Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.CheckDream"]));
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a></div></div>");
-        var coachAside = string.IsNullOrWhiteSpace(result.Story.CoachAside)
-            ? culture["Leerling.G78.Result.Coach"]
-            : result.Story.CoachAside;
+        var coachAside = culture[PupilG78DitBenJijCoach.CoachCultureKey(result, progress)];
         sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
             culture,
             coachAside,

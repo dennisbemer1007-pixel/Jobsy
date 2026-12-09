@@ -201,7 +201,7 @@ internal static class PupilGroep78MockHtml
             <label class="jpick{(selected ? " sel" : "")}" data-ll-job-pick="{PupilLeerlingSsrParts.E(title)}">
             <input type="radio" name="DreamJob" value="{PupilLeerlingSsrParts.E(title)}" class="visually-hidden" aria-label="{PupilLeerlingSsrParts.E(title)}"{checkedAttr} />
             <figure class="jpick-paint {paintClass}{escoClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="" width="400" height="400" loading="lazy" decoding="async" /></figure>
-            <div class="jbody">{whyBlock}<p class="jtitle">{PupilLeerlingSsrParts.E(title)}</p><div class="metarow"><p class="jdom">{PupilLeerlingSsrParts.E(domain)}</p>{chip}</div><p class="jblurb">{PupilLeerlingSsrParts.E(blurb)}</p>{lob}</div>
+            <div class="jbody"><div class="jtitle-row"><p class="jtitle">{PupilLeerlingSsrParts.E(title)}</p>{whyBlock}</div><div class="metarow"><p class="jdom">{PupilLeerlingSsrParts.E(domain)}</p>{chip}</div><p class="jblurb">{PupilLeerlingSsrParts.E(blurb)}</p>{lob}</div>
             <span class="jspeak">{PupilGroep78SsrParts.Groep78SpeakButton(blurb, $"ll-job-{jobKey}", culture)}</span>
             {mark}
             </label>

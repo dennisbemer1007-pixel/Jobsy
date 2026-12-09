@@ -11,7 +11,15 @@ public static class PupilQuestionBankNlStrings
             target[k] = v;
     }
 
-    public static bool TryGet(string key, out string value) => All.TryGetValue(key, out value!);
+    public static bool TryGet(string key, out string value)
+    {
+        if (All.TryGetValue(key, out value!))
+        {
+            return true;
+        }
+
+        return PupilQuestionBankNlStringsG78V2.TryGet(key, out value);
+    }
 
     public static string Get(string key) => TryGet(key, out var v) ? v : key;
 

@@ -980,16 +980,12 @@ public sealed class SchoolPortalService : ISchoolPortalService
 
         var schoolClass = await _db.SchoolClasses.AsNoTracking()
             .Include(c => c.PupilCodes)
+            .ThenInclude(pc => pc.Progress)
             .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
         if (schoolClass is null)
         {
             return (null, "not_found");
         }
-
-        var codeIds = schoolClass.PupilCodes.Select(c => c.Id).ToList();
-        var progressByCode = await _db.PupilProgresses.AsNoTracking()
-            .Where(p => codeIds.Contains(p.PupilCodeId))
-            .ToDictionaryAsync(p => p.PupilCodeId, cancellationToken);
 
         var results = await _db.PupilResults.AsNoTracking()
             .Where(r => r.SchoolClassId == classId)
@@ -1011,13 +1007,13 @@ public sealed class SchoolPortalService : ISchoolPortalService
                     var display = _codes.Unprotect(c.CodeProtected) is { } raw
                         ? PupilCodeFormat.Display(raw)
                         : "******";
-                    progressByCode.TryGetValue(c.Id, out var progress);
-                    var interest = r is null
-                        ? null
-                        : PupilG78Signal.DisplayHollandCode(r, progress);
-                    var topValue = r is null
-                        ? null
-                        : PupilG78Signal.FactualTopValueKey(r, progress);
+                    var interest = PupilG78StaffResultsDisplay.InterestDisplay(
+                        r, c.Progress, schoolClass.QuestionSet);
+                    var topValue = PupilG78StaffResultsDisplay.TopValueKey(
+                        r, c.Progress, schoolClass.QuestionSet)
+                                   ?? (schoolClass.QuestionSet == PupilQuestionSet.Groep78 && r is not null
+                                       ? PupilG78Signal.NoClearPictureNl
+                                       : null);
                     return new SchoolPortalPerCodeResultDto(
                         c.Id,
                         display,
@@ -1733,14 +1729,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
             var done = code.Result?.CompletedAtUtc is DateTime d
                 ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 : "";
-            var interest = code.Result is null
-                ? ""
-                : PupilG78Signal.DisplayHollandCode(code.Result, code.Progress)
-                  ?? PupilG78Signal.NoClearPictureNl;
-            var value = code.Result is null
-                ? ""
-                : PupilG78Signal.FactualTopValueKey(code.Result, code.Progress)
-                  ?? PupilG78Signal.NoClearPictureNl;
+            var interest = code.Result?.HollandCode ?? "";
+            var value = code.Result?.TopValue ?? "";
             var dream = code.Result?.DreamJobKey ?? "";
             sb.Append(EscapeCsvField(display));
             sb.Append(';').Append(EscapeCsvField(status));

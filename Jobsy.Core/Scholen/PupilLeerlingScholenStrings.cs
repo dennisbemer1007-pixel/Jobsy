@@ -41,6 +41,11 @@ public static class PupilLeerlingScholenStrings
         ["Leerling.Answer.Quite"] = "Best wel",
         ["Leerling.Answer.Yes"] = "Ja",
         ["Leerling.G78.Answer.Yes"] = "Ja!",
+        ["Leerling.G78.Contrast.Answer.1"] = "Veel meer A",
+        ["Leerling.G78.Contrast.Answer.2"] = "Een beetje meer A",
+        ["Leerling.G78.Contrast.Answer.3"] = "Allebei even",
+        ["Leerling.G78.Contrast.Answer.4"] = "Een beetje meer B",
+        ["Leerling.G78.Contrast.Answer.5"] = "Veel meer B",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -59,5 +64,10 @@ public static class PupilLeerlingScholenStrings
         ["Leerling.Answer.Quite"] = "Quite",
         ["Leerling.Answer.Yes"] = "Yes",
         ["Leerling.G78.Answer.Yes"] = "Yes!",
+        ["Leerling.G78.Contrast.Answer.1"] = "Much more A",
+        ["Leerling.G78.Contrast.Answer.2"] = "A bit more A",
+        ["Leerling.G78.Contrast.Answer.3"] = "Both equal",
+        ["Leerling.G78.Contrast.Answer.4"] = "A bit more B",
+        ["Leerling.G78.Contrast.Answer.5"] = "Much more B",
     };
 }
