@@ -183,7 +183,7 @@ public sealed class ParentPassportService : IParentPassportService
             ? PupilCodeFormat.Display(raw)
             : "******";
         var schoolName = code.SchoolClass.School?.Name ?? "";
-        var def = _registry.ForClass(code.SchoolClass);
+        var def = PupilSessionQuestionSet.Resolve(_registry, code, features.G78ContrastQuestionsEnabled);
         var model = ParentPassportAnswersPdfModelBuilder.Build(
             def,
             code.Progress?.AnswersJson,

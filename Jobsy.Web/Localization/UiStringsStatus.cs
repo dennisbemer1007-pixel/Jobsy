@@ -46,6 +46,18 @@ public static class UiStringsStatus
             "Do swojej podróży",
             "Către călătoria ta",
             "إلى رحلتك");
+        Add("Status.NotFound.ToTeacherClasses",
+            "Naar mijn klassen",
+            "To my classes",
+            "Do moich klas",
+            "Către clasele mele",
+            "إلى صفوفي");
+        Add("Status.NotFound.ToSchoolPortal",
+            "Naar het schoolportaal",
+            "To the school portal",
+            "Do portalu szkoły",
+            "Către portalul școlii",
+            "إلى بوابة المدرسة");
         Add("Status.NotFound.GoodToKnow",
             "Goed om te weten",
             "Good to know",

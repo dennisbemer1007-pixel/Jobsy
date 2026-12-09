@@ -187,9 +187,9 @@ public static class PupilG78CareerScoring
         var riasecFit = JobRiasecFit(jobKey, riasec);
         var subjectFit = JobSubjectFit(jobKey, vakScores);
         var chipFit = JobChipFit(jobKey, likes);
-        return PupilCareerMatchWeights.Riasec * riasecFit
-               + PupilCareerMatchWeights.Vakken * subjectFit
-               + PupilCareerMatchWeights.Overige * chipFit;
+        return PupilCareerMatchWeights.G78Riasec * riasecFit
+               + PupilCareerMatchWeights.G78Vakken * subjectFit
+               + PupilCareerMatchWeights.G78Overige * chipFit;
     }
 
     private static double JobRiasecFit(string jobKey, RiasecScores? riasec)
@@ -255,9 +255,10 @@ public static class PupilG78CareerScoring
     {
         if (likes.Count == 0)
         {
-            return 0.25;
+            return PupilCareerMatchWeights.G78ChipNeutral;
         }
 
+        var matchCount = 0;
         foreach (var like in likes)
         {
             if (!PupilRiasecJobIdeas.LikeJobsForScoring.TryGetValue(like, out var jobs))
@@ -267,11 +268,16 @@ public static class PupilG78CareerScoring
 
             if (jobs.Any(j => string.Equals(j, jobKey, StringComparison.OrdinalIgnoreCase)))
             {
-                return 1;
+                matchCount++;
             }
         }
 
-        return 0.15;
+        return matchCount switch
+        {
+            0 => PupilCareerMatchWeights.G78ChipNeutral,
+            1 => PupilCareerMatchWeights.G78ChipOneMatch,
+            _ => PupilCareerMatchWeights.G78ChipTwoOrMore,
+        };
     }
 
     private static double RiasecAffinity(string beroepKey, RiasecScores? riasec)

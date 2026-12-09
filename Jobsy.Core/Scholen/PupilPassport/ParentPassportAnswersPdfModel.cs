@@ -1,9 +1,13 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Jobsy.Core.Rules;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
+using Microsoft.Extensions.Logging;
 
 namespace Jobsy.Core.Scholen.PupilPassport;
 
-public sealed record ParentPassportAnswersPdfItem(string Question, string Answer);
+public sealed record ParentPassportAnswersPdfItem(string Question, string Answer, string? ContrastLineA = null, string? ContrastLineB = null);
 
 public sealed record ParentPassportAnswersPdfSection(
     string Title,
@@ -25,6 +29,9 @@ public sealed record ParentPassportAnswersPdfModel(
 
 public static class ParentPassportAnswersPdfModelBuilder
 {
+    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+    private static readonly Regex RawKeyPattern = new(@"^[A-Z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$", RegexOptions.Compiled);
+
     public static ParentPassportAnswersPdfModel Build(
         PupilQuestionSetDef def,
         string? answersJson,
@@ -32,44 +39,165 @@ public static class ParentPassportAnswersPdfModelBuilder
         string classLabel,
         string schoolName,
         string displayCode,
-        DateTime dateUtc)
+        DateTime dateUtc,
+        ILogger? log = null)
     {
         var lang = string.IsNullOrWhiteSpace(language) ? "nl" : language.Trim();
-        var keys = ParentPassportAnswersBuilder.Build(def, answersJson);
-        if (!keys.Enabled)
+        var answers = ParseAnswers(answersJson);
+        if (answers.Count == 0)
         {
-            return new ParentPassportAnswersPdfModel(
-                false,
-                lang,
-                "",
-                "",
-                "",
-                "",
-                classLabel,
-                schoolName,
-                displayCode,
-                dateUtc,
-                []);
+            return Disabled(lang, classLabel, schoolName, displayCode, dateUtc);
         }
 
-        var sections = keys.Sections.Select(s => new ParentPassportAnswersPdfSection(
-            PupilLeerlingScholenLocalized.Get(s.TitleKey, lang),
-            PupilLeerlingScholenLocalized.Get(s.SubtitleKey, lang),
-            s.Items.Select(i => new ParentPassportAnswersPdfItem(
-                PupilLeerlingScholenLocalized.Get(i.QuestionTextKey, lang),
-                PupilLeerlingScholenLocalized.Get(i.AnswerLabelKey, lang))).ToList())).ToList();
+        var contrast = ParentPassportAnswersPdfCopy.IsContrastCopy(def);
+        var sections = new List<ParentPassportAnswersPdfSection>();
+        foreach (var world in def.Worlds)
+        {
+            var meta = PupilWorldCatalog.Find(world.WorldKey);
+            if (meta is null)
+            {
+                continue;
+            }
+
+            var items = new List<ParentPassportAnswersPdfItem>();
+            foreach (var item in def.Bank.AllItems)
+            {
+                if (!string.Equals(item.WorldKey, world.WorldKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!answers.TryGetValue(item.Id, out var value) || !LikertAnswerJson.IsValidAnswer(value))
+                {
+                    continue;
+                }
+
+                var labelKey = LabelKeyFor(def, value);
+                if (labelKey is null)
+                {
+                    log?.LogWarning("Parent answers PDF: skip item {ItemId}, unknown label", item.Id);
+                    continue;
+                }
+
+                var answerLabel = PupilLeerlingScholenLocalized.Get(labelKey, lang);
+                if (LooksLikeRawKey(answerLabel))
+                {
+                    log?.LogWarning("Parent answers PDF: skip item {ItemId}, raw key in label", item.Id);
+                    continue;
+                }
+
+                if (contrast && item.IsContrast)
+                {
+                    var lineA = LocalizeOrSkip(item.TextKey, lang, log, item.Id);
+                    var lineB = item.TextKeyB is null ? null : LocalizeOrSkip(item.TextKeyB, lang, log, item.Id);
+                    if (lineA is null || lineB is null)
+                    {
+                        continue;
+                    }
+
+                    items.Add(new ParentPassportAnswersPdfItem(
+                        "",
+                        answerLabel,
+                        $"A: {lineA}",
+                        $"B: {lineB}"));
+                }
+                else
+                {
+                    var question = LocalizeOrSkip(item.TextKey, lang, log, item.Id);
+                    if (question is null)
+                    {
+                        continue;
+                    }
+
+                    items.Add(new ParentPassportAnswersPdfItem(question, answerLabel));
+                }
+            }
+
+            if (items.Count > 0)
+            {
+                sections.Add(new ParentPassportAnswersPdfSection(
+                    PupilLeerlingScholenLocalized.Get(meta.TitleKey, lang),
+                    PupilLeerlingScholenLocalized.Get(meta.SubtitleKey, lang),
+                    items));
+            }
+        }
+
+        if (sections.Count == 0)
+        {
+            return Disabled(lang, classLabel, schoolName, displayCode, dateUtc);
+        }
+
+        var intro = ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Intro", lang, def);
+        if (contrast)
+        {
+            intro = $"{intro}\n\n{ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Scale", lang, def)}";
+        }
 
         return new ParentPassportAnswersPdfModel(
             true,
             lang,
-            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Header", lang),
-            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Intro", lang),
-            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.AnswerLabel", lang),
-            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Footer", lang),
+            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Header", lang, def),
+            intro,
+            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.AnswerLabel", lang, def),
+            ParentPassportAnswersPdfCopy.Get("Ouder.AnswersPdf.Footer", lang, def),
             classLabel,
             schoolName,
             displayCode,
             dateUtc,
             sections);
     }
+
+    public static bool LooksLikeRawKey(string? text)
+        => !string.IsNullOrWhiteSpace(text) && RawKeyPattern.IsMatch(text.Trim());
+
+    private static string? LocalizeOrSkip(string textKey, string lang, ILogger? log, string itemId)
+    {
+        var text = PupilLeerlingScholenLocalized.Get(textKey, lang);
+        if (LooksLikeRawKey(text))
+        {
+            log?.LogWarning("Parent answers PDF: skip item {ItemId}, raw key {Key}", itemId, textKey);
+            return null;
+        }
+
+        return text;
+    }
+
+    private static string? LabelKeyFor(PupilQuestionSetDef def, int value)
+    {
+        foreach (var (v, key) in def.AnswerLabels)
+        {
+            if (v == value)
+            {
+                return key;
+            }
+        }
+
+        return null;
+    }
+
+    private static Dictionary<string, int> ParseAnswers(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, int>>(json, JsonOpts)
+                   ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (JsonException)
+        {
+            return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private static ParentPassportAnswersPdfModel Disabled(
+        string lang,
+        string classLabel,
+        string schoolName,
+        string displayCode,
+        DateTime dateUtc)
+        => new(false, lang, "", "", "", "", classLabel, schoolName, displayCode, dateUtc, []);
 }

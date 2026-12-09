@@ -592,8 +592,12 @@ public static class PupilVerhaalCopy
         d["LeerlingDroom.Need.Maken.Next"] = "Maak een klein project af";
         d["LeerlingDroom.Need.Creatief"] = "Je bent creatief";
         d["LeerlingDroom.Need.Creatief.Next"] = "Probeer een nieuw creatief ding";
-        d["LeerlingDroom.Need.Netjes"] = "Je werkt netjes";
-        d["LeerlingDroom.Need.Netjes.Next"] = "Rond werk netjes af";
+        d["LeerlingDroom.Need.Plannen"] = "Je plant je werk goed";
+        d["LeerlingDroom.Need.Plannen.Next"] = "Maak een lijstje voordat je aan een taak begint";
+        d["LeerlingDroom.Need.Afmaken"] = "Je maakt af waar je aan begint";
+        d["LeerlingDroom.Need.Afmaken.Next"] = "Maak een lastige taak helemaal af";
+        d["LeerlingDroom.Need.Verbinding"] = "Je vindt contact met anderen belangrijk";
+        d["LeerlingDroom.Need.Verbinding.Next"] = "Vraag eens hoe het met een klasgenoot gaat";
         d["LeerlingDroom.Need.Drukte"] = "Je kunt tegen drukte";
         d["LeerlingDroom.Need.Drukte.Next"] = "Oefen rust houden in een drukke klas";
         d["LeerlingDroom.Need.Koken"] = "Je houdt van koken of bakken";
@@ -608,8 +612,8 @@ public static class PupilVerhaalCopy
         d["LeerlingDroom.Need.Sport.Next"] = "Blijf bewegen naast school";
         d["LeerlingDroom.Need.Computers"] = "Je vindt computers interessant";
         d["LeerlingDroom.Need.Computers.Next"] = "Probeer een eenvoudig digitaal project";
-        d["LeerlingDroom.Need.Doorzetten"] = "Je zet door";
-        d["LeerlingDroom.Need.Doorzetten.Next"] = "Maak een lastige taak af";
+        d["LeerlingDroom.Need.Doorzetten"] = "Je blijft rustig als iets even tegenzit";
+        d["LeerlingDroom.Need.Doorzetten.Next"] = "Blijf kalm als iets lastig is";
         d["LeerlingDroom.Need.Nieuw"] = "Je staat open voor nieuw";
         d["LeerlingDroom.Need.Nieuw.Next"] = "Probeer een nieuwe werkwijze";
         d["LeerlingDroom.Need.Gamen"] = "Je houdt van gamen";

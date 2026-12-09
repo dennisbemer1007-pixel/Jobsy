@@ -89,7 +89,20 @@ public sealed class ParentPassportAnswersPdfService : IParentPassportAnswersPdfS
                 col.Item().PaddingTop(n == 1 ? 0 : 8).BorderBottom(0.5f).BorderColor(Line).PaddingBottom(6)
                     .Column(block =>
                     {
-                        block.Item().Text($"{n}. {item.Question}").SemiBold().FontSize(9f).LineHeight(1.35f);
+                        if (!string.IsNullOrEmpty(item.ContrastLineA))
+                        {
+                            block.Item().Text($"{n}.").SemiBold().FontSize(9f);
+                            block.Item().Text(item.ContrastLineA).FontSize(9f).LineHeight(1.35f);
+                            if (!string.IsNullOrEmpty(item.ContrastLineB))
+                            {
+                                block.Item().Text(item.ContrastLineB).FontSize(9f).LineHeight(1.35f);
+                            }
+                        }
+                        else
+                        {
+                            block.Item().Text($"{n}. {item.Question}").SemiBold().FontSize(9f).LineHeight(1.35f);
+                        }
+
                         block.Item().PaddingTop(3).Text(text =>
                         {
                             text.Span($"{model.AnswerLabel}: ").FontColor(Muted).FontSize(8f);

@@ -35,7 +35,7 @@ public static class SchoolCodeListFileEndpoints
     {
         if (!string.Equals(http.Request.Query["confirmed"], "1", StringComparison.Ordinal))
         {
-            return Results.BadRequest();
+            return Results.Redirect($"/school/klassen/{classId:D}/exporteren", permanent: false);
         }
 
         http.Response.Headers.CacheControl = "no-store";

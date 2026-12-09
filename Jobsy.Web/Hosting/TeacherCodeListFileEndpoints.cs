@@ -36,7 +36,7 @@ public static class TeacherCodeListFileEndpoints
     {
         if (!string.Equals(http.Request.Query["confirmed"], "1", StringComparison.Ordinal))
         {
-            return Results.BadRequest();
+            return Results.Redirect($"/leraar/klas/{classId:D}/exporteren", permanent: false);
         }
 
         http.Response.Headers.CacheControl = "no-store";
