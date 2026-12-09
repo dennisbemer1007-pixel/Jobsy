@@ -9,7 +9,7 @@ Needs:
 - `Nieuwsgierig` (RiasecI ≥ 60): Je wilt weten hoe iets werkt / Kies straks vakken waarin je mag uitzoeken
 - `Nauwkeurig` (CompetenceResultaat ≥ 60): Je werkt precies en netjes / Oefen met netjes afronden van schoolwerk
 - `RustigBlijven` (CompetenceStress ≥ 60): Je blijft rustig als het spannend is / Oefen rustig blijven als iets spannend voelt
-- `BiologieInteresse` (ChipDieren ≥ 60): Je houdt van dieren / Kies straks biologie in je pakket
+- `Helpen` (ValueConnection ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 
 Route:
 - Nu: {nu}|Kies straks biologie en scheikunde
@@ -54,7 +54,7 @@ Needs:
 - `Helpen` (RiasecS ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 - `Uitleggen` (CompetenceExtraversie ≥ 60): Je kunt dingen uitleggen / Oefen iets uitleggen aan een vriend
 - `Geduld` (CompetenceStress ≥ 60): Je hebt geduld / Oefen wachten en opnieuw proberen
-- `Samen` (CompetenceSamenwerken ≥ 60): Je werkt graag samen / Kies vaker een groepstaak
+- `Helpen` (ValueConnection ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 - `Kinderen` (ChipKleineKinderen ≥ 60): Je houdt van kleine kinderen / Help mee bij jongere leerlingen
 
 Route:
@@ -85,7 +85,7 @@ Needs:
 - `Ontwerpen` (RiasecA ≥ 60): Je bedenkt graag ontwerpen / Teken of bouw een klein ontwerp
 - `Bouwen` (RiasecR ≥ 60): Je bouwt graag / Maak iets met hout, LEGO of techniek
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
-- `Ideeën` (CompetenceInnovatie ≥ 60): Je bedenkt graag nieuwe ideeën / Schrijf drie ideeën op na de les
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 - `Tekenen` (ChipTekenen ≥ 60): Je houdt van tekenen / Teken elke week iets nieuws
 
 Route:
@@ -99,7 +99,7 @@ Route:
 Needs:
 - `Maken` (RiasecR ≥ 60): Je maakt graag iets met je handen / Maak een klein project af
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
-- `Netjes` (CompetenceResultaat ≥ 60): Je werkt netjes / Rond werk netjes af
+- `Netjes` (ValueAchievement ≥ 60): Je werkt netjes / Rond werk netjes af
 - `Drukte` (CompetenceStress ≥ 60): Je kunt tegen drukte / Oefen rust houden in een drukke klas
 - `Koken` (ChipKoken ≥ 60): Je houdt van koken of bakken / Kook of bak iets eenvoudigs
 
@@ -117,7 +117,7 @@ Needs:
 - `Aanpakken` (RiasecR ≥ 60): Je pakt dingen graag aan / Neem een kleine klus op je
 - `Team` (CompetenceSamenwerken ≥ 60): Je werkt graag in een team / Help je groep op gang
 - `Kalm` (CompetenceStress ≥ 60): Je blijft kalm / Oefen kalm blijven bij spanning
-- `Sport` (ChipSport ≥ 60): Je houdt van sport / Blijf bewegen naast school
+- `Helpen` (ValueImpact ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 
 Route:
 - Nu: {nu}|Blijf sporten en samenwerken oefenen
@@ -131,7 +131,7 @@ Needs:
 - `Computers` (RiasecI ≥ 60): Je vindt computers interessant / Probeer een eenvoudig digitaal project
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
-- `Nieuw` (CompetenceInnovatie ≥ 60): Je staat open voor nieuw / Probeer een nieuwe werkwijze
+- `Doorzetten` (ValueAchievement ≥ 60): Je zet door / Maak een lastige taak af
 - `Gamen` (ChipGamen ≥ 60): Je houdt van gamen / Gebruik die interesse om iets te leren
 
 Route:
@@ -148,7 +148,7 @@ Needs:
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
 - `Kalm` (CompetenceStress ≥ 60): Je blijft kalm / Oefen kalm blijven bij spanning
 - `Team` (CompetenceSamenwerken ≥ 60): Je werkt graag in een team / Help je groep op gang
-- `Rekenen` (ChipRekenen ≥ 60): Je houdt van rekenen / Oefen rekenen tot het soepel gaat
+- `Doorzetten` (ValueAchievement ≥ 60): Je zet door / Maak een lastige taak af
 
 Route:
 - Nu: {nu}|Kies straks wiskunde, natuurkunde en Engels
@@ -240,7 +240,7 @@ Needs:
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
 - `Handig` (RiasecR ≥ 60): Je bent handig / Repareer of maak iets kleins
 - `Netjes` (CompetenceResultaat ≥ 60): Je werkt netjes / Rond werk netjes af
-- `Mode` (ChipTekenen ≥ 60): Je houdt van vormgeven / Teken of knip een ontwerp
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 
 Route:
 - Nu: {nu}|Oefen netjes werken met je handen
@@ -255,7 +255,7 @@ Needs:
 - `Logica` (RiasecI ≥ 60): Je denkt logisch / Los puzzels of rekenopgaven op
 - `Ordenen` (RiasecC ≥ 60): Je houdt van ordenen / Maak een nette planning
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
-- `Rekenen` (SubjectRekenen ≥ 60): Je houdt van rekenen / Oefen rekenen tot het soepel gaat
+- `Doorzetten` (ValueAchievement ≥ 60): Je zet door / Maak een lastige taak af
 - `Computers` (ChipProgrammeren ≥ 60): Je vindt computers interessant / Probeer een eenvoudig digitaal project
 
 Route:
@@ -271,7 +271,7 @@ Needs:
 - `Bouwen` (RiasecR ≥ 60): Je bouwt graag / Maak iets met hout, LEGO of techniek
 - `Uitzoeken` (RiasecI ≥ 60): Je wilt weten hoe iets werkt / Kies straks een onderzoekend vak
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
-- `Rekenen` (ChipRekenen ≥ 60): Je houdt van rekenen / Oefen rekenen tot het soepel gaat
+- `Doorzetten` (ValueAchievement ≥ 60): Je zet door / Maak een lastige taak af
 - `Techniek` (ChipTechniek ≥ 60): Je vindt techniek interessant / Kies straks een techniek- of NaSk-vak
 
 Route:
@@ -318,7 +318,7 @@ Needs:
 - `Lichaam` (RiasecR ≥ 60): Je let op hoe het lichaam werkt / Kies straks biologie of sport
 - `Uitzoeken` (RiasecI ≥ 60): Je wilt weten hoe iets werkt / Kies straks een onderzoekend vak
 - `Geduld` (CompetenceStress ≥ 60): Je hebt geduld / Oefen wachten en opnieuw proberen
-- `Sport` (ChipSport ≥ 60): Je houdt van sport / Blijf bewegen naast school
+- `Helpen` (ValueConnection ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 
 Route:
 - Nu: {nu}|Kies straks biologie en sport
@@ -394,7 +394,7 @@ Needs:
 - `Maken` (RiasecR ≥ 60): Je maakt graag iets met je handen / Maak een klein project af
 - `Rekenen` (ChipRekenen ≥ 60): Je houdt van rekenen / Oefen rekenen tot het soepel gaat
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
-- `Nieuw` (CompetenceInnovatie ≥ 60): Je staat open voor nieuw / Probeer een nieuwe werkwijze
+- `Doorzetten` (ValueAchievement ≥ 60): Je zet door / Maak een lastige taak af
 
 Route:
 - Nu: {nu}|Kies straks wiskunde, natuurkunde en techniek
@@ -410,7 +410,7 @@ Needs:
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
 - `Techniek` (ChipTechniek ≥ 60): Je vindt techniek interessant / Kies straks een techniek- of NaSk-vak
 - `Probleem` (CompetenceInnovatie ≥ 60): Je lost problemen op / Zoek uit waarom iets niet werkt
-- `Bouwen` (ChipBouwen ≥ 60): Je bouwt graag / Maak iets met hout, LEGO of techniek
+- `Betrouwbaar` (ValueStability ≥ 60): Je bent betrouwbaar / Kom kleine afspraken na
 
 Route:
 - Nu: {nu}|Kies straks techniek of NaSk
@@ -426,7 +426,7 @@ Needs:
 - `Uitzoeken` (RiasecI ≥ 60): Je wilt weten hoe iets werkt / Kies straks een onderzoekend vak
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
 - `Techniek` (ChipTechniek ≥ 60): Je vindt techniek interessant / Kies straks een techniek- of NaSk-vak
-- `Autos` (ChipBouwen ≥ 60): Je vindt techniek leuk / Bekijk hoe iets mechanisch werkt
+- `Betrouwbaar` (ValueStability ≥ 60): Je bent betrouwbaar / Kom kleine afspraken na
 
 Route:
 - Nu: {nu}|Kies straks techniek
@@ -458,7 +458,7 @@ Needs:
 - `Natuur` (ChipNatuur ≥ 60): Je houdt van natuur / Leer een plant of dier kennen
 - `Maken` (CompetenceResultaat ≥ 60): Je maakt graag iets met je handen / Maak een klein project af
 - `Geduld` (CompetenceStress ≥ 60): Je hebt geduld / Oefen wachten en opnieuw proberen
-- `Dieren` (ChipDieren ≥ 60): Je houdt van dieren / Help mee met dieren of natuur
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 
 Route:
 - Nu: {nu}|Kies straks biologie of groen
@@ -474,7 +474,7 @@ Needs:
 - `Natuur` (ChipNatuur ≥ 60): Je houdt van natuur / Leer een plant of dier kennen
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
 - `Nieuwsgierig` (CompetenceInnovatie ≥ 60): Je wilt weten hoe iets werkt / Kies straks vakken waarin je mag uitzoeken
-- `Dieren` (ChipDieren ≥ 60): Je houdt van dieren / Help mee met dieren of natuur
+- `Impact` (ValueImpact ≥ 60): Je wilt verschil maken / Kies een project dat anderen helpt
 
 Route:
 - Nu: {nu}|Kies straks biologie en scheikunde
@@ -504,7 +504,7 @@ Needs:
 - `Computers` (ChipComputers ≥ 60): Je vindt computers interessant / Probeer een eenvoudig digitaal project
 - `Tekenen` (ChipTekenen ≥ 60): Je houdt van tekenen / Teken elke week iets nieuws
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
-- `Ideeën` (CompetenceInnovatie ≥ 60): Je bedenkt graag nieuwe ideeën / Schrijf drie ideeën op na de les
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 
 Route:
 - Nu: {nu}|Kies straks tekenen of digitaal
@@ -536,7 +536,7 @@ Needs:
 - `Mensen` (CompetenceExtraversie ≥ 60): Je vindt mensen leuk / Praat met iemand nieuws in de klas
 - `Durf` (RiasecE ≥ 60): Je durft voorop te gaan / Neem een kleine leidende rol
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
-- `Theater` (ChipMuziek ≥ 60): Je houdt van spelen en tonen / Doe mee aan een toneelstukje
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 
 Route:
 - Nu: {nu}|Doe mee aan toneel of presenteren
@@ -567,7 +567,7 @@ Needs:
 - `Helpen` (RiasecS ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 - `Mensen` (CompetenceExtraversie ≥ 60): Je vindt mensen leuk / Praat met iemand nieuws in de klas
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
-- `Lichaam` (RiasecR ≥ 60): Je let op hoe het lichaam werkt / Kies straks biologie of sport
+- `Presteren` (ValueAchievement ≥ 60): Je wilt graag presteren / Zet een klein doel en haal het
 
 Route:
 - Nu: {nu}|Blijf sporten en mensen helpen
@@ -582,7 +582,7 @@ Needs:
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
 - `Computers` (ChipComputers ≥ 60): Je vindt computers interessant / Probeer een eenvoudig digitaal project
 - `Mensen` (CompetenceExtraversie ≥ 60): Je vindt mensen leuk / Praat met iemand nieuws in de klas
-- `Ideeën` (CompetenceInnovatie ≥ 60): Je bedenkt graag nieuwe ideeën / Schrijf drie ideeën op na de les
+- `Vrijheid` (ValueAutonomy ≥ 60): Je wilt vrijheid / Praat over zelfstandig werken
 - `Filmpjes` (ChipGamen ≥ 60): Je maakt graag filmpjes / Maak een kort filmpje over iets wat je kunt
 
 Route:
@@ -660,7 +660,7 @@ Needs:
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
 - `Kalm` (CompetenceStress ≥ 60): Je blijft kalm / Oefen kalm blijven bij spanning
 - `Ordenen` (RiasecC ≥ 60): Je houdt van ordenen / Maak een nette planning
-- `Sport` (ChipSport ≥ 60): Je houdt van sport / Blijf bewegen naast school
+- `Betrouwbaar` (ValueStability ≥ 60): Je bent betrouwbaar / Kom kleine afspraken na
 
 Route:
 - Nu: {nu}|Blijf sporten en samenwerken
@@ -675,7 +675,7 @@ Needs:
 - `Helpen` (RiasecS ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 - `Geduld` (CompetenceStress ≥ 60): Je hebt geduld / Oefen wachten en opnieuw proberen
 - `Samen` (CompetenceSamenwerken ≥ 60): Je werkt graag samen / Kies vaker een groepstaak
-- `Spelen` (RiasecA ≥ 60): Je speelt graag mee / Help bij een spel met jongeren
+- `Helpen` (ValueConnection ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 
 Route:
 - Nu: {nu}|Kies straks zorg & welzijn
@@ -691,7 +691,7 @@ Needs:
 - `Zorgen` (RiasecS ≥ 60): Je zorgt graag voor anderen / Oefen kleine zorg-taken thuis of op school
 - `Handig` (RiasecR ≥ 60): Je bent handig / Repareer of maak iets kleins
 - `Netjes` (CompetenceResultaat ≥ 60): Je werkt netjes / Rond werk netjes af
-- `Natuur` (ChipNatuur ≥ 60): Je houdt van natuur / Leer een plant of dier kennen
+- `Zorgen` (ValueConnection ≥ 60): Je zorgt graag voor anderen / Oefen kleine zorg-taken thuis of op school
 
 Route:
 - Nu: {nu}|Kies straks biologie of groen
@@ -707,7 +707,7 @@ Needs:
 - `Mensen` (CompetenceExtraversie ≥ 60): Je vindt mensen leuk / Praat met iemand nieuws in de klas
 - `Doorzetten` (CompetenceResultaat ≥ 60): Je zet door / Maak een lastige taak af
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
-- `Team` (CompetenceSamenwerken ≥ 60): Je werkt graag in een team / Help je groep op gang
+- `Presteren` (ValueAchievement ≥ 60): Je wilt graag presteren / Zet een klein doel en haal het
 
 Route:
 - Nu: {nu}|Oefen organiseren van een klein event
@@ -723,7 +723,7 @@ Needs:
 - `Rekenen` (ChipRekenen ≥ 60): Je houdt van rekenen / Oefen rekenen tot het soepel gaat
 - `Computers` (ChipComputers ≥ 60): Je vindt computers interessant / Probeer een eenvoudig digitaal project
 - `Precies` (CompetenceResultaat ≥ 60): Je werkt precies / Oefen met foutloos overschrijven
-- `Ordenen` (RiasecC ≥ 60): Je houdt van ordenen / Maak een nette planning
+- `Netjes` (ValueAchievement ≥ 60): Je werkt netjes / Rond werk netjes af
 
 Route:
 - Nu: {nu}|Kies straks wiskunde en informatica
@@ -737,7 +737,7 @@ Needs:
 - `Maken` (RiasecR ≥ 60): Je maakt graag iets met je handen / Maak een klein project af
 - `Koken` (ChipKoken ≥ 60): Je houdt van koken of bakken / Kook of bak iets eenvoudigs
 - `Netjes` (CompetenceResultaat ≥ 60): Je werkt netjes / Rond werk netjes af
-- `Vroeg` (CompetenceStress ≥ 60): Je kunt vroeg starten / Oefen een vaste ochtendroutine
+- `Netjes` (ValueAchievement ≥ 60): Je werkt netjes / Rond werk netjes af
 - `Creatief` (RiasecA ≥ 60): Je bent creatief / Probeer een nieuw creatief ding
 
 Route:
@@ -898,7 +898,7 @@ Needs:
 - `Mensen` (CompetenceExtraversie ≥ 60): Je vindt mensen leuk / Praat met iemand nieuws in de klas
 - `Drukte` (CompetenceStress ≥ 60): Je kunt tegen drukte / Oefen rust houden in een drukke klas
 - `Team` (CompetenceSamenwerken ≥ 60): Je werkt graag in een team / Help je groep op gang
-- `Koken` (ChipKoken ≥ 60): Je houdt van koken of bakken / Kook of bak iets eenvoudigs
+- `Helpen` (ValueConnection ≥ 60): Je helpt graag anderen / Bied hulp aan bij een klasgenoot
 
 Route:
 - Nu: {nu}|Oefen koken of mensen helpen
