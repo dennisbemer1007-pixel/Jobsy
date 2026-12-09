@@ -1,6 +1,6 @@
 # Constructdocument — Lobsy vragenlijst groep 7/8 (`g78-3`)
 
-**Status:** concept v2 (COTAN-herziening), 9 december 2026. Nog niet goedgekeurd door Dennis. Nog niets gebouwd.
+**Status:** versie 2 (COTAN-herziening), goedgekeurd door Dennis op 9 december 2026. Nog niets gebouwd.
 **Hoort bij:** `items-g78-3.json` (bron van alle vragen), `PROMPT.md` (bouwopdracht), COTAN-voortoets (pagina van 9 december 2026).
 
 > Belangrijk: in dit document staan **geen gemeten cijfers**. Er zijn nog geen gegevens van leerlingen. Alle getallen over betrouwbaarheid, validiteit en normen volgen pas uit de leesproef en de pilot. Waar hieronder een getal staat, is het een ontwerpkeuze, een rekenvoorbeeld of een grens uit het COTAN-beoordelingssysteem 2026.
@@ -130,7 +130,7 @@ Er zijn twee soorten gescoorde vragen:
 4. Situaties uit school en klas, of de pauze. Concreet en herkenbaar.
 5. De gemeten kant staat niet altijd op A. Ook de "nette" kant (ordenen, nakijken) staat afwisselend op A en B.
 6. Rolverdeling niet op jongens of meisjes afgestemd. R gaat ook over planten en dieren, niet alleen over bouwen en repareren.
-7. Taal op B1-niveau of lager. Woorden die de leesproef moet testen: decor, bouwsteentjes, vergrootglas, leerlingenraad, aanvoerder, geluidsboxen.
+7. Taal op B1-niveau of lager. De woorden en situaties die de leesproef moet testen, staan in §13.
 8. Vragen met dezelfde schaal staan nooit direct na elkaar. De twee vragen van hetzelfde letterpaar staan ver uit elkaar.
 
 ## 6. Scoring
@@ -214,9 +214,61 @@ Dit plan volgt de COTAN-voortoets. Aantallen zijn doelen, geen resultaten.
 
 **Na de pilot** zet een psychometrist de vragen vast. Elke vraag die daarna verandert, moet opnieuw gemeten worden.
 
-## 12. Open punten
+## 12. Besluiten en open punten
 
-1. Welke vergelijkingstest gebruiken we (stap 6)?
-2. Moeten de grenzen van 55%, 60% en 70% al vóór de pilot anders, nu de scores van 0 tot 100 lopen?
-3. Willen we later toch iets over "soort werkplek" laten zien, afgeleid uit werkstijl en waarden? Zo ja: eerst onderbouwen.
-4. Duur van de afname: pas na de pilot bekend.
+**Besluiten van Dennis (9 december 2026)**
+
+- Versie 2 is goedgekeurd zoals hij is.
+- Cultuur (soort werkplek) wordt in g78-3 niet meer gemeten.
+- Alle 80 vragen in één sessie, met een puzzel na vraag 20, 40 en 60 en het pauze-eiland na vraag 40.
+- De grenzen van 55%, 60% en 70% blijven voorlopig zoals ze zijn. Na de pilot kijken we er opnieuw naar.
+
+**Open voor later (niet nodig voor de bouw)**
+
+1. Welke vergelijkingstest gebruiken we (stap 6 van het pilotplan)?
+2. Willen we later toch iets over "soort werkplek" laten zien, afgeleid uit werkstijl en waarden? Zo ja: eerst onderbouwen.
+3. Vraag 9065 noemt een schoolmarkt. Niet elke school heeft die. De leesproef laat zien of kinderen het kennen. Zo niet, dan komt er een nieuwe tekst met een nieuw id.
+
+## 13. Leesproef: woorden en situaties om te testen
+
+In de leesproef (stap 1 van het pilotplan) leest een kind elke vraag zelf of luistert het met de voorleesknop. Daarna vertelt het in eigen woorden wat er staat en wat de twee kanten betekenen. Hieronder staan de woorden en situaties waar we extra op letten. De lijst is nagekeken tegen alle 80 vragen van versie 2 en tegen alle je-zinnen en dat-zinnen (9 december 2026). De zes woorden uit de oude lijst staan er nog allemaal in.
+
+**A. Woorden die een kind misschien niet kent**
+
+| Woord | Vraag (id) |
+|---|---|
+| decor, kostuums | 9067 |
+| aanvoerder | 9236 |
+| leerlingenraad, meebeslissen | 9237 (meebeslissen ook in 9066) |
+| vergrootglas | 9219 |
+| geluidsboxen | 9223 |
+| versiering | 9233 |
+| logo, ontwerpen | 9234 |
+| sorteren | 9231 |
+| overtuigen | 9066 |
+| overhalen ("haal over", in de dat-zin "overhaalt") | 9223, 9241 |
+| controleren | 9240 |
+| sterrenhemel | 9226 |
+| temperatuur | 9230 |
+| wiebelende | 9220 |
+| zuinig, stroom | 9250 |
+| onrustig | 9208 |
+| afvinken, checklist | 9027 (bestaande vraag uit g78-2) |
+| leerzaam | 9043 (bestaande vraag uit g78-2) |
+| techniek | 9004 (bestaande vraag uit g78-2) |
+| volwassen | 9243 |
+| bovenbouw | 9223 |
+
+**B. Lange woorden (lastig om in één keer te lezen)**
+
+bouwsteentjes (9211), fietsenstalling (9068), plantenbakken (9218), kinderboerderij (9222), spelletjesmiddag (9238), wetenschapsweek (9228), rekenopdrachten (9251), klassenproject (9247), lievelingsboek en Kinderboekenweek (9232), boekbespreking (9204), natuurmiddag en vogelhuisje (9219), projectmiddag (9245), zelfgemaakte (9065), schoolkrant (9240), boekenkast (9224), bouwopdracht (9019), schooldisco (alleen in de je-zin en dat-zin van 9223).
+
+**C. Situaties die niet elke school heeft**
+
+schoolmarkt (9065, zie open punt 3), leerlingenraad (9237), schoolkrant (9240), moestuin (9218), wetenschapsweek (9228), schooldisco voor de bovenbouw (9223), dag op een kinderboerderij (9222), open dag (9233), musical van groep 8 (9221), natuurmiddag (9219), robot in de klas (9229), trefbal (9202), tikkertje (9061). Vraag bij elk: "Ken je dit van je eigen school? Kun je je voorstellen hoe het is?" Een kind hoeft het niet zelf te hebben meegemaakt, het moet het zich wel kunnen voorstellen.
+
+**D. Voorleesknop: luister of de stem dit goed uitspreekt**
+
+checklist (9027), musical (9221), logo (9234), disco (9223), één (9010, 9063, 9215), groep 4 (9237), groep 8 (9221), "Allebei even" tussen aanhalingstekens (9083), het lange streepje in het voorbeeld van 9031 (moet een korte pauze geven).
+
+**Wat doen we met de uitkomst?** Begrijpen kinderen een woord of situatie niet, dan krijgt die vraag vóór de pilot een nieuwe tekst met een nieuw id. Hoeveel kinderen het niet mogen begrijpen, beslist Dennis na de leesproef.

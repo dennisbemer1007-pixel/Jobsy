@@ -1,8 +1,8 @@
 # Build prompt — G78 question set v3 (`g78-3`), revision v2 (COTAN): 80 items, new scoring, control items, soft "snel ingevuld" signal
 
-**Status:** DRAFT v2 — **do not start** until Dennis has approved this revision (it replaces draft 1, commit `572136c`). **Base branch:** `acceptatie`. **Deliver:** one PR into `acceptatie`. Do **not** merge it and do not deploy.
+**Status:** APPROVED v2 — approved by Dennis on 2026-12-09 (it replaces draft 1, commit `572136c`). **Base branch:** `acceptatie`. **Deliver:** one PR into `acceptatie`. Do **not** merge it and do not deploy.
 
-**Language rule:** these instructions are in English. Every Dutch text in this folder (item texts, je-forms, UI texts in quotes, mockup texts) is final and must be copied **literally**: same words, punctuation, capitals and quotes. Do not rephrase, translate or "improve" any of it. Do not write new Dutch texts yourself; if a text is missing, list it in the PR as an open point.
+**Language rule:** these instructions are in English. Every Dutch text in this folder (item texts, je-forms, dat-forms, UI texts in quotes, mockup texts) is final and must be copied **literally**: same words, punctuation, capitals and quotes. Do not rephrase, translate or "improve" any of it. Do not write new Dutch texts yourself; if a text is missing, list it in the PR as an open point.
 
 Files in this folder:
 
@@ -10,12 +10,14 @@ Files in this folder:
 |---|---|
 | `PROMPT.md` | This file. |
 | `CONSTRUCT.md` | Why the questionnaire looks like this (construct, scales, scoring, pilot plan). Read it; do not build anything from it that is not in this prompt. |
-| `items-g78-3.json` | **Source of truth**: `meta`, `scales` and all 80 `items` (position, id, part/world, role, model, `categoryA`, `categoryB`, `keying`, `keyedSide`, `textA`, `textB`, `voorbeeld`, `jeA`, `jeB`, `textSource`). `changesVsDraft1` is documentation only. |
+| `items-g78-3.json` | **Source of truth**: `meta`, `scales` and all 80 `items` (position, id, part/world, role, model, `categoryA`, `categoryB`, `keying`, `keyedSide`, `textA`, `textB`, `voorbeeld`, `jeA`, `jeB`, `datA`, `datB`, `textSource`). `changesVsDraft1` is documentation only. |
 | `items-g78-3.md` | The same data as readable tables. |
 | `mockups/screenshots/*.png` | Approved mockups at 390 px and 1280 px wide (a = pupil end screen, b = teacher class overview, c1 = teacher pupil detail, c2 = confirm popup). Unchanged from draft 1. |
 | `mockups/site/*.html` | Mockup HTML. It uses the real app CSS; only the `<style>` block in each page is new. Run `python3 -m http.server` in `mockups/site` to view it. |
 
-**What changed vs draft 1 (for orientation):** new scoring (every item always counts, scores 0–100); the Culture model is gone; Competence 5 × 6, RIASEC 6 × 10 (every letter pair twice), Values 5 × 6; 52 new item ids `9201–9252`; no `.v3` override keys any more; world 4 gets a g78-3 subtitle; je-forms are delivered for all new ids.
+**What changed vs draft 1 (for orientation):** new scoring (every item always counts, scores 0–100); the Culture model is gone; Competence 5 × 6, RIASEC 6 × 10 (every letter pair twice), Values 5 × 6; 52 new item ids `9201–9252`; no `.v3` override keys any more; world 4 gets a g78-3 subtitle; je-forms (main clause) are delivered for 9061–9068 and 9201–9252, and dat-forms (subordinate clause) for all 75 scored ids.
+
+**Decisions by Dennis (2026-12-09):** v2 approved as is; Culture is dropped; all 80 items in **one session** with a puzzle after 20, 40 and 60 and the pauze-eiland after 40; thresholds 55 / 60 / 70 stay **unchanged for now** (review after the pilot).
 
 ---
 
@@ -44,6 +46,7 @@ Files in this folder:
    - Same as `_g78V2`, but with 20 items per world.
    - `IslandAfter: 40`.
    - `PuzzleSlots`: `(20, "schelpenrij")`, `(40, "schatkaart")`, `(60, "vuurtorenlampen")`.
+   - All 80 items are answered in **one session** (approved). Do not split the list over two sessions.
    - Adjust `ItemsPerPlate`/`PlateCount` so that 80 items fit (for example 8 × 10). Check how plates are used and keep the visuals identical.
    - Route by pinned version: V1 → `_g78`, V2 → `_g78V2`, V3 → `_g78V3`.
 4. In `PupilFlow.IsKnownPupilItemId`, add exactly these ranges: `9061–9068`, `9081–9085`, `9201–9252`. (Draft 1's `9069–9075` are **not** used.) Keep `9001–9060` and `9101–9200`.
@@ -53,7 +56,8 @@ Files in this folder:
 1. **Item texts.** For every id with `textSource` `"new-v2"` (9201–9252) or `"g78-3-draft-unchanged"` (9061–9068, 9081–9085): add `LeerlingQ.{id}.A`, `LeerlingQ.{id}.B` and `LeerlingQ.{id}.Voorbeeld` with `textA`, `textB` and `voorbeeld` from the JSON.
 2. Ids with `textSource` `"existing-g78-2"` reuse the existing g78-2 keys **unchanged**. Add a test that the JSON texts of these ids are identical to the existing strings.
 3. **No override keys.** Draft 1's `LeerlingQ.{id}.v3.*` keys for 9022/9028/9049/9051/9056/9057 are dropped: none of these ids is in g78-3. Do **not** change any existing `LeerlingQ.{id}.*` string; g78-2 must keep showing its texts.
-4. **Je-forms.** Add a V3 je-form table (for example `PupilQuestionBankJeFormsG78V3`) with `jeA` / `jeB` from the JSON for 9061–9068 and 9201–9252, keyed by id and side exactly like `PupilQuestionBankJeFormsG78V2`. For 9001–9060 the V3 path falls back to the V2 table (the texts are identical). Control items have no je-forms. All entries must pass `PupilG78QuestionJeForms.HasBareStemAfterJe` = false.
+4. **Je-forms (main clause).** Add a V3 je-form table (for example `PupilQuestionBankJeFormsG78V3`) with `jeA` / `jeB` from the JSON for 9061–9068 and 9201–9252, keyed by id and side exactly like `PupilQuestionBankJeFormsG78V2`. For 9001–9060 the V3 path falls back to the V2 table (the texts are identical; the JSON repeats them). Control items have no je-forms. All entries must pass `PupilG78QuestionJeForms.HasBareStemAfterJe` = false.
+   **Dat-forms (subordinate clause).** Add a V3 dat-form table (for example `PupilQuestionBankDatFormsG78V3`) with `datA` / `datB` from the JSON for **all 75 scored ids** (including 9001–9060), keyed by id and side. A dat-form is the same fact as the je-form of that side, in subordinate word order, lower-case `je`, no period (for example `"je rustig verdergaat als iets tegenzit"`). In the g78-3 path, `PupilG78ContrastAnswerPhrases.TryGetSubordinate` and every other place that needs the chosen side as a subclause (after "dat", "omdat", "zoals") must use the dat-form of the **chosen side**. Never build a subclause by stripping "Je " from a je-form: many je-forms start with a context phrase ("Als iets tegenzit, …", "Bij een balspel …") and would give broken sentences. The legacy `PupilG78QuestionDatForms` (one text per id, g78-1) is **not** used for g78-3. g78-2 keeps its current behaviour. All dat-forms must pass `HasBareStemAfterJe` = false.
 5. **World subtitle (g78-3 only).** World 4 (`lagune`) gets the subtitle **"Nog meer over jou"** (EN: **"More about you"**) for g78-3 sessions, via a new key such as `Leerling.World.Lagoon.Sub.G78V3`. The existing `Leerling.World.Lagoon.Sub` ("Waar voel je je thuis?") stays for g78-1/g78-2. Worlds 1–3 keep their subtitles.
 6. **Other languages:** add the new keys to the existing EN (and other) string tables in the same way as the g78-2 items. Where no approved translation exists, fall back to Dutch exactly as the g78-2 bank does today. Do not invent translations; if a guard requires them, report that in the PR.
 7. Keep the pupil UI unchanged: "Wat past het beste bij jou?", A/B cards, the "Stel je voor" panel and the 1–5 labels.
@@ -107,11 +111,13 @@ Expected results with the real g78-3 bank (put these in unit tests; "others" = a
 1. In `PupilResultBuilder`, use `PupilG78ContrastLikertScorer` for `g78-2` and the new scorer for `g78-3`, each with the bank that belongs to the version. `g78-3` must not fall back to the Likert catalogs.
 2. **Culture is not measured in g78-3.** Do not call any culture scoring for g78-3; store `CultureScoresJson = null`. Every groep 7/8 screen, PDF and teacher/group view that shows culture ("Waar ik me thuis voel", culture sliders, top culture, `TopCultures`) must **hide that part** for g78-3 results. Do not show "Nog geen werkomgeving-antwoorden." for g78-3 (it would suggest something is missing). g78-2 results keep showing it.
 3. Holland code, top value, tie rules and the job-match weights stay as they are on `acceptatie` (if PR #1507 "PR A" has been merged by then, keep its weights). Do not change other result logic.
-4. **Thresholds:** scores now run 0–100 instead of 50–100. Do **not** change any threshold. Instead, list in the PR every comparison of a scale or job % against a fixed number that the g78-3 path reaches (for example `PupilG78JobMatchExplanation` `< 55` / `< 50`, `PupilDreamJobNeed.Threshold = 60`, the 70 % "past" limit and the mini-meter bands), with file and line. Dennis decides later.
+4. **Thresholds:** scores now run 0–100 instead of 50–100. Do **not** change any threshold. Instead, list in the PR every comparison of a scale or job % against a fixed number that the g78-3 path reaches (for example `PupilG78JobMatchExplanation` `< 55` / `< 50`, `PupilDreamJobNeed.Threshold = 60`, the 70 % "past" limit and the mini-meter bands), with file and line. Dennis decided on 2026-12-09 that these thresholds stay **unchanged for now**; the list is for the review after the pilot.
 5. **Per-id tables.** Many tables only know ids 9001–9060 (`PupilG78OppositePairs`, `PupilG78AnswerConflicts`, `PupilG78CompetenceAnswerParaphrases`, `PupilG78HighAnswerParaphrases`, `PupilG78ItemThemes`, `PupilG78CompetencyExampleItems`, `PupilG78CompetencyZoForms`, `PupilG78JobCompetencyMapping`, `PupilG78QuestionDatForms`, `PupilG78FactTileComposer`, `PupilQuestionStoryParaphrase`, page lint/coherence). For g78-3:
-   - ids that are not in a table are **skipped**; never generate a replacement Dutch sentence from the item stem except through the je-forms from Step 2.4;
+   - ids that are not in a table are **skipped**; never generate a replacement Dutch sentence from the item stem except through the je-forms and dat-forms from Step 2.4;
    - evidence lists that only contain ids that are not in g78-3 (for example `[9002, 9012]` in `PupilG78JobCompetencyMapping`) give **no evidence**; the text must then not claim it (facts only, "dat weet ik nog niet");
-   - list in the PR, per table, which g78-3 ids have no entry. Dennis will have those texts written separately.
+   - the je-form and dat-form tables from Step 2.4 cover **every** scored g78-3 id and both sides; these are the only per-id **texts** for g78-3. The other tables above are keyword, theme or g78-1 tables. Do not write Dutch texts for them; list in the PR, per table, which g78-3 ids have no entry and what the g78-3 path does instead;
+   - **kid-label check:** `PupilG78ContrastFactFilter.UsableOnPage` drops a competence sentence when `PupilG78CompetencyExampleItems.ChosenFactSupportsKidLabel` finds none of its keywords. Every g78-3 competence item is single-scale and its high-pole je-form was written for that scale, so in the **g78-3 path only** the high-pole je-form of a competence item counts as supporting its keyed scale by id (no keyword check). Keep the keyword lists and the g78-2 behaviour exactly as they are (do not loosen them). Without this, these 14 high-pole sentences would never show: 9009 A, 9061 A, 9062 A, 9063 A, 9064 A, 9202 B, 9204 A, 9205 B, 9206 B, 9207 B, 9209 B, 9210 B, 9213 B, 9216 B. Add a test that each of them is usable on the page for a g78-3 result;
+   - the low-pole sentences (the side with `category` `null`) are written to be neutral and may be shown as plain facts through the existing foil filter (`AllowedCompetenceFoil`), as in g78-2.
 6. Check every place that loops over "all G78 items" (story, tiles, paraphrases, opposite pairs, page lint/coherence). New scored ids must be handled or explicitly skipped; control ids must always be skipped. Do not weaken any existing lint or guard.
 
 ## Step 4 — Store time per answer
@@ -209,7 +215,7 @@ Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change
 2. Add tests for:
    - V3 bank: 80 items; order, ids, roles, categories and `HighPole` exactly equal to `items-g78-3.json` (load the JSON in the test from `docs/g78-3/items-g78-3.json`, or embed a copy as a test fixture).
    - Design: 75 scored + 5 control; every scale count and A/B balance equals `scales` in the JSON (Competence 6 per scale with 3 high on A and 3 on B; RIASEC 10 per letter with 5 on A; Values 6 per value with 3 on A); every RIASEC letter pair appears exactly twice, once in each orientation.
-   - Texts: every `LeerlingQ.*` key of V3 and every V3 je-form resolves to the exact JSON text (literal compare); `existing-g78-2` texts equal the existing strings.
+   - Texts: every `LeerlingQ.*` key of V3, every V3 je-form and every V3 dat-form resolves to the exact JSON text (literal compare); `existing-g78-2` texts equal the existing strings.
    - Registry: 20 per world, puzzles after 20/40/60, island after 40; world 4 subtitle "Nog meer over jou" only for g78-3.
    - Version routing: new session → g78-3; pinned g78-2 session → 60 items, old texts and old scoring (golden test with a fixed g78-2 answer set: identical result before and after this PR).
    - Scorer: all rows of the table in Step 3b; control items never change any score (answering them 1 or 5 changes nothing); `StrengthCategory` with `HighPole = B`.
@@ -237,4 +243,5 @@ Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change
   4. The confirm popup.
 
   Compare them side by side with `mockups/screenshots/` and fix any visible difference.
-- PR description: short summary per step, test list, screenshots, and open points: ouderbrief version, session duration, the threshold list (Step 3c.4), the per-table list of ids without texts (Step 3c.5), and any guard that needs translations.
+- PR description: short summary per step, test list, screenshots, and open points: ouderbrief version, the `PupilSessionDuration.Groep78` text, the threshold list (Step 3c.4, for the review after the pilot), the per-table list from Step 3c.5, and any guard that needs translations.
+- Open notes for later (**not** part of this PR, do not build): 9065 mentions a schoolmarkt (the leesproef checks it), which comparison test to use, and a possible derived "werkplek" overview.

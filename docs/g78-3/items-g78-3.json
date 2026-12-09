@@ -43,7 +43,11 @@
   },
   "scoring": "points(item, scale) = 6 - answer if the scale is on side A; = answer if the scale is on side B. A side with category null is the LOW pole of the other side's scale (single-scale item). Every scored item always counts. Scale % = round((mean points - 1) / 4 * 100, MidpointRounding.AwayFromZero). Control items never count.",
   "categoryNullMeaning": "null = this side is the low pole of the scale on the other side (single-scale item). It no longer means \"credits nothing\".",
-  "status": "DRAFT v2 (COTAN revision) - waiting for Dennis's approval. Do not build before approval. After approval: copy texts literally."
+  "status": "APPROVED v2 (COTAN revision) - approved by Dennis on 2026-12-09. Copy texts literally.",
+  "textForms": {
+   "jeA/jeB": "main clause, starts with \"Je\" or a short context phrase, ends with a period; one per side. 9001-9060: identical to PupilQuestionBankJeFormsG78V2. 9061-9068 and 9201-9252: new (V3 je-form table).",
+   "datA/datB": "subordinate clause (word order after \"dat\"/\"omdat\"), lower-case \"je\", no period; one per side for all 75 scored ids (V3 dat-form table). Use these instead of deriving a subclause from the je-form."
+  }
  },
  "scales": [
   {
@@ -502,7 +506,9 @@
    "samenhang": "Energie van mensen ook in: 5*, 15, 18, 71*, 78* (* = gemeten kant op de andere kant)",
    "meetA": "Energie van mensen (hoog) · schaal Energie van mensen",
    "meetB": "Energie van rust (laag) · schaal Energie van mensen",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je je fijn voelt in een drukke, grote groep",
+   "datB": "je je fijn voelt in een klein groepje of met één vriend"
   },
   {
    "position": 2,
@@ -526,7 +532,9 @@
    "samenhang": "Samenwerken ook in: 7*, 10*, 14, 68, 76* (* = gemeten kant op de andere kant)",
    "meetA": "Zelfstandig doen (laag) · schaal Samenwerken",
    "meetB": "Samen doen (hoog) · schaal Samenwerken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je het antwoord alvast opschrijft als je het al weet",
+   "datB": "je het antwoord eerst met je groepje bespreekt"
   },
   {
    "position": 3,
@@ -550,7 +558,9 @@
    "samenhang": "Doorzetten en afmaken ook in: 9*, 13, 19*, 63*, 79 (* = gemeten kant op de andere kant)",
    "meetA": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
    "meetB": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je eerst een plan maakt en dan pas begint",
+   "datB": "je meteen begint en wel ziet waar je uitkomt"
   },
   {
    "position": 4,
@@ -574,7 +584,9 @@
    "samenhang": "Nieuwe dingen bedenken ook in: 11, 17*, 69, 72*, 77* (* = gemeten kant op de andere kant)",
    "meetA": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
    "meetB": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een heel andere aanpak probeert als iets niet lukt",
+   "datB": "je dezelfde aanpak nog eens goed probeert als iets niet lukt"
   },
   {
    "position": 5,
@@ -590,15 +602,17 @@
    "textA": "Ik kijk eerst rustig hoe de nieuwe leerling is.",
    "textB": "Ik ga meteen naar de nieuwe leerling toe om te kletsen.",
    "voorbeeld": "Stel je voor: er komt een nieuwe leerling in je klas.",
-   "jeA": "Je kijkt eerst rustig hoe de nieuwe leerling is.",
-   "jeB": "Je gaat meteen naar de nieuwe leerling toe om te kletsen.",
+   "jeA": "Je kijkt eerst rustig hoe een nieuwe leerling is.",
+   "jeB": "Je gaat meteen naar een nieuwe leerling toe om te kletsen.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Energie van mensen: gemeten kant op B.",
    "samenhang": "Energie van mensen ook in: 1*, 15*, 18*, 71, 78 (* = gemeten kant op de andere kant)",
    "meetA": "Energie van rust (laag) · schaal Energie van mensen",
    "meetB": "Energie van mensen (hoog) · schaal Energie van mensen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je eerst rustig kijkt hoe een nieuwe leerling is",
+   "datB": "je meteen naar een nieuwe leerling toe gaat om te kletsen"
   },
   {
    "position": 6,
@@ -622,7 +636,9 @@
    "samenhang": "Bijna gelijk aan vraag 57 (9084). Verschil van 3 of meer = signaal.",
    "meetA": "telt niet mee (controlevraag)",
    "meetB": "telt niet mee (controlevraag)",
-   "situatie": null
+   "situatie": null,
+   "datA": null,
+   "datB": null
   },
   {
    "position": 7,
@@ -646,7 +662,9 @@
    "samenhang": "Samenwerken ook in: 2*, 10, 14*, 68*, 76 (* = gemeten kant op de andere kant)",
    "meetA": "Samen doen (hoog) · schaal Samenwerken",
    "meetB": "Zelfstandig doen (laag) · schaal Samenwerken",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je bij ruzie over een spel een oplossing zoekt waar iedereen blij mee is",
+   "datB": "je bij ruzie over een spel duidelijk zegt wat je zelf wilt"
   },
   {
    "position": 8,
@@ -670,7 +688,9 @@
    "samenhang": "Rustig blijven ook in: 12*, 16, 20, 66*, 75* (* = gemeten kant op de andere kant)",
    "meetA": "Rustig blijven (hoog) · schaal Rustig blijven",
    "meetB": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je het goed aankunt als er veel tegelijk moet",
+   "datB": "je liever één ding per keer doet als er veel tegelijk moet"
   },
   {
    "position": 9,
@@ -686,15 +706,17 @@
    "textA": "Ik oefen een paar keer, dan gaat het vast goed.",
    "textB": "Ik oefen net zo lang tot alles goed gaat.",
    "voorbeeld": "Stel je voor: je oefent voor een spreekbeurt.",
-   "jeA": "Je oefent een paar keer, dan gaat het vast goed.",
-   "jeB": "Je oefent net zo lang tot alles goed gaat.",
+   "jeA": "Voor een spreekbeurt oefen je een paar keer, dan gaat het vast goed.",
+   "jeB": "Voor een spreekbeurt oefen je net zo lang tot alles goed gaat.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Doorzetten en afmaken: gemeten kant op B.",
    "samenhang": "Doorzetten en afmaken ook in: 3*, 13*, 19, 63, 79* (* = gemeten kant op de andere kant)",
    "meetA": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
    "meetB": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je voor een spreekbeurt een paar keer oefent",
+   "datB": "je voor een spreekbeurt net zo lang oefent tot alles goed gaat"
   },
   {
    "position": 10,
@@ -718,7 +740,9 @@
    "samenhang": "Samenwerken ook in: 2*, 7, 14*, 68*, 76 (* = gemeten kant op de andere kant)",
    "meetA": "Samen doen (hoog) · schaal Samenwerken",
    "meetB": "Zelfstandig doen (laag) · schaal Samenwerken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je liever een klasgenoot helpt die vastzit",
+   "datB": "je liever rustig verder werkt aan je eigen blad"
   },
   {
    "position": 11,
@@ -742,7 +766,9 @@
    "samenhang": "Nieuwe dingen bedenken ook in: 4, 17*, 69, 72*, 77* (* = gemeten kant op de andere kant)",
    "meetA": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
    "meetB": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een nieuwe manier bedenkt om iets te doen",
+   "datB": "je iets liever doet zoals de klas het altijd doet"
   },
   {
    "position": 12,
@@ -768,7 +794,9 @@
    "samenhang": "Rustig blijven ook in: 8*, 16*, 20*, 66, 75 (* = gemeten kant op de andere kant)",
    "meetA": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
    "meetB": "Rustig blijven (hoog) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een beetje onrustig wordt als de tijd bijna om is",
+   "datB": "je gewoon rustig blijft als de tijd bijna om is"
   },
   {
    "position": 13,
@@ -784,7 +812,7 @@
    "textA": "Ik ga door tot mijn werk helemaal af is.",
    "textB": "Ik stop als het goed genoeg is en doe dan iets anders.",
    "voorbeeld": "Stel je voor: je knutselwerk is bijna af en de bel gaat zo.",
-   "jeA": "Je gaat door tot je werk helemaal af is.",
+   "jeA": "Je gaat door tot je knutselwerk helemaal af is.",
    "jeB": "Je stopt als het goed genoeg is en doet dan iets anders.",
    "textSource": "g78-3-draft-unchanged",
    "replaces": [],
@@ -792,7 +820,9 @@
    "samenhang": "Doorzetten en afmaken ook in: 3, 9*, 19*, 63*, 79 (* = gemeten kant op de andere kant)",
    "meetA": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
    "meetB": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je doorgaat tot je knutselwerk helemaal af is",
+   "datB": "je stopt als het goed genoeg is en dan iets anders doet"
   },
   {
    "position": 14,
@@ -816,7 +846,9 @@
    "samenhang": "Samenwerken ook in: 2, 7*, 10*, 68, 76* (* = gemeten kant op de andere kant)",
    "meetA": "Zelfstandig doen (laag) · schaal Samenwerken",
    "meetB": "Samen doen (hoog) · schaal Samenwerken",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je bij een balspel zelf zo vaak mogelijk probeert te scoren",
+   "datB": "je bij een balspel de bal graag overspeelt naar iemand die vrij staat"
   },
   {
    "position": 15,
@@ -840,7 +872,9 @@
    "samenhang": "Energie van mensen ook in: 1, 5*, 18, 71*, 78* (* = gemeten kant op de andere kant)",
    "meetA": "Energie van mensen (hoog) · schaal Energie van mensen",
    "meetB": "Energie van rust (laag) · schaal Energie van mensen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je in een nieuwe groep snel met anderen praat",
+   "datB": "je in een nieuwe groep eerst rustig rondkijkt"
   },
   {
    "position": 16,
@@ -864,7 +898,9 @@
    "samenhang": "Rustig blijven ook in: 8, 12*, 20, 66*, 75* (* = gemeten kant op de andere kant)",
    "meetA": "Rustig blijven (hoog) · schaal Rustig blijven",
    "meetB": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je het opnieuw probeert als iets misgaat",
+   "datB": "je even tijd nodig hebt om bij te komen als iets misgaat"
   },
   {
    "position": 17,
@@ -890,7 +926,9 @@
    "samenhang": "Nieuwe dingen bedenken ook in: 4*, 11*, 69*, 72, 77 (* = gemeten kant op de andere kant)",
    "meetA": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
    "meetB": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je met bouwsteentjes het liefst bouwt wat op het plaatje staat",
+   "datB": "je met bouwsteentjes het liefst zelf iets nieuws verzint"
   },
   {
    "position": 18,
@@ -916,7 +954,9 @@
    "samenhang": "Energie van mensen ook in: 1, 5*, 15, 71*, 78* (* = gemeten kant op de andere kant)",
    "meetA": "Energie van mensen (hoog) · schaal Energie van mensen",
    "meetB": "Energie van rust (laag) · schaal Energie van mensen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag je vinger opsteekt als je iets aan de klas mag vertellen",
+   "datB": "je liever luistert naar wat de anderen aan de klas vertellen"
   },
   {
    "position": 19,
@@ -932,8 +972,8 @@
    "textA": "Ik lever mijn rekenblad meteen in.",
    "textB": "Ik kijk mijn rekenblad nog een keer na.",
    "voorbeeld": "Stel je voor: je bent klaar met je rekenblad.",
-   "jeA": "Als je klaar bent met je werk, lever je het meteen in.",
-   "jeB": "Als je klaar bent met je werk, kijk je alles nog een keer na.",
+   "jeA": "Als je klaar bent met je rekenblad, lever je het meteen in.",
+   "jeB": "Als je klaar bent met je rekenblad, kijk je het nog een keer na.",
    "textSource": "new-v2",
    "replaces": [
     9002
@@ -942,7 +982,9 @@
    "samenhang": "Doorzetten en afmaken ook in: 3*, 9, 13*, 63, 79* (* = gemeten kant op de andere kant)",
    "meetA": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
    "meetB": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je je rekenblad meteen inlevert als je klaar bent",
+   "datB": "je je rekenblad nog een keer nakijkt als je klaar bent"
   },
   {
    "position": 20,
@@ -966,7 +1008,9 @@
    "samenhang": "Rustig blijven ook in: 8, 12*, 16, 66*, 75* (* = gemeten kant op de andere kant)",
    "meetA": "Rustig blijven (hoog) · schaal Rustig blijven",
    "meetB": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je rustig verdergaat als iets tegenzit",
+   "datB": "je even wilt stoppen en later verder wilt gaan als iets tegenzit"
   },
   {
    "position": 21,
@@ -990,7 +1034,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 40 | E ook in: 25, 30, 32, 37, 40, 47, 55, 64, 70 | I ook in: 24, 26, 29, 33, 36, 38, 40, 43, 67",
    "meetA": "E · Leiden en overtuigen",
    "meetB": "I · Uitzoeken hoe het zit",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je de klas graag overtuigt van je plan voor het schoolreisje",
+   "datB": "je liever eerst alles opzoekt over de plek van het schoolreisje"
   },
   {
    "position": 22,
@@ -1014,7 +1060,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 35 | C ook in: 26, 32, 35, 38, 55, 62, 65, 73, 80 | R ook in: 24, 28, 31, 33, 35, 39, 47, 61, 64",
    "meetA": "C · Netjes ordenen",
    "meetB": "R · Aanpakken met je handen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag bijhoudt wie welke ballen heeft geleend",
+   "datB": "je kapotte spullen graag weer heel maakt"
   },
   {
    "position": 23,
@@ -1030,15 +1078,17 @@
    "textA": "Ik ontvang graag de bezoekers en laat ze alles zien.",
    "textB": "Ik maak graag de versiering voor de gang.",
    "voorbeeld": "Stel je voor: de school houdt een open dag.",
-   "jeA": "Je ontvangt graag de bezoekers en laat ze alles zien.",
-   "jeB": "Je maakt graag de versiering voor de gang.",
+   "jeA": "Op een open dag ontvang je graag de bezoekers en laat je ze alles zien.",
+   "jeB": "Op een open dag maak je graag de versiering voor de gang.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar S tegen A.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 34 | S ook in: 25, 29, 31, 34, 37, 43, 61, 65, 73 | A ook in: 28, 30, 34, 36, 39, 62, 67, 70, 80",
    "meetA": "S · Mensen helpen en uitleggen",
    "meetB": "A · Iets moois of nieuws maken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je op een open dag graag de bezoekers ontvangt en ze alles laat zien",
+   "datB": "je op een open dag graag de versiering voor de gang maakt"
   },
   {
    "position": 24,
@@ -1062,7 +1112,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 33 | I ook in: 21, 26, 29, 33, 36, 38, 40, 43, 67 | R ook in: 22, 28, 31, 33, 35, 39, 47, 61, 64",
    "meetA": "I · Uitzoeken hoe het zit",
    "meetB": "R · Aanpakken met je handen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag met een vergrootglas bekijkt hoe een kever eruitziet",
+   "datB": "je graag een vogelhuisje van hout timmert"
   },
   {
    "position": 25,
@@ -1079,14 +1131,16 @@
    "textB": "Ik ben graag de aanvoerder die zegt wat we doen.",
    "voorbeeld": "Stel je voor: jullie doen een groot spel met de hele school.",
    "jeA": "Je moedigt graag kinderen aan die het spannend vinden.",
-   "jeB": "Je bent graag de aanvoerder die zegt wat jullie doen.",
+   "jeB": "Je bent graag de aanvoerder die zegt wat de groep doet.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar S tegen E.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 37 | S ook in: 23, 29, 31, 34, 37, 43, 61, 65, 73 | E ook in: 21, 30, 32, 37, 40, 47, 55, 64, 70",
    "meetA": "S · Mensen helpen en uitleggen",
    "meetB": "E · Leiden en overtuigen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag kinderen aanmoedigt die het spannend vinden",
+   "datB": "je graag de aanvoerder bent die zegt wat de groep doet"
   },
   {
    "position": 26,
@@ -1102,7 +1156,7 @@
    "textA": "Ik sorteer de schelpen graag op soort en grootte.",
    "textB": "Ik zoek graag uit welk dier in een schelp heeft gewoond.",
    "voorbeeld": "Stel je voor: de klas heeft een grote bak met schelpen.",
-   "jeA": "Je sorteert de schelpen graag op soort en grootte.",
+   "jeA": "Je sorteert schelpen graag op soort en grootte.",
    "jeB": "Je zoekt graag uit welk dier in een schelp heeft gewoond.",
    "textSource": "new-v2",
    "replaces": [],
@@ -1110,7 +1164,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 38 | C ook in: 22, 32, 35, 38, 55, 62, 65, 73, 80 | I ook in: 21, 24, 29, 33, 36, 38, 40, 43, 67",
    "meetA": "C · Netjes ordenen",
    "meetB": "I · Uitzoeken hoe het zit",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je schelpen graag sorteert op soort en grootte",
+   "datB": "je graag uitzoekt welk dier in een schelp heeft gewoond"
   },
   {
    "position": 27,
@@ -1134,7 +1190,9 @@
    "samenhang": "Bijna gelijk aan vraag 74 (9085). Verschil van 3 of meer = signaal.",
    "meetA": "telt niet mee (controlevraag)",
    "meetB": "telt niet mee (controlevraag)",
-   "situatie": null
+   "situatie": null,
+   "datA": null,
+   "datB": null
   },
   {
    "position": 28,
@@ -1151,14 +1209,16 @@
    "textB": "Ik bouw graag het podium met echt gereedschap.",
    "voorbeeld": "Stel je voor: groep 8 maakt een musical.",
    "jeA": "Je bedenkt graag een nieuw dansje.",
-   "jeB": "Je bouwt graag het podium met echt gereedschap.",
+   "jeB": "Je bouwt graag een podium met echt gereedschap.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar A tegen R.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 39 | A ook in: 23, 30, 34, 36, 39, 62, 67, 70, 80 | R ook in: 22, 24, 31, 33, 35, 39, 47, 61, 64",
    "meetA": "A · Iets moois of nieuws maken",
    "meetB": "R · Aanpakken met je handen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een nieuw dansje bedenkt",
+   "datB": "je graag een podium bouwt met echt gereedschap"
   },
   {
    "position": 29,
@@ -1182,7 +1242,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 43 | I ook in: 21, 24, 26, 33, 36, 38, 40, 43, 67 | S ook in: 23, 25, 31, 34, 37, 43, 61, 65, 73",
    "meetA": "I · Uitzoeken hoe het zit",
    "meetB": "S · Mensen helpen en uitleggen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag zelf een proefje doet om iets te ontdekken",
+   "datB": "je graag jongere kinderen helpt met hun proefje"
   },
   {
    "position": 30,
@@ -1206,7 +1268,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 70 | A ook in: 23, 28, 34, 36, 39, 62, 67, 70, 80 | E ook in: 21, 25, 32, 37, 40, 47, 55, 64, 70",
    "meetA": "A · Iets moois of nieuws maken",
    "meetB": "E · Leiden en overtuigen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een logo ontwerpt voor een club",
+   "datB": "je graag de leider bent van een club"
   },
   {
    "position": 31,
@@ -1230,7 +1294,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 61 | S ook in: 23, 25, 29, 34, 37, 43, 61, 65, 73 | R ook in: 22, 24, 28, 33, 35, 39, 47, 61, 64",
    "meetA": "S · Mensen helpen en uitleggen",
    "meetB": "R · Aanpakken met je handen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je iemand liever iets uitlegt",
+   "datB": "je liever iets bouwt of maakt met je handen"
   },
   {
    "position": 32,
@@ -1254,7 +1320,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 55 | E ook in: 21, 25, 30, 37, 40, 47, 55, 64, 70 | C ook in: 22, 26, 35, 38, 55, 62, 65, 73, 80",
    "meetA": "E · Leiden en overtuigen",
    "meetB": "C · Netjes ordenen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag de baas bent van de schoolkrant",
+   "datB": "je graag controleert of alle woorden goed geschreven zijn"
   },
   {
    "position": 33,
@@ -1270,7 +1338,7 @@
    "textA": "Ik zet graag de plantenbakken in elkaar.",
    "textB": "Ik onderzoek graag welke plant het snelst groeit.",
    "voorbeeld": "Stel je voor: de klas krijgt een moestuin.",
-   "jeA": "Je zet graag de plantenbakken in elkaar.",
+   "jeA": "Je zet graag plantenbakken in elkaar.",
    "jeB": "Je onderzoekt graag welke plant het snelst groeit.",
    "textSource": "new-v2",
    "replaces": [],
@@ -1278,7 +1346,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 24 | R ook in: 22, 24, 28, 31, 35, 39, 47, 61, 64 | I ook in: 21, 24, 26, 29, 36, 38, 40, 43, 67",
    "meetA": "R · Aanpakken met je handen",
    "meetB": "I · Uitzoeken hoe het zit",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag plantenbakken in elkaar zet",
+   "datB": "je graag onderzoekt welke plant het snelst groeit"
   },
   {
    "position": 34,
@@ -1295,14 +1365,16 @@
    "textB": "Ik lees graag voor aan de kleuters.",
    "voorbeeld": "Stel je voor: het is Kinderboekenweek.",
    "jeA": "Je maakt graag een mooie poster over je lievelingsboek.",
-   "jeB": "Je leest graag voor aan de kleuters.",
+   "jeB": "Je leest graag voor aan kleuters.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar A tegen S.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 23 | A ook in: 23, 28, 30, 36, 39, 62, 67, 70, 80 | S ook in: 23, 25, 29, 31, 37, 43, 61, 65, 73",
    "meetA": "A · Iets moois of nieuws maken",
    "meetB": "S · Mensen helpen en uitleggen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een mooie poster maakt over je lievelingsboek",
+   "datB": "je graag voorleest aan kleuters"
   },
   {
    "position": 35,
@@ -1318,7 +1390,7 @@
    "textA": "Ik zet graag de nieuwe boekenkast in elkaar.",
    "textB": "Ik zet graag alle boeken op de goede volgorde.",
    "voorbeeld": "Stel je voor: de klas krijgt een nieuwe boekenhoek.",
-   "jeA": "Je zet graag de nieuwe boekenkast in elkaar.",
+   "jeA": "Je zet graag een nieuwe boekenkast in elkaar.",
    "jeB": "Je zet graag alle boeken op de goede volgorde.",
    "textSource": "new-v2",
    "replaces": [],
@@ -1326,7 +1398,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 22 | R ook in: 22, 24, 28, 31, 33, 39, 47, 61, 64 | C ook in: 22, 26, 32, 38, 55, 62, 65, 73, 80",
    "meetA": "R · Aanpakken met je handen",
    "meetB": "C · Netjes ordenen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een nieuwe boekenkast in elkaar zet",
+   "datB": "je graag alle boeken op de goede volgorde zet"
   },
   {
    "position": 36,
@@ -1350,7 +1424,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 67 | A ook in: 23, 28, 30, 34, 39, 62, 67, 70, 80 | I ook in: 21, 24, 26, 29, 33, 38, 40, 43, 67",
    "meetA": "A · Iets moois of nieuws maken",
    "meetB": "I · Uitzoeken hoe het zit",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een spannend verhaal schrijft over een dier",
+   "datB": "je graag uitzoekt hoe dieren de winter doorkomen"
   },
   {
    "position": 37,
@@ -1374,7 +1450,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 25 | E ook in: 21, 25, 30, 32, 40, 47, 55, 64, 70 | S ook in: 23, 25, 29, 31, 34, 43, 61, 65, 73",
    "meetA": "E · Leiden en overtuigen",
    "meetB": "S · Mensen helpen en uitleggen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag in de leerlingenraad meebeslist over de school",
+   "datB": "je graag lezen oefent met een kind uit groep 4"
   },
   {
    "position": 38,
@@ -1398,7 +1476,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 26 | I ook in: 21, 24, 26, 29, 33, 36, 40, 43, 67 | C ook in: 22, 26, 32, 35, 55, 62, 65, 73, 80",
    "meetA": "I · Uitzoeken hoe het zit",
    "meetB": "C · Netjes ordenen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag uitzoekt waarom het de ene dag warmer is dan de andere",
+   "datB": "je de temperatuur graag elke dag netjes in een tabel schrijft"
   },
   {
    "position": 39,
@@ -1422,7 +1502,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 28 | R ook in: 22, 24, 28, 31, 33, 35, 47, 61, 64 | A ook in: 23, 28, 30, 34, 36, 62, 67, 70, 80",
    "meetA": "R · Aanpakken met je handen",
    "meetB": "A · Iets moois of nieuws maken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag een wiebelende tafel weer stevig maakt",
+   "datB": "je graag een vrolijke tekening op de muur schildert"
   },
   {
    "position": 40,
@@ -1446,7 +1528,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 21 | I ook in: 21, 24, 26, 29, 33, 36, 38, 43, 67 | E ook in: 21, 25, 30, 32, 37, 47, 55, 64, 70",
    "meetA": "I · Uitzoeken hoe het zit",
    "meetB": "E · Leiden en overtuigen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag zelf uitzoekt hoe iets in de natuur werkt",
+   "datB": "je graag zelfgemaakte spullen verkoopt op de schoolmarkt"
   },
   {
    "position": 41,
@@ -1463,7 +1547,7 @@
    "textB": "Ik kies een project waarmee we iets doen voor oudere mensen in de buurt.",
    "voorbeeld": "Stel je voor: jullie mogen een klassenproject kiezen.",
    "jeA": "Je kiest een project waarbij je alles zelf mag bedenken.",
-   "jeB": "Je kiest een project waarmee jullie iets doen voor oudere mensen in de buurt.",
+   "jeB": "Je kiest een project waarmee je met de klas iets doet voor oudere mensen in de buurt.",
    "textSource": "new-v2",
    "replaces": [
     9040
@@ -1472,7 +1556,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 53 | Zelf kiezen ook in: 45, 51, 53, 56, 59 | Iets goeds doen voor anderen ook in: 44, 50, 53, 58, 60",
    "meetA": "Zelf kiezen",
    "meetB": "Iets goeds doen voor anderen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een project kiest waarbij je alles zelf mag bedenken",
+   "datB": "je een project kiest waarmee je iets doet voor oudere mensen in de buurt"
   },
   {
    "position": 42,
@@ -1498,7 +1584,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 52 | Erbij horen ook in: 46, 50, 52, 54, 59 | Zekerheid ook in: 45, 49, 52, 56, 60",
    "meetA": "Erbij horen",
    "meetB": "Zekerheid",
-   "situatie": "later (werk)"
+   "situatie": "later (werk)",
+   "datA": "je later een team wilt waarin je je echt thuis voelt",
+   "datB": "je later elke dag precies wilt weten wat je moet doen"
   },
   {
    "position": 43,
@@ -1514,15 +1602,17 @@
    "textA": "Ik leer klasgenoten graag hoe ze de robot besturen.",
    "textB": "Ik zoek graag zelf uit hoe de robot vanbinnen werkt.",
    "voorbeeld": "Stel je voor: er staat een nieuwe robot in de klas.",
-   "jeA": "Je leert klasgenoten graag hoe ze de robot besturen.",
-   "jeB": "Je zoekt graag zelf uit hoe de robot vanbinnen werkt.",
+   "jeA": "Je leert klasgenoten graag hoe ze een robot besturen.",
+   "jeB": "Je zoekt graag zelf uit hoe een robot vanbinnen werkt.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar S tegen I.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 29 | S ook in: 23, 25, 29, 31, 34, 37, 61, 65, 73 | I ook in: 21, 24, 26, 29, 33, 36, 38, 40, 67",
    "meetA": "S · Mensen helpen en uitleggen",
    "meetB": "I · Uitzoeken hoe het zit",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je klasgenoten graag leert hoe ze een robot besturen",
+   "datB": "je graag zelf uitzoekt hoe een robot vanbinnen werkt"
   },
   {
    "position": 44,
@@ -1538,7 +1628,7 @@
    "textA": "Ik wil later heel goed worden in mijn werk.",
    "textB": "Ik wil later werk doen waar andere mensen iets aan hebben.",
    "voorbeeld": "Stel je voor: je denkt na over wat voor werk je later wilt doen.",
-   "jeA": "Je wilt later heel goed worden in je werk.",
+   "jeA": "Je wilt later heel goed worden in je baan.",
    "jeB": "Je wilt later werk doen waar andere mensen iets aan hebben.",
    "textSource": "new-v2",
    "replaces": [
@@ -1548,7 +1638,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 58 | Beter worden ook in: 46, 49, 51, 54, 58 | Iets goeds doen voor anderen ook in: 41, 50, 53, 58, 60",
    "meetA": "Beter worden",
    "meetB": "Iets goeds doen voor anderen",
-   "situatie": "later (werk)"
+   "situatie": "later (werk)",
+   "datA": "je later heel goed wilt worden in je baan",
+   "datB": "je later werk wilt doen waar andere mensen iets aan hebben"
   },
   {
    "position": 45,
@@ -1572,7 +1664,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 56 | Zelf kiezen ook in: 41, 51, 53, 56, 59 | Zekerheid ook in: 42, 49, 52, 56, 60",
    "meetA": "Zelf kiezen",
    "meetB": "Zekerheid",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je zelf kiest hoe je je spreekbeurt doet",
+   "datB": "je het fijn vindt als de leraar precies zegt hoe het moet"
   },
   {
    "position": 46,
@@ -1596,7 +1690,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 54 | Beter worden ook in: 44, 49, 51, 54, 58 | Erbij horen ook in: 42, 50, 52, 54, 59",
    "meetA": "Beter worden",
    "meetB": "Erbij horen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een moeilijke opdracht kiest omdat je beter wilt worden",
+   "datB": "je een opdracht kiest die je samen met anderen leuk kunt doen"
   },
   {
    "position": 47,
@@ -1612,7 +1708,7 @@
    "textA": "Ik haal graag andere klassen over om te komen.",
    "textB": "Ik zorg graag dat de lampen en de geluidsboxen werken.",
    "voorbeeld": "Stel je voor: jullie organiseren een disco voor de bovenbouw.",
-   "jeA": "Je haalt graag andere klassen over om naar een feest te komen.",
+   "jeA": "Je haalt graag andere klassen over om naar een schooldisco te komen.",
    "jeB": "Je zorgt graag dat de lampen en de geluidsboxen werken.",
    "textSource": "new-v2",
    "replaces": [],
@@ -1620,7 +1716,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 64 | E ook in: 21, 25, 30, 32, 37, 40, 55, 64, 70 | R ook in: 22, 24, 28, 31, 33, 35, 39, 61, 64",
    "meetA": "E · Leiden en overtuigen",
    "meetB": "R · Aanpakken met je handen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag andere klassen overhaalt om naar een schooldisco te komen",
+   "datB": "je graag zorgt dat de lampen en de geluidsboxen werken"
   },
   {
    "position": 48,
@@ -1644,7 +1742,9 @@
    "samenhang": "Leesvraag: verwacht antwoord 3 (Allebei even).",
    "meetA": "telt niet mee (controlevraag)",
    "meetB": "telt niet mee (controlevraag)",
-   "situatie": null
+   "situatie": null,
+   "datA": null,
+   "datB": null
   },
   {
    "position": 49,
@@ -1671,7 +1771,9 @@
    "samenhang": "Zekerheid ook in: 42, 45, 52, 56, 60 | Beter worden ook in: 44, 46, 51, 54, 58",
    "meetA": "Zekerheid",
    "meetB": "Beter worden",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je opdrachten kiest waarvan je zeker weet dat je ze kunt",
+   "datB": "je moeilijke opdrachten kiest, zodat je meer leert"
   },
   {
    "position": 50,
@@ -1697,7 +1799,9 @@
    "samenhang": "Erbij horen ook in: 42, 46, 52, 54, 59 | Iets goeds doen voor anderen ook in: 41, 44, 53, 58, 60",
    "meetA": "Erbij horen",
    "meetB": "Iets goeds doen voor anderen",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je de club kiest waar je vrienden ook naartoe gaan",
+   "datB": "je de club kiest die zorgt voor de natuur rond de school"
   },
   {
    "position": 51,
@@ -1723,7 +1827,9 @@
    "samenhang": "Beter worden ook in: 44, 46, 49, 54, 58 | Zelf kiezen ook in: 41, 45, 53, 56, 59",
    "meetA": "Beter worden",
    "meetB": "Zelf kiezen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je bij een werkstuk vooral wilt dat het je beste ooit wordt",
+   "datB": "je bij een werkstuk vooral zelf wilt kiezen waar het over gaat"
   },
   {
    "position": 52,
@@ -1750,7 +1856,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 42 | Zekerheid ook in: 42, 45, 49, 56, 60 | Erbij horen ook in: 42, 46, 50, 54, 59",
    "meetA": "Zekerheid",
    "meetB": "Erbij horen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je in een nieuwe klas vooral snel wilt weten hoe alles gaat",
+   "datB": "je in een nieuwe klas vooral snel vrienden wilt maken"
   },
   {
    "position": 53,
@@ -1776,7 +1884,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 41 | Iets goeds doen voor anderen ook in: 41, 44, 50, 58, 60 | Zelf kiezen ook in: 41, 45, 51, 56, 59",
    "meetA": "Iets goeds doen voor anderen",
    "meetB": "Zelf kiezen",
-   "situatie": "later (werk)"
+   "situatie": "later (werk)",
+   "datA": "je later werk kiest waarmee je de wereld een beetje beter maakt",
+   "datB": "je later werk kiest waarin je zelf bepaalt hoe je het doet"
   },
   {
    "position": 54,
@@ -1800,7 +1910,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 46 | Erbij horen ook in: 42, 46, 50, 52, 59 | Beter worden ook in: 44, 46, 49, 51, 58",
    "meetA": "Erbij horen",
    "meetB": "Beter worden",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je iets liever viert met je vrienden",
+   "datB": "je liever extra oefent om ergens beter in te worden"
   },
   {
    "position": 55,
@@ -1824,7 +1936,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 32 | C ook in: 22, 26, 32, 35, 38, 62, 65, 73, 80 | E ook in: 21, 25, 30, 32, 37, 40, 47, 64, 70",
    "meetA": "C · Netjes ordenen",
    "meetB": "E · Leiden en overtuigen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag de stemmen telt en ze precies opschrijft",
+   "datB": "je anderen graag overhaalt om op jouw spel te stemmen"
   },
   {
    "position": 56,
@@ -1848,7 +1962,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 45 | Zekerheid ook in: 42, 45, 49, 52, 60 | Zelf kiezen ook in: 41, 45, 51, 53, 59",
    "meetA": "Zekerheid",
    "meetB": "Zelf kiezen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een vast rooster fijn vindt",
+   "datB": "je liever zelf kiest wat je wanneer doet"
   },
   {
    "position": 57,
@@ -1872,7 +1988,9 @@
    "samenhang": "Bijna gelijk aan vraag 6 (9081). Verschil van 3 of meer = signaal.",
    "meetA": "telt niet mee (controlevraag)",
    "meetB": "telt niet mee (controlevraag)",
-   "situatie": null
+   "situatie": null,
+   "datA": null,
+   "datB": null
   },
   {
    "position": 58,
@@ -1898,7 +2016,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 44 | Iets goeds doen voor anderen ook in: 41, 44, 50, 53, 60 | Beter worden ook in: 44, 46, 49, 51, 54",
    "meetA": "Iets goeds doen voor anderen",
    "meetB": "Beter worden",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag meehelpt om de buurt van de school groener te maken",
+   "datB": "je graag meedoet aan een wedstrijd om te laten zien wat je kunt"
   },
   {
    "position": 59,
@@ -1925,7 +2045,9 @@
    "samenhang": "Zelf kiezen ook in: 41, 45, 51, 53, 56 | Erbij horen ook in: 42, 46, 50, 52, 54",
    "meetA": "Zelf kiezen",
    "meetB": "Erbij horen",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je in de pauze graag zelf bepaalt wat je gaat doen",
+   "datB": "je in de pauze graag meedoet met wat je vrienden doen"
   },
   {
    "position": 60,
@@ -1951,7 +2073,9 @@
    "samenhang": "Iets goeds doen voor anderen ook in: 41, 44, 50, 53, 58 | Zekerheid ook in: 42, 45, 49, 52, 56",
    "meetA": "Iets goeds doen voor anderen",
    "meetB": "Zekerheid",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je er graag op let dat de klas zuinig is met stroom en papier",
+   "datB": "je graag een taak kiest die elke dag op dezelfde manier gaat"
   },
   {
    "position": 61,
@@ -1975,7 +2099,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 31 | R ook in: 22, 24, 28, 31, 33, 35, 39, 47, 64 | S ook in: 23, 25, 29, 31, 34, 37, 43, 65, 73",
    "meetA": "R · Aanpakken met je handen",
    "meetB": "S · Mensen helpen en uitleggen",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je graag een lekke fietsband repareert",
+   "datB": "je graag aan een jonger kind uitlegt hoe iets werkt"
   },
   {
    "position": 62,
@@ -1991,15 +2117,17 @@
    "textA": "Ik maak graag de kostuums en het decor.",
    "textB": "Ik houd graag bij wie wanneer op moet.",
    "voorbeeld": "Stel je voor: jullie maken samen een toneelstuk.",
-   "jeA": "Je maakt graag de kostuums en het decor.",
-   "jeB": "Je houdt graag bij wie wanneer op moet.",
+   "jeA": "Bij een toneelstuk maak je graag de kostuums en het decor.",
+   "jeB": "Bij een toneelstuk houd je graag bij wie wanneer op moet.",
    "textSource": "g78-3-draft-unchanged",
    "replaces": [],
    "changeNote": "Blijft, tekst ongewijzigd.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 80 | A ook in: 23, 28, 30, 34, 36, 39, 67, 70, 80 | C ook in: 22, 26, 32, 35, 38, 55, 65, 73, 80",
    "meetA": "A · Iets moois of nieuws maken",
    "meetB": "C · Netjes ordenen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je bij een toneelstuk graag de kostuums en het decor maakt",
+   "datB": "je bij een toneelstuk graag bijhoudt wie wanneer op moet"
   },
   {
    "position": 63,
@@ -2023,7 +2151,9 @@
    "samenhang": "Doorzetten en afmaken ook in: 3*, 9, 13*, 19, 79* (* = gemeten kant op de andere kant)",
    "meetA": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
    "meetB": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je begint met de taak waar je de meeste zin in hebt",
+   "datB": "je begint met de taak die het belangrijkst is"
   },
   {
    "position": 64,
@@ -2039,7 +2169,7 @@
    "textA": "Ik verzorg graag de geiten en de kippen.",
    "textB": "Ik bepaal graag wie welke taak krijgt.",
    "voorbeeld": "Stel je voor: de klas helpt een dag mee op een kinderboerderij.",
-   "jeA": "Je verzorgt graag de geiten en de kippen.",
+   "jeA": "Op een kinderboerderij verzorg je graag de geiten en de kippen.",
    "jeB": "Je bepaalt graag wie welke taak krijgt.",
    "textSource": "new-v2",
    "replaces": [],
@@ -2047,7 +2177,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 47 | R ook in: 22, 24, 28, 31, 33, 35, 39, 47, 61 | E ook in: 21, 25, 30, 32, 37, 40, 47, 55, 70",
    "meetA": "R · Aanpakken met je handen",
    "meetB": "E · Leiden en overtuigen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je op een kinderboerderij graag de geiten en de kippen verzorgt",
+   "datB": "je graag bepaalt wie welke taak krijgt"
   },
   {
    "position": 65,
@@ -2071,7 +2203,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 73 | C ook in: 22, 26, 32, 35, 38, 55, 62, 73, 80 | S ook in: 23, 25, 29, 31, 34, 37, 43, 61, 73",
    "meetA": "C · Netjes ordenen",
    "meetB": "S · Mensen helpen en uitleggen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag telt of iedereen weer in de bus zit",
+   "datB": "je graag op de jongere kinderen in de bus let"
   },
   {
    "position": 66,
@@ -2095,7 +2229,9 @@
    "samenhang": "Rustig blijven ook in: 8*, 12, 16*, 20*, 75 (* = gemeten kant op de andere kant)",
    "meetA": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
    "meetB": "Rustig blijven (hoog) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je even moet wennen als het plan ineens verandert",
+   "datB": "je er gewoon in meegaat als het plan ineens verandert"
   },
   {
    "position": 67,
@@ -2119,7 +2255,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 36 | I ook in: 21, 24, 26, 29, 33, 36, 38, 40, 43 | A ook in: 23, 28, 30, 34, 36, 39, 62, 70, 80",
    "meetA": "I · Uitzoeken hoe het zit",
    "meetB": "A · Iets moois of nieuws maken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag uitzoekt waarom de maan er steeds anders uitziet",
+   "datB": "je graag een tekening maakt van de sterrenhemel"
   },
   {
    "position": 68,
@@ -2145,7 +2283,9 @@
    "samenhang": "Samenwerken ook in: 2, 7*, 10*, 14, 76* (* = gemeten kant op de andere kant)",
    "meetA": "Zelfstandig doen (laag) · schaal Samenwerken",
    "meetB": "Samen doen (hoog) · schaal Samenwerken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je in een groepje je eigen stuk maakt en de anderen hun stuk doen",
+   "datB": "je in een groepje steeds met de anderen overlegt hoe het samen past"
   },
   {
    "position": 69,
@@ -2169,7 +2309,9 @@
    "samenhang": "Nieuwe dingen bedenken ook in: 4, 11, 17*, 72*, 77* (* = gemeten kant op de andere kant)",
    "meetA": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
    "meetB": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je liever een spel kiest dat je nog niet kent",
+   "datB": "je liever een spel kiest dat je al goed kent"
   },
   {
    "position": 70,
@@ -2185,15 +2327,17 @@
    "textA": "Ik vertel de directeur graag waarom ons plan goed is.",
    "textB": "Ik maak graag een filmpje over ons plan.",
    "voorbeeld": "Stel je voor: jullie hebben een plan voor een nieuw schoolplein.",
-   "jeA": "Je vertelt de directeur graag waarom jullie plan goed is.",
-   "jeB": "Je maakt graag een filmpje over jullie plan.",
+   "jeA": "Je vertelt de directeur graag waarom een plan van de klas goed is.",
+   "jeB": "Je maakt graag een filmpje over een plan van de klas.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuw paar E tegen A.",
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 30 | E ook in: 21, 25, 30, 32, 37, 40, 47, 55, 64 | A ook in: 23, 28, 30, 34, 36, 39, 62, 67, 80",
    "meetA": "E · Leiden en overtuigen",
    "meetB": "A · Iets moois of nieuws maken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je de directeur graag vertelt waarom een plan van de klas goed is",
+   "datB": "je graag een filmpje maakt over een plan van de klas"
   },
   {
    "position": 71,
@@ -2217,7 +2361,9 @@
    "samenhang": "Energie van mensen ook in: 1*, 5, 15*, 18*, 78 (* = gemeten kant op de andere kant)",
    "meetA": "Energie van rust (laag) · schaal Energie van mensen",
    "meetB": "Energie van mensen (hoog) · schaal Energie van mensen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je onderweg met de klas graag rustig loopt en om je heen kijkt",
+   "datB": "je onderweg met de klas graag de hele weg met anderen praat"
   },
   {
    "position": 72,
@@ -2241,7 +2387,9 @@
    "samenhang": "Nieuwe dingen bedenken ook in: 4*, 11*, 17, 69*, 77 (* = gemeten kant op de andere kant)",
    "meetA": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
    "meetB": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je bij een lastige som de manier uit de les gebruikt",
+   "datB": "je bij een lastige som zoekt of het ook op een andere manier kan"
   },
   {
    "position": 73,
@@ -2265,7 +2413,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 65 | S ook in: 23, 25, 29, 31, 34, 37, 43, 61, 65 | C ook in: 22, 26, 32, 35, 38, 55, 62, 65, 80",
    "meetA": "S · Mensen helpen en uitleggen",
    "meetB": "C · Netjes ordenen",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag de spelregels uitlegt aan wie ze nog niet kent",
+   "datB": "je graag de punten van alle spelletjes bijhoudt"
   },
   {
    "position": 74,
@@ -2289,7 +2439,9 @@
    "samenhang": "Bijna gelijk aan vraag 27 (9082). Verschil van 3 of meer = signaal.",
    "meetA": "telt niet mee (controlevraag)",
    "meetB": "telt niet mee (controlevraag)",
-   "situatie": null
+   "situatie": null,
+   "datA": null,
+   "datB": null
   },
   {
    "position": 75,
@@ -2313,7 +2465,9 @@
    "samenhang": "Rustig blijven ook in: 8*, 12, 16*, 20*, 66 (* = gemeten kant op de andere kant)",
    "meetA": "Even tijd nodig hebben (laag) · schaal Rustig blijven",
    "meetB": "Rustig blijven (hoog) · schaal Rustig blijven",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je er na een foutje voor de klas nog lang aan denkt",
+   "datB": "je een foutje voor de klas snel weer vergeet"
   },
   {
    "position": 76,
@@ -2337,7 +2491,9 @@
    "samenhang": "Samenwerken ook in: 2*, 7, 10, 14*, 68* (* = gemeten kant op de andere kant)",
    "meetA": "Samen doen (hoog) · schaal Samenwerken",
    "meetB": "Zelfstandig doen (laag) · schaal Samenwerken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je in een groep eerst luistert naar wat anderen willen",
+   "datB": "je in een groep vooral vasthoudt aan je eigen idee"
   },
   {
    "position": 77,
@@ -2354,14 +2510,16 @@
    "textB": "Ik bedenk een uitje dat we nog nooit hebben gedaan.",
    "voorbeeld": "Stel je voor: jullie bedenken een uitje voor de klas.",
    "jeA": "Je kiest een uitje dat de klas al kent en leuk vond.",
-   "jeB": "Je bedenkt een uitje dat jullie nog nooit hebben gedaan.",
+   "jeB": "Je bedenkt een uitje dat de klas nog nooit heeft gedaan.",
    "textSource": "new-v2",
    "replaces": [],
    "changeNote": "Nieuwe dingen bedenken: gemeten kant op B.",
    "samenhang": "Nieuwe dingen bedenken ook in: 4*, 11*, 17, 69*, 72 (* = gemeten kant op de andere kant)",
    "meetA": "Bekende manier gebruiken (laag) · schaal Nieuwe dingen bedenken",
    "meetB": "Nieuwe dingen bedenken (hoog) · schaal Nieuwe dingen bedenken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je een uitje kiest dat de klas al kent en leuk vond",
+   "datB": "je een uitje bedenkt dat de klas nog nooit heeft gedaan"
   },
   {
    "position": 78,
@@ -2385,7 +2543,9 @@
    "samenhang": "Energie van mensen ook in: 1*, 5, 15*, 18*, 71 (* = gemeten kant op de andere kant)",
    "meetA": "Energie van rust (laag) · schaal Energie van mensen",
    "meetB": "Energie van mensen (hoog) · schaal Energie van mensen",
-   "situatie": "vrije tijd / pauze"
+   "situatie": "vrije tijd / pauze",
+   "datA": "je een leuk nieuwtje eerst aan één goede vriend vertelt",
+   "datB": "je een leuk nieuwtje meteen aan iedereen om je heen vertelt"
   },
   {
    "position": 79,
@@ -2411,7 +2571,9 @@
    "samenhang": "Doorzetten en afmaken ook in: 3, 9*, 13, 19*, 63* (* = gemeten kant op de andere kant)",
    "meetA": "Doorzetten en afmaken (hoog) · schaal Doorzetten en afmaken",
    "meetB": "Ontspannen aanpakken (laag) · schaal Doorzetten en afmaken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je al vroeg begint aan een taak die over twee weken af moet",
+   "datB": "je later begint aan een taak die over twee weken af moet"
   },
   {
    "position": 80,
@@ -2435,7 +2597,9 @@
    "samenhang": "Spiegelvraag (zelfde paar, kanten omgedraaid): 62 | C ook in: 22, 26, 32, 35, 38, 55, 62, 65, 73 | A ook in: 23, 28, 30, 34, 36, 39, 62, 67, 70",
    "meetA": "C · Netjes ordenen",
    "meetB": "A · Iets moois of nieuws maken",
-   "situatie": "school en klas"
+   "situatie": "school en klas",
+   "datA": "je graag werkt met een lijstje dat je kunt afvinken",
+   "datB": "je liever zelf verzint hoe het eruit moet zien"
   }
  ],
  "changesVsDraft1": [
