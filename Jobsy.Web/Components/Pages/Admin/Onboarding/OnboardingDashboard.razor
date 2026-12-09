@@ -1,0 +1,39 @@
+@page "/admin/onboarding"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using System.Globalization
+@using Jobsy.Web.Components.Admin
+@inject JobsyApiClient Api
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Onboarding"] · @Culture["AdminPillar.Sub.Dashboard"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Onboarding"]" Lead="@Culture["AdminPillar.Overview.PillarLead.Onboarding"]" Wide="true">
+    <div class="admin-pijler-grid4">
+        <div class="admin-pijler-kpi"><span class="l">@Culture["AdminDash.Kpi.Candidates"]</span><span class="n">@Fmt(_activeCandidates)</span></div>
+        <div class="admin-pijler-kpi"><span class="l">@Culture["Profile.OpenForWork"]</span><span class="n">@Fmt(_openForWork)</span></div>
+    </div>
+    <section class="admin-pijler-card" style="margin-top:1rem">
+        <h2>@Culture["AdminPillar.Dash.Quick"]</h2>
+        <div class="admin-pijler-tiles">
+            <a class="admin-pijler-tile" href="/admin/kandidaten"><b>@Culture["AdminNav.Candidates"]</b></a>
+            <a class="admin-pijler-tile" href="/admin/research"><b>@Culture["AdminNav.Research"]</b></a>
+            <a class="admin-pijler-tile" href="/admin/onboarding/accounts"><b>@Culture["AdminPillar.Sub.Accounts"]</b></a>
+        </div>
+    </section>
+</AdminPageShell>
+
+@code {
+    private int _activeCandidates;
+    private int _openForWork;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var metrics = await Api.GetEmployerMetricsSummaryAsync("week");
+        int M(string key) => (int)(metrics.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase))?.Value ?? 0);
+        _activeCandidates = M("users_active_candidates");
+        _openForWork = M("users_open_for_work");
+    }
+
+    private static string Fmt(int v) => v.ToString("N0", CultureInfo.GetCultureInfo("nl-NL"));
+}

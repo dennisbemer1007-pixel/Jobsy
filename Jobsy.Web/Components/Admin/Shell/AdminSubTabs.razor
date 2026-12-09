@@ -1,0 +1,52 @@
+@using Jobsy.Web.Navigation
+@inject NavigationManager Navigation
+@inject CultureState Culture
+@implements IDisposable
+
+@if (_subTabs.Count > 0)
+{
+    <nav class="admin-subtabs" aria-label="@Culture["AdminPillar.SubNav"]">
+        @foreach (var sub in _subTabs)
+        {
+            var active = AdminPillarNav.SubTabIsActive(_path, sub);
+            <a class="admin-subtab @(active ? "is-active" : null)"
+               href="@sub.Href"
+               aria-current="@(active ? "page" : null)">
+                @Culture[sub.LabelKey]
+            </a>
+        }
+    </nav>
+}
+
+@code {
+    [Parameter] public AdminMainPillar? Pillar { get; set; }
+
+    private string _path = "/";
+    private IReadOnlyList<AdminSubTabItem> _subTabs = [];
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override void OnParametersSet() => Refresh();
+
+    private void Refresh()
+    {
+        _path = CurrentPath();
+        var pillar = Pillar ?? AdminPillarNav.ResolvePillar(_path);
+        _subTabs = pillar is null ? [] : AdminPillarNav.SubTabsFor(pillar.Value);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        Refresh();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private string CurrentPath()
+        => AdminNav.Normalize("/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

@@ -51,10 +51,10 @@ public class MobileSaasUxTests
         Assert.Contains(".pill-scroller", css);
         Assert.Contains("scrollbar-width: none", css);
 
-        // Admin uses grouped sidebar (AdminLayout) instead of pill settings subnav.
+        // Admin uses pillar main tabs (AdminLayout) instead of pill settings subnav.
         var adminCss = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web/wwwroot/css/features/admin.css"));
-        Assert.Contains(".admin-sidebar__link.is-active", adminCss);
-        Assert.Contains("AdminSidebar", File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web/Components/Layout/AdminLayout.razor")));
+        Assert.Contains(".admin-maintab.is-active", adminCss);
+        Assert.Contains("AdminMainTabs", File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web/Components/Layout/AdminLayout.razor")));
         Assert.False(File.Exists(Path.Combine(FindRepoRoot(), "Jobsy.Web/Components/Admin/AdminSettingsSubnav.razor")));
     }
 

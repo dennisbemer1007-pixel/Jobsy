@@ -1,0 +1,12 @@
+@page "/admin/scholen/accounts"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Sections
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Scholen"] · @Culture["AdminPillar.Sub.Accounts"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Sub.Accounts"]" Lead="@Culture["AdminScholen.Accounts.Lead"]" Wide="true">
+    <ScholenAccountsSection />
+</AdminPageShell>

@@ -1,0 +1,15 @@
+@page "/admin/scholen/instellingen"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Web.Admin
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Sections
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Scholen"] · @Culture["AdminPillar.Sub.Instellingen"]</PageTitle>
+
+<AdminPageShell Title="@string.Format(Culture["AdminPillar.Settings.For"], Culture["AdminPillar.Scholen"])"
+                Lead="@Culture["AdminSettings.FeaturesLeadAudit"]">
+    <PlatformSettingsEditor GroupKeys="@PlatformSettingsCatalog.FeaturesGroupKeys"
+                            PillarFilter="AdminSettingsPillar.Scholen" />
+</AdminPageShell>

@@ -3,6 +3,8 @@
 @attribute [Authorize(Roles = "Admin")]
 @using Jobsy.Core.Contracts.Scholen
 @using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Shell
+@using Jobsy.Web.Navigation
 @using Jobsy.Web.Components.Ui.Enterprise
 @inject JobsyApiClient Api
 @inject CultureState Culture
@@ -10,11 +12,8 @@
 
 <PageTitle>@Culture["AdminScholen.ListTitle"] · Lobsy</PageTitle>
 
-<AdminPageShell Title="@Culture["AdminScholen.ListTitle"]" Lead="@Culture["AdminScholen.ListLead"]">
-    <div class="sch-admin-toolbar">
-        <button type="button" class="btn-compact btn-compact--primary" @onclick="() => _drawerOpen = true">@Culture["AdminScholen.Add"]</button>
-        <a class="btn-compact" href="/admin/scholen/rapportage">@Culture["AdminScholen.Nav.Report"]</a>
-    </div>
+<AdminPageShell Title="@Culture["AdminPillar.Scholen"]" Lead="@Culture["AdminScholen.ListLead"]">
+    <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
 
     @if (_loading)
     {
@@ -73,37 +72,59 @@
 </AdminPageShell>
 
 <EntDrawer @bind-Open="_drawerOpen" Title="@Culture["AdminScholen.Drawer.Title"]">
-    <EditForm Model="_create" OnValidSubmit="CreateAsync">
+    @if (_drawerStep == 1)
+    {
+        <EditForm Model="_create" OnValidSubmit="CreateAndContinueAsync">
+            <label>
+                @Culture["AdminScholen.Field.Name"]
+                <InputText class="input" @bind-Value="_create.Name" />
+            </label>
+            <label>
+                @Culture["AdminScholen.Field.City"]
+                <InputText class="input" @bind-Value="_create.City" />
+            </label>
+            <label>
+                @Culture["AdminScholen.Field.Brin"]
+                <InputText class="input" @bind-Value="_create.BrinCode" />
+            </label>
+            <label>
+                @Culture["AdminScholen.Field.Domains"]
+                <InputText class="input" @bind-Value="_domainsText" />
+            </label>
+            <p class="muted">@Culture["AdminScholen.Field.DomainsHelp"]</p>
+            <label class="filter-check">
+                <InputCheckbox @bind-Value="_create.IsActive" />
+                @Culture["AdminScholen.Field.Active"]
+            </label>
+            @if (!string.IsNullOrEmpty(_drawerError))
+            {
+                <p class="state-message error">@_drawerError</p>
+            }
+            <div class="sch-drawer-actions">
+                <button type="button" class="btn-compact" @onclick="CloseDrawer">@Culture["AdminScholen.Cancel"]</button>
+                <button type="submit" class="btn-compact btn-compact--primary" disabled="@_busy">@Culture["AdminScholen.Drawer.SaveAndAccounts"]</button>
+                <button type="button" class="btn-compact" disabled="@_busy" @onclick="CreateOnlyAsync">@Culture["AdminScholen.Drawer.SaveOnly"]</button>
+            </div>
+        </EditForm>
+    }
+    else
+    {
+        <label>@Culture["AdminScholen.Invite.Name"]<InputText class="input" @bind-Value="_adminName" /></label>
+        <label>@Culture["AdminScholen.Invite.Email"]<InputText class="input" @bind-Value="_adminEmail" /></label>
         <label>
-            @Culture["AdminScholen.Field.Name"]
-            <InputText class="input" @bind-Value="_create.Name" />
+            @Culture["AdminScholen.Accounts.TeachersHelp"]
+            <textarea class="input" rows="4" @bind="_teacherEmails"></textarea>
         </label>
-        <label>
-            @Culture["AdminScholen.Field.City"]
-            <InputText class="input" @bind-Value="_create.City" />
-        </label>
-        <label>
-            @Culture["AdminScholen.Field.Brin"]
-            <InputText class="input" @bind-Value="_create.BrinCode" />
-        </label>
-        <label>
-            @Culture["AdminScholen.Field.Domains"]
-            <InputText class="input" @bind-Value="_domainsText" />
-        </label>
-        <p class="muted">@Culture["AdminScholen.Field.DomainsHelp"]</p>
-        <label class="filter-check">
-            <InputCheckbox @bind-Value="_create.IsActive" />
-            @Culture["AdminScholen.Field.Active"]
-        </label>
+        <p class="muted">@Culture["AdminScholen.Accounts.TwoFaNote"]</p>
         @if (!string.IsNullOrEmpty(_drawerError))
         {
             <p class="state-message error">@_drawerError</p>
         }
         <div class="sch-drawer-actions">
-            <button type="button" class="btn-compact" @onclick="() => _drawerOpen = false">@Culture["AdminScholen.Cancel"]</button>
-            <button type="submit" class="btn-compact btn-compact--primary" disabled="@_busy">@Culture["AdminScholen.Save"]</button>
+            <button type="button" class="btn-compact" @onclick="CloseDrawer">@Culture["AdminScholen.Drawer.Later"]</button>
+            <button type="button" class="btn-compact btn-compact--primary" disabled="@_busy" @onclick="SendInvitesAsync">@Culture["AdminScholen.Accounts.Send"]</button>
         </div>
-    </EditForm>
+    }
 </EntDrawer>
 
 @code {
@@ -111,14 +132,31 @@
     private bool _loading = true;
     private bool _busy;
     private bool _drawerOpen;
+    private int _drawerStep = 1;
+    private Guid? _createdSchoolId;
     private string? _error;
     private string? _drawerError;
     private string _domainsText = "";
+    private string _adminName = "";
+    private string _adminEmail = "";
+    private string _teacherEmails = "";
     private CreateSchoolForm _create = new();
 
-    protected override async Task OnInitializedAsync() => await ReloadAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+        if (Nav.Uri.Contains("create=1", StringComparison.Ordinal))
+        {
+            _drawerOpen = true;
+        }
+    }
 
-    private void OpenCreate() => _drawerOpen = true;
+    private void CloseDrawer()
+    {
+        _drawerOpen = false;
+        _drawerStep = 1;
+        _createdSchoolId = null;
+    }
 
     private async Task ReloadAsync()
     {
@@ -143,29 +181,99 @@
         }
     }
 
-    private async Task CreateAsync()
+    private async Task<Guid?> PersistSchoolAsync()
+    {
+        var domains = _domainsText.Split([',', ';', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var created = await Api.CreateAdminSchoolAsync(new CreateSchoolRequest(
+            _create.Name,
+            _create.City,
+            string.IsNullOrWhiteSpace(_create.BrinCode) ? null : _create.BrinCode,
+            domains,
+            _create.IsActive));
+        return created?.Id;
+    }
+
+    private async Task CreateAndContinueAsync()
     {
         _busy = true;
         _drawerError = null;
         try
         {
-            var domains = _domainsText.Split([',', ';', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var created = await Api.CreateAdminSchoolAsync(new CreateSchoolRequest(
-                _create.Name,
-                _create.City,
-                string.IsNullOrWhiteSpace(_create.BrinCode) ? null : _create.BrinCode,
-                domains,
-                _create.IsActive));
-            if (created is null)
+            _createdSchoolId = await PersistSchoolAsync();
+            if (_createdSchoolId is null)
             {
-                _drawerError = "Opslaan mislukt.";
+                _drawerError = Culture["AdminScholen.Drawer.SaveFailed"];
                 return;
             }
 
-            _drawerOpen = false;
+            _drawerStep = 2;
+            await ReloadAsync();
+        }
+        catch (Exception ex)
+        {
+            _drawerError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CreateOnlyAsync()
+    {
+        _busy = true;
+        _drawerError = null;
+        try
+        {
+            var id = await PersistSchoolAsync();
+            if (id is null)
+            {
+                _drawerError = Culture["AdminScholen.Drawer.SaveFailed"];
+                return;
+            }
+
+            CloseDrawer();
             _create = new();
             _domainsText = "";
-            Nav.NavigateTo($"/admin/scholen/{created.Id}");
+            await ReloadAsync();
+            Nav.NavigateTo($"/admin/scholen/{id}");
+        }
+        catch (Exception ex)
+        {
+            _drawerError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SendInvitesAsync()
+    {
+        if (_createdSchoolId is not Guid schoolId)
+        {
+            return;
+        }
+
+        _busy = true;
+        _drawerError = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_adminEmail))
+            {
+                await Api.InviteAdminSchoolAdminAsync(schoolId, new InviteSchoolAdminRequest(_adminName, _adminEmail));
+            }
+
+            foreach (var line in _teacherEmails.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                await Api.InviteAdminSchoolTeacherAsync(schoolId, new InviteTeacherRequest(line.Split('@')[0], line, []));
+            }
+
+            CloseDrawer();
+            _create = new();
+            _domainsText = "";
+            await ReloadAsync();
+            Nav.NavigateTo($"/admin/scholen/{schoolId}");
         }
         catch (Exception ex)
         {

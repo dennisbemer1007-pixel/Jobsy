@@ -1,0 +1,139 @@
+@using System.Globalization
+@using Jobsy.Web.Navigation
+@inherits CultureAwareComponentBase
+@inject JobsyApiClient Api
+@inject AdminTodoCountsStore TodoCounts
+
+@if (_loading)
+{
+    <p class="state-message">@Culture["Common.Loading"]</p>
+}
+else
+{
+    <div class="admin-pijler-grid3">
+        @foreach (var card in _pillarCards)
+        {
+            <article class="admin-pijler-card">
+                <h2>@Culture[card.TitleKey]</h2>
+                <p class="muted">@Culture[card.LeadKey]</p>
+                <div class="admin-pijler-mini">
+                    @foreach (var n in card.Numbers)
+                    {
+                        <div>
+                            <div class="n">@n.Value</div>
+                            <div class="l">@n.Label</div>
+                        </div>
+                    }
+                </div>
+                <div class="admin-pijler-card__foot">
+                    <a href="@card.Href">@string.Format(Culture["AdminPillar.ToPillar"], Culture[card.TitleKey])</a>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div class="admin-pijler-grid2" style="margin-top:1rem">
+        <section class="admin-pijler-card">
+            <h2>@Culture["AdminNav.Todo"]</h2>
+            @if (_todo.Count == 0)
+            {
+                <p class="muted">@Culture["AdminDash.Todo.Empty"]</p>
+            }
+            else
+            {
+                <ul class="admin-todo-list">
+                    @foreach (var item in _todo.Take(5))
+                    {
+                        <li class="admin-todo-list__row">
+                            <a class="btn-compact" href="@item.Href">@Culture[item.ActionLabelKey]</a>
+                            <span class="muted">@item.Subtitle</span>
+                        </li>
+                    }
+                </ul>
+            }
+            <a class="admin-dash__more" href="/admin/te-doen">@Culture["AdminDash.Todo.ViewAll"]</a>
+        </section>
+        <section class="admin-pijler-card">
+            <h2>@Culture["AdminPillar.Overview.BeheerTitle"]</h2>
+            <div class="admin-pijler-tiles">
+                @foreach (var tile in _beheerTiles)
+                {
+                    <a class="admin-pijler-tile" href="@tile.Href">
+                        <b>@Culture[tile.TitleKey]</b>
+                        <span>@Culture[tile.DescKey]</span>
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private List<AdminTodoItemView> _todo = [];
+    private List<PillarCardVm> _pillarCards = [];
+
+    private static readonly (string TitleKey, string DescKey, string Href)[] _beheerTiles =
+    [
+        ("AdminPillar.Sub.Instellingen", "AdminSettings.FeaturesLeadAudit", "/admin/instellingen"),
+        ("AdminPillar.Sub.Gebruikers", "AdminUsers.Lead", "/admin/gebruikers"),
+        ("AdminPillar.Sub.Financien", "AdminFinance.Lead", "/admin/financien"),
+        ("AdminPillar.Sub.Content", "AdminNav.Flyer", "/admin/content/paginas"),
+        ("AdminPillar.Sub.Beveiliging", "AdminNav.AuditLog", "/admin/beveiliging"),
+        ("AdminNav.Todo", "AdminDash.Todo.EmptyHint", "/admin/te-doen"),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var metricsTask = Api.GetEmployerMetricsSummaryAsync("week");
+            var todoTask = Api.GetAdminTodoAsync();
+            var reportTask = Api.GetAdminSchoolReportAsync();
+
+            await Task.WhenAll(metricsTask, todoTask, reportTask);
+            var metrics = (await metricsTask).ToList();
+            var todo = await todoTask;
+            _todo = todo?.Items ?? [];
+            TodoCounts.Apply(todo);
+
+            int M(string key) => (int)(metrics.FirstOrDefault(m =>
+                string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase))?.Value ?? 0);
+
+            string Fmt(int v) => v.ToString("N0", CultureInfo.GetCultureInfo("nl-NL"));
+
+            var report = await reportTask;
+            _pillarCards =
+            [
+                new("AdminPillar.Scholen", "AdminPillar.Overview.PillarLead.Scholen", "/admin/scholen/dashboard",
+                [
+                    new(Fmt(report?.ActiveSchools.GetValueOrDefault() ?? 0), Culture["AdminScholen.Report.Kpi.Schools"]),
+                    new(Fmt(report?.ClassCount.GetValueOrDefault() ?? 0), Culture["AdminScholen.Report.Kpi.Classes"]),
+                    new(Fmt(report?.StartedCount.GetValueOrDefault() ?? 0), Culture["AdminScholen.Report.Kpi.Started"]),
+                ]),
+                new("AdminPillar.Onboarding", "AdminPillar.Overview.PillarLead.Onboarding", "/admin/onboarding",
+                [
+                    new(Fmt(M("users_active_candidates")), Culture["AdminDash.Kpi.Candidates"]),
+                    new(Fmt(M("users_open_for_work")), Culture["Profile.OpenForWork"]),
+                ]),
+                new("AdminPillar.Vacatures", "AdminPillar.Overview.PillarLead.Vacatures", "/admin/vacatures/dashboard",
+                [
+                    new(Fmt(M("active_vacancies")), Culture["AdminDash.Kpi.Vacancies"]),
+                    new(Fmt(M("companies_employers")), Culture["AdminDash.Kpi.Employers"]),
+                    new(Fmt(M("applications")), Culture["AdminDash.Kpi.Applications"]),
+                ]),
+            ];
+        }
+        catch
+        {
+            _pillarCards = [];
+            _todo = [];
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private sealed record PillarCardVm(string TitleKey, string LeadKey, string Href, List<(string Value, string Label)> Numbers);
+}

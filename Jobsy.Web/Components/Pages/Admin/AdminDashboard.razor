@@ -5,8 +5,8 @@
 @using Jobsy.Web.Components.Admin.Sections
 @inject CultureState Culture
 
-<PageTitle>@Culture["AdminNav.Dashboard"] · Lobsy</PageTitle>
+<PageTitle>@Culture["AdminPillar.Sub.Overzicht"] · Lobsy</PageTitle>
 
-<AdminPageShell Wide="true">
-    <AdminDashboardPanel />
+<AdminPageShell Title="@Culture["AdminPillar.Sub.Overzicht"]" Lead="@Culture["AdminPillar.Overview.Lead"]" Wide="true">
+    <AdminAlgemeenOverzichtPanel />
 </AdminPageShell>

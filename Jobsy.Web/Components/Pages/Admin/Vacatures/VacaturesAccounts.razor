@@ -1,0 +1,15 @@
+@page "/admin/vacatures/accounts"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Components.Admin.Sections
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminPillar.Vacatures"] · @Culture["AdminPillar.Sub.Accounts"]</PageTitle>
+
+<AdminPageShell Title="@Culture["AdminPillar.Sub.Accounts"]" Wide="true">
+    <div class="admin-pijler-grid2">
+        <CompanyCreateSection />
+        <UsersAdminSection BasePath="/admin/vacatures/accounts" PresetTab="employer" HideRoleTabs="true" />
+    </div>
+</AdminPageShell>

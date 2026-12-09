@@ -3,10 +3,13 @@
 @attribute [Authorize(Roles = "Admin")]
 @using Jobsy.Web.Components.Admin
 @using Jobsy.Web.Components.Admin.Sections
+@using Jobsy.Web.Components.Admin.Shell
+@using Jobsy.Web.Navigation
 @inject CultureState Culture
 
-<PageTitle>@Culture["AdminNav.Vacancies"] · Lobsy</PageTitle>
+<PageTitle>@Culture["AdminPillar.Vacatures"] · @Culture["AdminPillar.Sub.Beheren"]</PageTitle>
 
-<AdminPageShell Title="@Culture["AdminNav.Vacancies"]" Lead="@Culture["Admin.VacanciesLead"]" Wide="true">
+<AdminPageShell Title="@Culture["AdminPillar.Vacatures"]" Lead="@Culture["Admin.VacanciesLead"]" Wide="true">
+    <AdminBeherenChips Pillar="AdminMainPillar.Vacatures" />
     <VacanciesAdminSection />
 </AdminPageShell>

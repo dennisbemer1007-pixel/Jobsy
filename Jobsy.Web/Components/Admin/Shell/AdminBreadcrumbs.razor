@@ -28,7 +28,9 @@
     protected override void OnParametersSet()
     {
         var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
-        _crumbs = AdminNav.Crumbs(path, Detail);
+        _crumbs = AdminPillarNav.ResolvePillar(path) is not null
+            ? AdminPillarNav.PillarCrumbs(path, Detail)
+            : AdminNav.Crumbs(path, Detail);
     }
 
     private string Label(string key)

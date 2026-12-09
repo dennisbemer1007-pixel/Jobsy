@@ -353,6 +353,44 @@ public sealed class AdminSchoolsController : ControllerBase
         return Ok(await ToDetailAsync(school, cancellationToken));
     }
 
+    [HttpPost("{schoolId:guid}/invite-teacher")]
+    public async Task<ActionResult<SchoolStaffInviteResultDto>> InviteTeacher(
+        Guid schoolId,
+        [FromBody] InviteTeacherRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var actorId = GetUserId() ?? Guid.Empty;
+            var classIds = request.ClassIds ?? [];
+            var result = await _invites.InviteTeacherAsync(
+                schoolId,
+                request.FullName,
+                request.Email,
+                classIds,
+                actorId,
+                cancellationToken);
+            return Ok(new SchoolStaffInviteResultDto(
+                result.InviteId,
+                result.UserId,
+                result.Email,
+                result.Role,
+                result.ExpiresAtUtc));
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "email_domain_not_allowed")
+        {
+            return BadRequest(new { error = "email_domain_not_allowed" });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPost("{schoolId:guid}/invite-admin")]
     public async Task<ActionResult<SchoolStaffInviteResultDto>> InviteAdmin(
         Guid schoolId,

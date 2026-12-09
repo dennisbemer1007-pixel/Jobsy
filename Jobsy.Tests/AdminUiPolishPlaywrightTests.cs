@@ -33,7 +33,8 @@ public sealed class AdminUiPolishPlaywrightTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        var outDir = Environment.GetEnvironmentVariable("ADMIN_UI_OUT_DIR");
+        var outDir = Environment.GetEnvironmentVariable("ADMIN_UI_OUT_DIR")
+                       ?? Environment.GetEnvironmentVariable("ADMIN_PIJLERS_OUT_DIR");
         if (string.IsNullOrWhiteSpace(outDir))
         {
             return;
@@ -208,6 +209,76 @@ public sealed class AdminUiPolishPlaywrightTests : IAsyncLifetime
             Path = Path.Combine(outDir, "admin-ui-after-regio-host-modal-1440.png"),
             FullPage = false
         });
+    }
+
+    /// <summary>PR evidence for admin-pijlers — set <c>ADMIN_PIJLERS_OUT_DIR</c> (e.g. /opt/cursor/artifacts).</summary>
+    [Fact]
+    public async Task Capture_admin_pijler_shell_when_out_dir_set()
+    {
+        var outDir = Environment.GetEnvironmentVariable("ADMIN_PIJLERS_OUT_DIR");
+        if (string.IsNullOrWhiteSpace(outDir))
+        {
+            return;
+        }
+
+        Assert.NotNull(_browser);
+        using var web = new AdminUiPolishWebFactory();
+        var baseUrl = web.EnsureServerAddress();
+        var browser = _browser ?? throw new InvalidOperationException();
+
+        (string route, string slug)[] pages =
+        [
+            ("/admin", "algemeen-overzicht"),
+            ("/admin/scholen/dashboard", "scholen-dashboard"),
+            ("/admin/scholen", "scholen-beheren"),
+            ("/admin/onboarding", "onboarding-dashboard"),
+            ("/admin/kandidaten", "onboarding-beheren"),
+            ("/admin/vacatures/dashboard", "vacatures-dashboard"),
+            ("/admin/scholen/instellingen", "scholen-instellingen"),
+            ("/admin/onboarding/instellingen", "onboarding-instellingen"),
+            ("/admin/vacatures/instellingen", "vacatures-instellingen"),
+            ("/admin/instellingen", "algemeen-instellingen"),
+        ];
+
+        (int w, string tag)[] viewports = [(1280, "1280"), (390, "390")];
+        var captured = 0;
+        foreach (var vp in viewports)
+        {
+            foreach (var (route, slug) in pages)
+            {
+                if (await TryCapturePillarAsync(browser, baseUrl, outDir, route, $"{slug}-{vp.tag}.png", vp.w))
+                {
+                    captured++;
+                }
+            }
+        }
+
+        Assert.True(captured >= 8, $"Expected pillar captures in {outDir}, got {captured}.");
+    }
+
+    private static async Task<bool> TryCapturePillarAsync(IBrowser browser, string baseUrl, string outDir, string route, string file, int width)
+    {
+        try
+        {
+            var signIn = baseUrl + "/__test/sign-in?role=Admin&return=" + Uri.EscapeDataString(route);
+            await using var context = await browser.NewContextAsync(new()
+            {
+                ViewportSize = new() { Width = width, Height = width <= 400 ? 844 : 900 },
+                Locale = "nl-NL"
+            });
+            await PlaywrightCookieConsent.AcceptAsync(context);
+            var page = await context.NewPageAsync();
+            await page.GotoAsync(signIn, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.GotoAsync(baseUrl + route, new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
+            await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+            await page.WaitForSelectorAsync(".admin-maintab, .admin-page", new() { Timeout = 60_000 });
+            await page.ScreenshotAsync(new() { Path = Path.Combine(outDir, file), FullPage = true });
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or PlaywrightException)
+        {
+            return false;
+        }
     }
 
     private sealed class AdminUiPolishWebFactory : WebWebApplicationFactory
