@@ -694,6 +694,7 @@ app.MapTeacherPortalCodesEndpoints();
 app.MapTeacherPortalTestWindowEndpoints();
 app.MapTeacherCodeListFileEndpoints();
 app.MapTeacherPupilReportPdfEndpoints();
+app.MapTeacherExportEndpoints();
 app.MapSchoolPortalEndpoints();
 app.MapSchoolPortalFormEndpoints();
 app.MapSchoolCodeListFileEndpoints();

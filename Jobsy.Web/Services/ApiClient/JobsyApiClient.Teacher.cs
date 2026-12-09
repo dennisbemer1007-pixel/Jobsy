@@ -113,6 +113,15 @@ public sealed partial class JobsyApiClient
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
+    public Task<HttpResponseMessage> GetTeacherExportFileAsync(
+        Guid classId,
+        string fileName,
+        CancellationToken ct = default)
+        => _http.GetAsync(
+            $"api/teacher/classes/{classId:D}/{fileName}?confirmed=1",
+            HttpCompletionOption.ResponseHeadersRead,
+            ct);
+
     public async Task DownloadTeacherPupilReportPdfAsync(
         IJSRuntime js,
         Guid classId,

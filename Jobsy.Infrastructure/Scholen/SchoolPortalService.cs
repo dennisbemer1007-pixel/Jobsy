@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Jobsy.Core.Admin;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities;
@@ -100,6 +101,12 @@ public interface ISchoolPortalService
         Guid? classIdFilter,
         CancellationToken cancellationToken = default);
 
+    Task<(bool Ok, string? Error)> ChangeStaffRoleAsync(
+        ClaimsPrincipal user,
+        Guid staffUserId,
+        string role,
+        CancellationToken cancellationToken = default);
+
     Task<(SchoolStaffInviteResultDto? Result, string? Error, string? ErrorCode)> InviteTeacherAsync(
         ClaimsPrincipal user,
         InviteTeacherRequest request,
@@ -166,6 +173,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
     private readonly ISchoolAggregateSnapshotter _snapshotter;
     private readonly ISchoolRetentionService _retention;
     private readonly IPupilQuestionSetRegistry _registry;
+    private readonly IAdminAuditLog _audit;
 
     public SchoolPortalService(
         JobsyDbContext db,
@@ -177,7 +185,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
         IPersonalDataAccessLogger accessLog,
         ISchoolAggregateSnapshotter snapshotter,
         ISchoolRetentionService retention,
-        IPupilQuestionSetRegistry registry)
+        IPupilQuestionSetRegistry registry,
+        IAdminAuditLog audit)
     {
         _db = db;
         _scope = scope;
@@ -189,6 +198,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         _snapshotter = snapshotter;
         _retention = retention;
         _registry = registry;
+        _audit = audit;
     }
 
     public async Task EnsureTestWindowsClosedAsync(Guid schoolId, CancellationToken cancellationToken = default)
@@ -896,7 +906,9 @@ public sealed class SchoolPortalService : ISchoolPortalService
     {
         var schoolId = _scope.GetSchoolIdOrThrow(user);
         var teachers = await _db.Users.AsNoTracking()
-            .Where(u => u.SchoolId == schoolId && u.Role == UserRole.Teacher)
+            .Where(u => u.SchoolId == schoolId
+                        && (u.Role == UserRole.Teacher || u.Role == UserRole.SchoolAdmin)
+                        && u.IsActive)
             .OrderBy(u => u.FullName)
             .ToListAsync(cancellationToken);
 
@@ -911,7 +923,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
 
         var pending = await _db.SchoolStaffInvites.AsNoTracking()
             .Where(i => i.SchoolId == schoolId
-                        && i.Role == JobsyRoles.Teacher
+                        && (i.Role == JobsyRoles.Teacher || i.Role == JobsyRoles.SchoolAdmin)
                         && i.AcceptedAtUtc == null
                         && i.RevokedAtUtc == null
                         && i.ExpiresAtUtc > DateTime.UtcNow
@@ -927,6 +939,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 .Select(a => new SchoolPortalTeacherClassChipDto(a.Id, a.Name))
                 .OrderBy(c => c.ClassName)
                 .ToList();
+            var staffRole = t.Role == UserRole.SchoolAdmin ? JobsyRoles.SchoolAdmin : JobsyRoles.Teacher;
             return new SchoolPortalTeacherListItemDto(
                 t.Id,
                 t.FullName,
@@ -935,7 +948,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 t.AuthenticatorEnabled,
                 pendingSet.Contains(t.Id) || (!t.AuthenticatorEnabled && t.LastLoginAtUtc is null),
                 t.LastLoginAtUtc,
-                t.IsActive);
+                t.IsActive,
+                staffRole);
         }).ToList();
 
         if (classIdFilter is Guid filter)
@@ -984,15 +998,26 @@ public sealed class SchoolPortalService : ISchoolPortalService
             }
         }
 
+        var inviteRole = string.Equals(request.Role, JobsyRoles.SchoolAdmin, StringComparison.OrdinalIgnoreCase)
+            ? JobsyRoles.SchoolAdmin
+            : JobsyRoles.Teacher;
+
         try
         {
-            var result = await _invites.InviteTeacherAsync(
-                schoolId,
-                request.FullName,
-                request.Email,
-                classIds,
-                actorId,
-                cancellationToken);
+            var result = inviteRole == JobsyRoles.SchoolAdmin
+                ? await _invites.InviteSchoolAdminAsync(
+                    schoolId,
+                    request.FullName,
+                    request.Email,
+                    actorId,
+                    cancellationToken)
+                : await _invites.InviteTeacherAsync(
+                    schoolId,
+                    request.FullName,
+                    request.Email,
+                    classIds,
+                    actorId,
+                    cancellationToken);
             return (new SchoolStaffInviteResultDto(
                 result.InviteId,
                 result.UserId,
@@ -1057,6 +1082,67 @@ public sealed class SchoolPortalService : ISchoolPortalService
             });
         }
 
+        await _db.SaveChangesAsync(cancellationToken);
+        return (true, null);
+    }
+
+    public async Task<(bool Ok, string? Error)> ChangeStaffRoleAsync(
+        ClaimsPrincipal user,
+        Guid staffUserId,
+        string role,
+        CancellationToken cancellationToken = default)
+    {
+        if (!RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin))
+        {
+            return (false, "forbidden");
+        }
+
+        var schoolId = _scope.GetSchoolIdOrThrow(user);
+        var actorId = GetUserId(user) ?? Guid.Empty;
+        var target = await _db.Users.FirstOrDefaultAsync(
+            u => u.Id == staffUserId && u.SchoolId == schoolId && u.IsActive,
+            cancellationToken);
+        if (target is null
+            || target.Role is not (UserRole.Teacher or UserRole.SchoolAdmin))
+        {
+            return (false, "not_found");
+        }
+
+        var newRole = string.Equals(role, JobsyRoles.SchoolAdmin, StringComparison.OrdinalIgnoreCase)
+            ? UserRole.SchoolAdmin
+            : UserRole.Teacher;
+        var oldStaffRole = target.Role == UserRole.SchoolAdmin
+            ? JobsyRoles.SchoolAdmin
+            : JobsyRoles.Teacher;
+        var newStaffRole = newRole == UserRole.SchoolAdmin
+            ? JobsyRoles.SchoolAdmin
+            : JobsyRoles.Teacher;
+        if (target.Role == newRole)
+        {
+            return (true, null);
+        }
+
+        if (target.Role == UserRole.SchoolAdmin && newRole == UserRole.Teacher)
+        {
+            var adminCount = await _db.Users.CountAsync(
+                u => u.SchoolId == schoolId && u.Role == UserRole.SchoolAdmin && u.IsActive,
+                cancellationToken);
+            if (adminCount <= 1)
+            {
+                return (false, "Er moet altijd één schoolbeheerder zijn.");
+            }
+        }
+
+        _audit.Stage(new AdminAuditEntry(
+            AdminAuditKeys.UserRoleChange,
+            AdminAuditKeys.TargetTypes.User,
+            TargetId: target.Id.ToString("D"),
+            TargetLabel: target.FullName,
+            DetailsJson: JsonSerializer.Serialize(new { from = oldStaffRole, to = newStaffRole }),
+            ActorUserId: actorId,
+            ActorRole: JobsyRoles.SchoolAdmin,
+            ActorKind: AdminAuditKeys.ActorKinds.Admin));
+        target.Role = newRole;
         await _db.SaveChangesAsync(cancellationToken);
         return (true, null);
     }
@@ -1517,16 +1603,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         int schoolYearStart,
         int cutoffMonth,
         int cutoffDay)
-    {
-        var cutoff = SchoolYear.EndsOn(schoolYearStart, cutoffMonth, cutoffDay);
-        var days = cutoff.DayNumber - today.DayNumber;
-        if (days is < 0 or > 30)
-        {
-            return null;
-        }
-
-        return $"Op {cutoff:dd MMMM yyyy} worden de leerlinggegevens van {SchoolYear.Label(schoolYearStart)} verwijderd. Download wat je nodig hebt.";
-    }
+        => SchoolDataRetentionText.BannerIfWithin30Days(today, schoolYearStart, cutoffMonth, cutoffDay);
 
     public static DateOnly TodayAmsterdam()
     {

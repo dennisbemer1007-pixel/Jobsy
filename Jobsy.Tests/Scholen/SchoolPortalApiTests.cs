@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities;
 using Jobsy.Core.Entities.Scholen;
@@ -249,6 +250,18 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var bad = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "///", SchoolLevel.Groep78, 7, 2, null, null));
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
+    [Fact]
+    public async Task Teacher_invite_without_class_is_allowed()
+    {
+        await EnableSchoolsAsync(true, perCode: true);
+        var (adminId, _, _) = await SeedSchoolStaffAsync(withClass: true, codeCount: 1);
+        using var client = SchoolStaffClient(adminId);
+
+        var ok = await client.PostAsJsonAsync("api/school/teachers", new InviteTeacherRequest(
+            "Daan de Groot", $"daan-{Guid.NewGuid():N}@voorbeeldcollege.nl", [], JobsyRoles.Teacher));
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
     }
 
     [Fact]

@@ -17,6 +17,8 @@ public class PersonalDataAccessLog
     /// Resource key: <c>school.pupil-code</c>.
     /// </summary>
     public Guid? SubjectPupilCodeId { get; set; }
+    public Guid? SchoolId { get; set; }
+    public Guid? SchoolClassId { get; set; }
     /// <summary>Stable resource key, e.g. admin.users.list, application.cv.download.</summary>
     public string Resource { get; set; } = string.Empty;
     /// <summary>list | view | export | download | reveal</summary>

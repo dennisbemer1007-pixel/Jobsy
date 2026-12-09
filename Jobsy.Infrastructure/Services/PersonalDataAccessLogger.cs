@@ -40,6 +40,8 @@ public sealed class PersonalDataAccessLogger : IPersonalDataAccessLogger
                 SubjectUserId = entry.SubjectUserId,
                 SubjectCompanyId = entry.SubjectCompanyId,
                 SubjectPupilCodeId = entry.SubjectPupilCodeId,
+                SchoolId = entry.SchoolId,
+                SchoolClassId = entry.SchoolClassId,
                 Resource = entry.Resource.Trim(),
                 Action = entry.Action.Trim(),
                 Reason = string.IsNullOrWhiteSpace(entry.Reason) ? null : entry.Reason.Trim(),

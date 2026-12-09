@@ -138,13 +138,8 @@ public sealed class SchoolStaffInviteService : ISchoolStaffInviteService
         var name = fullName.Trim();
         EnsureEmailDomainAllowed(school, normalizedEmail);
 
-        if (role == JobsyRoles.Teacher)
+        if (role == JobsyRoles.Teacher && classIds.Count > 0)
         {
-            if (classIds.Count == 0)
-            {
-                throw new ArgumentException("Koppel minstens één klas.");
-            }
-
             var validCount = await _db.SchoolClasses.CountAsync(
                 c => c.SchoolId == schoolId && classIds.Contains(c.Id),
                 cancellationToken);

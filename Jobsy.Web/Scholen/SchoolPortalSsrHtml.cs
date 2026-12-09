@@ -704,6 +704,8 @@ public static class SchoolPortalSsrHtml
         sb.Append(E(culture["School.Teachers.Invite"]));
         sb.Append("</a></div></header>");
 
+        SchoolTeachersSsrHtml.AppendTeamOverview(sb, teachers, classes, antiforgery);
+
         sb.Append("<form method=\"get\" action=\"/school/leraren\" class=\"sch-filter-row\"><label>");
         sb.Append(E(culture["School.Col.Class"]));
         sb.Append(" <select class=\"sch-field\" name=\"classId\" data-sch-auto-submit><option value=\"\">");
@@ -740,7 +742,7 @@ public static class SchoolPortalSsrHtml
             sb.Append("<thead><tr><th scope=\"col\">");
             sb.Append(E(culture["School.Teachers.Col.Name"]));
             sb.Append("</th><th scope=\"col\">");
-            sb.Append(E(culture["School.Teachers.Col.Email"]));
+            sb.Append(E("Rol"));
             sb.Append("</th><th scope=\"col\">");
             sb.Append(E(culture["School.Teachers.Col.Classes"]));
             sb.Append("</th><th scope=\"col\">");
@@ -757,9 +759,9 @@ public static class SchoolPortalSsrHtml
                 sb.Append("\">");
                 sb.Append(E(t.DisplayName));
                 sb.Append("</td><td data-label=\"");
-                sb.Append(E(culture["School.Teachers.Col.Email"]));
+                sb.Append(E("Rol"));
                 sb.Append("\">");
-                sb.Append(E(t.Email));
+                sb.Append(SchoolTeachersSsrHtml.RolePillHtml(t));
                 sb.Append("</td><td data-label=\"");
                 sb.Append(E(culture["School.Teachers.Col.Classes"]));
                 sb.Append("\">");
@@ -799,6 +801,7 @@ public static class SchoolPortalSsrHtml
                     ? E(SchoolPortalSsrHelpers.FormatAmsterdamShort(seen))
                     : "—");
                 sb.Append("</td><td class=\"sch-row-actions\" data-label=\"\">");
+                sb.Append(SchoolTeachersSsrHtml.RoleChangeFormHtml(t, antiforgery));
                 sb.Append("<a class=\"btn-compact\" href=\"/school/leraren?assign=");
                 sb.Append(t.UserId.ToString("D"));
                 if (filterClassId is Guid fc)
@@ -1141,7 +1144,7 @@ public static class SchoolPortalSsrHtml
                     sb.Append("</td><td data-label=\"");
                     sb.Append(E(culture["School.Results.Interest"]));
                     sb.Append("\">");
-                    sb.Append(E(row.InterestCode ?? "—"));
+                    sb.Append(FormatInterestCodeCell(row.InterestCode, culture));
                     sb.Append("</td><td data-label=\"");
                     sb.Append(E(culture["School.Results.TopValue"]));
                     sb.Append("\">");
@@ -1357,6 +1360,30 @@ public static class SchoolPortalSsrHtml
         sb.Append("\" /></label><button type=\"submit\" class=\"btn-compact btn-outline-danger sch-privacy-delete\">");
         sb.Append(E(culture["School.Privacy.DeleteYear"]));
         sb.Append("</button></form></section>");
+        return sb.ToString();
+    }
+
+    private static string FormatInterestCodeCell(string? letters, CultureState culture)
+    {
+        if (string.IsNullOrWhiteSpace(letters))
+        {
+            return E("—");
+        }
+
+        var words = RiasecInterestCodeFormat.WordsForLetters(letters, culture);
+        var sb = new StringBuilder();
+        sb.Append("<span class=\"sch-interest-code\">");
+        sb.Append("<span class=\"sch-interest-code__letters\">");
+        sb.Append(E(letters.Trim().ToUpperInvariant()));
+        sb.Append("</span>");
+        if (!string.IsNullOrWhiteSpace(words))
+        {
+            sb.Append("<span class=\"sch-interest-code__words\">");
+            sb.Append(E(words));
+            sb.Append("</span>");
+        }
+
+        sb.Append("</span>");
         return sb.ToString();
     }
 }

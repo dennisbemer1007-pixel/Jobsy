@@ -199,6 +199,57 @@ public sealed class TeacherClassesController : ControllerBase
         return File(bytes, "text/csv; charset=utf-8", fileName);
     }
 
+    [HttpGet("{classId:guid}/klasoverzicht.csv")]
+    public async Task<IActionResult> ClassOverviewCsv(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildClassOverviewCsvAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
+
+    [HttpGet("{classId:guid}/groepsbeeld.pdf")]
+    public async Task<IActionResult> GroupInsightsPdf(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildGroupInsightsPdfAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "group_locked")
+        {
+            return Conflict();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "application/pdf", fileName);
+    }
+
     [HttpPost("{classId:guid}/login-pause/clear")]
     public async Task<IActionResult> ClearLoginPause(
         Guid classId,

@@ -242,4 +242,17 @@ public sealed partial class JobsyApiClient
             throw new InvalidOperationException(ActionError(body));
         }
     }
+
+    public async Task ChangeSchoolStaffRoleAsync(Guid teacherUserId, string role, CancellationToken ct = default)
+    {
+        var response = await PutApiJsonAsync(
+            $"api/school/teachers/{teacherUserId}/role",
+            new ChangeSchoolStaffRoleRequest(role),
+            ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            throw new InvalidOperationException(ActionError(body));
+        }
+    }
 }

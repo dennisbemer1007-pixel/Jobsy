@@ -95,7 +95,11 @@ public sealed record SchoolPortalTeacherListItemDto(
     bool AuthenticatorEnabled,
     bool InvitePending,
     DateTime? LastLoginAtUtc,
-    bool IsActive);
+    bool IsActive,
+    /// <summary><see cref="Jobsy.Core.Authorization.JobsyRoles.Teacher"/> or <see cref="Jobsy.Core.Authorization.JobsyRoles.SchoolAdmin"/>.</summary>
+    string StaffRole);
+
+public sealed record ChangeSchoolStaffRoleRequest(string Role);
 
 public sealed record SchoolPortalTeacherClassChipDto(Guid ClassId, string ClassName);
 

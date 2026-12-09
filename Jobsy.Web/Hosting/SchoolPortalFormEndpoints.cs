@@ -29,6 +29,7 @@ public static class SchoolPortalFormEndpoints
         app.MapPost("/school/leraren/{teacherUserId:guid}/assign", AssignTeacherAsync).RequireAuthorization(SchoolAdminOnly);
         app.MapPost("/school/leraren/{teacherUserId:guid}/resend", ResendInviteAsync).RequireAuthorization(SchoolAdminOnly);
         app.MapPost("/school/leraren/{teacherUserId:guid}/remove", RemoveTeacherAsync).RequireAuthorization(SchoolAdminOnly);
+        app.MapPost("/school/leraren/{teacherUserId:guid}/role", ChangeStaffRoleAsync).RequireAuthorization(SchoolAdminOnly);
         app.MapPost("/school/privacy/delete-year", DeleteYearAsync).RequireAuthorization(SchoolAdminOnly);
         return app;
     }
@@ -304,7 +305,13 @@ public static class SchoolPortalFormEndpoints
         var name = form["name"].ToString().Trim();
         var email = form["email"].ToString().Trim();
         var classIds = form["classIds"].Select(v => Guid.TryParse(v, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).ToList();
-        var validation = ValidateInvite(name, email, classIds, await api.GetSchoolProfileAsync(ct));
+        var role = form["role"].ToString().Trim();
+        if (string.IsNullOrEmpty(role))
+        {
+            role = JobsyRoles.Teacher;
+        }
+
+        var validation = ValidateInvite(name, email, classIds, role, await api.GetSchoolProfileAsync(ct));
         if (validation is not null)
         {
             return Redirect("/school/leraren?invite=1&error=" + Uri.EscapeDataString(validation));
@@ -312,7 +319,7 @@ public static class SchoolPortalFormEndpoints
 
         try
         {
-            await api.InviteSchoolTeacherAsync(new InviteTeacherRequest(name, email, classIds), ct);
+            await api.InviteSchoolTeacherAsync(new InviteTeacherRequest(name, email, classIds, role), ct);
             return Redirect("/school/leraren");
         }
         catch (Exception ex)
@@ -419,7 +426,38 @@ public static class SchoolPortalFormEndpoints
         }
     }
 
-    private static string? ValidateInvite(string name, string email, IReadOnlyList<Guid> classIds, SchoolProfileDto? profile)
+    private static async Task<IResult> ChangeStaffRoleAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        CultureState culture,
+        IAntiforgery antiforgery,
+        Guid teacherUserId,
+        CancellationToken ct)
+    {
+        if (!await antiforgery.IsRequestValidAsync(http))
+        {
+            return Redirect($"/school/leraren?error=" + Uri.EscapeDataString(culture["Common.Error.TryAgain"]));
+        }
+
+        var form = await http.Request.ReadFormAsync(ct);
+        var role = form["role"].ToString().Trim();
+        try
+        {
+            await api.ChangeSchoolStaffRoleAsync(teacherUserId, role, ct);
+            return Redirect("/school/leraren");
+        }
+        catch (Exception ex)
+        {
+            return Redirect($"/school/leraren?error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+        }
+    }
+
+    private static string? ValidateInvite(
+        string name,
+        string email,
+        IReadOnlyList<Guid> classIds,
+        string role,
+        SchoolProfileDto? profile)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -447,9 +485,10 @@ public static class SchoolPortalFormEndpoints
             }
         }
 
-        if (classIds.Count == 0)
+        if (classIds.Count == 0
+            && !string.Equals(role, JobsyRoles.SchoolAdmin, StringComparison.OrdinalIgnoreCase))
         {
-            return "Koppel minstens één klas.";
+            // Teacher invite without class is allowed.
         }
 
         return null;

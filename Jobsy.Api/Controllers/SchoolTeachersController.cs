@@ -31,7 +31,6 @@ public sealed class SchoolTeachersController : ControllerBase
         [FromBody] InviteTeacherRequest request,
         CancellationToken cancellationToken)
     {
-        // No role field — Teacher only (D2).
         var (result, error, code) = await _portal.InviteTeacherAsync(User, request, cancellationToken);
         if (code == "forbidden")
         {
@@ -49,6 +48,31 @@ public sealed class SchoolTeachersController : ControllerBase
         }
 
         return Ok(result);
+    }
+
+    [HttpPut("{teacherUserId:guid}/role")]
+    public async Task<IActionResult> ChangeRole(
+        Guid teacherUserId,
+        [FromBody] ChangeSchoolStaffRoleRequest request,
+        CancellationToken cancellationToken)
+    {
+        var (ok, error) = await _portal.ChangeStaffRoleAsync(User, teacherUserId, request.Role, cancellationToken);
+        if (!ok && error == "not_found")
+        {
+            return NotFound();
+        }
+
+        if (!ok && error == "forbidden")
+        {
+            return Forbid();
+        }
+
+        if (!ok)
+        {
+            return BadRequest(new { error = "validation", message = error });
+        }
+
+        return NoContent();
     }
 
     [HttpPut("{teacherUserId:guid}/classes")]
