@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -73,37 +74,42 @@ public static class PublicTokenEndpoints
                 return Results.Redirect(RedirectError("mismatch"));
             }
 
-            var apiBase = (configuration["JobsyApi:BaseUrl"] ?? configuration["ApiBaseUrl"] ?? "http://localhost:5200").TrimEnd('/');
-            var client = isReset
-                ? http.RequestServices.GetRequiredService<AuthApiClient>().CreateClient()
-                : httpClientFactory.CreateClient();
-            if (!isReset)
-            {
-                client.BaseAddress ??= new Uri(apiBase.EndsWith('/') ? apiBase : apiBase + "/");
-            }
-
             var path = isReset ? "api/auth/password-reset/complete" : "api/account/setup-password";
             using var content = new StringContent(
                 JsonSerializer.Serialize(new { token, password }),
                 Encoding.UTF8,
                 "application/json");
-            var response = isReset
-                ? await client.PostAsync(path, content)
-                : await client.PostAsync($"{apiBase}/{path}", content);
-            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            HttpResponseMessage response;
+            try
             {
-                var body = await response.Content.ReadAsStringAsync();
-                var error = body.Contains("Wachtwoord", StringComparison.OrdinalIgnoreCase) ? "rules" : "invalid";
-                return Results.Redirect(RedirectError(error));
+                var client = http.RequestServices.GetRequiredService<AuthApiClient>().CreateClient();
+                response = await client.PostAsync(path, content, http.RequestAborted);
             }
-
-            if (!response.IsSuccessStatusCode)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 return Results.Redirect(RedirectError("invalid"));
             }
 
+            using (response)
+            {
+                if (response.StatusCode == HttpStatusCode.BadRequest)
+                {
+                    var body = await response.Content.ReadAsStringAsync(http.RequestAborted);
+                    var error = body.Contains("Wachtwoord", StringComparison.OrdinalIgnoreCase) ? "rules" : "invalid";
+                    return Results.Redirect(RedirectError(error));
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return Results.Redirect(RedirectError("invalid"));
+                }
+            }
+
             return Results.Redirect("/login?setup=done");
-        }).AllowAnonymous();
+        })
+        .AllowAnonymous()
+        // Blazor GET page lives on the same path — POST must win (see MailUnsubscribeEndpoints).
+        .WithOrder(-1000);
 
         app.MapPost("/account/wachtwoord-vergeten", async (
             HttpContext http,
@@ -187,7 +193,9 @@ public static class PublicTokenEndpoints
                     IsEssential = true
                 });
             return Results.Redirect("/koppeling/sleutel?shown=1");
-        }).AllowAnonymous();
+        })
+        .AllowAnonymous()
+        .WithOrder(-1000);
 
         return app;
     }
