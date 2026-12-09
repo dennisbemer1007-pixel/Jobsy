@@ -1,5 +1,7 @@
 using Jobsy.Core.Enums;
+using Jobsy.Core.Media;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.Matching;
 using Jobsy.Core.Scholen.PupilPassport;
 
 namespace Jobsy.Web.Scholen;
@@ -28,6 +30,20 @@ internal static class PupilGroep78JobPaint
         var blurb = PupilPassportLocalizedCopy.JobBlurb(jobKey, PupilQuestionSet.Groep78, language);
         return (domain, blurb);
     }
+    internal static string PickCardImagePath(string jobKey, out bool escoPhoto)
+    {
+        var uri = PupilDreamJobEscoCatalog.TryGetUri(jobKey);
+        var url = OccupationPhotoUrls.ResolveUrl(uri, null);
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            escoPhoto = true;
+            return url;
+        }
+
+        escoPhoto = false;
+        return PaintImagePath(jobKey);
+    }
+
     internal static string PaintImagePath(string jobKey)
     {
         var key = jobKey.ToLowerInvariant();

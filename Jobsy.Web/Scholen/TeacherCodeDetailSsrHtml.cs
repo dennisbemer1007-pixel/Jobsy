@@ -194,7 +194,7 @@ public static class TeacherCodeDetailSsrHtml
             sb.Append("<section class=\"sch-card sch-passport-g78\" data-testid=\"leraar-paspoort-g78\"><h2>");
             sb.Append(E(culture["LeerlingPassport.Page.Title"]));
             sb.Append("</h2>");
-            sb.Append(PupilG78PassportSsrHtml.Render(g78Passport, culture));
+            sb.Append(PupilG78PassportSsrHtml.Render(g78Passport, culture, showStaffMatchPercent: true));
             sb.Append("</section>");
         }
 

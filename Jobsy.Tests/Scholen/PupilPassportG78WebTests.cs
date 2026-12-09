@@ -1,5 +1,5 @@
-using Jobsy.Core.Enums;
 using Jobsy.Core.Entities.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
 
@@ -18,6 +18,21 @@ public class PupilPassportG78WebTests
         Assert.DoesNotContain("%", json, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"\d+/\d+", json);
         Assert.DoesNotContain("LeerlingPassport.Stamp", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WithoutStaffMatchPercents_clears_card_match_percent()
+    {
+        var model = BuildModel(null);
+        var web = PupilPassportWebMapper.ToGroep78Web(model, enabled: true);
+        if (web.OccupationCards is not { Count: > 0 })
+        {
+            return;
+        }
+
+        Assert.Contains(web.OccupationCards, c => c.MatchPercent is > 0);
+        var pupil = PupilPassportWebMapper.WithoutStaffMatchPercents(web);
+        Assert.All(pupil.OccupationCards!, c => Assert.Null(c.MatchPercent));
     }
 
     [Fact]

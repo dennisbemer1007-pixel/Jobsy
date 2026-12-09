@@ -1,5 +1,6 @@
 using Bunit;
 using Jobsy.Core.Careers;
+using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
 using Jobsy.Tests.Uat;
 using Jobsy.Web.Localization;
@@ -48,10 +49,31 @@ public sealed class PassportOccupationDayLinkTests : BunitContext
             Enabled: true,
             OccupationCards:
             [
-                new("Test", "Kok", "Blurb", [], null, null, CookId),
+                new("Test", "Kok", "Blurb", [], MiniMeterParts: 2, MiniMeterLabel: PupilG78MiniMeter.LabelGoed, MatchPercent: 76, DayEscoId: CookId),
             ]);
         var html = PupilG78PassportSsrHtml.Render(model, culture);
         Assert.Contains($"/leerling/beroep/{CookId}/dag?from=paspoort", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"g78-mini-meter-chip\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ongeveer", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("% past", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("% match", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("data-testid=\"g78-staff-match-percent\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Teacher_passport_embed_shows_staff_match_percent_beside_chip()
+    {
+        var culture = Services.GetRequiredService<CultureState>();
+        var model = new PupilG78PassportWebDto(
+            Enabled: true,
+            OccupationCards:
+            [
+                new("Test", "Kok", "Blurb", [], MiniMeterParts: 2, MiniMeterLabel: PupilG78MiniMeter.LabelGoed, MatchPercent: 76),
+            ]);
+        var html = PupilG78PassportSsrHtml.Render(model, culture, showStaffMatchPercent: true);
+        Assert.Contains("data-testid=\"g78-staff-match-percent\"", html, StringComparison.Ordinal);
+        Assert.Contains("76%", html, StringComparison.Ordinal);
+        Assert.Contains("Ongeveer", html, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

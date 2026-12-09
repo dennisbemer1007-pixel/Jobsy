@@ -147,12 +147,13 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Jobs.TitleFew" => "Jobs that fit you",
         "LeerlingPassport.G78.Jobs.FewSub" => "These are the jobs that fit you best.",
         "LeerlingPassport.G78.Jobs.NoneYet" =>
-            "No occupations at 70% match yet. Finish your subjects test to sharpen suggestions.",
+            "No occupations fit well yet. Finish your subjects test to sharpen suggestions.",
         "LeerlingPassport.G78.Dream.Heading" => "My dream job: {0}",
         "LeerlingPassport.G78.Dream.Sub" => "This is one possible route. There are always many paths.",
         "LeerlingPassport.G78.Dream.Question" => "What appeals to you most in this work? Do you know someone who does it?",
-        "LeerlingPassport.G78.Jobs.MatchPercent" => "{0}% match",
-        "LeerlingPassport.G78.Jobs.MatchSuggest" => "About {0}% fits you, an idea to explore.",
+        "LeerlingPassport.G78.Jobs.MatchPercent" => "Fits you",
+        "LeerlingPassport.G78.Jobs.MatchSuggest" => "An idea to explore based on what you enjoy.",
+        "LeerlingPassport.G78.Jobs.StaffMatchPercent" => "About {0}% fits them",
         "LeerlingPassport.G78.Usage.Parent.1" =>
             "Read it together. Let your child say what they recognise and what not.",
         "LeerlingPassport.G78.Usage.Parent.2" =>

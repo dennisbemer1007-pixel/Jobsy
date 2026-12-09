@@ -117,12 +117,21 @@ public sealed record PupilErrorDto(
     string? NextPuzzleKey = null,
     PupilQuestionSet? QuestionSet = null);
 
+public sealed record PupilG78ScoringSnapshotDto(
+    string CompetenceScoresJson,
+    string RiasecScoresJson,
+    string ValuesScoresJson,
+    string? LikesJson,
+    string? VakScoresJson);
+
 public sealed record PupilG78JobSuggestionDto(
     string Title,
     string DomainLabel,
     int MatchPercent,
     string Blurb,
-    string? WhyFit = null);
+    string? WhyFit = null,
+    int MiniMeterParts = 0,
+    string? MiniMeterLabel = null);
 
 public sealed record PupilJobExploreChipDto(string Label, string? DayEscoId);
 
@@ -144,7 +153,8 @@ public sealed record PupilResultPageDto(
     int TotalItems = 60,
     PupilQuestionSet QuestionSet = PupilQuestionSet.Vo,
     IReadOnlyList<PupilG78JobSuggestionDto>? JobSuggestions = null,
-    IReadOnlyList<PupilJobExploreChipDto>? JobExploreChips = null);
+    IReadOnlyList<PupilJobExploreChipDto>? JobExploreChips = null,
+    PupilG78ScoringSnapshotDto? G78Scoring = null);
 
 public sealed record PupilDreamJobRequest(string? Key, string? DisplayTitle = null);
 

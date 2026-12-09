@@ -157,7 +157,8 @@ public sealed class ParentPassportService : IParentPassportService
             display,
             displayNameOnPdf: null,
             language ?? "nl");
-        return (PupilPassportWebMapper.ToGroep78Web(passportModel, enabled: true), null, 200);
+        var web = PupilPassportWebMapper.ToGroep78Web(passportModel, enabled: true);
+        return (PupilPassportWebMapper.WithoutStaffMatchPercents(web), null, 200);
     }
 
     public async Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildAnswersPdfAsync(

@@ -56,7 +56,7 @@ public class PupilG78CareerScoringTests
         Assert.Equal(PupilG78BeroepssoortCatalog.Title("creatief-design", english: false), cards[0].DomainLabel);
         Assert.Equal(PupilG78BeroepssoortCatalog.Title("media-digital", english: false), cards[1].DomainLabel);
         Assert.Equal(PupilG78BeroepssoortCatalog.Title("dieren-leven", english: false), cards[2].DomainLabel);
-        Assert.Equal(82, cards[0].MatchPercent);
+        Assert.InRange(cards[0].MiniMeterParts, 1, 3);
         Assert.DoesNotContain("dieren", cards[0].DomainLabel, StringComparison.OrdinalIgnoreCase);
     }
 

@@ -2,8 +2,8 @@
   "version": 1,
   "jobs": {
     "dierenarts": {
-      "uri": "http://data.europa.eu/esco/occupation/32ef07df-1b0a-439a-916e-8289eb9f4895",
-      "escoTitle": "paardentandarts",
+      "uri": "http://data.europa.eu/esco/occupation/eb6efbb9-9216-4e86-bc3b-de2223cd4667",
+      "escoTitle": "algemeen dierenarts",
       "iscedCodes": [
         "0421",
         "0841"
@@ -189,8 +189,8 @@
       }
     },
     "game-developer": {
-      "uri": "http://data.europa.eu/esco/occupation/18552245-3c36-4a52-b4c6-295cabb5c93b",
-      "escoTitle": "ontwikkelaar wed-, loterij- en kansspelen",
+      "uri": "http://data.europa.eu/esco/occupation/d68ff35f-e34d-4e32-88ab-d6c06a6c25b9",
+      "escoTitle": "digital games designer",
       "iscedCodes": [
         "0211",
         "0314",
@@ -307,8 +307,8 @@
       }
     },
     "ondernemer": {
-      "uri": "http://data.europa.eu/esco/occupation/2afdf635-3cdb-4914-ab61-5dd7d7d46792",
-      "escoTitle": "bedrijfsleider bakkerswinkel",
+      "uri": "http://data.europa.eu/esco/occupation/6c3fd65e-2d24-47d8-bc22-9e93512bdcc2",
+      "escoTitle": "algemeen directeur",
       "iscedCodes": [
         "0416",
         "0421",
@@ -730,8 +730,8 @@
       }
     },
     "apotheker": {
-      "uri": "http://data.europa.eu/esco/occupation/aa9c6416-6a17-4e2f-a7c4-6d47c205d480",
-      "escoTitle": "verkoopspecialist zorgartikelen en -hulpmiddelen",
+      "uri": "http://data.europa.eu/esco/occupation/7c132147-428b-4ea3-87e1-70f7abb691ce",
+      "escoTitle": "apotheker",
       "iscedCodes": [
         "0416",
         "0611",
@@ -801,8 +801,8 @@
       }
     },
     "ingenieur": {
-      "uri": "http://data.europa.eu/esco/occupation/d7d986e1-7333-431b-9719-0c5c6939e360",
-      "escoTitle": "ingenieur civiele bouwkunde",
+      "uri": "http://data.europa.eu/esco/occupation/79fed799-ab3a-43d9-bd91-414c2c3b2f57",
+      "escoTitle": "ingenieur werktuigkunde",
       "iscedCodes": [],
       "searchTerm": "ingenieur civiele bouwkunde",
       "isced": {}
@@ -833,8 +833,8 @@
       }
     },
     "automonteur": {
-      "uri": "http://data.europa.eu/esco/occupation/444c9aa9-578d-4a9a-9949-99ef1bacb20e",
-      "escoTitle": "technisch ingenieur motorvoertuigen",
+      "uri": "http://data.europa.eu/esco/occupation/4ad4024e-d1d3-4dea-b6d1-2c7948111dce",
+      "escoTitle": "automonteur",
       "iscedCodes": [
         "0211",
         "0533",
@@ -1307,8 +1307,8 @@
       }
     },
     "militair": {
-      "uri": "http://data.europa.eu/esco/occupation/555235ce-8c45-409b-a6c9-83e69c2d2bce",
-      "escoTitle": "ingenieur defensie",
+      "uri": "http://data.europa.eu/esco/occupation/bd5a2f44-fc06-45fd-909b-3a4001c8b8a3",
+      "escoTitle": "soldaat infanterie",
       "iscedCodes": [
         "0416",
         "0710",
@@ -1589,8 +1589,8 @@
       }
     },
     "verkoper": {
-      "uri": "http://data.europa.eu/esco/occupation/6a163fef-dee8-4583-82b0-13b76d8a27b2",
-      "escoTitle": "verkoopspecialist motorvoertuigen",
+      "uri": "http://data.europa.eu/esco/occupation/9ba74e8a-c40c-4228-9998-eb3c7a5c11df",
+      "escoTitle": "verkoopmedewerker",
       "iscedCodes": [
         "0416",
         "0421",
@@ -1659,8 +1659,8 @@
       }
     },
     "installateur": {
-      "uri": "http://data.europa.eu/esco/occupation/75b63949-1b93-4bf2-a777-ccf978dc3e8a",
-      "escoTitle": "monteur zonnepanelen",
+      "uri": "http://data.europa.eu/esco/occupation/7259dc48-004a-4ceb-aa4e-5bbd548c2397",
+      "escoTitle": "verwarmingsmonteur",
       "iscedCodes": [
         "0713",
         "0715"
@@ -1691,8 +1691,8 @@
       "isced": {}
     },
     "schilder": {
-      "uri": "http://data.europa.eu/esco/occupation/374d925a-107b-4c99-bc8b-75483441f062",
-      "escoTitle": "kunstschilder",
+      "uri": "http://data.europa.eu/esco/occupation/15620506-fb5d-49cd-87a2-1c9047fb406a",
+      "escoTitle": "schilder bouw",
       "iscedCodes": [
         "0213",
         "0421"
@@ -1834,8 +1834,8 @@
       }
     },
     "horecamedewerker": {
-      "uri": "http://data.europa.eu/esco/occupation/bf7d8b16-4e2c-48ef-b44e-dc25b2d0ab61",
-      "escoTitle": "barista",
+      "uri": "http://data.europa.eu/esco/occupation/d5db9d5c-2ebf-4a54-a79a-1b7e7ff70471",
+      "escoTitle": "ober/serveerster",
       "iscedCodes": [],
       "searchTerm": "horeca medewerker",
       "isced": {}

@@ -183,19 +183,25 @@ internal static class PupilGroep78MockHtml
         string blurb,
         bool selected,
         string? journeyThemeKey = null,
-        string? whyPanelHtml = null)
+        string? whyPanelHtml = null,
+        int miniMeterParts = 0,
+        string? miniMeterLabel = null,
+        string? coachLinePlain = null)
     {
         var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
-        var img = PupilGroep78JobPaint.PaintImagePath(jobKey);
+        var img = PupilGroep78JobPaint.PickCardImagePath(jobKey, out var escoPhoto);
+        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
         _ = selected;
         var mark = """<span class="jmark">✓ Jouw keuze</span>""";
         var whyBlock = string.IsNullOrWhiteSpace(whyPanelHtml) ? "" : whyPanelHtml;
+        var chip = PupilG78MiniMeterChipHtml.Chip(miniMeterParts, miniMeterLabel);
+        var lob = PupilG78MiniMeterChipHtml.CoachLine(coachLinePlain);
         var checkedAttr = selected ? " checked" : "";
         return $"""
             <label class="jpick{(selected ? " sel" : "")}" data-ll-job-pick="{PupilLeerlingSsrParts.E(title)}">
             <input type="radio" name="DreamJob" value="{PupilLeerlingSsrParts.E(title)}" class="visually-hidden" aria-label="{PupilLeerlingSsrParts.E(title)}"{checkedAttr} />
-            <figure class="jpick-paint {paintClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="" width="400" height="400" loading="lazy" /></figure>
-            <div class="jbody">{whyBlock}<p class="jtitle">{PupilLeerlingSsrParts.E(title)}</p><p class="jdom">{PupilLeerlingSsrParts.E(domain)}</p><p class="jblurb">{PupilLeerlingSsrParts.E(blurb)}</p></div>
+            <figure class="jpick-paint {paintClass}{escoClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="" width="400" height="400" loading="lazy" decoding="async" /></figure>
+            <div class="jbody">{whyBlock}<p class="jtitle">{PupilLeerlingSsrParts.E(title)}</p><div class="metarow"><p class="jdom">{PupilLeerlingSsrParts.E(domain)}</p>{chip}</div><p class="jblurb">{PupilLeerlingSsrParts.E(blurb)}</p>{lob}</div>
             <span class="jspeak">{PupilGroep78SsrParts.Groep78SpeakButton(blurb, $"ll-job-{jobKey}", culture)}</span>
             {mark}
             </label>

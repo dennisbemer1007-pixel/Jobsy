@@ -61,7 +61,8 @@ public static class PupilPassportJobCards
             var tags = string.IsNullOrWhiteSpace(domain)
                 ? Array.Empty<string>()
                 : new[] { domain };
-            var matchPercent = PupilG78CareerScoring.MatchPercentInt(match.MatchScore);
+            var meter = PupilG78MiniMeter.Evaluate(key, result, progress);
+            var percent = PupilG78CareerScoring.MatchPercentInt(match.MatchScore);
             var why = PupilG78JobMatchExplanation.BuildHtml(key, result, progress, language);
             cards.Add(new PupilPassportOccupationCard(
                 rank,
@@ -70,7 +71,9 @@ public static class PupilPassportJobCards
                 blurb,
                 tags,
                 IconFor(key),
-                matchPercent,
+                meter.MatchParts,
+                meter.Label,
+                percent,
                 why));
             rank++;
         }

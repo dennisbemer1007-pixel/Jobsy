@@ -1088,6 +1088,9 @@ public sealed class PupilPortalService : IPupilPortalService
         var resultRow = code.Result!;
         var templateKeys = PupilStoryTemplates.TryParse(resultRow.StoryKeysJson)
                          ?? PupilStoryTemplates.SelectKeys(resultRow, likes);
+        var g78Scoring = def.Set == PupilQuestionSet.Groep78
+            ? PupilG78ScoringSnapshot.From(resultRow, code.Progress)
+            : null;
         var partial = new PupilResultPageDto(
             ClassLabel: schoolClass.Name,
             CodeDisplay: pupil.FindFirst(PupilClaimTypes.CodeDisplay)?.Value ?? "",
@@ -1099,7 +1102,8 @@ public sealed class PupilPortalService : IPupilPortalService
             DreamJobKey: code.Result?.DreamJobKey ?? code.Progress?.DreamJobKey,
             TotalItems: def.Bank.AllItems.Count,
             QuestionSet: def.Set,
-            JobSuggestions: jobSuggestions);
+            JobSuggestions: jobSuggestions,
+            G78Scoring: g78Scoring);
         var jobChips = await PupilJobExploreDayLinks.BuildChipsAsync(
             partial,
             templateKeys.JobIdeaKeys,
@@ -1349,6 +1353,7 @@ public sealed class PupilPortalService : IPupilPortalService
             _occupationDays,
             dayEnabled,
             cancellationToken);
+        dto = PupilPassportWebMapper.WithoutStaffMatchPercents(dto);
         return (dto, null, 200);
     }
 

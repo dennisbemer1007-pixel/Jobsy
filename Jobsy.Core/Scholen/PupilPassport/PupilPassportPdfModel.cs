@@ -25,6 +25,8 @@ public sealed record PupilPassportOccupationCard(
     string Blurb,
     IReadOnlyList<string> FitTags,
     string IconKey,
+    int MiniMeterParts = 0,
+    string? MiniMeterLabel = null,
     int? MatchPercent = null,
     string? WhyFit = null);
 
