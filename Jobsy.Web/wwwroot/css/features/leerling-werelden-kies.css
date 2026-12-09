@@ -3261,6 +3261,39 @@
   position: relative;
 }
 
+.ll-g78-shell .jpick .jbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+}
+
+.ll-g78-shell .jpick .g78-job-why-wrap {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ll-g78-shell .jpick .g78-job-why-panel.ll-info {
+  grid-column: 1 / -1;
+}
+
+.ll-g78-shell .jpick .jtitle {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 0 2px;
+}
+
+.ll-g78-shell .jpick .metarow,
+.ll-g78-shell .jpick .jblurb,
+.ll-g78-shell .jpick .jpick-lob {
+  grid-column: 1 / -1;
+}
+
+.ll-g78-shell .jpick .g78-job-why-btn.ll-info-btn {
+  position: static;
+}
+
 .ll-g78-shell .g78-job-why-btn.ll-info-btn,
 .lp-g78 .g78-job-why-btn.ll-info-btn {
   position: absolute;
@@ -3801,6 +3834,14 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
+}
+
+.ll-g78-shell .ll-dream-check,
+.ll-g78-shell .ll-g78-coach-mobile,
+.ll-g78-shell .ll-dream-check__catalog,
+.ll-g78-shell .ll-dream-check__nav.res-foot {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ll-g78-shell .ll-dream-check .field {

@@ -79,7 +79,7 @@ public static class ParentPassportAnswersPdfModelBuilder
                     continue;
                 }
 
-                var answerLabel = PupilLeerlingScholenLocalized.Get(labelKey, lang);
+                var answerLabel = ResolveAnswerLabel(labelKey, lang, contrast);
                 if (LooksLikeRawKey(answerLabel))
                 {
                     log?.LogWarning("Parent answers PDF: skip item {ItemId}, raw key in label", item.Id);
@@ -88,8 +88,8 @@ public static class ParentPassportAnswersPdfModelBuilder
 
                 if (contrast && item.IsContrast)
                 {
-                    var lineA = LocalizeOrSkip(item.TextKey, lang, log, item.Id);
-                    var lineB = item.TextKeyB is null ? null : LocalizeOrSkip(item.TextKeyB, lang, log, item.Id);
+                    var lineA = LocalizeOrSkip(item.TextKey, lang, log, item.Id, contrast);
+                    var lineB = item.TextKeyB is null ? null : LocalizeOrSkip(item.TextKeyB, lang, log, item.Id, contrast);
                     if (lineA is null || lineB is null)
                     {
                         continue;
@@ -103,7 +103,7 @@ public static class ParentPassportAnswersPdfModelBuilder
                 }
                 else
                 {
-                    var question = LocalizeOrSkip(item.TextKey, lang, log, item.Id);
+                    var question = LocalizeOrSkip(item.TextKey, lang, log, item.Id, contrast);
                     if (question is null)
                     {
                         continue;
@@ -150,9 +150,27 @@ public static class ParentPassportAnswersPdfModelBuilder
     public static bool LooksLikeRawKey(string? text)
         => !string.IsNullOrWhiteSpace(text) && RawKeyPattern.IsMatch(text.Trim());
 
-    private static string? LocalizeOrSkip(string textKey, string lang, ILogger? log, string itemId)
+    private static string ResolveAnswerLabel(string labelKey, string lang, bool contrastV2)
     {
-        var text = PupilLeerlingScholenLocalized.Get(textKey, lang);
+        if (contrastV2 && labelKey.StartsWith("Leerling.G78.Contrast.Answer.", StringComparison.Ordinal))
+        {
+            return PupilVerhaalLocalized.Get(labelKey, lang);
+        }
+
+        return PupilLeerlingScholenLocalized.Get(labelKey, lang);
+    }
+
+    private static string? LocalizeOrSkip(string textKey, string lang, ILogger? log, string itemId, bool contrastV2 = false)
+    {
+        string text;
+        if (contrastV2 && PupilQuestionBankNlStringsG78V2.TryGet(textKey, out var contrastText))
+        {
+            text = contrastText;
+        }
+        else
+        {
+            text = PupilLeerlingScholenLocalized.Get(textKey, lang);
+        }
         if (LooksLikeRawKey(text))
         {
             log?.LogWarning("Parent answers PDF: skip item {ItemId}, raw key {Key}", itemId, textKey);

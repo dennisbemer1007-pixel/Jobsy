@@ -1239,7 +1239,9 @@ public static class SchoolPortalSsrHtml
                     sb.Append("</td><td data-label=\"");
                     sb.Append(E(culture["School.Results.TopValue"]));
                     sb.Append("\">");
-                    sb.Append(E(PupilDimensionText.Value(culture, row.TopValue)));
+                    sb.Append(E(string.IsNullOrWhiteSpace(row.TopValue)
+                        ? PupilG78Signal.NoClearPictureNl
+                        : PupilDimensionText.Value(culture, row.TopValue)));
                     sb.Append("</td><td data-label=\"");
                     sb.Append(E(culture["School.Results.DreamJob"]));
                     sb.Append("\">");
@@ -1517,7 +1519,7 @@ public static class SchoolPortalSsrHtml
     {
         if (string.IsNullOrWhiteSpace(letters))
         {
-            return E("—");
+            return E(PupilG78Signal.NoClearPictureNl);
         }
 
         var words = RiasecInterestCodeFormat.WordsForLetters(letters, culture);

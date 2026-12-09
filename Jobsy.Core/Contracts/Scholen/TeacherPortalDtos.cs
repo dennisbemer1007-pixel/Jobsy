@@ -102,7 +102,8 @@ public sealed record PupilStoryViewDto(
     IReadOnlyList<PupilStoryTileDto> Tiles,
     IReadOnlyList<string> JobIdeas,
     IReadOnlyList<string> LikeChipKeys,
-    IReadOnlyList<PupilG78GrowthCompetencyDto>? GrowthCompetencies = null);
+    IReadOnlyList<PupilG78GrowthCompetencyDto>? GrowthCompetencies = null,
+    string? CoachAside = null);
 
 public sealed record PupilStoryTileDto(string ModelKey, string KidLabel, string Explanation);
 

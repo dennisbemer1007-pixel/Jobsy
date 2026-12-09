@@ -40,6 +40,7 @@ public static class PupilLeerlingScholenStrings
         ["Leerling.Answer.Sometimes"] = "Soms",
         ["Leerling.Answer.Quite"] = "Best wel",
         ["Leerling.Answer.Yes"] = "Ja",
+        ["Leerling.G78.Answer.Yes"] = "Ja!",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -57,5 +58,6 @@ public static class PupilLeerlingScholenStrings
         ["Leerling.Answer.Sometimes"] = "Sometimes",
         ["Leerling.Answer.Quite"] = "Quite",
         ["Leerling.Answer.Yes"] = "Yes",
+        ["Leerling.G78.Answer.Yes"] = "Yes!",
     };
 }

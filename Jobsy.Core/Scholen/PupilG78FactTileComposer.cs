@@ -96,6 +96,8 @@ public static class PupilG78FactTileComposer
                 explanation = ComposeTileText(highs);
             }
 
+            explanation = EnsureTileExplanation(explanation, language);
+
             usedIds.AddRange(highs.Select(h => h.ItemId));
             tiles.Add(new PupilStoryTileDto(
                 modelKey,
@@ -146,7 +148,7 @@ public static class PupilG78FactTileComposer
                 selected.Add(h.ItemId);
             }
 
-            var explanation = ComposeTileText(highs);
+            var explanation = EnsureTileExplanation(ComposeTileText(highs), language);
             tiles.Add(new PupilStoryTileDto(
                 modelKey,
                 PupilVerhaalLocalized.Get(labelKey, language),
@@ -154,6 +156,27 @@ public static class PupilG78FactTileComposer
         }
 
         return (tiles, usedIds.ToList());
+    }
+
+    internal static string EnsureTileExplanation(string? explanation, string language)
+    {
+        if (!string.IsNullOrWhiteSpace(explanation))
+        {
+            return explanation;
+        }
+
+        return PupilVerhaalLocalized.Get("LeerlingStory.Tile.NoFact", language);
+    }
+
+    internal static bool TileHasFact(string? explanation, string language)
+    {
+        if (string.IsNullOrWhiteSpace(explanation))
+        {
+            return false;
+        }
+
+        var noFact = PupilVerhaalLocalized.Get("LeerlingStory.Tile.NoFact", language);
+        return !string.Equals(explanation.Trim(), noFact, StringComparison.Ordinal);
     }
 
     private static void FillTileToMinimum(

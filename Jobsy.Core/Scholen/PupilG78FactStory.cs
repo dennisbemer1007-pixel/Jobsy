@@ -213,6 +213,31 @@ public static class PupilG78FactStory
     public static string ForSpeakAloud(string body)
         => string.Join(' ', SplitParagraphs(body));
 
+    public static string? CoachAsideForTiles(
+        PupilResult result,
+        PupilProgress? progress,
+        IReadOnlyList<PupilStoryTileDto> tiles,
+        string language = "nl")
+    {
+        if (!IsContrastV2(result))
+        {
+            return null;
+        }
+
+        var factTiles = tiles.Count(t => PupilG78FactTileComposer.TileHasFact(t.Explanation, language));
+        if (factTiles >= 2)
+        {
+            return null;
+        }
+
+        if (PupilG78Signal.FractionAllebeiEven(progress?.AnswersJson, contrastV2: true) < 0.5)
+        {
+            return null;
+        }
+
+        return PupilVerhaalLocalized.Get("LeerlingStory.Coach.AllebeiEven", language);
+    }
+
     private static IReadOnlyList<string> PreviewTileJeSentences(
         IReadOnlyList<G78AnswerClause> clauses,
         IReadOnlyDictionary<AssessmentKind, IReadOnlyList<int>> tilePlan)

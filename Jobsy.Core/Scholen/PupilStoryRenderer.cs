@@ -91,13 +91,15 @@ public sealed class PupilStoryRenderer : IPupilStoryRenderer
             .Select(PupilRiasecJobIdeas.TitleFor)
             .ToList();
 
+        var tiles = package.Tiles.ToList();
         return new PupilStoryViewDto(
             Title: PupilVerhaalLocalized.Get("LeerlingStory.Title", language),
             Body: package.Body,
-            Tiles: package.Tiles.ToList(),
+            Tiles: tiles,
             JobIdeas: jobIdeas,
             LikeChipKeys: keys.LikeChipKeys.ToList(),
-            GrowthCompetencies: package.GrowthCompetencies.ToList());
+            GrowthCompetencies: package.GrowthCompetencies.ToList(),
+            CoachAside: PupilG78FactStory.CoachAsideForTiles(result, progress, tiles, language));
     }
 
     public DreamJobRouteStubDto RenderDreamRoute(

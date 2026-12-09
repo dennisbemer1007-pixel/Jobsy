@@ -285,6 +285,15 @@ public static class PupilVerhaalCopy
         d["LeerlingStory.Tile.Cult.PeopleFirst"] = "Klein groepje, rustig";
         d["LeerlingStory.Tile.Cult.PeopleFirst.Explain"] = "Hier voel je je thuis.";
         d["LeerlingStory.Title"] = "Dit ben jij";
+        d["LeerlingStory.Tile.NoFact"] =
+            "Hier weet ik nog niet genoeg over. Je antwoorden gingen hier niet duidelijk één kant op.";
+        d["LeerlingStory.Coach.AllebeiEven"] =
+            "Je koos vaak 'Allebei even'. Dat mag! Daardoor weet ik nog niet zo veel over jou. Wat ik wél weet, zie je hieronder.";
+        d["Leerling.G78.Contrast.Answer.1"] = "Veel meer A";
+        d["Leerling.G78.Contrast.Answer.2"] = "Een beetje meer A";
+        d["Leerling.G78.Contrast.Answer.3"] = "Allebei even";
+        d["Leerling.G78.Contrast.Answer.4"] = "Een beetje meer B";
+        d["Leerling.G78.Contrast.Answer.5"] = "Veel meer B";
         d["LeerlingStory.DonePill"] = "Klaar";
         d["LeerlingStory.Lobster"] = "Kijk, mijn nieuwe schaal glimt! En dit ben jij.";
         d["LeerlingStory.LikesTitle"] = "Je houdt van";

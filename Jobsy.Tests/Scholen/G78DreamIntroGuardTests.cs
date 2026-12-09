@@ -7,7 +7,7 @@ public sealed class G78DreamIntroGuardTests
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         var forbidden = "Dit zijn 5 beroepen die goed bij jou passen. Dat zien we aan jouw antwoorden!";
-        var skipDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".git", "bin", "obj", "node_modules" };
+        var skipDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".git", "bin", "obj", "node_modules", "Jobsy.Tests" };
         foreach (var file in Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories))
         {
             if (skipDirs.Any(s => file.Contains($"{Path.DirectorySeparatorChar}{s}{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
