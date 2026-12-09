@@ -1,3 +1,4 @@
+@using Jobsy.Core.Authorization
 @using Jobsy.Core.Contracts.Scholen
 @using Jobsy.Web.Components.Ui.Enterprise
 @inject JobsyApiClient Api
@@ -41,18 +42,20 @@
         {
             <EntDataTable Empty="@(_staff.Count == 0)">
                 <Header>
+                    <th>@Culture["AdminScholen.Field.School"]</th>
                     <th>@Culture["AdminScholen.Col.Name"]</th>
                     <th>E-mail</th>
-                    <th>Rol</th>
+                    <th>@Culture["AdminUsers.Col.Role"]</th>
                     <th>2FA</th>
                 </Header>
                 <Rows>
                     @foreach (var u in _staff)
                     {
                         <tr>
+                            <td>@u.SchoolName</td>
                             <td>@u.FullName</td>
                             <td>@u.Email</td>
-                            <td>@u.Role</td>
+                            <td>@RoleLabel(u.Role)</td>
                             <td>@(u.AuthenticatorEnabled ? Culture["AdminPillar.Switch.On"] : Culture["AdminPillar.Switch.Off"])</td>
                         </tr>
                     }
@@ -89,10 +92,25 @@
             if (detail is null) continue;
             foreach (var a in detail.SchoolAdmins)
             {
-                _staff.Add(new(a.TeacherDisplayName, a.Email, "SchoolAdmin", a.AuthenticatorEnabled));
+                _staff.Add(new(school.Name, a.TeacherDisplayName, a.Email, JobsyRoles.SchoolAdmin, a.AuthenticatorEnabled));
+            }
+
+            foreach (var t in detail.SchoolTeachers)
+            {
+                _staff.Add(new(school.Name, t.TeacherDisplayName, t.Email, JobsyRoles.Teacher, t.AuthenticatorEnabled));
             }
         }
+
+        _staff = _staff.OrderBy(s => s.SchoolName).ThenBy(s => s.Role).ThenBy(s => s.FullName, StringComparer.OrdinalIgnoreCase).ToList();
     }
+
+    private string RoleLabel(string role)
+        => role switch
+        {
+            JobsyRoles.SchoolAdmin => Culture["AdminScholen.Accounts.SchoolAdmin"],
+            JobsyRoles.Teacher => Culture["AdminScholen.Accounts.TeacherRole"],
+            _ => role
+        };
 
     private async Task SendInvitesAsync()
     {
@@ -131,5 +149,5 @@
         }
     }
 
-    private sealed record SchoolStaffRow(string FullName, string Email, string Role, bool AuthenticatorEnabled);
+    private sealed record SchoolStaffRow(string SchoolName, string FullName, string Email, string Role, bool AuthenticatorEnabled);
 }

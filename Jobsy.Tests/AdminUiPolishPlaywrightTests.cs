@@ -253,7 +253,132 @@ public sealed class AdminUiPolishPlaywrightTests : IAsyncLifetime
             }
         }
 
+        if (await TryCaptureSchoolCreateStep1Async(browser, baseUrl, outDir, 1280))
+        {
+            captured++;
+        }
+
+        if (await TryCaptureSchoolCreateStep1Async(browser, baseUrl, outDir, 390))
+        {
+            captured++;
+        }
+
+        if (await TryCaptureSchoolCreateStep2Async(browser, baseUrl, outDir, 1280))
+        {
+            captured++;
+        }
+
+        if (await TryCaptureSchoolCreateStep2Async(browser, baseUrl, outDir, 390))
+        {
+            captured++;
+        }
+
+        if (await TryCaptureSettingsConfirmAsync(browser, baseUrl, outDir, 1280))
+        {
+            captured++;
+        }
+
+        if (await TryCaptureSettingsConfirmAsync(browser, baseUrl, outDir, 390))
+        {
+            captured++;
+        }
+
         Assert.True(captured >= 8, $"Expected pillar captures in {outDir}, got {captured}.");
+    }
+
+    private static async Task<bool> TryCaptureSchoolCreateStep1Async(IBrowser browser, string baseUrl, string outDir, int width)
+    {
+        try
+        {
+            var route = "/admin/scholen?create=1";
+            await using var context = await browser.NewContextAsync(new()
+            {
+                ViewportSize = new() { Width = width, Height = width <= 400 ? 844 : 900 },
+                Locale = "nl-NL"
+            });
+            await PlaywrightCookieConsent.AcceptAsync(context);
+            var page = await context.NewPageAsync();
+            var signIn = baseUrl + "/__test/sign-in?role=Admin&return=" + Uri.EscapeDataString(route);
+            await page.GotoAsync(signIn, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.GotoAsync(baseUrl + route, new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
+            await page.WaitForSelectorAsync(".ent-drawer.is-open, .ent-drawer:not([hidden])", new() { Timeout = 60_000 });
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(outDir, $"school-create-step1-{width}.png"),
+                FullPage = false
+            });
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or PlaywrightException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> TryCaptureSchoolCreateStep2Async(IBrowser browser, string baseUrl, string outDir, int width)
+    {
+        try
+        {
+            var route = "/admin/scholen?create=1";
+            await using var context = await browser.NewContextAsync(new()
+            {
+                ViewportSize = new() { Width = width, Height = width <= 400 ? 844 : 900 },
+                Locale = "nl-NL"
+            });
+            await PlaywrightCookieConsent.AcceptAsync(context);
+            var page = await context.NewPageAsync();
+            var signIn = baseUrl + "/__test/sign-in?role=Admin&return=" + Uri.EscapeDataString(route);
+            await page.GotoAsync(signIn, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.GotoAsync(baseUrl + route, new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
+            await page.WaitForSelectorAsync(".ent-drawer input.input", new() { Timeout = 60_000 });
+            var inputs = page.Locator(".ent-drawer input.input");
+            await inputs.Nth(0).FillAsync("Screenshot School");
+            await inputs.Nth(1).FillAsync("Utrecht");
+            await page.Locator(".ent-drawer button.btn-compact--primary").First.ClickAsync();
+            await page.WaitForSelectorAsync("textarea.input", new() { Timeout = 60_000 });
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(outDir, $"school-create-step2-{width}.png"),
+                FullPage = false
+            });
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or PlaywrightException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<bool> TryCaptureSettingsConfirmAsync(IBrowser browser, string baseUrl, string outDir, int width)
+    {
+        try
+        {
+            const string route = "/admin/scholen/instellingen";
+            await using var context = await browser.NewContextAsync(new()
+            {
+                ViewportSize = new() { Width = width, Height = width <= 400 ? 844 : 900 },
+                Locale = "nl-NL"
+            });
+            await PlaywrightCookieConsent.AcceptAsync(context);
+            var page = await context.NewPageAsync();
+            var signIn = baseUrl + "/__test/sign-in?role=Admin&return=" + Uri.EscapeDataString(route);
+            await page.GotoAsync(signIn, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.GotoAsync(baseUrl + route, new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
+            await page.WaitForSelectorAsync(".admin-switch", new() { Timeout = 60_000 });
+            var sw = page.Locator(".admin-switch").First;
+            await sw.ClickAsync();
+            await page.WaitForSelectorAsync(".admin-confirm-dialog", new() { Timeout = 30_000 });
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(outDir, $"settings-confirm-{width}.png"),
+                FullPage = false
+            });
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or PlaywrightException)
+        {
+            return false;
+        }
     }
 
     private static async Task<bool> TryCapturePillarAsync(IBrowser browser, string baseUrl, string outDir, string route, string file, int width)

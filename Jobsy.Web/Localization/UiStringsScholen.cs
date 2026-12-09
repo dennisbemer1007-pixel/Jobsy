@@ -829,6 +829,7 @@ public static class UiStringsScholen
         nl["AdminScholen.Accounts.Lead"] = "Nodig schoolbeheerders en leraren uit. Zij regelen 2FA zelf bij eerste inlog.";
         nl["AdminScholen.Accounts.CreateTitle"] = "Account aanmaken";
         nl["AdminScholen.Accounts.SchoolAdmin"] = "Schoolbeheerder";
+        nl["AdminScholen.Accounts.TeacherRole"] = "Leraar";
         nl["AdminScholen.Accounts.Teachers"] = "Leraren (optioneel)";
         nl["AdminScholen.Accounts.TeachersHelp"] = "Eén e-mailadres per regel";
         nl["AdminScholen.Accounts.TwoFaNote"] = "Schoolbeheerders en leraren stellen 2FA zelf in bij de eerste inlog.";

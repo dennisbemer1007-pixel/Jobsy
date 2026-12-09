@@ -454,6 +454,17 @@ public sealed class AdminSchoolsController : ControllerBase
                 u.IsActive))
             .ToListAsync(cancellationToken);
 
+        var teachers = await _db.Users.AsNoTracking()
+            .Where(u => u.SchoolId == school.Id && u.Role == UserRole.Teacher)
+            .OrderBy(u => u.FullName)
+            .Select(u => new SchoolAdminListItemDto(
+                u.Id,
+                u.FullName,
+                u.Email,
+                u.AuthenticatorEnabled,
+                u.IsActive))
+            .ToListAsync(cancellationToken);
+
         List<string> domains;
         try
         {
@@ -476,7 +487,8 @@ public sealed class AdminSchoolsController : ControllerBase
             classCount,
             codeCount,
             completedCount,
-            admins);
+            admins,
+            teachers);
     }
 
     private void Audit(string action, Guid? schoolId, object details)

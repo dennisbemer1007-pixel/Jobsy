@@ -24,7 +24,8 @@ public sealed record SchoolDetailDto(
     int ClassCount,
     int CodeCount,
     int CompletedCount,
-    IReadOnlyList<SchoolAdminListItemDto> SchoolAdmins);
+    IReadOnlyList<SchoolAdminListItemDto> SchoolAdmins,
+    IReadOnlyList<SchoolAdminListItemDto> SchoolTeachers);
 
 public sealed record SchoolAdminListItemDto(
     Guid UserId,
