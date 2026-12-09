@@ -16,6 +16,7 @@ Decisions by Dennis (2026-12-09):
 - v2 approved as is; Culture is dropped.
 - All 80 items in one session, puzzle after 20/40/60, pauze-eiland after 40.
 - Thresholds 55 / 60 / 70 unchanged for now (review after the pilot).
+- Session duration text for g78-3: **"ongeveer 45 tot 60 minuten"**. New constant `PupilSessionDuration.Groep78V3`; the shared `Groep78` ("ongeveer 30 minuten") stays for g78-2. Places and routing: `PROMPT.md` Step 8.
 
 Open notes for later (not part of the build): 9065 schoolmarkt (checked in the leesproef), which comparison test to use, a possible derived "werkplek" overview.
 

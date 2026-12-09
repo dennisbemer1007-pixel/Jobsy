@@ -205,7 +205,19 @@ These texts must show the right count for the class's version. g78-3 → 80. Kee
 
 Also: `Jobsy.Core/Scholen/QuestionSets/PupilQuestionSetRegistry.cs` comment "Groep78 (60 items)" and `Jobsy.Core/Scholen/PupilQuestionBank.cs` `Count = 60` belong to g78-1; leave them, but do not use them for g78-3 (use the V3 bank count). `School.Class.SetNote.G78.Body` still says "(Nee … Ja!)" (v1 labels); for g78-3 do not change it, list it in the PR.
 
-Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change the duration without Dennis; mention it in the PR.
+**Session duration (decision by Dennis, 2026-12-09):** g78-3 shows **"ongeveer 45 tot 60 minuten"** (literal, with "tot", not a dash).
+
+`Jobsy.Core/Scholen/PupilSessionDuration.cs` has one shared constant `Groep78 = "ongeveer 30 minuten"`. It feeds five places: the pupil start note `Leerling.Start.NoteTime` ("Duurt " + Groep78 + ".", via `PupilQuestionSetRegistry.StartTimeKey`), `School.Class.SetNote.G78.Body`, `School.Material.Step4`, the ouderbrief (`OuderbriefTemplate.Groep78CountLine`) and, in the lesbrief, as a test-checked value. Handle it like this:
+
+1. **Keep** `Groep78 = "ongeveer 30 minuten"` unchanged (g78-1/g78-2). **Add** `public const string Groep78V3 = "ongeveer 45 tot 60 minuten";`. Never replace the shared constant.
+2. **Pupil start screen** (`PupilStartSsrHtml`, `Leerling.Start.NoteTime`): add `Leerling.Start.NoteTime.G78V3` = **"Duurt ongeveer 45 tot 60 minuten."**. For the `_g78V3` definition in `PupilQuestionSetRegistry`, set `StartTimeKey` to that new key. V1 and V2 keep `Leerling.Start.NoteTime`. A pinned g78-2 session shows 30 minutes, a g78-3 session 45 tot 60.
+3. **Per-class teacher texts** (`School.Class.SetNote.G78.Body`, `School.Class.SetNote.G78.Title` if it has a duration): resolve the class's current groep 7/8 version the same way as for the question count (Step 1) and pick g78-3 or g78-2 accordingly. If the class version cannot be known, use the default (g78-3).
+4. **`School.Material.Step4`** "Start de ontdekkingsreis (groep 7/8: …, VO: …)": this is one shared text about the general material. Use the default (g78-3): "Start de ontdekkingsreis (groep 7/8: " + `PupilSessionDuration.Groep78V3` + ", VO: " + `PupilSessionDuration.VoLessons` + ")". If you can resolve the viewing school's groep 7/8 version easily, pick per school; otherwise g78-3.
+5. **Ouderbrief** (`OuderbriefTemplate.Groep78CountLine`): g78-3 text **"De vragenlijst bestaat uit 80 korte vragen en duurt ongeveer 45 tot 60 minuten."** Choose it when the class's version is g78-3, or when it is unknown and g78-3 is the default. g78-2 keeps "60 korte vragen … ongeveer 30 minuten". See ouderbrief versioning below.
+6. **Lesbrief** `Jobsy.Web/wwwroot/docs/scholen/lesbrief-lobsy.html:21`: "**Groep 7/8: ongeveer 30 minuten.** Middelbare school: 2 lesdelen van 40–45 minuten." → **"Groep 7/8: ongeveer 45 tot 60 minuten.** Middelbare school: 2 lesdelen van 40–45 minuten." (default g78-3). This file is a static HTML without version routing; do not split it unless the repo already has versions of it.
+7. Look for other groep 7/8 duration texts ("30 minuten", "duurt") in the school, pupil, help (`PageHelpDocs.cs`), lesbrief and ouderbrief files (NL and EN) and list in the PR each one you found, with the version it shows.
+8. **Tests:** `Jobsy.Tests/Scholen/SchoolPortalRetestTests.cs` asserts that the Groep78 constant occurs in `Leerling.Start.NoteTime`, `School.Material.Step4`, the ouderbrief and the lesbrief. Keep the Groep78 constant and the g78-2 expectations. Add g78-3 tests that assert `Groep78V3` ("ongeveer 45 tot 60 minuten") in the g78-3 start note, class note, ouderbrief and lesbrief, and that a pinned g78-2 session still shows "ongeveer 30 minuten". Do not weaken these tests.
+9. No EN text is decided for the duration. If an EN variant of one of these keys exists or a guard needs one, do not invent it: list it in the PR.
 
 **Ouderbrief versioning:** if the ouderbrief text changes, bump `ParentalInfoTexts.CurrentVersion` only if the repo requires that for content changes. Mention it in the PR.
 
@@ -243,5 +255,5 @@ Also check `PupilSessionDuration.Groep78` ("ongeveer 30 minuten"). Do not change
   4. The confirm popup.
 
   Compare them side by side with `mockups/screenshots/` and fix any visible difference.
-- PR description: short summary per step, test list, screenshots, and open points: ouderbrief version, the `PupilSessionDuration.Groep78` text, the threshold list (Step 3c.4, for the review after the pilot), the per-table list from Step 3c.5, and any guard that needs translations.
+- PR description: short summary per step, test list, screenshots, and open points: ouderbrief version, the threshold list (Step 3c.4, for the review after the pilot), the per-table list from Step 3c.5, and any guard that needs translations.
 - Open notes for later (**not** part of this PR, do not build): 9065 mentions a schoolmarkt (the leesproef checks it), which comparison test to use, and a possible derived "werkplek" overview.
