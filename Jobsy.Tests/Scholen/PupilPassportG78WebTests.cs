@@ -1,5 +1,5 @@
-using Jobsy.Core.Enums;
 using Jobsy.Core.Entities.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
 
