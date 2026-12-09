@@ -53,8 +53,10 @@ internal static class G78ContrastScreenshotHarness
         PupilProgressStateDto state,
         PupilQuestionSetDef def,
         CultureState culture,
-        int? selectedAnswer = null)
+        int? selectedAnswer = null,
+        string? themeKey = null)
     {
+        themeKey = PupilJourneyTheme.NormalizeOrDefault(themeKey ?? state.JourneyThemeKey);
         var registry = new PupilQuestionSetRegistry();
         if (selectedAnswer is int sel && state.CurrentItemId is not null)
         {
@@ -74,13 +76,14 @@ internal static class G78ContrastScreenshotHarness
             answerSavePath: "/leerling/reis/antwoord",
             error: null,
             groep78: true,
-            themeKey: PupilJourneyTheme.ZeeExpeditie);
+            themeKey: themeKey);
 
+        var shellTheme = PupilJourneyTheme.Groep78ShellClass(themeKey);
         var html = "<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\">"
             + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             + "<base href=\"http://127.0.0.1/\">"
             + "<link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;600&display=swap\" rel=\"stylesheet\">"
-            + "</head><body class=\"ll-g78-shell t-zee\">" + body + "</body></html>";
+            + "</head><body class=\"ll-g78-shell " + shellTheme + "\">" + body + "</body></html>";
 
         await InstallWwwrootRoutingAsync(page, repoRoot);
         await page.SetContentAsync(html);

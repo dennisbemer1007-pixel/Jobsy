@@ -2434,3 +2434,10 @@ a.is-disabled {
     pointer-events: none;
     opacity: 0.5;
 }
+
+@media (max-width: 767px) {
+    .ll-g78-shell .ll-g78-contrast__opt p {
+        font-size: 16px;
+        line-height: 1.35;
+    }
+}

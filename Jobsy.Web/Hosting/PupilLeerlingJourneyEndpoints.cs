@@ -266,9 +266,13 @@ public static class PupilLeerlingJourneyEndpoints
             _ => null,
         };
         var display = progress;
-        if (string.Equals(http.Request.Query["prev"], "1", StringComparison.Ordinal))
+        if (int.TryParse(http.Request.Query["at"], out var atGlobalIndex))
         {
-            display = PupilReisReview.WithPreviousQuestion(progress, def) ?? progress;
+            display = PupilReisReview.WithAtGlobalIndex(progress, def, atGlobalIndex) ?? progress;
+        }
+        else if (int.TryParse(http.Request.Query["prev"], out var prevSteps) && prevSteps > 0)
+        {
+            display = PupilReisReview.WithPrevSteps(progress, def, prevSteps) ?? progress;
         }
 
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);

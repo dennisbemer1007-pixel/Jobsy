@@ -36,14 +36,21 @@ public static class PupilJourneyTheme
     /// <summary>Short node label on the journey strip (mockup <c>jrow</c>, no “Het/De”).</summary>
     public static string StripTitleKey(string? themeKey, PupilGroep78JourneyNode node)
     {
-        _ = NormalizeOrDefault(themeKey);
+        themeKey = NormalizeOrDefault(themeKey);
         if (node.Kind == PupilGroep78JourneyNodeKind.Puzzle)
         {
-            return node.Key.ToLowerInvariant() switch
+            var puzzle = node.Key.ToLowerInvariant();
+            return (themeKey, puzzle) switch
             {
-                "schelpenrij" => "Leerling.Puzzle.Schelpenrij.Short",
-                "schatkaart" => "Leerling.Puzzle.Schatkaart.Short",
-                "vuurtorenlampen" => "Leerling.G78.Strip.lampen",
+                (Eilandtuin, "schelpenrij") => "Leerling.G78.Strip.Tuin.schelpenrij",
+                (Eilandtuin, "schatkaart") => "Leerling.G78.Strip.Tuin.schatkaart",
+                (Eilandtuin, "vuurtorenlampen") => "Leerling.G78.Strip.Tuin.lampen",
+                (Sterrenkust, "schelpenrij") => "Leerling.G78.Strip.Ster.schelpenrij",
+                (Sterrenkust, "schatkaart") => "Leerling.G78.Strip.Ster.schatkaart",
+                (Sterrenkust, "vuurtorenlampen") => "Leerling.G78.Strip.Ster.lampen",
+                (_, "schelpenrij") => "Leerling.Puzzle.Schelpenrij.Short",
+                (_, "schatkaart") => "Leerling.Puzzle.Schatkaart.Short",
+                (_, "vuurtorenlampen") => "Leerling.G78.Strip.lampen",
                 _ => "Leerling.Puzzle.Title",
             };
         }
@@ -54,7 +61,12 @@ public static class PupilJourneyTheme
         }
 
         var w = node.Key.ToLowerInvariant();
-        return $"Leerling.G78.Strip.{w}";
+        return themeKey switch
+        {
+            Eilandtuin => $"Leerling.G78.Strip.Tuin.{w}",
+            Sterrenkust => $"Leerling.G78.Strip.Ster.{w}",
+            _ => $"Leerling.G78.Strip.{w}",
+        };
     }
 
     public static string WorldTitleKey(string? themeKey, string worldKey)

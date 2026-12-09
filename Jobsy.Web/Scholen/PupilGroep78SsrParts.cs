@@ -173,12 +173,17 @@ public static class PupilGroep78SsrParts
         return sb.ToString();
     }
 
-    public static string Groep78PrevFoot(CultureState culture, bool canGoBack)
+    public static string Groep78PrevFoot(CultureState culture, bool canGoBack, int? reviewAtGlobalIndex = null)
     {
         var label = PupilLeerlingSsrParts.E(culture["Leerling.Reis.Prev"]);
+        if (canGoBack && reviewAtGlobalIndex is >= 0)
+        {
+            return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><a class="btn btn-ghost" href="/leerling/reis?at={reviewAtGlobalIndex.Value}" data-ll-reis-prev="1">{BackSvg}{label}</a></div>""";
+        }
+
         if (canGoBack)
         {
-            return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><a class="btn btn-ghost" href="/leerling/reis?prev=1">{BackSvg}{label}</a></div>""";
+            return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><a class="btn btn-ghost" href="/leerling/reis?prev=1" data-ll-reis-prev="1">{BackSvg}{label}</a></div>""";
         }
 
         return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><button type="button" class="btn btn-ghost" disabled>{BackSvg}{label}</button></div>""";
