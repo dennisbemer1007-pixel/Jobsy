@@ -11,7 +11,9 @@ public sealed record PersonalDataAccessEntry(
     Guid? SupportAccessGrantId = null,
     string? CorrelationId = null,
     string? IpAddress = null,
-    Guid? SubjectPupilCodeId = null);
+    Guid? SubjectPupilCodeId = null,
+    Guid? SchoolId = null,
+    Guid? SchoolClassId = null);
 
 public interface IPersonalDataAccessLogger
 {

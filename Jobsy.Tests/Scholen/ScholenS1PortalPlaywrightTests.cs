@@ -324,6 +324,107 @@ public sealed class ScholenS1PortalPlaywrightTests : IClassFixture<RoleFunctiona
         }
     }
 
+    [Theory]
+    [InlineData(1280, 800)]
+    [InlineData(390, 844)]
+    public async Task Lob9_teacher_export_page(int width, int height)
+    {
+        var seed = _seed!;
+        var baseUrl = _web!.ServerAddress.TrimEnd('/');
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height },
+            IgnoreHTTPSErrors = true
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(
+            $"{baseUrl}/__test/staff?user={seed.TeacherId:D}&school={seed.SchoolId:D}&role=Teacher&return={Uri.EscapeDataString($"/leraar/klas/{seed.ClassId:D}/exporteren")}",
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
+        await page.Locator("[data-sch-export-confirm]").WaitForAsync(new() { Timeout = 60_000 });
+        await SaveLob9ShotAsync(page, width, "lob9-teacher-export");
+    }
+
+    [Theory]
+    [InlineData(1280, 800)]
+    [InlineData(390, 844)]
+    public async Task Lob9_school_leraren_invite(int width, int height)
+    {
+        var seed = _seed!;
+        var baseUrl = _web!.ServerAddress.TrimEnd('/');
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height },
+            IgnoreHTTPSErrors = true
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(
+            $"{baseUrl}/__test/staff?user={seed.SchoolAdminId:D}&school={seed.SchoolId:D}&role=SchoolAdmin&return={Uri.EscapeDataString("/school/leraren?invite=1")}",
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
+        await page.Locator("[data-sch-invite-form]").WaitForAsync(new() { Timeout = 60_000 });
+        await SaveLob9ShotAsync(page, width, "lob9-school-leraren-invite");
+    }
+
+    [Theory]
+    [InlineData(1280, 800)]
+    [InlineData(390, 844)]
+    public async Task Lob9_school_privacy_download_log(int width, int height)
+    {
+        var seed = _seed!;
+        var baseUrl = _web!.ServerAddress.TrimEnd('/');
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height },
+            IgnoreHTTPSErrors = true
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(
+            $"{baseUrl}/__test/staff?user={seed.SchoolAdminId:D}&school={seed.SchoolId:D}&role=SchoolAdmin&return={Uri.EscapeDataString("/school/privacy")}",
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
+        await page.Locator("text=Downloads door collega's").WaitForAsync(new() { Timeout = 60_000 });
+        await SaveLob9ShotAsync(page, width, "lob9-school-privacy");
+    }
+
+    [Theory]
+    [InlineData(1280, 800)]
+    [InlineData(390, 844)]
+    public async Task Lob9_school_resultaten_export(int width, int height)
+    {
+        var seed = _seed!;
+        var baseUrl = _web!.ServerAddress.TrimEnd('/');
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height },
+            IgnoreHTTPSErrors = true
+        });
+        var page = await context.NewPageAsync();
+        var path = $"/school/resultaten?classId={seed.ClassId:D}";
+        await page.GotoAsync(
+            $"{baseUrl}/__test/staff?user={seed.SchoolAdminId:D}&school={seed.SchoolId:D}&role=SchoolAdmin&return={Uri.EscapeDataString(path)}",
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
+        await page.Locator("h1").First.WaitForAsync(new() { Timeout = 60_000 });
+        var export = page.Locator("[data-sch-export-confirm]");
+        if (await export.CountAsync() > 0)
+        {
+            await export.First.WaitForAsync(new() { Timeout = 10_000 });
+        }
+
+        await SaveLob9ShotAsync(page, width, "lob9-school-resultaten");
+    }
+
+    private static async Task SaveLob9ShotAsync(IPage page, int width, string baseName)
+    {
+        var suffix = width <= 400 ? "390" : "1280";
+        var dir = Environment.GetEnvironmentVariable("JOBSY_WALKTHROUGH_ARTIFACTS") ?? "/opt/cursor/artifacts";
+        Directory.CreateDirectory(dir);
+        await page.EvaluateAsync(
+            "(() => { const nav = document.querySelector('nav.sch-bottom-nav'); if (nav) { const h = Math.ceil(nav.getBoundingClientRect().height); if (h > 0) document.documentElement.style.setProperty('--bottom-nav-h', h + 'px'); } })()");
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(dir, $"{baseName}-{suffix}.png"),
+            FullPage = true
+        });
+    }
+
     private async Task EnableSchoolsAsync()
     {
         await using var scope = _api.Services.CreateAsyncScope();
@@ -334,12 +435,14 @@ public sealed class ScholenS1PortalPlaywrightTests : IClassFixture<RoleFunctiona
             db.PlatformFeatureSettings.Add(new PlatformFeatureSettings
             {
                 Id = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),
-                SchoolsEnabled = true
+                SchoolsEnabled = true,
+                SchoolPerCodeResultsEnabled = true,
             });
         }
         else
         {
             row.SchoolsEnabled = true;
+            row.SchoolPerCodeResultsEnabled = true;
         }
 
         await db.SaveChangesAsync();

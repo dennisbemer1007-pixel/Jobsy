@@ -146,7 +146,9 @@ public record PersonalDataAccessLogItemDto(
     string? SubjectName = null,
     string? SubjectEmailMasked = null,
     string? SubjectRole = null,
-    string? SubjectCompanyName = null);
+    string? SubjectCompanyName = null,
+    Guid? SchoolId = null,
+    Guid? SchoolClassId = null);
 
 public record PersonalDataAccessLogPageDto(
     IReadOnlyList<PersonalDataAccessLogItemDto> Items,

@@ -35,7 +35,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | role list | `[Authorize(Roles="…")]` (Jobsy role claim names) |
 | `any (no Authorize attribute)` | No attribute — Web has no FallbackPolicy |
 
-## Table (309 routes)
+## Table (310 routes)
 
 | Route | Component | Access |
 |-------|-----------|--------|
@@ -105,6 +105,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/admin/scholen` | `Pages/Admin/Scholen/ScholenList.razor` | Admin |
 | `/admin/scholen/accounts` | `Pages/Admin/Scholen/ScholenAccounts.razor` | Admin |
 | `/admin/scholen/dashboard` | `Pages/Admin/Scholen/ScholenDashboard.razor` | Admin |
+| `/admin/scholen/downloads` | `Pages/Admin/Scholen/ScholenDownloadsAdmin.razor` | Admin |
 | `/admin/scholen/instellingen` | `Pages/Admin/Scholen/ScholenInstellingen.razor` | Admin |
 | `/admin/scholen/rapportage` | `Pages/Admin/Scholen/ScholenRapportage.razor` | Admin |
 | `/admin/scholen/{SchoolId:guid}` | `Pages/Admin/Scholen/ScholenDetail.razor` | Admin |

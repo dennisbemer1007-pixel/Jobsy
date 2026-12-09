@@ -1,5 +1,6 @@
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Api.Security;
 using Jobsy.Infrastructure.Scholen;
@@ -44,6 +45,29 @@ public sealed class SchoolPortalController : ControllerBase
     {
         var privacy = await _portal.GetPrivacyAsync(User, cancellationToken);
         return privacy is null ? NotFound() : Ok(privacy);
+    }
+
+    [HttpGet("exports/class-totals.csv")]
+    public async Task<IActionResult> ClassTotalsCsv(
+        [FromQuery] PupilQuestionSet? set,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildSchoolClassTotalsCsvAsync(
+            User, set, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (bytes is null || error is not null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
     }
 
     [HttpPost("privacy/delete-year")]

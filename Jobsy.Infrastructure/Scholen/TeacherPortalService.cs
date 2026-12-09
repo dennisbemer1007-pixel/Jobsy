@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
@@ -11,7 +13,11 @@ using Jobsy.Core.Scholen.MboHbo;
 using Jobsy.Core.Scholen.PupilPassport;
 using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Infrastructure.Data;
+using Jobsy.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace Jobsy.Infrastructure.Scholen;
 
@@ -69,17 +75,38 @@ public interface ITeacherPortalService
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListCsvAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildPupilReportPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
         Guid codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildAllPassportsPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildClassOverviewCsvAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildGroupInsightsPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
     Task<PupilG78PassportWebDto?> GetG78PassportWebForCodeAsync(
@@ -239,10 +266,7 @@ public sealed class TeacherPortalService : ITeacherPortalService
             ? MapMboGroupInsights(codes, schoolClass)
             : MapGroupInsights(results, schoolClass.QuestionSet);
 
-        var previewLimit = schoolClass.QuestionSet == PupilQuestionSet.MboHbo
-            ? codes.Count
-            : CodesPreviewLimit;
-        var preview = codes.Take(previewLimit).Select(c => MapCodeRow(c, schoolClass)).ToList();
+        var preview = codes.Select(c => MapCodeRow(c, schoolClass)).ToList();
         var snap = await _features.GetAsync(cancellationToken);
         var banner = SchoolPortalService.BuildRetentionBanner(
             SchoolPortalService.TodayAmsterdam(),
@@ -478,8 +502,14 @@ public sealed class TeacherPortalService : ITeacherPortalService
         ClaimsPrincipal user,
         Guid classId,
         Guid codeId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default)
     {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
         // §R: PDF only for assigned teacher (SchoolAdmin without assignment → 404).
         if (!await _scope.CanSeePerCodeDetailAsync(user, classId, cancellationToken))
         {
@@ -496,6 +526,81 @@ public sealed class TeacherPortalService : ITeacherPortalService
             return (null, null, "not_found");
         }
 
+        var bytes = await TryRenderPupilReportPdfBytesAsync(code, cancellationToken);
+        if (bytes is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        var safeClass = SanitizeExportClassName(code.SchoolClass.Name);
+        await LogPupilCodePdfAsync(user, code.SchoolClass.SchoolId, classId, codeId, cancellationToken);
+        var prefix = code.SchoolClass.QuestionSet == PupilQuestionSet.MboHbo
+            ? $"lobsy-mbo-hbo-paspoort-{safeClass.ToLowerInvariant()}.pdf"
+            : $"lobsy-ontdekkingsreis-{safeClass.ToLowerInvariant()}.pdf";
+        return (bytes, prefix, null);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildAllPassportsPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        if (!await _scope.CanSeePerCodeDetailAsync(user, classId, cancellationToken))
+        {
+            return (null, null, "not_found");
+        }
+
+        var schoolClass = await _db.SchoolClasses.AsNoTracking()
+            .Include(c => c.School)
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Result)
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Progress)
+            .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
+        if (schoolClass?.School is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        var parts = new List<byte[]>();
+        foreach (var code in schoolClass.PupilCodes.OrderBy(c => c.Number))
+        {
+            code.SchoolClass ??= schoolClass;
+            var rendered = await TryRenderPupilReportPdfBytesAsync(code, cancellationToken);
+            if (rendered is not null)
+            {
+                parts.Add(rendered);
+            }
+        }
+
+        if (parts.Count == 0)
+        {
+            return (null, null, "not_found");
+        }
+
+        var merged = PdfByteCombiner.Combine(parts);
+        var safeName = SanitizeExportClassName(schoolClass.Name);
+        await LogClassExportAsync(
+            user,
+            classId,
+            schoolClass.SchoolId,
+            "school.export.alle-paspoorten-pdf",
+            "download",
+            cancellationToken);
+        return (merged, $"Lobsy_alle-paspoorten_{safeName}.pdf", null);
+    }
+
+    private async Task<byte[]?> TryRenderPupilReportPdfBytesAsync(PupilCode code, CancellationToken cancellationToken)
+    {
+        if (code.SchoolClass?.School is null)
+        {
+            return null;
+        }
+
         var display = _codes.Unprotect(code.CodeProtected) is { } raw
             ? PupilCodeFormat.Display(raw)
             : "******";
@@ -505,82 +610,63 @@ public sealed class TeacherPortalService : ITeacherPortalService
             var state = PupilMboHboProgressState.Parse(code.Progress?.MboHboProgressJson);
             if (!state.AllBlocksComplete())
             {
-                return (null, null, "not_found");
+                return null;
             }
 
-            var mboBytes = Passport.PupilMboHboPassportPdfRenderer.Render(
+            return Passport.PupilMboHboPassportPdfRenderer.Render(
                 code, code.SchoolClass, code.SchoolClass.School.Name, display, displayNameOnPdf: null);
-            await LogPupilCodePdfAsync(user, codeId, cancellationToken);
-            var safeMbo = new string(code.SchoolClass.Name.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());
-            if (string.IsNullOrWhiteSpace(safeMbo))
-            {
-                safeMbo = "klas";
-            }
-
-            return (mboBytes, $"lobsy-mbo-hbo-paspoort-{safeMbo.ToLowerInvariant()}.pdf", null);
         }
 
         if (code.Status != PupilCodeStatus.Completed || code.Result is null)
         {
-            return (null, null, "not_found");
+            return null;
         }
 
         var story = _story.Render(code.Result, code.Progress);
-        var classContext = PupilClassContext.From(code.SchoolClass!);
+        var classContext = PupilClassContext.From(code.SchoolClass);
         var dream = _story.RenderDreamRoute(code.Result, code.Progress, classContext);
         var likes = ParseChipList(code.Progress?.LikesJson).Select(ChipDutch).ToList();
         var dislikes = ParseChipList(code.Progress?.DislikesJson).Select(ChipDutch).ToList();
         if (!string.IsNullOrWhiteSpace(code.Progress?.LikeOtherWord))
         {
-            likes.Add(code.Progress!.LikeOtherWord!);
+            likes.Add(code.Progress.LikeOtherWord!);
         }
 
         if (!string.IsNullOrWhiteSpace(code.Progress?.DislikeOtherWord))
         {
-            dislikes.Add(code.Progress!.DislikeOtherWord!);
+            dislikes.Add(code.Progress.DislikeOtherWord!);
         }
 
         var features = await _features.GetAsync(cancellationToken);
-        byte[] bytes;
         if (features.PupilPassportV2Enabled)
         {
             var passportModel = _passportModelBuilder.Build(
                 code,
-                code.SchoolClass!,
+                code.SchoolClass,
                 code.SchoolClass.School.Name,
                 display,
                 displayNameOnPdf: null);
-            bytes = _passportV2.Render(passportModel);
-        }
-        else
-        {
-            var model = new PupilReportPdfModel(
-                SchoolName: code.SchoolClass.School.Name,
-                ClassName: code.SchoolClass.Name,
-                DisplayCode: display,
-                Date: DateOnly.FromDateTime(code.Result.CompletedAtUtc),
-                StoryBody: story.Body,
-                Tiles: story.Tiles.Select(t => (t.KidLabel, t.Explanation)).ToList(),
-                Likes: likes,
-                Dislikes: dislikes,
-                JobIdeas: story.JobIdeas,
-                DreamJobTitle: string.IsNullOrWhiteSpace(dream.JobKey)
-                               || string.Equals(dream.JobKey, PupilDreamJobFit.UndecidedKey, StringComparison.OrdinalIgnoreCase)
-                    ? null
-                    : dream.JobTitle,
-                RouteSteps: dream.RouteSteps,
-                Encouragement: dream.Encouragement,
-                Footer: PupilVerhaalCopy.Get("LeerlingPdf.Footer", classContext));
-            bytes = _pdf.Render(model);
-        }
-        var safeClass = new string(code.SchoolClass.Name.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray());
-        if (string.IsNullOrWhiteSpace(safeClass))
-        {
-            safeClass = "klas";
+            return _passportV2.Render(passportModel);
         }
 
-        await LogPupilCodePdfAsync(user, codeId, cancellationToken);
-        return (bytes, $"lobsy-ontdekkingsreis-{safeClass.ToLowerInvariant()}.pdf", null);
+        var model = new PupilReportPdfModel(
+            SchoolName: code.SchoolClass.School.Name,
+            ClassName: code.SchoolClass.Name,
+            DisplayCode: display,
+            Date: DateOnly.FromDateTime(code.Result.CompletedAtUtc),
+            StoryBody: story.Body,
+            Tiles: story.Tiles.Select(t => (t.KidLabel, t.Explanation)).ToList(),
+            Likes: likes,
+            Dislikes: dislikes,
+            JobIdeas: story.JobIdeas,
+            DreamJobTitle: string.IsNullOrWhiteSpace(dream.JobKey)
+                           || string.Equals(dream.JobKey, PupilDreamJobFit.UndecidedKey, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : dream.JobTitle,
+            RouteSteps: dream.RouteSteps,
+            Encouragement: dream.Encouragement,
+            Footer: PupilVerhaalCopy.Get("LeerlingPdf.Footer", classContext));
+        return _pdf.Render(model);
     }
 
     public async Task<PupilG78PassportWebDto?> GetG78PassportWebForCodeAsync(
@@ -738,14 +824,16 @@ public sealed class TeacherPortalService : ITeacherPortalService
     public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default)
-        => _schoolPortal.BuildCodeListPdfAsync(user, classId, cancellationToken);
+        => _schoolPortal.BuildCodeListPdfAsync(user, classId, exportConfirmed, cancellationToken);
 
     public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildCodeListCsvAsync(
         ClaimsPrincipal user,
         Guid classId,
+        bool exportConfirmed,
         CancellationToken cancellationToken = default)
-        => _schoolPortal.BuildCodeListCsvAsync(user, classId, cancellationToken);
+        => _schoolPortal.BuildCodeListCsvAsync(user, classId, exportConfirmed, cancellationToken);
 
     private async Task<(SchoolPortalCodeRowDto? Row, string? Error)> ReplaceCodeAsTeacherAsync(
         ClaimsPrincipal user,
@@ -1030,6 +1118,156 @@ public sealed class TeacherPortalService : ITeacherPortalService
         }
     }
 
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildClassOverviewCsvAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        if (!await _scope.CanSeePerCodeDetailAsync(user, classId, cancellationToken))
+        {
+            return (null, null, "not_found");
+        }
+
+        var schoolClass = await _db.SchoolClasses.AsNoTracking()
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Result)
+            .Include(c => c.PupilCodes)!.ThenInclude(c => c.Progress)
+            .Include(c => c.School)
+            .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
+        if (schoolClass is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("code;status;afgerond_op;interessecode;top_waarde;droombaan");
+        foreach (var code in schoolClass.PupilCodes.OrderBy(c => c.Number))
+        {
+            var display = _codes.Unprotect(code.CodeProtected) is { } raw
+                ? PupilCodeFormat.Display(raw)
+                : "******";
+            var status = code.Status.ToString();
+            var done = code.Result?.CompletedAtUtc is DateTime d
+                ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : "";
+            var interest = code.Result?.HollandCode ?? "";
+            var value = code.Result?.TopValue ?? "";
+            var dream = code.Result?.DreamJobKey ?? "";
+            sb.Append(EscapeCsv(display));
+            sb.Append(';').Append(EscapeCsv(status));
+            sb.Append(';').Append(EscapeCsv(done));
+            sb.Append(';').Append(EscapeCsv(interest));
+            sb.Append(';').Append(EscapeCsv(value));
+            sb.Append(';').Append(EscapeCsv(dream));
+            sb.AppendLine();
+        }
+
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        var safeName = SanitizeExportClassName(schoolClass.Name);
+        await LogClassExportAsync(user, classId, schoolClass.SchoolId, "school.export.klasoverzicht-csv", "download", cancellationToken);
+        return (bytes, $"Lobsy_klas-{safeName}_{DateOnly.FromDateTime(DateTime.UtcNow):yyyy-MM-dd}.csv", null);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildGroupInsightsPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        var group = await GetGroupAsync(user, classId, cancellationToken);
+        if (group is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        if (!group.Visible)
+        {
+            return (null, null, "group_locked");
+        }
+
+        var schoolClass = await _db.SchoolClasses.AsNoTracking()
+            .Include(c => c.School)
+            .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
+        if (schoolClass is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        QuestPDF.Settings.License = LicenseType.Community;
+        var lines = new List<string>
+        {
+            $"Groepsbeeld — Klas {schoolClass.Name}",
+            $"Afgerond: {group.CompletedCount} leerlingen",
+            "",
+            "Interesses:",
+        };
+        lines.AddRange(group.RiasecBars.Where(b => b.Count > 0).Select(b => $"{b.Letter}: {b.Count}"));
+        var bytes = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Content().Padding(24).Column(col =>
+                {
+                    foreach (var line in lines)
+                    {
+                        col.Item().Text(line);
+                    }
+                });
+            });
+        }).GeneratePdf();
+        var safeName = SanitizeExportClassName(schoolClass.Name);
+        await LogClassExportAsync(user, classId, schoolClass.SchoolId, "school.export.groepsbeeld-pdf", "download", cancellationToken);
+        return (bytes, $"Lobsy_groepsbeeld-{safeName}.pdf", null);
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
+        {
+            return $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
+        }
+
+        return value;
+    }
+
+    private static string SanitizeExportClassName(string className)
+    {
+        var chars = className.Where(c => char.IsLetterOrDigit(c) || c is '-' or '_').ToArray();
+        var safe = new string(chars);
+        return string.IsNullOrWhiteSpace(safe) ? "klas" : safe;
+    }
+
+    private async Task LogClassExportAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid schoolId,
+        string resource,
+        string action,
+        CancellationToken cancellationToken)
+    {
+        var userId = GetUserId(user) ?? Guid.Empty;
+        var role = RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin)
+            ? JobsyRoles.SchoolAdmin
+            : JobsyRoles.Teacher;
+        await _accessLog.LogAsync(new PersonalDataAccessEntry(
+            userId,
+            role,
+            resource,
+            action,
+            SchoolId: schoolId,
+            SchoolClassId: classId), cancellationToken);
+    }
+
     private async Task LogPupilCodeViewAsync(
         ClaimsPrincipal user,
         Guid codeId,
@@ -1049,6 +1287,8 @@ public sealed class TeacherPortalService : ITeacherPortalService
 
     private async Task LogPupilCodePdfAsync(
         ClaimsPrincipal user,
+        Guid schoolId,
+        Guid classId,
         Guid codeId,
         CancellationToken cancellationToken)
     {
@@ -1061,7 +1301,9 @@ public sealed class TeacherPortalService : ITeacherPortalService
             role,
             "school.pupil-code",
             "pdf",
-            SubjectPupilCodeId: codeId), cancellationToken);
+            SubjectPupilCodeId: codeId,
+            SchoolId: schoolId,
+            SchoolClassId: classId), cancellationToken);
     }
 
     private static Guid? GetUserId(ClaimsPrincipal user)

@@ -95,7 +95,11 @@ public sealed record SchoolPortalTeacherListItemDto(
     bool AuthenticatorEnabled,
     bool InvitePending,
     DateTime? LastLoginAtUtc,
-    bool IsActive);
+    bool IsActive,
+    /// <summary><see cref="Jobsy.Core.Authorization.JobsyRoles.Teacher"/> or <see cref="Jobsy.Core.Authorization.JobsyRoles.SchoolAdmin"/>.</summary>
+    string StaffRole);
+
+public sealed record ChangeSchoolStaffRoleRequest(string Role);
 
 public sealed record SchoolPortalTeacherClassChipDto(Guid ClassId, string ClassName);
 
@@ -147,13 +151,23 @@ public sealed record SchoolProfileDto(
     string? ProcessorAgreementVersion,
     bool IsActive);
 
+public sealed record SchoolDownloadLogItemDto(
+    DateTime OccurredAtUtc,
+    string ActorDisplayName,
+    string ActorRole,
+    string Resource,
+    string Action,
+    string? ClassName,
+    string? Detail);
+
 public sealed record SchoolPrivacyDto(
     DateOnly? ProcessorAgreementSignedOn,
     string? ProcessorAgreementVersion,
     DateOnly RetentionCutoff,
     string RetentionYearLabel,
     IReadOnlyList<SchoolPrivacyClassConfirmationDto> ClassConfirmations,
-    IReadOnlyList<SchoolOuderbriefDto> Ouderbrieven);
+    IReadOnlyList<SchoolOuderbriefDto> Ouderbrieven,
+    IReadOnlyList<SchoolDownloadLogItemDto> RecentDownloads);
 
 public sealed record SchoolOuderbriefDto(PupilQuestionSet QuestionSet, string Text);
 

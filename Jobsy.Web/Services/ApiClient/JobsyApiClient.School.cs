@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Enums;
 using Microsoft.JSInterop;
 
 namespace Jobsy.Web.Services;
@@ -137,7 +138,26 @@ public sealed partial class JobsyApiClient
         string extension,
         CancellationToken ct = default)
         => _http.GetAsync(
-            $"api/school/classes/{classId:D}/codelist.{extension}",
+            $"api/school/classes/{classId:D}/codelist.{extension}?confirmed=1",
+            HttpCompletionOption.ResponseHeadersRead,
+            ct);
+
+    public Task<HttpResponseMessage> GetSchoolClassTotalsExportAsync(
+        PupilQuestionSet? set,
+        CancellationToken ct = default)
+    {
+        var url = "api/school/exports/class-totals.csv?confirmed=1";
+        if (set is PupilQuestionSet s)
+        {
+            url += $"&set={s}";
+        }
+
+        return _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+    }
+
+    public Task<HttpResponseMessage> GetSchoolPerCodeExportAsync(Guid classId, CancellationToken ct = default)
+        => _http.GetAsync(
+            $"api/school/classes/{classId:D}/per-code.csv?confirmed=1",
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
@@ -236,6 +256,19 @@ public sealed partial class JobsyApiClient
     public async Task RemoveSchoolTeacherAsync(Guid teacherUserId, CancellationToken ct = default)
     {
         var response = await _http.DeleteAsync($"api/school/teachers/{teacherUserId}", ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            throw new InvalidOperationException(ActionError(body));
+        }
+    }
+
+    public async Task ChangeSchoolStaffRoleAsync(Guid teacherUserId, string role, CancellationToken ct = default)
+    {
+        var response = await PutApiJsonAsync(
+            $"api/school/teachers/{teacherUserId}/role",
+            new ChangeSchoolStaffRoleRequest(role),
+            ct);
         if (!response.IsSuccessStatusCode)
         {
             var body = await response.Content.ReadAsStringAsync(ct);

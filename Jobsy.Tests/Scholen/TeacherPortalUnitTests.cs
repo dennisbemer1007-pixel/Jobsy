@@ -167,13 +167,14 @@ public class TeacherPortalUnitTests
         var classId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
         var other = Guid.Parse("11111111-2222-3333-4444-555555555555");
         var groups = ScholenNav.TeacherGroupsForClass(classId, [(classId, "2B"), (other, "3A")]);
-        Assert.Equal(3, groups.Count);
+        Assert.Equal(4, groups.Count);
         var myClass = groups[0].Items;
         Assert.All(myClass, i => Assert.True(i.IsAvailable));
         Assert.Contains(myClass, i => i.Href.Contains(classId.ToString("D"), StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(myClass, i => i.Href.Contains("/leraar/codes", StringComparison.Ordinal)
                                             && !i.Href.Contains("/klas/", StringComparison.Ordinal));
-        var myClasses = groups[2].Items;
+        Assert.Contains(groups[2].Items, i => i.LabelKey == "Leraar.Nav.Export");
+        var myClasses = groups[3].Items;
         Assert.Equal(2, myClasses.Count);
         Assert.Contains(myClasses, i => i.FixedLabel == "Klas 2B");
         Assert.Contains(myClasses, i => i.FixedLabel == "Klas 3A");

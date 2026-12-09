@@ -635,6 +635,7 @@ public sealed partial class JobsyApiClient
         Guid? subjectUserId = null,
         DateTime? fromUtc = null,
         DateTime? toUtc = null,
+        Guid? schoolId = null,
         CancellationToken ct = default)
     {
         var qs = new List<string>
@@ -660,6 +661,11 @@ public sealed partial class JobsyApiClient
         if (toUtc is DateTime to)
         {
             qs.Add($"toUtc={Uri.EscapeDataString(to.ToUniversalTime().ToString("O"))}");
+        }
+
+        if (schoolId is Guid sch)
+        {
+            qs.Add($"schoolId={sch:D}");
         }
 
         return await _http.GetFromJsonAsync<PersonalDataAccessLogPage>(

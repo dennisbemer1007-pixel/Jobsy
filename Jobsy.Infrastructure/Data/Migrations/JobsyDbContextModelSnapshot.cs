@@ -5978,6 +5978,12 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("SchoolClassId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SchoolId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("SubjectCompanyId")
                         .HasColumnType("uuid");
 
@@ -5995,6 +6001,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("ActorUserId");
 
                     b.HasIndex("OccurredAt");
+
+                    b.HasIndex("SchoolClassId");
+
+                    b.HasIndex("SchoolId");
 
                     b.HasIndex("SubjectPupilCodeId");
 

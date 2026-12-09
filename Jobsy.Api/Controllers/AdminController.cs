@@ -512,6 +512,7 @@ public class AdminController : ControllerBase
         [FromQuery] Guid? subjectUserId = null,
         [FromQuery] DateTime? fromUtc = null,
         [FromQuery] DateTime? toUtc = null,
+        [FromQuery] Guid? schoolId = null,
         CancellationToken cancellationToken = default)
     {
         page = Math.Max(1, page);
@@ -544,6 +545,11 @@ public class AdminController : ControllerBase
             query = query.Where(l => l.OccurredAt <= to.ToUniversalTime());
         }
 
+        if (schoolId is Guid sch)
+        {
+            query = query.Where(l => l.SchoolId == sch);
+        }
+
         var total = await query.CountAsync(cancellationToken);
         var raw = await query
             .OrderByDescending(l => l.OccurredAt)
@@ -561,7 +567,9 @@ public class AdminController : ControllerBase
                 l.Action,
                 l.Reason,
                 l.SupportAccessGrantId,
-                l.CorrelationId
+                l.CorrelationId,
+                l.SchoolId,
+                l.SchoolClassId
             })
             .ToListAsync(cancellationToken);
 
@@ -637,7 +645,9 @@ public class AdminController : ControllerBase
                 l.SubjectUserId is Guid subjectId ? MaskedName(subjectId) : null,
                 l.SubjectUserId is Guid subjectMail ? MaskedEmail(subjectMail) : null,
                 subjectRole,
-                subjectCompany);
+                subjectCompany,
+                l.SchoolId,
+                l.SchoolClassId);
         }).ToList();
 
         await this.LogPersonalDataAccessAsync(

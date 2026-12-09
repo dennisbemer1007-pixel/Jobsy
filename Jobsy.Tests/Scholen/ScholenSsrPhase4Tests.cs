@@ -17,7 +17,7 @@ public sealed class ScholenSsrPhase4Tests
         Assert.Contains("BuildBody", overviewHtml, StringComparison.Ordinal);
         Assert.Contains("leraar-overview-charts", overviewHtml, StringComparison.Ordinal);
         Assert.Contains("testvenster", overviewHtml, StringComparison.Ordinal);
-        Assert.Contains("codelist.pdf", overviewHtml, StringComparison.Ordinal);
+        Assert.Contains("exporteren", overviewHtml, StringComparison.Ordinal);
 
         var detailHtml = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Scholen/TeacherCodeDetailSsrHtml.cs"));
         Assert.Contains("BuildBody", detailHtml, StringComparison.Ordinal);

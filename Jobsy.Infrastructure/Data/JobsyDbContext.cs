@@ -2863,6 +2863,8 @@ public class JobsyDbContext : DbContext
             entity.HasIndex(e => e.ActorUserId);
             entity.HasIndex(e => e.SubjectUserId);
             entity.HasIndex(e => e.SubjectPupilCodeId);
+            entity.HasIndex(e => e.SchoolId);
+            entity.HasIndex(e => e.SchoolClassId);
             entity.HasIndex(e => new { e.Resource, e.OccurredAt });
         });
 

@@ -74,6 +74,10 @@ public static class ScholenNav
             new("Leraar.Nav.TestWindow", $"{basePath}/testvenster", IsAvailable: true),
             new("Leraar.Nav.Materials", $"{basePath}/materiaal", IsAvailable: true),
         ]);
+        var download = new ScholenNavGroup("Leraar.Nav.Download",
+        [
+            new("Leraar.Nav.Export", $"{basePath}/exporteren", IsAvailable: true),
+        ]);
         var myClasses = new ScholenNavGroup(
             "Leraar.Nav.MyClasses",
             assignedClasses
@@ -84,7 +88,7 @@ public static class ScholenNav
                     IsAvailable: true,
                     FixedLabel: $"Klas {c.Name}"))
                 .ToList());
-        return [myClass, inClass, myClasses];
+        return [myClass, inClass, download, myClasses];
     }
 
     public static readonly (string LabelKey, string Href)[] SchoolBottomNav =

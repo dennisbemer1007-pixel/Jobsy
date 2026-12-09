@@ -64,7 +64,7 @@
 
   function syncBottomNavHeight() {
     var nav = document.querySelector(
-      '.bottom-nav[data-testid="candidate-bottom-nav-ssr"], nav.bottom-nav, .bottom-nav'
+      '.bottom-nav[data-testid="candidate-bottom-nav-ssr"], nav.bottom-nav, .bottom-nav, nav.sch-bottom-nav'
     );
     if (!nav || !nav.isConnected) return;
     var style = window.getComputedStyle(nav);

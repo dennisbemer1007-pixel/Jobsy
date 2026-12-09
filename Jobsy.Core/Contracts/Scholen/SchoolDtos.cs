@@ -59,7 +59,9 @@ public sealed record InviteSchoolAdminRequest(
 public sealed record InviteTeacherRequest(
     string FullName,
     string Email,
-    IReadOnlyList<Guid> ClassIds);
+    IReadOnlyList<Guid> ClassIds,
+    /// <summary><see cref="Jobsy.Core.Authorization.JobsyRoles.Teacher"/> or <see cref="Jobsy.Core.Authorization.JobsyRoles.SchoolAdmin"/>; default teacher.</summary>
+    string? Role = null);
 
 public sealed record SchoolStaffInviteResultDto(
     Guid InviteId,

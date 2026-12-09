@@ -66,7 +66,8 @@ public class SchoolDtoJsonRoundTripTests
 
         var privacy = new SchoolPrivacyDto(
             new DateOnly(2026, 3, 10), "test-seed", new DateOnly(2026, 8, 1), "2025-2026", [],
-            [new SchoolOuderbriefDto(PupilQuestionSet.Groep78, "brief")]);
+            [new SchoolOuderbriefDto(PupilQuestionSet.Groep78, "brief")],
+            []);
 
         var pupilClasses = new List<PupilClassOptionDto>
         {

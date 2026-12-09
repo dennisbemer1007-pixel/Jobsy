@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities;
 using Jobsy.Core.Entities.Scholen;
@@ -46,7 +47,9 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         Assert.Equal(28, detail!.Codes.Count);
         Assert.All(detail.Codes, c => Assert.Matches(@"^[A-Z0-9]{3}-[A-Z0-9]{3}$", c.DisplayCode));
 
-        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        var csvDenied = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        Assert.Equal(HttpStatusCode.BadRequest, csvDenied.StatusCode);
+        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
         Assert.Equal("no-store", csv.Headers.CacheControl?.ToString());
         var csvBytes = await csv.Content.ReadAsByteArrayAsync();
@@ -61,7 +64,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             Assert.True(string.IsNullOrEmpty(cols[2]));
         });
 
-        var pdf = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.pdf");
+        var pdf = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.pdf?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
         var pdfBytes = await pdf.Content.ReadAsByteArrayAsync();
         Assert.True(pdfBytes.Length > 200);
@@ -240,7 +243,9 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var detail = await create.Content.ReadFromJsonAsync<SchoolPortalClassDetailDto>(Json);
         Assert.Equal("7/8", detail!.ClassName);
 
-        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        var csvDenied = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv");
+        Assert.Equal(HttpStatusCode.BadRequest, csvDenied.StatusCode);
+        var csv = await client.GetAsync($"api/school/classes/{detail.Id}/codelist.csv?confirmed=1");
         Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
         var fileName = csv.Content.Headers.ContentDisposition?.FileNameStar
                        ?? csv.Content.Headers.ContentDisposition?.FileName?.Trim('"');
@@ -249,6 +254,18 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var bad = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "///", SchoolLevel.Groep78, 7, 2, null, null));
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
+    [Fact]
+    public async Task Teacher_invite_without_class_is_allowed()
+    {
+        await EnableSchoolsAsync(true, perCode: true);
+        var (adminId, _, _) = await SeedSchoolStaffAsync(withClass: true, codeCount: 1);
+        using var client = SchoolStaffClient(adminId);
+
+        var ok = await client.PostAsJsonAsync("api/school/teachers", new InviteTeacherRequest(
+            "Daan de Groot", $"daan-{Guid.NewGuid():N}@voorbeeldcollege.nl", [], JobsyRoles.Teacher));
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
     }
 
     [Fact]
