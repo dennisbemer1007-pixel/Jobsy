@@ -546,4 +546,12 @@ public class SchoolRetentionAndAggregatesTests : IClassFixture<RoleFunctionalWeb
     {
         public override DateTimeOffset GetUtcNow() => now;
     }
+
+    [Fact]
+    public void Retention_copy_uses_Dutch_month_names_not_English()
+    {
+        var july = new DateOnly(2027, 7, 31);
+        Assert.Contains("juli", SchoolDataRetentionText.FormatDutchLongDate(july), StringComparison.Ordinal);
+        Assert.DoesNotContain("July", SchoolDataRetentionText.ExportDeletionLine(2026, 7, 31), StringComparison.Ordinal);
+    }
 }

@@ -67,10 +67,12 @@ public static class TeacherExportSsrHtml
             sb.Append("</p></div>");
         }
 
+        sb.Append("</div>");
+
         AppendPreviewSection(sb, overview);
         AppendPerPupilSection(sb, classId, overview);
 
-        sb.Append("</div><p class=\"muted\">");
+        sb.Append("<p class=\"muted\">");
         sb.Append(E("Wat zit er niet in? Namen, losse antwoorden of scores. Alleen de uitkomst die de leerling zelf zag."));
         sb.Append("</p>");
 
@@ -86,7 +88,7 @@ public static class TeacherExportSsrHtml
 
     private static void AppendPreviewSection(StringBuilder sb, TeacherClassOverviewDto overview)
     {
-        sb.Append("<h2 class=\"sch-export-section-title\">");
+        sb.Append("<section class=\"sch-export-stack\"><h2 class=\"sch-export-section-title\">");
         sb.Append(E("Voorbeeld (uit jouw klas)"));
         sb.Append("</h2><div class=\"sch-card sch-export-preview\"><p class=\"muted\">");
         sb.Append(E("Klasoverzicht (eerste regels):"));
@@ -111,7 +113,7 @@ public static class TeacherExportSsrHtml
             sb.Append("</p>");
         }
 
-        sb.Append("</div>");
+        sb.Append("</div></section>");
     }
 
     private static void AppendPerPupilSection(StringBuilder sb, Guid classId, TeacherClassOverviewDto overview)
@@ -120,14 +122,14 @@ public static class TeacherExportSsrHtml
             .Where(c => c.Status == PupilCodeStatus.Completed)
             .OrderBy(c => c.Number)
             .ToList();
-        sb.Append("<h2 class=\"sch-export-section-title\">");
+        sb.Append("<section class=\"sch-export-stack\"><h2 class=\"sch-export-section-title\">");
         sb.Append(E("Per leerling (paspoort)"));
         sb.Append("</h2>");
         if (done.Count == 0)
         {
             sb.Append("<p class=\"muted\">");
             sb.Append(E("Nog geen afgeronde paspoorten."));
-            sb.Append("</p>");
+            sb.Append("</p></section>");
             return;
         }
 
@@ -144,7 +146,7 @@ public static class TeacherExportSsrHtml
             sb.Append("</a></li>");
         }
 
-        sb.Append("</ul>");
+        sb.Append("</ul></section>");
     }
 
     private static void AppendExportCard(

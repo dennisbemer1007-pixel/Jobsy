@@ -64,7 +64,7 @@
           previewClasses.textContent =
             picked.length > 0
               ? picked.join(", ")
-              : "Nog geen klas gekozen — kies minstens één klas.";
+              : "Nog geen klas. Je kunt later een klas toevoegen.";
         }
       }
     }

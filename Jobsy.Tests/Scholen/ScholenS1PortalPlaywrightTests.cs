@@ -416,6 +416,8 @@ public sealed class ScholenS1PortalPlaywrightTests : IClassFixture<RoleFunctiona
         var suffix = width <= 400 ? "390" : "1280";
         var dir = Environment.GetEnvironmentVariable("JOBSY_WALKTHROUGH_ARTIFACTS") ?? "/opt/cursor/artifacts";
         Directory.CreateDirectory(dir);
+        await page.EvaluateAsync(
+            "(() => { const nav = document.querySelector('nav.sch-bottom-nav'); if (nav) { const h = Math.ceil(nav.getBoundingClientRect().height); if (h > 0) document.documentElement.style.setProperty('--bottom-nav-h', h + 'px'); } })()");
         await page.ScreenshotAsync(new()
         {
             Path = Path.Combine(dir, $"{baseName}-{suffix}.png"),

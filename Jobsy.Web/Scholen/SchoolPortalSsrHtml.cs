@@ -1377,7 +1377,7 @@ public static class SchoolPortalSsrHtml
         sb.Append("</p><p>");
         sb.Append(E(string.Format(
             culture["School.Privacy.Retention"],
-            privacy.RetentionCutoff.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture),
+            SchoolDataRetentionText.FormatDutchLongDate(privacy.RetentionCutoff),
             privacy.RetentionYearLabel)));
         sb.Append("</p></section>");
 

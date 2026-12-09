@@ -196,7 +196,7 @@
     "v": "20261115-03"
   },
   "css/features/lobsy-coach-variant-b.css": {
-    "sha256": "d23f9a349cdf76f8a4f5f7ddc7fecf920c4da448a30fcbc4bad565ebf2a18daa",
+    "sha256": "2b7db21f0495af25098934e4f3bb196d6468fc90325e3aec11cb53bdc4736b1c",
     "v": "20261115-04"
   },
   "css/features/match-desktop.css": {
@@ -336,7 +336,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "c88d68cf1319b9f0981eeb64e51f8a465f906095a1a8e93519fd06cb4576053d",
+    "sha256": "80cb2936fdd14c0ea8531b800cd3e1e8f4084246d0ab0f5cd6c22b295baef95e",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {
@@ -536,7 +536,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "dd7637270eab3d24361cf0d9db9ee87e9a7824f627f64d1d97fa94f6f8075cca",
+    "sha256": "d987845b099f22cb6f604baedba658b94b4793b504c3a9b6bb0d323aae79a61e",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {

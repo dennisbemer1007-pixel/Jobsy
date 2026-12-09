@@ -115,7 +115,7 @@ public static class SchoolTodoBuilder
                 var yearLabel = SchoolYear.Label(cutoff.Year - 1);
                 items.Add(new SchoolTodoItem(
                     SchoolTodoKind.RetentionCutoffSoon,
-                    $"Op {cutoff:d MMMM yyyy} worden de leerlinggegevens van {yearLabel} verwijderd. Download wat je nodig hebt.",
+                    $"Op {SchoolDataRetentionText.FormatDutchLongDate(cutoff)} worden de leerlinggegevens van {yearLabel} verwijderd. Download wat je nodig hebt.",
                     "/school/privacy",
                     DueOn: cutoff));
             }
