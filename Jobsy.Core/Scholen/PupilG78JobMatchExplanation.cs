@@ -16,7 +16,7 @@ public static class PupilG78JobMatchExplanation
     private const string GenericBlurbKey = "LeerlingPassport.Card.Blurb.Generic.G78";
 
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
-    private static readonly PupilQuestionBank G78Bank = new();
+    private static readonly PupilQuestionBank G78Bank = new(); // g78-3: resolved by session version
 
     private static readonly Dictionary<string, char> CategoryToLetter = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -401,7 +401,7 @@ public static class PupilG78JobMatchExplanation
         var contrastV2 = PupilG78ContrastAnswerPhrases.IsContrastSession(progress);
         var answers = ParseAnswers(progress?.AnswersJson, contrastV2);
         var careerItems = contrastV2
-            ? new PupilQuestionBankG78V2().AsCareerItems()
+            ? ((PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true)).AsCareerItems()
             : G78Bank.AsCareerItems();
         var item = careerItems
             .Where(q =>
@@ -413,7 +413,7 @@ public static class PupilG78JobMatchExplanation
 
                 if (contrastV2)
                 {
-                    var qFull = new PupilQuestionBankG78V2().Questions.First(x => x.Id == q.Id);
+                    var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
                     return PupilG78ContrastAnswerPhrases.TryGetCareerLetter(qFull, value, out var contrastLetter)
                            && contrastLetter == jobLetter;
                 }
@@ -433,7 +433,7 @@ public static class PupilG78JobMatchExplanation
         string sub;
         if (contrastV2)
         {
-            var qFull = new PupilQuestionBankG78V2().Questions.First(x => x.Id == item.Id);
+            var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
             if (!answers.TryGetValue(item.Id, out var raw)
                 || !PupilG78ContrastAnswerPhrases.TryGetSubordinate(qFull, raw, out sub))
             {
@@ -479,7 +479,7 @@ public static class PupilG78JobMatchExplanation
         var answers = ParseAnswers(progress?.AnswersJson, contrastV2);
         var list = new List<AnswerPhrase>();
         var careerItems = contrastV2
-            ? new PupilQuestionBankG78V2().AsCareerItems()
+            ? ((PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true)).AsCareerItems()
             : G78Bank.AsCareerItems();
         foreach (var item in careerItems
                      .Where(q =>
@@ -496,7 +496,7 @@ public static class PupilG78JobMatchExplanation
 
                          if (contrastV2)
                          {
-                             var qFull = new PupilQuestionBankG78V2().Questions.First(x => x.Id == q.Id);
+                             var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == q.Id);
                              return PupilG78ContrastAnswerPhrases.TryGetCareerLetter(qFull, value, out var contrastLetter)
                                     && contrastLetter == jobLetter;
                          }
@@ -522,7 +522,7 @@ public static class PupilG78JobMatchExplanation
             string sub;
             if (contrastV2)
             {
-                var qFull = new PupilQuestionBankG78V2().Questions.First(x => x.Id == item.Id);
+                var qFull = (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).Questions.First(x => x.Id == item.Id);
                 if (!PupilG78ContrastAnswerPhrases.TryGetSubordinate(qFull, raw, out sub))
                 {
                     continue;
@@ -655,7 +655,7 @@ public static class PupilG78JobMatchExplanation
         {
             var byString = JsonSerializer.Deserialize<Dictionary<string, int>>(json, JsonOpts) ?? [];
             var map = new Dictionary<int, int>();
-            var items = contrastV2 ? new PupilQuestionBankG78V2().AllItems : G78Bank.AllItems;
+            var items = contrastV2 ? (PupilQuestionBankG78V2)PupilG78QuestionBanks.ForSession(true).AllItems : G78Bank.AllItems;
             foreach (var item in items)
             {
                 if (byString.TryGetValue(item.Id, out var value) && LikertAnswerJson.IsValidAnswer(value))
