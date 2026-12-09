@@ -165,6 +165,7 @@ public static class PupilG78FactStory
 
         growthList = PupilG78GrowthCompetencies
             .FilterGrowthWithoutStrongPageEvidence(growthList, clauses, pageItemIds, contrast)
+            .Where(cat => !PupilG78StrengthGuard.PagePublishesCategoryAsStrength(pageItemIds, cat, answers))
             .Take(4)
             .ToList();
 

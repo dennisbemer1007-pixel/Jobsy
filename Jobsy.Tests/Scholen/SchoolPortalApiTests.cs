@@ -23,13 +23,16 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
 
     public SchoolPortalApiTests(RoleFunctionalWebAppFactory factory) => _factory = factory;
 
+    private HttpClient SchoolStaffClient(Guid userId, bool mfaVerified = true)
+        => JobsyTestAuth.CreateAuthenticatedClient(_factory, userId, mfaVerified: mfaVerified);
+
     [Fact]
     public async Task Walkthrough_create_class_codes_parents_window_and_codelist()
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (schoolAdminId, schoolId, _) = await SeedSchoolStaffAsync();
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, schoolAdminId);
+        using var client = SchoolStaffClient(schoolAdminId);
 
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "2B", SchoolLevel.Havo, 2, 28, null, null));
@@ -98,11 +101,11 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var (adminB, schoolB, classB) = await SeedSchoolStaffAsync("B College", "b.nl", withClass: true);
         var teacherA = await SeedTeacherAsync(schoolA);
 
-        using var clientA = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminA);
+        using var clientA = SchoolStaffClient(adminA);
         var foreign = await clientA.GetAsync($"api/school/classes/{classB}");
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
 
-        using var teacherClient = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherA);
+        using var teacherClient = SchoolStaffClient(teacherA);
         Assert.Equal(HttpStatusCode.Forbidden,
             (await teacherClient.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
                 "9Z", SchoolLevel.Havo, 1, 5, null, null))).StatusCode);
@@ -132,7 +135,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         var (adminId, schoolId, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 6);
         await SeedCompletedResultsAsync(classId, count: 5);
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
         var on = await client.GetFromJsonAsync<SchoolPortalResultsDto>(
             $"api/school/classes/{classId}/results", Json);
         Assert.NotNull(on);
@@ -154,7 +157,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 39);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var ok = await client.PostAsJsonAsync($"api/school/classes/{classId}/codes", new AddCodesRequest(1));
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
@@ -191,7 +194,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, schoolId, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 5);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var bad = await client.PostAsJsonAsync("api/school/teachers", new InviteTeacherRequest(
             "T. Test", "t@other.nl", [classId]));
@@ -211,7 +214,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, _) = await SeedSchoolStaffAsync();
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "8A", SchoolLevel.Groep78, 8, 5, null, null));
@@ -229,7 +232,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, _) = await SeedSchoolStaffAsync();
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "7/8", SchoolLevel.Groep78, 7, 2, null, null));
@@ -253,7 +256,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 1);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var empty = await client.PostAsJsonAsync("api/school/teachers", new InviteTeacherRequest(
             "T. Test", "  ", [classId]));
@@ -275,7 +278,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, _) = await SeedSchoolStaffAsync();
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "X3", SchoolLevel.Groep78, 3, 5, null, null));
@@ -289,7 +292,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, _) = await SeedSchoolStaffAsync();
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "2H", SchoolLevel.Havo, 2, 5, null, null));
@@ -304,7 +307,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 3);
         await MarkFirstCodeInProgressAsync(classId);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var update = await client.PutAsJsonAsync($"api/school/classes/{classId}", new UpdateSchoolClassRequest(
             "2B", SchoolLevel.Vwo, 2, null));
@@ -321,7 +324,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 3);
         await MarkFirstCodeInProgressAsync(classId);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var update = await client.PutAsJsonAsync($"api/school/classes/{classId}", new UpdateSchoolClassRequest(
             "2B", SchoolLevel.Groep78, 7, null));
@@ -341,7 +344,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 3);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
 
         var update = await client.PutAsJsonAsync($"api/school/classes/{classId}", new UpdateSchoolClassRequest(
             "7B", SchoolLevel.Groep78, 7, null));
@@ -357,7 +360,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminId, _, _) = await SeedSchoolStaffAsync();
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
         var create = await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
             "7C", SchoolLevel.Groep78, 7, 3, null, null));
         var detail = await create.Content.ReadFromJsonAsync<SchoolPortalClassDetailDto>(Json);
@@ -378,7 +381,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         await EnableSchoolsAsync(true, perCode: true);
         var (_, schoolId, classId) = await SeedSchoolStaffAsync(withClass: true, codeCount: 2);
         var teacherId = await SeedTeacherAsync(schoolId);
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, teacherId);
+        using var client = SchoolStaffClient(teacherId);
 
         Assert.Equal(HttpStatusCode.Forbidden,
             (await client.PostAsJsonAsync("api/school/classes", new CreateSchoolClassRequest(
@@ -407,7 +410,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             await db.SaveChangesAsync();
         }
 
-        using var client = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminId);
+        using var client = SchoolStaffClient(adminId);
         var detail = await client.GetFromJsonAsync<SchoolPortalClassDetailDto>(
             $"api/school/classes/{classId}", Json);
         Assert.Equal(TestWindowState.Closed, detail!.TestWindow);
@@ -418,7 +421,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     {
         await EnableSchoolsAsync(true, perCode: true);
         var (adminVo, _, _) = await SeedSchoolStaffAsync(withClass: true);
-        using var voClient = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminVo);
+        using var voClient = SchoolStaffClient(adminVo);
         var voPrivacy = await voClient.GetFromJsonAsync<SchoolPrivacyDto>("api/school/privacy", Json);
         Assert.NotNull(voPrivacy);
         Assert.Single(voPrivacy!.Ouderbrieven);
@@ -445,7 +448,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             await db.SaveChangesAsync();
         }
 
-        using var mixClient = JobsyTestAuth.CreateAuthenticatedClient(_factory, adminMix);
+        using var mixClient = SchoolStaffClient(adminMix);
         var mix = await mixClient.GetFromJsonAsync<SchoolPrivacyDto>("api/school/privacy", Json);
         Assert.Equal(2, mix!.Ouderbrieven.Count);
         Assert.Contains(mix.Ouderbrieven, l => l.QuestionSet == PupilQuestionSet.Groep78 && l.Text.Contains("60 korte vragen", StringComparison.Ordinal));

@@ -518,11 +518,13 @@ if (!app.Environment.IsDevelopment())
     });
 }
 
+app.UseMiddleware<Jobsy.Api.Security.PupilApiSessionCookieForwardingMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<Jobsy.Api.Security.RateLimitPrincipalMiddleware>();
 app.UseRateLimiter();
 app.UseLoginProtection();
 app.UseAuthorization();
+app.UseSchoolStaffMfaGate();
 // After auth so the admin bypass can read the principal (errors 05).
 app.UseMiddleware<Jobsy.Api.Security.MaintenanceApiMiddleware>();
 app.UseMiddleware<Jobsy.Api.Security.SchoolsFeatureMiddleware>();

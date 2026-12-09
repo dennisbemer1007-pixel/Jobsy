@@ -148,7 +148,7 @@ public static class PupilLeerlingSsrParts
             var title = culture[PupilJourneyTheme.StripTitleKey(themeKey, node)];
             var dotStyle = puzzle
                 ? ""
-                : $"background-image:url('/leerling/werelden/img/{PupilGroep78Journey.DotImageStem(themeKey, node)}.jpg')";
+                : $"background-image:{PupilWereldPhotoCatalog.CssBackgroundImageSet(PupilGroep78Journey.DotImageStem(themeKey, node))}";
             sb.Append("<div class=\"g78-jn");
             if (done)
             {

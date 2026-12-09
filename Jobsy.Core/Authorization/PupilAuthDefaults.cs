@@ -6,6 +6,9 @@ public static class PupilAuthDefaults
     public const string Scheme = "Pupil";
     public const string CookieName = "Lobsy.Leerling";
 
+    /// <summary>Web-side bearer copy of the API pupil auth ticket (same payload as <see cref="CookieName"/>).</summary>
+    public const string ApiSessionCookieName = "Lobsy.Leerling.Api";
+
     /// <summary>Sliding idle timeout for the pupil session cookie.</summary>
     public static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(30);
 

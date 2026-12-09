@@ -8,6 +8,7 @@ using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Infrastructure.Data;
 using Jobsy.Infrastructure.Scholen;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -41,42 +42,18 @@ public class PupilResultSelfHealTests : IClassFixture<RoleFunctionalWebAppFactor
         using var factory = CreateFactory(failOnce, logs);
         var seed = await SeedOpenClassAsync(factory, withTeacher: false);
         using var client = await LoginPupilAsync(factory, seed);
+        await SetJourneyThemeAsync(client);
+        await AdvanceGroep78ToVakkenAsync(client);
 
-        var bank = new PupilQuestionBank();
-        PupilAnswerResponse? lastBody = null;
-        for (var i = 0; i < 30; i++)
-        {
-            await CompletePendingPuzzleAsync(client);
-            var r = await client.PutAsJsonAsync(
-                $"api/pupil/progress/answers/{bank.AllItems[i].Id}",
-                new PupilAnswerRequest(5));
-            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-        }
+        var midProgress = await client.GetFromJsonAsync<PupilProgressStateDto>("api/pupil/progress", Json);
+        Assert.NotNull(midProgress);
+        Assert.False(midProgress!.Completed);
+        Assert.Equal(0, await CountResultsAsync(factory, seed.CodeId));
 
-        await CompletePendingPuzzleAsync(client);
-        var chips = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
-            ["tekenen", "dieren"],
-            ["voor-de-klas"],
-            null,
-            null));
-        Assert.Equal(HttpStatusCode.OK, chips.StatusCode);
-
-        for (var i = 30; i < 60; i++)
-        {
-            await CompletePendingPuzzleAsync(client);
-            var r = await client.PutAsJsonAsync(
-                $"api/pupil/progress/answers/{bank.AllItems[i].Id}",
-                new PupilAnswerRequest(3));
-            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-            if (i == 59)
-            {
-                lastBody = await r.Content.ReadFromJsonAsync<PupilAnswerResponse>(Json);
-            }
-        }
-
-        Assert.NotNull(lastBody);
-        Assert.False(lastBody!.Completed);
-        Assert.True(lastBody.ResultPending);
+        var vakBody = await CompleteVakkenAsync(client);
+        Assert.True(vakBody.Complete);
+        Assert.False(vakBody.JourneyCompleted);
+        Assert.True(vakBody.ResultPending);
 
         var progress = await client.GetFromJsonAsync<PupilProgressStateDto>("api/pupil/progress", Json);
         Assert.NotNull(progress);
@@ -114,40 +91,13 @@ public class PupilResultSelfHealTests : IClassFixture<RoleFunctionalWebAppFactor
         using var factory = CreateFactory(alwaysFail, logs);
         var seed = await SeedOpenClassAsync(factory, withTeacher: true);
         using var client = await LoginPupilAsync(factory, seed);
+        await SetJourneyThemeAsync(client);
+        await AdvanceGroep78ToVakkenAsync(client);
 
-        var bank = new PupilQuestionBank();
-        for (var i = 0; i < 30; i++)
-        {
-            await CompletePendingPuzzleAsync(client);
-            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(
-                $"api/pupil/progress/answers/{bank.AllItems[i].Id}",
-                new PupilAnswerRequest(5))).StatusCode);
-        }
-
-        await CompletePendingPuzzleAsync(client);
-        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
-            ["tekenen", "dieren"],
-            ["voor-de-klas"],
-            null,
-            null))).StatusCode);
-
-        PupilAnswerResponse? lastBody = null;
-        for (var i = 30; i < 60; i++)
-        {
-            await CompletePendingPuzzleAsync(client);
-            var r = await client.PutAsJsonAsync(
-                $"api/pupil/progress/answers/{bank.AllItems[i].Id}",
-                new PupilAnswerRequest(3));
-            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-            if (i == 59)
-            {
-                lastBody = await r.Content.ReadFromJsonAsync<PupilAnswerResponse>(Json);
-            }
-        }
-
-        Assert.NotNull(lastBody);
-        Assert.False(lastBody!.Completed);
-        Assert.True(lastBody.ResultPending);
+        var vakBody = await CompleteVakkenAsync(client);
+        Assert.True(vakBody.Complete);
+        Assert.False(vakBody.JourneyCompleted);
+        Assert.True(vakBody.ResultPending);
 
         var progress = await client.GetFromJsonAsync<PupilProgressStateDto>("api/pupil/progress", Json);
         Assert.NotNull(progress);
@@ -171,7 +121,7 @@ public class PupilResultSelfHealTests : IClassFixture<RoleFunctionalWebAppFactor
             Assert.Equal(PupilCodeStatus.InProgress, code.Status);
         }
 
-        using var teacher = JobsyTestAuth.CreateAuthenticatedClient(factory, seed.TeacherId!.Value);
+        using var teacher = JobsyTestAuth.CreateAuthenticatedClient(factory, seed.TeacherId!.Value, mfaVerified: true);
         var detail = await teacher.GetFromJsonAsync<TeacherCodeDetailDto>(
             $"api/teacher/classes/{seed.ClassId:D}/codes/{seed.CodeId:D}", Json);
         Assert.NotNull(detail);
@@ -347,6 +297,78 @@ public class PupilResultSelfHealTests : IClassFixture<RoleFunctionalWebAppFactor
 
             return _inner.BuildAsync(pupilCodeId, cancellationToken);
         }
+    }
+
+    private static async Task SetJourneyThemeAsync(HttpClient client)
+    {
+        var theme = await client.PutAsJsonAsync(
+            "api/pupil/progress/journey-theme",
+            new PupilJourneyThemeRequest(PupilJourneyTheme.ZeeExpeditie));
+        Assert.Equal(HttpStatusCode.OK, theme.StatusCode);
+    }
+
+    private static async Task AdvanceGroep78ToVakkenAsync(HttpClient client)
+    {
+        for (var step = 0; step < 200; step++)
+        {
+            await CompletePendingPuzzleAsync(client);
+            var progress = await client.GetFromJsonAsync<PupilProgressStateDto>("api/pupil/progress", Json);
+            Assert.NotNull(progress);
+            if (string.Equals(progress!.NextStep, "vakken", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (progress.Completed)
+            {
+                Assert.Fail("Journey completed before vakken step.");
+            }
+
+            if (progress.NeedsIsland || string.Equals(progress.NextStep, "island", StringComparison.OrdinalIgnoreCase))
+            {
+                var chips = await client.PutAsJsonAsync(
+                    "api/pupil/progress/chips",
+                    new PupilChipsRequest(["tekenen", "dieren"], ["voor-de-klas"], null, null));
+                Assert.Equal(HttpStatusCode.OK, chips.StatusCode);
+                continue;
+            }
+
+            if (string.Equals(progress.NextStep, "puzzle", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            Assert.False(string.IsNullOrWhiteSpace(progress.CurrentItemId));
+            var answer = await client.PutAsJsonAsync(
+                $"api/pupil/progress/answers/{progress.CurrentItemId}",
+                new PupilAnswerRequest(3));
+            Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        }
+
+        Assert.Fail("Expected vakken step within journey loop.");
+    }
+
+    private static async Task<PupilVakScoresResponse> CompleteVakkenAsync(HttpClient client)
+    {
+        var inputs = PupilVakScores.AllSubjectKeys
+            .Select(k => new PupilVakScoreInput(k, 4, 4))
+            .ToList();
+        var response = await client.PutAsJsonAsync(
+            "api/pupil/progress/vakscores",
+            new PupilVakScoresRequest(inputs));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<PupilVakScoresResponse>(Json);
+        Assert.NotNull(body);
+        return body!;
+    }
+
+    private static async Task<int> CountResultsAsync(
+        WebApplicationFactory<Jobsy.Api.ApiAssemblyMarker> factory,
+        Guid codeId)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        return await db.PupilResults.CountAsync(r => r.PupilCodeId == codeId);
     }
 
     private static async Task CompletePendingPuzzleAsync(HttpClient client)

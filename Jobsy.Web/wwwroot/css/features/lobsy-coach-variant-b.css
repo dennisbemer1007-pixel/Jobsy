@@ -332,22 +332,46 @@
 @media (max-width: 1023px) {
   .sch-shell:has(.lobsy-coach-dock--variant-b) .sch-main {
     padding-inline-end: calc(16px + 76px);
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .sch-shell:has(.sch-bottom-nav) .lobsy-coach-dock--variant-b {
     inset-inline-end: 10px;
     inset-inline-start: auto;
-    bottom: auto;
-    top: calc(4.25rem + env(safe-area-inset-top, 0px));
+    top: auto;
+    bottom: calc(3.75rem + 18px + env(safe-area-inset-bottom, 0px));
+    z-index: 48;
   }
 
   .sch-shell .lobsy-coach-dock--variant-b .lobsy-coach-dock__teaser {
     display: none;
   }
 
+  .sch-shell .lobsy-coach-dock--variant-b .lobsy-coach-dock__btn--lobster-b {
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    overflow: visible;
+    contain: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
   .sch-shell .lobsy-coach-dock--variant-b .lobsy-coach-dock__lobster {
+    display: block;
     height: 88px;
     max-width: 60px;
+    width: auto;
+    object-fit: contain;
+    object-position: 100% 100%;
+  }
+
+  html:has(.sch-shell .lobsy-coach-dock--variant-b),
+  body:has(.sch-shell .lobsy-coach-dock--variant-b),
+  .sch-shell:has(.lobsy-coach-dock--variant-b) {
+    overflow-x: clip;
+    overflow-y: visible;
   }
 }
 

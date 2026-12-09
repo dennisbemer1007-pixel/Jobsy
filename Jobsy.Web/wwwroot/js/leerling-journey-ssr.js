@@ -1210,14 +1210,14 @@
         var open = panel.hasAttribute("hidden");
         root.querySelectorAll(".ll-g78-grow-panel").forEach(function (p) {
           p.setAttribute("hidden", "");
-          p.classList.remove("is-open");
+          clRemove(p, "is-open");
         });
         root.querySelectorAll("[data-ll-grow-info]").forEach(function (b) {
           b.setAttribute("aria-expanded", "false");
         });
         if (open) {
           panel.removeAttribute("hidden");
-          panel.classList.add("is-open");
+          clAdd(panel, "is-open");
           btn.setAttribute("aria-expanded", "true");
         }
       });

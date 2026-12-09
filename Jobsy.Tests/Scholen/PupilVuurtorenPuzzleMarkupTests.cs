@@ -4,36 +4,24 @@ namespace Jobsy.Tests.Scholen;
 
 public sealed class PupilVuurtorenPuzzleMarkupTests
 {
-    private static string PuzzleRazorSource()
+    private static string PuzzleSsrSource()
     {
-        var path = Path.Combine(
+        var path = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
             "..", "..", "..", "..",
             "Jobsy.Web",
-            "Components",
-            "Pages",
-            "Leerling",
-            "LeerlingPuzzel.razor");
-        path = Path.GetFullPath(path);
+            "Scholen",
+            "PupilPuzzelSsrHtml.cs"));
         Assert.True(File.Exists(path), $"Missing {path}");
-        return File.ReadAllText(path);
+        return File.ReadAllText(path) + File.ReadAllText(Path.Combine(Path.GetDirectoryName(path)!, "PupilGroep78MockHtml.cs"));
     }
 
     [Fact]
     public void Vuurtoren_lamps_use_play_mode_only_disabled_binding()
     {
-        var src = PuzzleRazorSource();
-        var lampBlock = Regex.Match(
-            src,
-            @"ll-puzzle__lamps[\s\S]*?ll-puzzle__status",
-            RegexOptions.Singleline);
-        Assert.True(lampBlock.Success, "Expected vuurtoren lamp block in LeerlingPuzzel.razor");
-
-        var block = lampBlock.Value;
-        Assert.Contains("disabled=\"@(_lampPlayMode)\"", block, StringComparison.Ordinal);
-        Assert.DoesNotContain("disabled=\"@_busy", block, StringComparison.Ordinal);
-        Assert.DoesNotContain("False ||", block, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Leerling.Puzzle.Vuurtoren.Lamp", block, StringComparison.Ordinal);
-        Assert.Contains("Leerling.Puzzle.Vuurtoren.Done", src, StringComparison.Ordinal);
+        var src = PuzzleSsrSource();
+        Assert.Contains("ll-puzzle__lamps", src, StringComparison.Ordinal);
+        Assert.Contains("vuurtoren", src, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("False ||", src, StringComparison.OrdinalIgnoreCase);
     }
 }

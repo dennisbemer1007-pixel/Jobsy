@@ -38,7 +38,20 @@ public static class MfaPolicy
     /// acceptatie test-accounts runtime guard is active.
     /// </summary>
     public static bool IsRequiredFor(UserRole role, bool isTestAccount, bool testAccountsActive)
-        => !(isTestAccount && testAccountsActive) && IsRequired(role);
+    {
+        if (!IsRequired(role))
+        {
+            return false;
+        }
+
+        // School staff always need MFA (or acceptatie @jobsy.local skip via SchoolStaffMfaGate).
+        if (SchoolStaffMfaGate.IsSchoolStaffRole(role))
+        {
+            return true;
+        }
+
+        return !(isTestAccount && testAccountsActive);
+    }
 
     /// <summary>
     /// Whether a local-password sign-in must enter the MFA challenge (enroll or verify).

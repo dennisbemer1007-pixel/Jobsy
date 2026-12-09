@@ -592,7 +592,7 @@ internal static class PupilPassportGroep78PdfRenderer
                                     if (occ.MatchPercent is > 0)
                                     {
                                         inner.Item().AlignCenter().PaddingTop(2)
-                                            .Text(FormatJobMatchPercent(model, occ.MatchPercent.Value))
+                                            .Text(T(model, "LeerlingPassport.G78.Jobs.MatchSuggest"))
                                             .FontSize(spacious ? 8.5f : 8f).SemiBold().FontColor(Kicker);
                                     }
 
@@ -1115,12 +1115,6 @@ internal static class PupilPassportGroep78PdfRenderer
             }
         });
     }
-
-    private static string FormatJobMatchPercent(PupilPassportPdfModel m, int percent)
-        => string.Format(
-            System.Globalization.CultureInfo.InvariantCulture,
-            T(m, "LeerlingPassport.G78.Jobs.MatchSuggest"),
-            percent);
 
     private static string JobCardSubtitle(PupilPassportPdfModel m, string jobKey)
     {

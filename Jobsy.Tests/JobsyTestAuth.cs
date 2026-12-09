@@ -44,28 +44,30 @@ public static class JobsyTestAuth
         builder.UseSetting("Cloudflare:OriginSecret", OriginSecret);
     }
 
-    public static string Mint(Guid userId, int sessionVersion = 0, string? clientIp = null)
+    public static string Mint(Guid userId, int sessionVersion = 0, string? clientIp = null, bool mfaVerified = false)
         => JobsyAccessToken.Create(
             userId,
             sessionVersion,
             JobsyAccessToken.DevelopmentPrivateKeyPem,
-            clientIp: clientIp);
+            clientIp: clientIp,
+            mfaVerified: mfaVerified);
 
-    public static void Authorize(HttpClient client, Guid userId, int sessionVersion = 0)
+    public static void Authorize(HttpClient client, Guid userId, int sessionVersion = 0, bool mfaVerified = false)
     {
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", Mint(userId, sessionVersion));
+            new AuthenticationHeaderValue("Bearer", Mint(userId, sessionVersion, mfaVerified: mfaVerified));
     }
 
     public static HttpClient CreateAuthenticatedClient<TEntry>(
         WebApplicationFactory<TEntry> factory,
         Guid userId,
         int sessionVersion = 0,
-        bool includeOriginHeader = false)
+        bool includeOriginHeader = false,
+        bool mfaVerified = false)
         where TEntry : class
     {
         var client = factory.CreateClient();
-        Authorize(client, userId, sessionVersion);
+        Authorize(client, userId, sessionVersion, mfaVerified);
         if (includeOriginHeader)
         {
             client.DefaultRequestHeaders.TryAddWithoutValidation(

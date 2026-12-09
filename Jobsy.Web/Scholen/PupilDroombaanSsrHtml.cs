@@ -127,8 +127,9 @@ public static class PupilDroombaanSsrHtml
     {
         var (bandStem, bandPos) = PupilJourneyTheme.ResultSceneBand(journeyThemeKey);
         var sb = new StringBuilder();
-        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"background-image:url('/leerling/werelden/img/");
-        sb.Append(bandStem).Append(".jpg');background-position:").Append(bandPos).Append(";min-height:360px\">");
+        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"");
+        PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
+        sb.Append(";min-height:360px\">");
         sb.Append("""<div class="wrap ll-g78-dream-band__journey">""");
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture, registry, journeyThemeKey, "dit-ben-jij", culture["Leerling.G78.Dream.JourneyMeta"], 0, 0, sceneMetaIsHtml: true));
@@ -190,8 +191,9 @@ public static class PupilDroombaanSsrHtml
     {
         var (bandStem, bandPos) = PupilJourneyTheme.ResultSceneBand(journeyThemeKey);
         var sb = new StringBuilder();
-        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"background-image:url('/leerling/werelden/img/");
-        sb.Append(bandStem).Append(".jpg');background-position:").Append(bandPos).Append(";min-height:360px\">");
+        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"");
+        PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
+        sb.Append(";min-height:360px\">");
         sb.Append("""<div class="wrap ll-g78-dream-band__journey">""");
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture, registry, journeyThemeKey, "dit-ben-jij", culture["Leerling.G78.Dream.CheckJourneyMeta"], 0, 0, sceneMetaIsHtml: true));
@@ -235,7 +237,7 @@ public static class PupilDroombaanSsrHtml
                 sb.Append(WebUtility.HtmlEncode(job.Title));
                 sb.Append("\" /><p class=\"ll-g78-job-suggestion__k\">").Append(WebUtility.HtmlEncode(job.DomainLabel));
                 sb.Append("</p><p class=\"ll-g78-job-suggestion__title\">").Append(WebUtility.HtmlEncode(job.Title));
-                sb.Append("</p><p class=\"ll-g78-job-suggestion__match\">").Append(job.MatchPercent).Append("% match</p>");
+                sb.Append("</p><p class=\"ll-g78-job-suggestion__match\">").Append(WebUtility.HtmlEncode(culture["LeerlingPassport.G78.Jobs.MatchSuggest"])).Append("</p>");
                 sb.Append("<p class=\"ll-g78-job-suggestion__blurb\">").Append(WebUtility.HtmlEncode(job.Blurb));
                 sb.Append("</p><button type=\"submit\" class=\"btn btn-ghost\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.PickSuggestion"]));
                 sb.Append("</button></form></article>");

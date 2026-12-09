@@ -53,7 +53,7 @@ public static class PupilLeerlingLoginSsrHtml
             sb.Append("\" />");
         }
 
-        sb.Append("</head><body><div class=\"ll-shell\" lang=\"");
+        sb.Append("</head><body><div class=\"ll-shell ll-shell--code-login\" lang=\"");
         sb.Append(WebUtility.HtmlEncode(lang));
         sb.Append("\"><header class=\"ll-topbar\"><a class=\"ll-topbar__brand\" href=\"/leerling\">");
         sb.Append("<img class=\"ll-topbar__logo\" src=\"/");
@@ -68,7 +68,9 @@ public static class PupilLeerlingLoginSsrHtml
         sb.Append(PublicRoutes.Accessibility);
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["PublicFooter.Accessibility"]));
-        sb.Append("</a></footer></div><script src=\"");
+        sb.Append("</a></footer>");
+        sb.Append("""<div class="ll-login-coach" aria-hidden="true"><img src="/leerling/werelden/img/kreeft-portret.png" width="88" height="88" alt="" decoding="async" /></div>""");
+        sb.Append("</div><script src=\"");
         sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-login.js"));
         sb.Append("\" defer></script></body></html>");
         return sb.ToString();
@@ -109,9 +111,11 @@ public static class PupilLeerlingLoginSsrHtml
         else
         {
             var error = MapError(culture, errorCode, questionSetQuery, classId, classes);
-            sb.Append("<section class=\"ll-card\"><h1>");
+            sb.Append("<section class=\"ll-card ll-card--login\"><div class=\"ll-login__intro\"><p class=\"ll-bubble\">");
+            sb.Append(WebUtility.HtmlEncode(culture["Leerling.Login.Bubble"]));
+            sb.Append("</p></div><h1>");
             sb.Append(WebUtility.HtmlEncode(culture["Leerling.Login.Heading"]));
-            sb.Append("</h1><p class=\"muted\">");
+            sb.Append("</h1><p class=\"muted ll-login__lead\">");
             sb.Append(WebUtility.HtmlEncode(culture["Leerling.Login.Lead"]));
             sb.Append("</p>");
             if (!string.IsNullOrEmpty(error))

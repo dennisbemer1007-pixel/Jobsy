@@ -1,6 +1,40 @@
 (function () {
   "use strict";
 
+  function cl(el) {
+    if (window.jobsyDomSafe && typeof window.jobsyDomSafe.classList === "function") {
+      return window.jobsyDomSafe.classList(el);
+    }
+    return el && el.classList ? el.classList : null;
+  }
+
+  function clAdd(el, name) {
+    if (window.jobsyDomSafe && typeof window.jobsyDomSafe.addClass === "function") {
+      window.jobsyDomSafe.addClass(el, name);
+      return;
+    }
+    var list = cl(el);
+    if (list) list.add(name);
+  }
+
+  function clRemove(el, name) {
+    if (window.jobsyDomSafe && typeof window.jobsyDomSafe.removeClass === "function") {
+      window.jobsyDomSafe.removeClass(el, name);
+      return;
+    }
+    var list = cl(el);
+    if (list) list.remove(name);
+  }
+
+  function clToggle(el, name, on) {
+    if (window.jobsyDomSafe && typeof window.jobsyDomSafe.toggleClass === "function") {
+      window.jobsyDomSafe.toggleClass(el, name, on);
+      return;
+    }
+    var list = cl(el);
+    if (list) list.toggle(name, on);
+  }
+
   function config() {
     return document.getElementById("lobsy-assistant-ssr-config");
   }
@@ -95,12 +129,12 @@
       ? "lobsy-assistant lobsy-assistant--business-panel"
       : "lobsy-assistant lobsy-assistant--coach lobsy-assistant--skin-warm";
     if (onboardingV3) {
-      shell.classList.add("lobsy-assistant--onboarding-v3");
+      clAdd(shell, "lobsy-assistant--onboarding-v3");
     }
 
     shell.id = "lobsy-assistant-ssr-shell";
     shell.hidden = true;
-    if (hasBottomNav()) shell.classList.add("has-bottom-nav");
+    if (hasBottomNav()) clAdd(shell, "has-bottom-nav");
 
     var brandHtml;
     if (onboardingV3 || (business && cfg("data-coach-avatar-url", ""))) {
@@ -201,7 +235,7 @@
   function syncDockOpenClass() {
     var dock = document.querySelector(".lobsy-coach-dock[data-ssr-coach]");
     if (!dock) return;
-    dock.classList.toggle("lobsy-coach-dock--chat-open", state.open);
+    clToggle(dock, "lobsy-coach-dock--chat-open", state.open);
   }
 
   function setOpen(on) {
@@ -217,12 +251,12 @@
       var shell = document.getElementById("lobsy-assistant-ssr-shell");
       if (shell) {
         shell.hidden = false;
-        shell.classList.add("is-open");
+        clAdd(shell, "is-open");
         var scrim = shell.querySelector("[data-ssr-assistant-scrim]");
         if (scrim) scrim.hidden = false;
       }
       if (isOnboardingV3()) {
-        document.documentElement.classList.add("lobsy-coach-sheet-open");
+        clAdd(document.documentElement, "lobsy-coach-sheet-open");
       }
       panel.focus();
       return;
@@ -230,12 +264,12 @@
     var shell = document.getElementById("lobsy-assistant-ssr-shell");
     if (shell) {
       shell.hidden = true;
-      shell.classList.remove("is-open");
-      var scrimClose = shell.querySelector("[data-ssr-assistant-scrim]");
-      if (scrimClose) scrimClose.hidden = true;
+      clRemove(shell, "is-open");
+        var scrimClose = shell.querySelector("[data-ssr-assistant-scrim]");
+        if (scrimClose) scrimClose.hidden = true;
     }
     if (isOnboardingV3()) {
-      document.documentElement.classList.remove("lobsy-coach-sheet-open");
+      clRemove(document.documentElement, "lobsy-coach-sheet-open");
     }
   }
 
@@ -533,7 +567,7 @@
     if (!bubble) return;
 
     var dismiss = function () {
-      dock.classList.add("lobsy-coach-dock--bubble-dismissed");
+      clAdd(dock, "lobsy-coach-dock--bubble-dismissed");
     };
 
     var mobile = window.matchMedia("(max-width: 1023px)").matches;

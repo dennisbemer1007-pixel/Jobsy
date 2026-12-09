@@ -252,10 +252,7 @@
                         }
                         <div class="lp-g78__job-k">@job.DomainLabel</div>
                         <h4>@job.Title</h4>
-                        @if (job.MatchPercent is >= 70)
-                        {
-                            <p class="lp-g78__job-match">@Culture.Format("LeerlingPassport.G78.Jobs.MatchSuggest", job.MatchPercent.Value)</p>
-                        }
+                        <p class="lp-g78__job-match">@Culture["LeerlingPassport.G78.Jobs.MatchSuggest"]</p>
                         @if (string.IsNullOrWhiteSpace(job.WhyFit))
                         {
                             <p>@job.Blurb</p>

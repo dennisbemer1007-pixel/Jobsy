@@ -21,8 +21,9 @@ public static class PupilGroep78ResultSceneSsrHtml
         var (bandStem, bandPos) = PupilGroep78JourneySnapshot.SceneBand(themeKey, snapshot);
         var sb = new StringBuilder();
         sb.Append("""<section class="ll-g78-scene ll-g78-result-scene" data-testid="leerling-g78-scene">""");
-        sb.Append("<section class=\"band ll-g78-world-band ll-g78-result-band\" style=\"background-image:url('/leerling/werelden/img/");
-        sb.Append(bandStem).Append(".jpg');background-position:").Append(bandPos).Append("\" aria-hidden=\"true\"></section>");
+        sb.Append("<section class=\"band ll-g78-world-band ll-g78-result-band\" style=\"");
+        PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
+        sb.Append("\" aria-hidden=\"true\"></section>");
         sb.Append("""<div class="ll-g78-scene__journey ll-g78-result-band__journey">""");
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture,

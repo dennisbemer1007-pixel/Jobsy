@@ -16,6 +16,7 @@ public sealed class LeerlingJsClassListSafetyTests
     [
         "Jobsy.Web/wwwroot/js/jobsy-dom-safe.js",
         "Jobsy.Web/wwwroot/js/scholen-portal-ssr.js",
+        "Jobsy.Web/wwwroot/js/lobsy-coach-ssr.js",
     ];
 
     [Fact]

@@ -137,7 +137,7 @@ public sealed class PupilStoryRenderer : IPupilStoryRenderer
         var learn = fit.NeedSentenceKeys.Select(k => ResolveNeedNext(k, classContext, now, language)).ToList();
         var steps = fit.RouteStepKeys.Select(k => ResolveRouteStep(k, classContext, now, language)).ToList();
 
-        return new DreamJobRouteStubDto(
+        var dto = new DreamJobRouteStubDto(
             JobKey: fit.JobKey,
             JobTitle: ResolveDisplayTitle(result, progress) ?? fit.JobTitle,
             HaveCount: fit.HaveCount,
@@ -147,6 +147,7 @@ public sealed class PupilStoryRenderer : IPupilStoryRenderer
             RouteSteps: steps,
             Encouragement: ResolveCopy(fit.EncouragementKey, classContext, now, language),
             AltRoute: fit.AltRouteKey is null ? null : ResolveCopy(fit.AltRouteKey, classContext, now, language));
+        return PupilDreamJobGroep78Display.Sanitize(dto, classContext);
     }
 
     public IReadOnlyList<string> ConversationStarterKeys(PupilResult result)

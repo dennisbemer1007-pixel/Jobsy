@@ -17,6 +17,7 @@ public interface IParentPassportService
 {
     Task<(ParentPassportSessionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> OpenSessionAsync(
         string rawCode,
+        string? clientPartition = null,
         CancellationToken cancellationToken = default);
 
     Task<(PupilG78PassportWebDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetG78PassportWebAsync(
@@ -48,6 +49,7 @@ public sealed class ParentPassportService : IParentPassportService
     private readonly IParentPassportAnswersPdfService _answersPdf;
     private readonly IPupilQuestionSetRegistry _registry;
     private readonly IPlatformFeatureService _features;
+    private readonly IParentPassportLoginProtection _loginProtection;
     private readonly TimeProvider _clock;
 
     public ParentPassportService(
@@ -58,6 +60,7 @@ public sealed class ParentPassportService : IParentPassportService
         IParentPassportAnswersPdfService answersPdf,
         IPupilQuestionSetRegistry registry,
         IPlatformFeatureService features,
+        IParentPassportLoginProtection loginProtection,
         TimeProvider? clock = null)
     {
         _db = db;
@@ -67,15 +70,35 @@ public sealed class ParentPassportService : IParentPassportService
         _answersPdf = answersPdf;
         _registry = registry;
         _features = features;
+        _loginProtection = loginProtection;
         _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<(ParentPassportSessionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> OpenSessionAsync(
         string rawCode,
+        string? clientPartition = null,
         CancellationToken cancellationToken = default)
     {
+        if (!string.IsNullOrWhiteSpace(clientPartition))
+        {
+            if (_loginProtection.IsCoolingDown(clientPartition, out _))
+            {
+                return (null, new ParentPassportErrorDto("cooldown", "cooldown"), 429);
+            }
+
+            if (!_loginProtection.TryAcquire(clientPartition))
+            {
+                return (null, new ParentPassportErrorDto("cooldown", "cooldown"), 429);
+            }
+        }
+
         if (!PupilCodeFormat.TryNormalize(rawCode, out var normalized))
         {
+            if (!string.IsNullOrWhiteSpace(clientPartition))
+            {
+                _loginProtection.RecordFailure(clientPartition);
+            }
+
             return Invalid();
         }
 
@@ -87,6 +110,11 @@ public sealed class ParentPassportService : IParentPassportService
 
         if (!IsEligible(code))
         {
+            if (!string.IsNullOrWhiteSpace(clientPartition))
+            {
+                _loginProtection.RecordFailure(clientPartition);
+            }
+
             return Invalid();
         }
 

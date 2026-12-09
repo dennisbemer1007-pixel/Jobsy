@@ -44,7 +44,8 @@ public sealed class MfaEnforcementMiddleware
 
         var runtime = context.RequestServices?.GetService(typeof(ITestAccountsRuntime)) as ITestAccountsRuntime;
         var isTestViewer = TestDataRules.IsTestViewer(context.User);
-        if (isTestViewer && runtime?.IsActive == true)
+        if (isTestViewer && runtime?.IsActive == true
+            && !SchoolStaffMfaGate.TryGetSchoolStaffRole(context.User, out _))
         {
             await _next(context);
             return;
