@@ -5,7 +5,8 @@
 # 2026-11-10: acceptatie i18n debt (Leerling passport etc.); baselines synced to catalog counts.
 # 2026-11-15: Loopbaan-APK admin prijsvelden (+6 keys); baselines +11 for pl/ro/ar, +8 en (catalog drift).
 # 2026-11-15: PR 1462 startprofiel v3 — coach + Onboarding.V3 keys reviewed (+10 en identical, mostly placeholders/brand).
-en=468
-pl=503
-ro=520
-ar=483
+# 2026-12-09: LOB-9 scholen leraren export PR — en identical-to-nl catalog count synced (+5 vs stale baseline).
+en=473
+pl=512
+ro=529
+ar=492

@@ -88,7 +88,9 @@
         chip.addEventListener("click", function () {
           active = chip.getAttribute("data-sch-code-chip") || "all";
           chips.forEach(function (c) {
-            c.classList.toggle("is-on", c === chip);
+            if (window.jobsyDomSafe) {
+              window.jobsyDomSafe.toggleClass(c, "is-on", c === chip);
+            }
           });
           apply();
         });

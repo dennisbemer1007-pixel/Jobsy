@@ -28,7 +28,7 @@
     "v": "20261004-10"
   },
   "css/features/admin.css": {
-    "sha256": "03d09d6fd2ec2dee00841ce0980ea58bb9213f8190392f84e64287ce4f53fabe",
+    "sha256": "5252994bbe365464b017cf79e5f51cfcae27737fb8d5f0931b67e2f2d9298b18",
     "v": "20261018-11"
   },
   "css/features/applications.css": {
@@ -172,11 +172,11 @@
     "v": "20261115-01"
   },
   "css/features/leerling-paspoort-g78.css": {
-    "sha256": "d2598ceadc1c3a473bc1ca633c8c8dd710adefaddfa1867b78fb4b95c85d1578",
+    "sha256": "d5a835ed5a8ca763690da002559e4a4ca9fbd853398ac462c61cd2326c5c9a0e",
     "v": "20261028-59"
   },
   "css/features/leerling-werelden-kies.css": {
-    "sha256": "b6766d27c753f804a96961d06ad6e2ad318c4ba8387a750f9e7d30a78c295e71",
+    "sha256": "b211be715d5e3ddc89b131702a9fba0072219ea9e769cdce5d50f694385f4e99",
     "v": "20261102-02"
   },
   "css/features/lobsy-assistant-panel.css": {
@@ -196,7 +196,7 @@
     "v": "20261115-03"
   },
   "css/features/lobsy-coach-variant-b.css": {
-    "sha256": "cd0a1c5e84a9cca3e1f0d94f85c73a155f86945e278835c2e95d2d77a776950d",
+    "sha256": "d23f9a349cdf76f8a4f5f7ddc7fecf920c4da448a30fcbc4bad565ebf2a18daa",
     "v": "20261115-04"
   },
   "css/features/match-desktop.css": {
@@ -336,7 +336,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "39bb73b0bb8626f8c703427e0437101d7d7a8aebe399924998c0271549eeeca3",
+    "sha256": "c88d68cf1319b9f0981eeb64e51f8a465f906095a1a8e93519fd06cb4576053d",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {
@@ -528,7 +528,7 @@
     "v": "20261018-02"
   },
   "js/leerling-journey-ssr.js": {
-    "sha256": "f021296a9813f81c792868a42ae556cd0e9c4b3f5289b926f2a46f42bd2900d8",
+    "sha256": "209ec66e4deec453935555766258fa7061e150c928819c295706d8dfc1b52088",
     "v": "20261103-01"
   },
   "js/leerling-login.js": {
@@ -536,7 +536,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "92682d77cb0e07f51bc1fe168801d85eb2c8efad2d68bee48498362c5947c43c",
+    "sha256": "dd7637270eab3d24361cf0d9db9ee87e9a7824f627f64d1d97fa94f6f8075cca",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {
@@ -656,7 +656,7 @@
     "v": "20261026-49"
   },
   "js/scholen-portal-ssr.js": {
-    "sha256": "f2f023106589fb4fe4dbde8a138f590cad430d3a347b671d7ab74df6a709d45a",
+    "sha256": "e8e64fda85e07bc24798913390d6f475e1565e45a640d747cf5c16de298a6c7d",
     "v": "20261105-catalog"
   },
   "js/school-class-form.js": {
