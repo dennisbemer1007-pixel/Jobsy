@@ -283,7 +283,7 @@ public class PlatformSettingsEditorBunitTests : BunitContext
         Assert.Contains("role=\"dialog\"", cut.Markup, StringComparison.Ordinal);
         Assert.Equal(0, cut.Instance.DirtyCount);
 
-        cut.FindAll("button").First(b => b.TextContent.Contains("Bevestigen", StringComparison.Ordinal)).Click();
+        cut.FindAll("button").First(b => b.TextContent.Contains("Ja, zet uit", StringComparison.Ordinal)).Click();
         Assert.Equal(1, cut.Instance.DirtyCount);
         Assert.DoesNotContain("role=\"dialog\"", cut.Markup, StringComparison.Ordinal);
 
@@ -338,7 +338,8 @@ public class PlatformSettingsEditorBunitTests : BunitContext
         off.FindAll("button.admin-switch")
             .First(b => b.GetAttribute("aria-label") == "WhatsApp-herinneringen")
             .Click();
-        Assert.DoesNotContain("role=\"dialog\"", off.Markup, StringComparison.Ordinal);
+        Assert.Contains("role=\"dialog\"", off.Markup, StringComparison.Ordinal);
+        off.FindAll("button").First(b => b.TextContent.Contains("Ja, zet uit", StringComparison.Ordinal)).Click();
         Assert.Equal(1, off.Instance.DirtyCount);
     }
 
