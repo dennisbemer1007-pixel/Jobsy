@@ -153,9 +153,9 @@ public static class TeacherClassGroupOverviewSsrHtml
         {
             sb.Append("<span class=\"sch-result-pill\">");
             sb.Append(E(culture["Leraar.DreamJobs.Undecided"]));
-            sb.Append(" <strong class=\"tabular\">");
+            sb.Append(": ");
             sb.Append(gi.UndecidedDreamJobCount.ToString(CultureInfo.InvariantCulture));
-            sb.Append("</strong></span>");
+            sb.Append("</span>");
         }
 
         sb.Append("</div>");

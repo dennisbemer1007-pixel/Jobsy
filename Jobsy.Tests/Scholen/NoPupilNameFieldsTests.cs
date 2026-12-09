@@ -69,6 +69,10 @@ public class NoPupilNameFieldsTests
         "SchoolReportViewDto.SchoolName",
         "SchoolRetentionDryRunSchoolDto.SchoolName",
         "ConfirmSchoolNameRequest.ConfirmName",
+        "PupilMboHboOverviewDto.SchoolName",
+        "PupilMboHboPassportDto.SchoolName",
+        "SchoolDownloadLogItemDto.ActorDisplayName",
+        "SchoolDownloadLogItemDto.ClassName",
     };
 
     [Fact]
