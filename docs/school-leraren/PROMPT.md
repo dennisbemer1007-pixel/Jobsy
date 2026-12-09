@@ -12,6 +12,13 @@ Decisions from Dennis (09-12-2026):
 - **AIR code** (interessecode): add plain words next to the letters.
 - **Log every download:** who, when, which pupil / class / export type.
 
+Decisions from Dennis on the open points (09-12-2026, 13:49):
+- **Privacy box on the teacher export page:** remove "geen percentages". Teachers may see percentages. The rest of the privacy text stays as in the mockup.
+- **Words for the AIR code (interessecode):** use the existing app labels `Leraar.Riasec.*` (R = Maken, I = Onderzoeken, A = Creatief, S = Helpen, E = Leiden, C = Ordenen). Decided.
+- **Teacher invite without a class is allowed.** A class can be linked later. The teacher list shows "Nog geen klas". A teacher without a class sees an empty state, not an error.
+- **2FA reminder mail and Schoolrapport PDF:** if they do not exist yet, leave them out and list them in the PR.
+- **Download log for the school admin:** on `/school/privacy` (School › Privacy & ouders). Decided.
+
 ## Hard rules
 - Base branch: **`acceptatie`**. Open **one pull request against `acceptatie`**. Never target `main`. Never merge.
 - Do **not** edit anything under `.github/workflows/`.
@@ -113,7 +120,7 @@ Mockup: `3-export-schoolbeheerder-desktop.png` ("Per code" table, column Interes
 - On school `/school/resultaten`, "Per code" table (`SchoolPortalSsrHtml.Results`): show the letters in bold and under them the words, separated by " · ".
 - Use **one shared helper** that maps letters to words, based on the existing `Leraar.Riasec.*` labels, so teacher and school views use the same words. Do not hard-code a second list.
 - Same treatment wherever staff sees an interessecode per code (teacher code list / code detail), if it is shown there.
-- **Open point:** the mockup uses "Praktisch · Onderzoekend · Helpend · Ondernemend · Ordenend", the app uses "Maken · Onderzoeken · Helpen · Leiden · Ordenen". Keep the existing app words and list this difference in the PR so Dennis can choose.
+- **Decided:** use the existing app labels `Leraar.Riasec.*`: R = Maken, I = Onderzoeken, A = Creatief, S = Helpen, E = Leiden, C = Ordenen. The mockup shows other words ("Praktisch · Onderzoekend · Creatief"); do not copy those words. Copy the mockup's layout (letters bold, words under them).
 - **Commit:** "Resultaten: interessecode met woorden erbij"
 
 ## Step 4: school role – Leraren page
@@ -134,7 +141,11 @@ Mockups: `2-schoolrol-uitnodigen-klassen-desktop.png` (+ mobile).
   - Extend `InviteTeacherRequest` with an optional role (default Leraar, so existing callers and the Lobsy admin invite keep working). In `InviteTeacherAsync` in the web form endpoint, pass the role to the existing `ISchoolStaffInviteService` (`InviteTeacherAsync` / `InviteSchoolAdminAsync`). Do not write a second invite flow.
   - Classes: checkboxes with "ook: Bram Bakker" or "nog geen leraar". For a school admin the class choice is not needed.
   - Box "Tweestapsverificatie · Verplicht": "Na de eerste keer inloggen stelt de leraar een authenticator-app in. Inloggen met Microsoft of Google van school telt ook."
-  - Keep the existing school e-mail domain check. **Note:** today a teacher invite needs at least one class ("Koppel minstens één klas."). The mockup shows an invited teacher with "Nog geen klas". Keep the current rule and list it in the PR.
+  - Keep the existing school e-mail domain check.
+  - **Decided: a teacher invite without a class is allowed.** Today two places reject it with "Koppel minstens één klas.": the web form validation in `Jobsy.Web/Hosting/SchoolPortalFormEndpoints.cs` and `SchoolStaffInviteService.InviteAsync` in `Jobsy.Infrastructure/Scholen/SchoolStaffInviteService.cs`. Remove that requirement for the **invite** only. Keep the check that chosen classes belong to the school. Do not weaken any guard test; if a test asserts the old rule, explain it in the PR and propose the update.
+  - The class can be linked later with the existing "Klassen wijzigen" flow (`POST /school/leraren/{id}/assign`).
+  - In the Leraren table, a teacher without a class shows the chip **"Nog geen klas"** (see `2-schoolrol-overzicht-desktop.png`, row Daan de Groot).
+  - A teacher without a class who logs in must see an **empty state, not an error**. `/leraar` (`Jobsy.Web/Hosting/TeacherPortalEntryEndpoints.cs`) already shows an empty state with `Leraar.NoClass` = "Je hebt nog geen klas. Vraag je schoolbeheerder om je aan een klas te koppelen." Reuse it and check that no other teacher page or API call fails for a teacher without classes. Add a test for invite without a class and for the empty state.
 - Right side **"Dit ziet Daan"**: "Met de rol Leraar en de klassen 7A en 7B:" ✓ Codes en voortgang van 7A en 7B ✓ Paspoort van elke leerling die klaar is ✓ Groepsbeeld (vanaf 5 afgeronde tests) ✗ Geen andere klassen ✗ Geen schoolgegevens of andere leraren ✗ Geen namen. Die houdt de school zelf bij. For role Schoolbeheerder the list changes to what a school admin sees. Update the preview when the role or classes change (small script, progressive enhancement).
 - **"Wat gebeurt er daarna?"**: 1 Daan krijgt een e-mail met een knop. 2 Daan kiest een wachtwoord. 3 Daan zet 2FA aan met een app op de telefoon. 4 Daan ziet zijn klassen.
 - **"Klassen wijzigen voor {naam}"**: reuse the existing assign flow (`?assign=`, `POST /school/leraren/{id}/assign`). Add the hint "Klas 8B heeft nog geen leraar. Kies een leraar, zodat de ouders en kinderen iemand hebben om te vragen."
@@ -150,14 +161,20 @@ Mockups: `2-schoolrol-uitnodigen-klassen-desktop.png` (+ mobile).
 Mockups: `3-export-leraar-desktop.png` (+ mobile).
 - New page **`/leraar/klas/{classId}/exporteren`** (teacher + school admin of that school, same scope checks as the other teacher pages). Menu item "Downloaden › Exporteren". Header: "Exporteren", "Klas 7A · Groep 7 · 2026–2027 · 8 codes, 5 klaar".
 - **Deletion date** line: "Op 1 juli 2027 worden de leerlinggegevens van 2026–2027 verwijderd. Download wat je nodig hebt." Reuse the date logic of `SchoolPortalService.BuildRetentionBanner` but **always** show it on this page (the banner itself only shows in the last 30 days). Refactor the date calculation into a shared helper instead of copying it.
-- **Privacy box "Dit zijn gegevens van kinderen"**, text as in the mockup. See the open point about "Geen cijfers, geen percentages, geen ranglijst" below.
+- **Privacy box "Dit zijn gegevens van kinderen"**. Text as in the mockup, but **without "geen percentages"** (decided: teachers may see percentages):
+  - "Je ziet codes, geen namen. De namenlijst houd je zelf."
+  - "Alleen wat de leerling zelf invulde."
+  - "Geen cijfers, geen ranglijst."
+  - "Bewaar het bestand veilig: op de schoolschijf. Niet in een gewone e-mail of op een USB-stick."
+  - "Verwijder het bestand als je klaar bent."
+  - "Lobsy schrijft op wie wat downloadt. Alleen de school kan dit lezen."
 - **Hele klas** cards:
   - Codelijst PDF → existing `codelist.pdf`.
   - Codelijst CSV → existing `codelist.csv`.
   - **Klasoverzicht CSV** (new): per code status, afgerond op, interesses, wat je belangrijk vindt, droombaan. No name column. Only data the pupil filled in.
   - **Alle paspoorten PDF** (new): one PDF with one passport per finished pupil. Build it by rendering each passport with the existing pupil passport PDF code (`TeacherPortalService.BuildPupilReportPdfAsync` path / `PupilPassportGroep78PdfRenderer`) and combining the pages in one QuestPDF document. Only finished pupils.
   - **Groepsbeeld PDF** (new): the anonymous groepsbeeld, only from 5 finished tests (`SchoolAnonymity.MinGroupSize`). Use the same group data as the groepsbeeld card. Below 5: card disabled with "Alleen als 5 of meer leerlingen klaar zijn. Nu: 2."
-  - "Wat zit er niet in?": "Namen, losse antwoorden, scores of percentages. Alleen de uitkomst die de leerling zelf zag."
+  - "Wat zit er niet in?": "Namen, losse antwoorden of scores. Alleen de uitkomst die de leerling zelf zag." (The mockup says "scores of percentages"; "percentages" is removed here too, for the same decision.)
 - **Eén leerling**: list of finished pupils with "Paspoort (PDF)" → existing `report.pdf`.
 - Previews "Zo ziet het klasoverzicht eruit" and "Zo ziet een paspoort-PDF eruit" as in the mockup (small static example built from the real class data; if not feasible, leave out and list it).
 - **"Voor je downloadt"** box: checkbox **"Ik bewaar dit bestand veilig en verwijder het als ik klaar ben."** Every download button on this page is disabled until the box is checked. Also check on the server: the download endpoints for these exports require the confirmation (for example a form POST or a `confirmed=1` parameter); without it, no file and no log entry. Show the file name ("Bestandsnaam: Lobsy_klas-7A_2026-12-09.csv").
@@ -181,7 +198,7 @@ Decision: **log every download** by school staff: who, when, which pupil / class
   - It already logs passport views/PDFs per pupil code and code list downloads (class id in `Reason`). Make **all** export/download endpoints write a log entry: codelist PDF/CSV, klasoverzicht CSV, alle paspoorten PDF, groepsbeeld PDF, pupil passport PDF, school admin exports. Action `download` (or the existing `pdf`/`export` values, keep them consistent).
   - For "which pupil / class / export type" the table has `SubjectPupilCodeId` and `Reason`, but no school or class column. Prefer a small additive migration with nullable `SchoolId`, `SchoolClassId` and an export-type key (for example `school.export.klasoverzicht-csv`). If you keep class id in `Reason`, explain why in the PR. Never store pupil names; pupil codes are fine.
   - Downloads are logged even if the file is generated again later; one entry per download.
-- **School admin view:** a list "Downloads" in the school portal (proposal: under School › Privacy & ouders, `/school/privacy`, or a new item; pick the most logical place and say so in the PR). Columns: Wanneer, Wie, Rol, Wat (export type), Klas, Code. Only the own school. Text: "Lobsy schrijft op wie wat downloadt. Alleen de school kan dit lezen."
+- **School admin view (decided):** a list "Downloads" on **`/school/privacy`** (School › Privacy & ouders). Columns: Wanneer, Wie, Rol, Wat (export type), Klas, Code. Only the own school. Text: "Lobsy schrijft op wie wat downloadt. Alleen de school kan dit lezen."
 - **Lobsy admin view:** under **Admin › Scholen** (sub-tabs Dashboard · Beheren · Accounts · Instellingen, `Jobsy.Web/Navigation/AdminPillarNav.cs`). Add a "Downloads" list, filtered per school, reusing the data of `GET api/admin/personal-data-access-log`. Put it as a chip under Beheren; do not add a fifth sub-tab.
 - Show times in Europe/Amsterdam.
 - **Commit:** "Downloads: elke download gelogd, zichtbaar voor schoolbeheerder en Lobsy-admin"
@@ -193,12 +210,10 @@ Decision: **log every download** by school staff: who, when, which pupil / class
 
 ---
 
-## Open points to confirm with Dennis (list them in the PR, do not decide yourself)
-1. **Percentages in the privacy box:** the export mockup says "Geen cijfers, geen percentages, geen ranglijst." and "Wat zit er niet in? … scores of percentages." Dennis decided that teachers may see percentages. Copy the mockup text for now, but mention this conflict in the PR.
-2. **Words for the interessecode:** mockup "Praktisch · Onderzoekend · Helpend · Ondernemend · Ordenend" vs app `Leraar.Riasec.*` "Maken · Onderzoeken · Helpen · Leiden · Ordenen".
-3. **Teacher invite without a class:** the code requires at least one class; the mockup shows "Nog geen klas".
-4. **2FA reminder button** and **Schoolrapport PDF** for the school admin: build only if the underlying mail / PDF exists.
-5. **Place of the download log** for the school admin (proposal: Privacy & ouders).
+## Still to list in the PR (not decided)
+1. **2FA reminder button** and **Schoolrapport PDF** for the school admin: if the underlying mail / PDF does not exist yet, leave them out and list them in the PR.
+
+The other earlier open points are decided; see "Decisions from Dennis on the open points" at the top.
 
 ## Gate (must pass before you mark the PR ready)
 1. `dotnet build -c Release` with **0 warnings**.
@@ -215,6 +230,7 @@ Decision: **log every download** by school staff: who, when, which pupil / class
   - Table of new/changed URLs and endpoints (old → new).
   - Download log: which downloads are logged, which fields, where school admin and Lobsy admin see it.
   - List of cards/exports left out because the data does not exist.
-  - The open points above.
+  - The "still to list" point above, plus any other cards or exports you left out.
+  - How the decisions at the top were applied (privacy text without "geen percentages", `Leraar.Riasec.*` words, invite without a class + empty state, download log on `/school/privacy`).
   - Screenshots 1280 / 390 next to the mockups.
   - Gate results: build, format, unit tests vs acceptatie baseline, quality, e2e.
