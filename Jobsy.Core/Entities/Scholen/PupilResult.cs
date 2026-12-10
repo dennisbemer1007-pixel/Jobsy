@@ -12,8 +12,12 @@ public class PupilResult
     public string? HollandCode { get; set; }
     public string ValuesScoresJson { get; set; } = "{}";
     public string? TopValue { get; set; }
-    public string CultureScoresJson { get; set; } = "{}";
+    public string? CultureScoresJson { get; set; }
+
     public string? TopCulture { get; set; }
+
+    /// <summary>g78-3 consistency signals (pairs, straightline, tooFast, etc.).</summary>
+    public string? ConsistencyFlagsJson { get; set; }
     public string ScoringVersion { get; set; } = string.Empty;
     public string StoryTemplateVersion { get; set; } = string.Empty;
     /// <summary>Template keys, not rendered text.</summary>

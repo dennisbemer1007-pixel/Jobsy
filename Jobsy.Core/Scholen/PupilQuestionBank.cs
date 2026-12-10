@@ -20,7 +20,9 @@ public sealed record PupilQuestion(
     string TextKeyA,
     string ExampleKey,
     string? TextKeyB = null,
-    string? CategoryB = null)
+    string? CategoryB = null,
+    PupilPole HighPole = PupilPole.A,
+    PupilItemRole Role = PupilItemRole.Scored)
 {
     /// <summary>Legacy single-line stem (v1 Likert); contrast bank uses <see cref="TextKeyA"/> and <see cref="TextKeyB"/>.</summary>
     public string TextKey => TextKeyA;

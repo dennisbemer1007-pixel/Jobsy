@@ -5,13 +5,20 @@ public static class PupilG78ScoringVersions
 {
     public const string V1 = "g78-1";
     public const string V2 = "g78-2";
+    public const string V3 = "g78-3";
 
     public static bool IsKnown(string? version)
         => string.Equals(version, V1, StringComparison.Ordinal)
-           || string.Equals(version, V2, StringComparison.Ordinal);
+           || string.Equals(version, V2, StringComparison.Ordinal)
+           || string.Equals(version, V3, StringComparison.Ordinal);
 
     public static string NormalizeOrDefault(string? version, bool contrastEnabledForNewSessions)
     {
+        if (string.Equals(version, V3, StringComparison.Ordinal))
+        {
+            return V3;
+        }
+
         if (string.Equals(version, V2, StringComparison.Ordinal))
         {
             return V2;
@@ -22,6 +29,6 @@ public static class PupilG78ScoringVersions
             return V1;
         }
 
-        return contrastEnabledForNewSessions ? V2 : V1;
+        return contrastEnabledForNewSessions ? V3 : V1;
     }
 }

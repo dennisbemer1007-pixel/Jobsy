@@ -12,12 +12,17 @@ public static class PupilG78ContrastPoleSupport
     /// <summary>Category credited in scores, growth, and strength picks; null when the pole is a foil.</summary>
     public static string? StrengthCategory(PupilQuestion q, bool towardB)
     {
+        if (q.HighPole == PupilPole.B && string.IsNullOrEmpty(q.CategoryB))
+        {
+            return PupilG78ScaleForSide.ForSide(q, towardB);
+        }
+
         if (towardB)
         {
             return string.IsNullOrEmpty(q.CategoryB) ? null : q.CategoryB;
         }
 
-        return q.Category;
+        return string.IsNullOrEmpty(q.Category) ? null : q.Category;
     }
 
     public static string? StrengthCategory(PupilQuestion q, int raw) =>

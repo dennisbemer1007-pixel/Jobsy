@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CONCEPT · Klaar! · Lobsy</title>
+<link rel="stylesheet" href="css/tokens.css" /><link rel="stylesheet" href="css/app.min.css" />
+<link rel="stylesheet" href="css/features/leerling-werelden-kies.css" />
+<style>
+/* Alleen mockup-hulp: concept-label en rustige variant van de tweede knop (zelfde look als .btn-ghost) */
+.mock-flag{display:block;text-align:center;background:#fbf3dc;border-bottom:1px solid #e3cf94;color:#5b4310;font:700 11px/1.3 "Nunito Sans",sans-serif;padding:5px 10px;letter-spacing:.04em}
+/* Mockup: kreeft rechtsonder. Desktop: onderaan de rechterkolom. Mobiel: onder de knoppen, kreeft rechts, nooit over knoppen. */
+.ll-g78-shell .q-layout > .ll-g78-coach{position:static;align-self:end}
+@media(max-width:700px){.ll-g78-shell .ll-g78-coach-mobile .guide{flex-direction:row-reverse}}
+.ll-reis-done-lead--soft{margin:6px 0 0;color:#4a5668}
+.ll-done-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:700px){.ll-done-actions{flex-direction:column}.ll-done-actions .btn{width:100%;justify-content:center}}
+</style></head>
+<body>
+<span class="mock-flag">CONCEPT · dit scherm verschijnt alleen bij een duidelijk signaal</span>
+<div class="ll-g78-shell t-zee" lang="nl">
+<header class="top">
+  <a class="brand" href="#"><img src="leerling/werelden/img/embleem.png" width="40" height="40" alt="" />Lobsy<small>Groep 7 en 8</small></a>
+  <div class="sp"></div>
+  <span class="chip-code">K4M-7XP</span>
+</header>
+
+<section class="ll-g78-scene ll-g78-result-scene" data-testid="leerling-g78-scene">
+  <section class="band ll-g78-world-band ll-g78-result-band" style="background-image:url('leerling/werelden/img/lagune-780w.jpg');background-position:center 40%" aria-hidden="true"></section>
+  <div class="ll-g78-scene__journey ll-g78-result-band__journey">
+    <div class="g78-journey" data-testid="leerling-g78-journey"><div class="g78-jrow">
+      <span class="g78-jdone" style="width:100%"></span>
+      <div class="g78-jn is-done"><span class="g78-dot" style="background-image:url('leerling/werelden/img/rif-390w.jpg')"></span><b>Koraalrif</b></div>
+      <div class="g78-jn is-puzzle is-done"><span class="g78-dot"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block"><path d="M10 3a2 2 0 014 0v2h4a1 1 0 011 1v4h-2a2 2 0 000 4h2v4a1 1 0 01-1 1h-4v-2a2 2 0 00-4 0v2H6a1 1 0 01-1-1v-4h2a2 2 0 000-4H5V6a1 1 0 011-1h4V3z"/></svg></span><b>Schelpenrij</b></div>
+      <div class="g78-jn is-done"><span class="g78-dot" style="background-image:url('leerling/werelden/img/grot-390w.jpg')"></span><b>Schatgrot</b></div>
+      <div class="g78-jn is-puzzle is-done"><span class="g78-dot"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block"><path d="M10 3a2 2 0 014 0v2h4a1 1 0 011 1v4h-2a2 2 0 000 4h2v4a1 1 0 01-1 1h-4v-2a2 2 0 00-4 0v2H6a1 1 0 01-1-1v-4h2a2 2 0 000-4H5V6a1 1 0 011-1h4V3z"/></svg></span><b>Schatkaart</b></div>
+      <div class="g78-jn is-done"><span class="g78-dot" style="background-image:url('leerling/werelden/img/eiland-390w.jpg'),url('leerling/werelden/img/eiland.jpg')"></span><b>Pauze-eiland</b></div>
+      <div class="g78-jn is-done"><span class="g78-dot" style="background-image:url('leerling/werelden/img/vuurtoren-390w.jpg')"></span><b>Vuurtoren</b></div>
+      <div class="g78-jn is-puzzle is-done"><span class="g78-dot"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="width:20px;height:20px;max-width:20px;max-height:20px;display:block"><path d="M10 3a2 2 0 014 0v2h4a1 1 0 011 1v4h-2a2 2 0 000 4h2v4a1 1 0 01-1 1h-4v-2a2 2 0 00-4 0v2H6a1 1 0 01-1-1v-4h2a2 2 0 000-4H5V6a1 1 0 011-1h4V3z"/></svg></span><b>Lampen</b></div>
+      <div class="g78-jn is-done"><span class="g78-dot" style="background-image:url('leerling/werelden/img/lagune-390w.jpg')"></span><b>Lagune</b></div>
+      <div class="g78-jn is-cur"><span class="g78-here">Hier ben je</span><span class="g78-dot" style="background-image:url('leerling/werelden/img/zeekaart.jpg')"></span><b>Dit ben jij</b></div>
+    </div>
+    <div class="g78-jmeta"><span><b>Klaar</b> · alle vragen beantwoord</span></div></div>
+  </div>
+</section>
+
+<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78" data-testid="leerling-reis-klaar"><div class="q-layout">
+  <section class="card ll-reis-done-card">
+    <div class="qmeta"><span class="kicker">Alle vragen af</span></div>
+    <h1 class="island-lead qtitle">Klaar!</h1>
+    <p class="ll-reis-done-lead">Je hebt alle vragen beantwoord.</p>
+    <div class="ll-done-actions">
+      <a class="btn btn-main" href="#">Ja, even kijken</a>
+      <a class="btn btn-ghost" href="#">Nee, ik ben klaar</a>
+    </div>
+  </section>
+
+  <div class="m-only ll-g78-coach-mobile" data-testid="ll-g78-coach-mobile"><div class="guide"><div class="ring" aria-hidden="true"></div><div class="bubble tail-r"><span class="who">Lobsy</span>Wauw, jij was snel! Wil je een paar vragen nog even rustig bekijken?<div class="bt"><button type="button" class="read-aloud speak" aria-label="Lees voor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><span class="speak-label">Lees voor</span></div></div></div></div>
+  <aside class="ll-g78-coach d-only" aria-label="Lobsy" data-testid="ll-g78-coach"><div class="bubble tail-b"><span class="who">Lobsy</span>Wauw, jij was snel! Wil je een paar vragen nog even rustig bekijken?<div class="bt"><button type="button" class="read-aloud speak" aria-label="Lees voor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><span class="speak-label">Lees voor</span></div></div><img class="lob" src="leerling/werelden/img/kreeft-welkom.png" width="250" height="250" alt="" /></aside>
+</div></div>
+<footer><a href="#">Privacy</a><a href="#">Toegankelijkheid</a></footer>
+</div>
+</body></html>

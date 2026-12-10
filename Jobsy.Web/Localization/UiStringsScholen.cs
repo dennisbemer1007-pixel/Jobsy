@@ -47,6 +47,7 @@ public static class UiStringsScholen
         nl["School.Col.Year"] = "Leerjaar";
         nl["School.Col.QuestionSet"] = "Vragenlijst";
         nl["School.QuestionSet.Groep78"] = "Vragenlijst groep 7/8 (60 vragen)";
+        nl["School.QuestionSet.Groep78.V3"] = "Vragenlijst groep 7/8 (80 vragen)";
         nl["School.QuestionSet.Vo"] = "Vragenlijst VO (100 vragen)";
         nl["School.QuestionSet.MboHbo"] = "Vragenlijst MBO/HBO (5 testen)";
         nl["School.Results.TestSwitch"] = "Vragenlijst";
@@ -431,6 +432,7 @@ public static class UiStringsScholen
         nl["Leerling.Start.Title"] = "Zo werkt het";
         nl["Leerling.Start.Lead"] = "Je gaat op reis door 4 werelden. Lobsy leert jou kennen — zonder namen.";
         nl["Leerling.Start.NoteTime"] = "Duurt " + PupilSessionDuration.Groep78 + ".";
+        nl["Leerling.Start.NoteTime.G78V3"] = "Duurt " + PupilSessionDuration.Groep78V3 + ".";
         nl["Leerling.Vo.Start.NoteTime"] = "Duurt " + PupilSessionDuration.VoLessons + ".";
         nl["Leerling.MboHbo.Start.NoteTime"] = "Duurt " + PupilSessionDuration.MboHbo + ".";
         nl["Leerling.Start.NoteNoWrong"] = "Er zijn geen foute antwoorden.";
@@ -654,6 +656,7 @@ public static class UiStringsScholen
         nl["Leerling.World.Lighthouse.Sub"] = "Wat vind je belangrijk?";
         nl["Leerling.World.Lagoon.Title"] = "Lagune";
         nl["Leerling.World.Lagoon.Sub"] = "Waar voel je je thuis?";
+        nl["Leerling.World.Lagoon.Sub.G78V3"] = "Nog meer over jou";
         nl["Leerling.Answer.No"] = "Nee";
         nl["Leerling.Answer.NotReally"] = "Niet echt";
         nl["Leerling.Answer.Sometimes"] = "Soms";

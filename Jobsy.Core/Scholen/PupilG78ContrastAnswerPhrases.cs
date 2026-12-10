@@ -7,15 +7,42 @@ namespace Jobsy.Core.Scholen;
 internal static class PupilG78ContrastAnswerPhrases
 {
     public static bool IsContrastSession(PupilProgress? progress, PupilResult? result = null)
-        => string.Equals(
-               progress?.QuestionScoringVersion ?? result?.ScoringVersion,
-               PupilG78ScoringVersions.V2,
-               StringComparison.Ordinal)
-           || string.Equals(result?.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal);
+    {
+        var version = progress?.QuestionScoringVersion ?? result?.ScoringVersion;
+        return string.Equals(version, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
+               || string.Equals(version, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
+    }
 
-    public static bool TryGetSubordinate(PupilQuestion q, int raw, out string subordinate)
+    public static bool IsV3Session(PupilProgress? progress, PupilResult? result = null)
+    {
+        var version = progress?.QuestionScoringVersion ?? result?.ScoringVersion;
+        return string.Equals(version, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
+    }
+
+    public static bool TryGetSubordinate(PupilQuestion q, int raw, out string subordinate, bool g78V3 = false)
     {
         subordinate = "";
+        if (g78V3)
+        {
+            if (q.Role != PupilItemRole.Scored)
+            {
+                return false;
+            }
+
+            var towardB = raw is 4 or 5;
+            if (raw is < 1 or > 5 or 3)
+            {
+                return false;
+            }
+
+            if (!PupilQuestionBankDatFormsG78V3.TryGet(q.Id, towardB, out subordinate))
+            {
+                return false;
+            }
+
+            return subordinate.Length > 0;
+        }
+
         var fact = PupilQuestionStoryParaphrase.ContrastChosenFact(q, raw);
         if (fact is null || fact.Value.EffectiveScore < 4)
         {
