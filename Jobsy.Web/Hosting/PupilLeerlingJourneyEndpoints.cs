@@ -763,7 +763,8 @@ public static class PupilLeerlingJourneyEndpoints
             ? culture["Day.Eyebrow"]
             : culture.Format("Day.Title", jobTitleNl);
         var route = $"/leerling/beroep/{id}/dag";
-        var body = PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, jobTitleNl, themeKey);
+        var registry = http.RequestServices.GetRequiredService<IPupilQuestionSetRegistry>();
+        var body = PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, jobTitleNl, themeKey, registry);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         return Html(http, pageTitle, body, route, useG78: true, themeKey, afHtml, showPause: false, progress);
     }

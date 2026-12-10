@@ -207,7 +207,23 @@ internal static class PassportDayLinkScreenshotHarness
     public static string PupilDayPage(CultureState culture, string jobKey = "kok", string? themeKey = "zee")
     {
         var title = Jobsy.Core.Scholen.PupilPassport.PupilPassportLocalizedCopy.JobTitle(jobKey, "nl");
-        return PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, title, themeKey);
+        return PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, title, themeKey, new PupilQuestionSetRegistry());
+    }
+
+    public static string UniformityCompareDocument(string leftBody, string rightBody, string themeKey)
+    {
+        var themeClass = string.IsNullOrWhiteSpace(themeKey) ? "" : $" ll-g78-theme-{themeKey}";
+        var sb = new StringBuilder();
+        sb.Append("<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>");
+        sb.Append("<title>Uniformiteit</title></head><body class=\"ll-g78-shell");
+        sb.Append(themeClass);
+        sb.Append("\"><div class=\"uniform-compare\" style=\"display:flex;flex-direction:row;align-items:flex-start;gap:0;width:max-content;min-width:100%\">");
+        sb.Append("<div class=\"uniform-compare__pane\" style=\"flex:0 0 auto;width:50%;box-sizing:border-box\">");
+        sb.Append(leftBody);
+        sb.Append("</div><div class=\"uniform-compare__pane\" style=\"flex:0 0 auto;width:50%;box-sizing:border-box\">");
+        sb.Append(rightBody);
+        sb.Append("</div></div></body></html>");
+        return sb.ToString();
     }
 
     private sealed class EmptyAuth : AuthenticationStateProvider

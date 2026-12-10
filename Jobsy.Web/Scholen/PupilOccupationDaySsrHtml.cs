@@ -1,6 +1,7 @@
 using System.Text;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -11,7 +12,8 @@ public static class PupilOccupationDaySsrHtml
         CultureState culture,
         string? jobKey,
         string? jobTitleNl,
-        string? journeyThemeKey)
+        string? journeyThemeKey,
+        IPupilQuestionSetRegistry registry)
     {
         var page = PupilG78JobDayB1Catalog.PageTexts;
         var title = string.IsNullOrWhiteSpace(jobTitleNl)
@@ -23,12 +25,22 @@ public static class PupilOccupationDaySsrHtml
 
         var (bandStem, bandPos) = PupilJourneyTheme.ResultSceneBand(journeyThemeKey);
         var sb = new StringBuilder();
-        sb.Append("""<section class="ll-g78-scene ll-g78-day-scene" data-testid="leerling-occupation-day">""");
-        sb.Append("<section class=\"band ll-g78-world-band ll-g78-result-band\" style=\"");
+        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"");
         PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
-        sb.Append("\" aria-hidden=\"true\"></section></section>");
-        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap ll-g78-day-wrap" data-testid="leerling-occupation-day-page"><div class="q-layout">""");
-        sb.Append("""<section class="card ll-g78-day-card card-deco" aria-labelledby="day-title">""");
+        sb.Append(";min-height:360px\">");
+        sb.Append("""<div class="wrap ll-g78-dream-band__journey">""");
+        sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
+            culture,
+            registry,
+            journeyThemeKey,
+            "droombaan",
+            culture["Leerling.G78.Dream.CheckJourneyMeta"],
+            0,
+            0,
+            sceneMetaIsHtml: true));
+        sb.Append("</div></section>");
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap" data-testid="leerling-occupation-day-page"><div class="q-layout">""");
+        sb.Append("""<section class="card ll-dream-ssr card-deco" aria-labelledby="day-title">""");
         sb.Append("""<h1 id="day-title" class="island-lead">""").Append(PupilLeerlingSsrParts.E(title)).Append("</h1>");
 
         if (hasStory && entry is not null)
@@ -72,13 +84,13 @@ public static class PupilOccupationDaySsrHtml
             sb.Append("<p class=\"ll-g78-day-missing\">").Append(PupilLeerlingSsrParts.E(page.GeenVerhaal)).Append("</p>");
         }
 
-        sb.Append("""<div class="qfoot ll-g78-day-back"><a class="btn btn-ghost" href="/leerling/droombaan" data-testid="leerling-occupation-day-back">""")
+        sb.Append("""<div class="qfoot"><a class="btn btn-ghost" href="/leerling/droombaan" data-testid="leerling-occupation-day-back">""")
             .Append(PupilGroep78SsrParts.BackSvg).Append(PupilLeerlingSsrParts.E(page.Terug)).Append("</a></div></section>");
         sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
             culture,
             page.Kreeft,
             page.Kreeft,
-            "ll-day-coach",
+            "ll-dream-coach",
             lobsterImage: "kreeft-kijker.png"));
         sb.Append("</div></div>");
         return sb.ToString();

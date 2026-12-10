@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Jobsy.Core.Careers;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Hosting;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
@@ -10,6 +11,7 @@ namespace Jobsy.Tests.Scholen;
 public sealed class PupilOccupationDayGroep78SsrTests
 {
     private const string BioloogEscoId = "eee68e13-8248-43bb-a9fb-959832a6c217";
+    private static readonly PupilQuestionSetRegistry Registry = new();
 
     [Fact]
     public void Bioloog_page_uses_b1_copy_without_english_jargon()
@@ -19,7 +21,8 @@ public sealed class PupilOccupationDayGroep78SsrTests
             culture,
             jobKey: "bioloog",
             jobTitleNl: "Bioloog",
-            journeyThemeKey: "zee");
+            journeyThemeKey: "zee",
+            registry: Registry);
 
         Assert.Contains("Je telt hoeveel vogels er in het bos zijn.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Gathering", html, StringComparison.OrdinalIgnoreCase);
@@ -41,7 +44,8 @@ public sealed class PupilOccupationDayGroep78SsrTests
             culture,
             jobKey: null,
             jobTitleNl: "Onbekend beroep",
-            journeyThemeKey: "sterrenkust");
+            journeyThemeKey: "sterrenkust",
+            registry: Registry);
 
         Assert.Contains(PupilG78JobDayB1Catalog.PageTexts.GeenVerhaal, html, StringComparison.Ordinal);
         Assert.DoesNotContain("Gathering", html, StringComparison.OrdinalIgnoreCase);
@@ -61,12 +65,18 @@ public sealed class PupilOccupationDayGroep78SsrTests
             culture,
             jobKey: "kok",
             jobTitleNl: "Kok",
-            journeyThemeKey: "zee");
+            journeyThemeKey: "zee",
+            registry: Registry);
 
         Assert.Single(Regex.Matches(html, "data-testid=\"ll-g78-coach\"", RegexOptions.None).Cast<Match>());
         Assert.Single(Regex.Matches(html, "data-testid=\"ll-g78-coach-mobile\"", RegexOptions.None).Cast<Match>());
-        Assert.Contains("class=\"qfoot ll-g78-day-back\"", html, StringComparison.Ordinal);
-        Assert.Contains("<div class=\"qfoot", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"qfoot\"", html, StringComparison.Ordinal);
+        Assert.Contains("ll-g78-dream-band", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"leerling-g78-journey\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ll-g78-world-band", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ll-g78-day-scene", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ll-g78-day-card", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"card ll-dream-ssr card-deco\"", html, StringComparison.Ordinal);
         Assert.Contains("btn btn-ghost", html, StringComparison.Ordinal);
     }
 
@@ -78,7 +88,8 @@ public sealed class PupilOccupationDayGroep78SsrTests
             culture,
             jobKey: "bioloog",
             jobTitleNl: "Bioloog",
-            journeyThemeKey: "zee");
+            journeyThemeKey: "zee",
+            registry: Registry);
 
         Assert.Contains("data-testid=\"leerling-occupation-day-photo\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"jpick-paint", html, StringComparison.Ordinal);
@@ -97,7 +108,8 @@ public sealed class PupilOccupationDayGroep78SsrTests
             culture,
             jobKey: null,
             jobTitleNl: "Onbekend beroep",
-            journeyThemeKey: "zee");
+            journeyThemeKey: "zee",
+            registry: Registry);
 
         Assert.DoesNotContain("leerling-occupation-day-photo", html, StringComparison.Ordinal);
         Assert.DoesNotContain("jpick-paint", html, StringComparison.Ordinal);
