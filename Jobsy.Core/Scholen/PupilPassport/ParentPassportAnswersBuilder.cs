@@ -46,7 +46,8 @@ public static class ParentPassportAnswersBuilder
 
             if (items.Count > 0)
             {
-                sections.Add(new ParentPassportAnswerSectionDto(meta.TitleKey, meta.SubtitleKey, items));
+                var subtitleKey = PupilG78SessionCopy.WorldSubtitleKey(null, world.WorldKey, def.ScoringVersion);
+                sections.Add(new ParentPassportAnswerSectionDto(meta.TitleKey, subtitleKey, items));
             }
         }
 

@@ -274,12 +274,10 @@ public static class PupilJourneyTheme
         };
 
     public static int PuzzleGateQuestion(string puzzleKey)
-        => puzzleKey.Trim().ToLowerInvariant() switch
-        {
-            "schatkaart" => 30,
-            "vuurtorenlampen" => 45,
-            _ => 15,
-        };
+        => PupilG78SessionCopy.PuzzleGateQuestion(puzzleKey, scoringVersion: null);
+
+    public static int PuzzleGateQuestion(string puzzleKey, string? scoringVersion)
+        => PupilG78SessionCopy.PuzzleGateQuestion(puzzleKey, scoringVersion);
 
     public static string PuzzleIntroSubKey(string? themeKey, string puzzleKey)
     {

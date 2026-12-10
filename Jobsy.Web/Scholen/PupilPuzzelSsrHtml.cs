@@ -16,7 +16,8 @@ public static class PupilPuzzelSsrHtml
         string? themeKey,
         IPupilQuestionSetRegistry registry,
         string? error,
-        Guid? pupilCodeId = null)
+        Guid? pupilCodeId = null,
+        string? questionScoringVersion = null)
     {
         var title = groep78
             ? culture[PupilJourneyTheme.PuzzleTitleKey(themeKey, key)]
@@ -40,7 +41,7 @@ public static class PupilPuzzelSsrHtml
                 culture["Leerling.G78.Puzzle.JourneyMeta"],
                 puzzleNo,
                 puzzleShort,
-                PupilJourneyTheme.PuzzleGateQuestion(key));
+                PupilJourneyTheme.PuzzleGateQuestion(key, questionScoringVersion));
             sb.Append(PupilLeerlingSsrParts.Groep78SceneHeader(
                 culture, registry, themeKey, bandWorld, key, journeyMeta, true, PuzzleBandPosition(themeKey), sceneMetaIsHtml: true));
             sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey"><div class="q-layout"><div class="ll-g78-q-main">""");

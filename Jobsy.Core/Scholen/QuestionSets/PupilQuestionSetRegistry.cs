@@ -87,7 +87,7 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             CheerCount: 12,
             PartBreakAfterIsland: false,
             StartTimeKey: "Leerling.Start.NoteTime",
-            LabelKey: "School.QuestionSet.Groep78");
+            LabelKey: "School.QuestionSet.Groep78.V2");
 
         _g78V2 = new PupilQuestionSetDef(
             Set: PupilQuestionSet.Groep78,
@@ -109,7 +109,7 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             CheerCount: 12,
             PartBreakAfterIsland: false,
             StartTimeKey: "Leerling.Start.NoteTime",
-            LabelKey: "School.QuestionSet.Groep78");
+            LabelKey: "School.QuestionSet.Groep78.V2");
 
         _g78V3 = new PupilQuestionSetDef(
             Set: PupilQuestionSet.Groep78,
@@ -131,7 +131,7 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             CheerCount: 12,
             PartBreakAfterIsland: false,
             StartTimeKey: "Leerling.Start.NoteTime.G78V3",
-            LabelKey: "School.QuestionSet.Groep78.V3");
+            LabelKey: "School.QuestionSet.Groep78");
 
         var vo = new PupilQuestionSetDef(
             Set: PupilQuestionSet.Vo,

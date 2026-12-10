@@ -78,6 +78,10 @@ public sealed class PupilG78V3BankTests
     }
 
     [Fact]
+    public void V3_lagoon_subtitle_key()
+        => Assert.Equal("Leerling.World.Lagoon.Sub.G78V3", PupilG78SessionCopy.LagoonSubtitleKey(PupilG78ScoringVersions.V3));
+
+    [Fact]
     public void V3_start_note_uses_45_tot_60_minuten_literal()
     {
         var nl = new Dictionary<string, string>(StringComparer.Ordinal);

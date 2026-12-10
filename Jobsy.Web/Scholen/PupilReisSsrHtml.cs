@@ -45,6 +45,12 @@ public static class PupilReisSsrHtml
         if (groep78)
         {
             var worldTitle = culture[PupilJourneyTheme.WorldTitleKey(themeKey, worldKey)];
+            if (string.Equals(worldKey, "lagune", StringComparison.OrdinalIgnoreCase)
+                && PupilG78SessionCopy.IsV3(def.ScoringVersion))
+            {
+                worldTitle = $"{worldTitle} · {culture[PupilG78SessionCopy.LagoonSubtitleKey(def.ScoringVersion)]}";
+            }
+
             var qInWorld = def.IndexInWorld(state.CurrentIndex) + 1;
             var qWorldTotal = def.Worlds.FirstOrDefault(w => string.Equals(w.WorldKey, worldKey, StringComparison.OrdinalIgnoreCase))?.ItemCount ?? 15;
             var partIndex = PupilGroep78SsrParts.WorldPartIndex(def, worldKey);

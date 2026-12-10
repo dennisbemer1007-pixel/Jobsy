@@ -25,7 +25,8 @@ public static class PupilG78FactTileComposer
         IReadOnlySet<int>? pageBlockedIds = null,
         IReadOnlySet<int>? storyItemIds = null,
         IReadOnlyDictionary<string, int>? answers = null,
-        bool contrastV2 = false)
+        bool contrastV2 = false,
+        bool g78V3 = false)
     {
         var byId = clauses.ToDictionary(c => c.ItemId);
         var usedIds = new List<int>();
@@ -76,7 +77,7 @@ public static class PupilG78FactTileComposer
                     break;
                 }
             }
-            FillTileToMinimum(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileLocalThemes, storyThemes, storyItemIds, answers, minimum: 2, contrastV2);
+            FillTileToMinimum(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileLocalThemes, storyThemes, storyItemIds, answers, minimum: 2, contrastV2, g78V3);
             foreach (var h in highs)
             {
                 RememberTheme(h.ItemId, tileThemes);
@@ -191,17 +192,18 @@ public static class PupilG78FactTileComposer
         IReadOnlySet<int>? storyItemIds,
         IReadOnlyDictionary<string, int>? answers,
         int minimum,
-        bool contrastV2 = false)
+        bool contrastV2 = false,
+        bool g78V3 = false)
     {
-        TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.Strict, contrastV2);
+        TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.Strict, contrastV2, g78V3);
         if (highs.Count < minimum)
         {
-            TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.RelaxStoryThemes, contrastV2);
+            TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.RelaxStoryThemes, contrastV2, g78V3);
         }
 
         if (highs.Count < minimum)
         {
-            TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.RelaxTileThemes, contrastV2);
+            TryFillHighs(highs, clauses, kind, oppositeContext, reservedIds, growthCategories, tileThemes, storyThemes, storyItemIds, minimum, TilePickMode.RelaxTileThemes, contrastV2, g78V3);
         }
 
         if (highs.Count < minimum)
@@ -473,7 +475,8 @@ public static class PupilG78FactTileComposer
         IReadOnlySet<int>? storyItemIds,
         int minimum,
         TilePickMode mode,
-        bool contrastV2 = false)
+        bool contrastV2 = false,
+        bool g78V3 = false)
     {
         if (highs.Count >= minimum)
         {
@@ -484,7 +487,7 @@ public static class PupilG78FactTileComposer
         foreach (var c in clauses
                      .Where(c => c.Model == kind
                                  && c.EffectiveScore >= 4
-                                 && PupilG78ContrastFactFilter.UsableOnPage(c, contrastV2)
+                                 && PupilG78ContrastFactFilter.UsableOnPage(c, contrastV2, g78V3)
                                  && !highs.Any(h => h.ItemId == c.ItemId)
                                  && !(storyItemIds?.Contains(c.ItemId) ?? false)
                                  && !reservedIds.Contains(c.ItemId)

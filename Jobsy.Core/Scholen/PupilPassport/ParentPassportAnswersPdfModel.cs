@@ -115,9 +115,10 @@ public static class ParentPassportAnswersPdfModelBuilder
 
             if (items.Count > 0)
             {
+                var subtitleKey = PupilG78SessionCopy.WorldSubtitleKey(null, world.WorldKey, def.ScoringVersion);
                 sections.Add(new ParentPassportAnswersPdfSection(
                     PupilLeerlingScholenLocalized.Get(meta.TitleKey, lang),
-                    PupilLeerlingScholenLocalized.Get(meta.SubtitleKey, lang),
+                    PupilLeerlingScholenLocalized.Get(subtitleKey, lang),
                     items));
             }
         }

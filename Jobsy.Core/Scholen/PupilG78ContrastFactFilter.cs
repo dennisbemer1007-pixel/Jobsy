@@ -6,8 +6,18 @@ namespace Jobsy.Core.Scholen;
 /// <summary>Drop g78-2 competence clauses that contradict their credited dimension (B foils, stoppen vs doorzetten).</summary>
 internal static class PupilG78ContrastFactFilter
 {
-    public static bool UsableOnPage(G78AnswerClause clause, bool contrastV2)
+    public static bool UsableOnPage(G78AnswerClause clause, bool contrastV2, bool g78V3 = false)
     {
+        if (g78V3 && clause.Model == AssessmentKind.Competence)
+        {
+            if (string.IsNullOrWhiteSpace(clause.Category))
+            {
+                return AllowedCompetenceFoil(clause.Text);
+            }
+
+            return CompetencyTestCatalog.QuickScanCategories.Contains(clause.Category, StringComparer.OrdinalIgnoreCase);
+        }
+
         if (!contrastV2 || clause.Model != AssessmentKind.Competence)
         {
             return true;

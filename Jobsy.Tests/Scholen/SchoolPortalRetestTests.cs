@@ -52,7 +52,9 @@ public class SchoolPortalRetestTests
         Assert.Contains(PupilSessionDuration.Groep78, nl["Leerling.Start.NoteTime"], StringComparison.Ordinal);
         Assert.Contains(PupilSessionDuration.VoLessons, nl["Leerling.Vo.Start.NoteTime"], StringComparison.Ordinal);
         Assert.Contains(PupilSessionDuration.MboHbo, nl["Leerling.MboHbo.Start.NoteTime"], StringComparison.Ordinal);
-        Assert.Contains(PupilSessionDuration.Groep78, nl["School.Material.Step4"], StringComparison.Ordinal);
+        Assert.Contains(PupilSessionDuration.Groep78V3, nl["School.Material.Step4"], StringComparison.Ordinal);
+        Assert.Contains(PupilSessionDuration.Groep78V3, nl["School.Class.SetNote.G78.Body"], StringComparison.Ordinal);
+        Assert.Contains(PupilSessionDuration.Groep78, nl["School.Class.SetNote.G78.Body.V2"], StringComparison.Ordinal);
         Assert.Contains(PupilSessionDuration.VoLessons, nl["School.Material.Step4"], StringComparison.Ordinal);
         Assert.Contains("(100 vragen)", nl["School.QuestionSet.Vo"], StringComparison.Ordinal);
         Assert.DoesNotContain("25 minuten", nl["Leerling.Start.NoteTime"], StringComparison.Ordinal);
@@ -61,7 +63,8 @@ public class SchoolPortalRetestTests
 
         var root = RepoRoot();
         var lesbrief = File.ReadAllText(Path.Combine(root, "Jobsy.Web", "wwwroot", "docs", "scholen", "lesbrief-lobsy.html"));
-        Assert.Contains(PupilSessionDuration.Groep78, lesbrief, StringComparison.Ordinal);
+        Assert.Contains(PupilSessionDuration.Groep78V3, lesbrief, StringComparison.Ordinal);
+        Assert.Contains("80 vragen", lesbrief, StringComparison.Ordinal);
         Assert.Contains(PupilSessionDuration.VoLessons, lesbrief, StringComparison.Ordinal);
         Assert.DoesNotContain("on-demand", lesbrief, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("niet vooraf gegenereerd", lesbrief, StringComparison.OrdinalIgnoreCase);

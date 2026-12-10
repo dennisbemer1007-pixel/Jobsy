@@ -59,6 +59,15 @@ public sealed class PupilJourneyThemeTests
     }
 
     [Theory]
+    [InlineData("schelpenrij", 20)]
+    [InlineData("schatkaart", 40)]
+    [InlineData("vuurtorenlampen", 60)]
+    public void V3_puzzle_gate_question_matches_journey_slots(string key, int expected)
+    {
+        Assert.Equal(expected, PupilJourneyTheme.PuzzleGateQuestion(key, PupilG78ScoringVersions.V3));
+    }
+
+    [Theory]
     [InlineData(PupilJourneyTheme.ZeeExpeditie, "Leerling.Puzzle.Zee.Schatkaart.Lead")]
     [InlineData(PupilJourneyTheme.Eilandtuin, "Leerling.Puzzle.Tuin.Schatkaart.Lead")]
     public void Schatkaart_intro_sub_uses_theme_lead(string theme, string expectedKey)

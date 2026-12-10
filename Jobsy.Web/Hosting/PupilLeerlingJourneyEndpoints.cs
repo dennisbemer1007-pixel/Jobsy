@@ -732,7 +732,17 @@ public static class PupilLeerlingJourneyEndpoints
         var groep78 = progress.QuestionSet == PupilQuestionSet.Groep78 && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
         var savePath = $"/leerling/puzzel/{Uri.EscapeDataString(key)}/save";
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        var body = PupilPuzzelSsrHtml.BuildBody(key, culture, afHtml, savePath, groep78, progress.JourneyThemeKey, registry, null, progress.PupilCodeId);
+        var body = PupilPuzzelSsrHtml.BuildBody(
+            key,
+            culture,
+            afHtml,
+            savePath,
+            groep78,
+            progress.JourneyThemeKey,
+            registry,
+            null,
+            progress.PupilCodeId,
+            progress.QuestionScoringVersion);
         return Html(http, culture["Leerling.Puzzle.Title"], body, $"/leerling/puzzel/{key}", groep78, progress.JourneyThemeKey, afHtml, progress: progress);
     }
 

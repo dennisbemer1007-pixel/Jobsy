@@ -4,6 +4,7 @@ using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Localization;
+using Jobsy.Infrastructure.Scholen;
 using Jobsy.Web.Scholen;
 using Microsoft.Playwright;
 
@@ -67,7 +68,8 @@ public sealed class G78V3WireScreenshotsTests
                         groep78: true,
                         themeKey: PupilJourneyTheme.ZeeExpeditie,
                         registry,
-                        error: null);
+                        error: null,
+                        questionScoringVersion: PupilG78ScoringVersions.V3);
                     await LoadPupilBodyAsync(page, repoRoot, body, PupilJourneyTheme.ZeeExpeditie);
                 });
 
@@ -123,6 +125,29 @@ public sealed class G78V3WireScreenshotsTests
                         passportV2: false,
                         culture);
                     await LoadTeacherBodyAsync(page, repoRoot, htmlBody);
+                });
+
+            var ouderbriefText = OuderbriefTemplate.For(PupilQuestionSet.Groep78, 80);
+            await ShotAsync(
+                browser,
+                $"g78v3-ouderbrief-{suffix}.png",
+                width,
+                height,
+                async page =>
+                {
+                    var body = $"<article class=\"sch-card\"><h1 class=\"sch-h\">Ouderbrief (preview)</h1><pre class=\"sch-pre\">{System.Net.WebUtility.HtmlEncode(ouderbriefText)}</pre></article>";
+                    await LoadTeacherBodyAsync(page, repoRoot, body);
+                });
+
+            var lesbrief = await File.ReadAllTextAsync(Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "docs", "scholen", "lesbrief-lobsy.html"));
+            await ShotAsync(
+                browser,
+                $"g78v3-lesbrief-{suffix}.png",
+                width,
+                height,
+                async page =>
+                {
+                    await page.SetContentAsync(lesbrief);
                 });
         }
     }
@@ -251,21 +276,12 @@ public sealed class G78V3WireScreenshotsTests
 
     private static async Task LoadTeacherBodyAsync(IPage page, string repoRoot, string body)
     {
-        var css = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "css", "features", "scholen.css");
+        var cssPath = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "css", "features", "scholen.css");
+        var css = await File.ReadAllTextAsync(cssPath);
         var html = "<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\">"
             + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            + "<link rel=\"stylesheet\" href=\"http://127.0.0.1/css/features/scholen.css\">"
-            + "</head><body class=\"sch-teacher\">" + body + "</body></html>";
-        await G78ContrastScreenshotHarness.InstallWwwrootRoutingAsync(page, repoRoot);
-        await page.RouteAsync("**/css/features/scholen.css", async route =>
-        {
-            await route.FulfillAsync(new RouteFulfillOptions
-            {
-                Status = 200,
-                ContentType = "text/css",
-                Path = css,
-            });
-        });
+            + "<style>" + css + "body{background:#f4f6f9;margin:0;padding:24px;}.sch-shell{max-width:1100px;margin:0 auto;}</style>"
+            + "</head><body class=\"sch-shell sch-teacher\"><div class=\"sch-shell\">" + body + "</div></body></html>";
         await page.SetContentAsync(html);
     }
 }

@@ -732,7 +732,7 @@ public static class PageHelpDocs
             "Leerling · Dit ben jij",
             "Jouw verhaal uit vaste sjablonen — positief en kort.",
             "Bekijk je tegels, hobby's en beroepen om eens te bekijken. Download de PDF of check je droombaan.",
-            "Resultaat na 60 vragen, zonder AI of vacatures."),
+            "Resultaat na 80 vragen (groep 7/8), zonder AI of vacatures."),
 
         ["/leerling/droombaan"] = new(
             "Leerling · Droombaan-checker",
