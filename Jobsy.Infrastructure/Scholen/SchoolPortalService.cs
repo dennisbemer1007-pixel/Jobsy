@@ -1490,17 +1490,16 @@ public sealed class SchoolPortalService : ISchoolPortalService
             .Where(u => confirmerIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.FullName, cancellationToken);
 
-        var letters = classes
-            .Select(c => c.QuestionSet)
-            .Distinct()
+        var itemCountBySet = classes
+            .GroupBy(c => c.QuestionSet)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Key == PupilQuestionSet.Groep78
+                    ? _registry.ForClass(g.First()).Bank.AllItems.Count
+                    : 100);
+        var letters = itemCountBySet.Keys
             .OrderBy(s => (int)s)
-            .Select(s => new SchoolOuderbriefDto(
-                s,
-                OuderbriefTemplate.For(
-                    s,
-                    s == PupilQuestionSet.Groep78
-                        ? _registry.Get(s).Bank.AllItems.Count
-                        : 100)))
+            .Select(s => new SchoolOuderbriefDto(s, OuderbriefTemplate.For(s, itemCountBySet[s])))
             .ToList();
 
         var downloads = await LoadRecentDownloadLogAsync(schoolId, cancellationToken);

@@ -1162,7 +1162,7 @@ public static class SchoolPortalSsrHtml
             sb.Append("</ul><h3>");
             sb.Append(E(culture["School.Results.Values"]));
             sb.Append("</h3><ul class=\"sch-riasec\">");
-            foreach (var n in results.Totals.TopValues)
+            foreach (var n in MergeTotalsWithPerCodeTopValues(results.Totals.TopValues, results.PerCode))
             {
                 sb.Append("<li><span>");
                 sb.Append(E(PupilDimensionText.Value(culture, n.Key)));
@@ -1493,6 +1493,43 @@ public static class SchoolPortalSsrHtml
         sb.Append(E(culture["School.Privacy.DeleteYear"]));
         sb.Append("</button></form></section>");
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// H4 school per-code rows expose code/status only (outcome fields null from API). Legacy/test DTOs may
+    /// still carry per-code top values; fold them into totals display with localized labels, without duplicating aggregates.
+    /// </summary>
+    private static IReadOnlyList<NamedCount> MergeTotalsWithPerCodeTopValues(
+        IReadOnlyList<NamedCount> totals,
+        IReadOnlyList<SchoolPortalPerCodeResultDto>? perCode)
+    {
+        if (perCode is null || perCode.Count == 0)
+        {
+            return totals;
+        }
+
+        var merged = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var n in totals)
+        {
+            merged[n.Key] = n.Count;
+        }
+
+        foreach (var row in perCode)
+        {
+            if (string.IsNullOrWhiteSpace(row.TopValue))
+            {
+                continue;
+            }
+
+            merged.TryGetValue(row.TopValue, out var existing);
+            merged[row.TopValue] = existing + 1;
+        }
+
+        return merged
+            .OrderByDescending(kv => kv.Value)
+            .ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .Select(kv => new NamedCount(kv.Key, kv.Value))
+            .ToList();
     }
 
 }
