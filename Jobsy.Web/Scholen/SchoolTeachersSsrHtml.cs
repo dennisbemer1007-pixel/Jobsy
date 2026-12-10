@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Scholen;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -40,11 +41,14 @@ public static class SchoolTeachersSsrHtml
         {
             var need = total - mfaOn;
             sb.Append("<div class=\"sch-banner-info sch-banner-info--gold\">");
-            sb.Append(E($"{mfaOn} van {total} collega's hebben 2FA aan"));
+            sb.Append(E(DutchCount.MfaCollegaBanner(mfaOn, total)));
             if (need > 0)
             {
                 sb.Append(" · ");
-                sb.Append(E($"{need} collega{(need == 1 ? "" : "'s")} moet het nog instellen. Dat kan in 2 minuten."));
+                var needWord = need == 1 ? "collega" : "collega's";
+                var needVerb = need == 1 ? "moet" : "moeten";
+                sb.Append(E(
+                    $"{need} {needWord} {needVerb} het nog instellen. Dat kan in 2 minuten."));
             }
 
             sb.Append("</div>");

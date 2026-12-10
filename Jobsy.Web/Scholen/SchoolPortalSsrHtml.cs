@@ -741,8 +741,9 @@ public static class SchoolPortalSsrHtml
         }
         else
         {
-            SchoolPortalSsrHelpers.AppendDataTableOpen(sb);
-            sb.Append("<thead><tr><th scope=\"col\">");
+            sb.Append("<div class=\"ent-data-table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"");
+            sb.Append(E(culture["School.Teachers.Title"]));
+            sb.Append("\"><table class=\"ent-data-table data-table\"><thead><tr><th scope=\"col\">");
             sb.Append(E(culture["School.Teachers.Col.Name"]));
             sb.Append("</th><th scope=\"col\">");
             sb.Append(E("Rol"));

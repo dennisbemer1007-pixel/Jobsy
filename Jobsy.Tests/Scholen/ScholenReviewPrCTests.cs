@@ -14,6 +14,14 @@ public class ScholenReviewPrCTests
     public void DutchCount_formats_plural_rules(int n, string expected)
         => Assert.Equal(expected, DutchCount.Format(n, "klas", "klassen"));
 
+    [Theory]
+    [InlineData(0, 3, "0 van 3 collega's hebben 2FA aan")]
+    [InlineData(1, 1, "1 van 1 collega heeft 2FA aan")]
+    [InlineData(1, 3, "1 van 3 collega's heeft 2FA aan")]
+    [InlineData(2, 3, "2 van 3 collega's hebben 2FA aan")]
+    public void Mfa_collega_banner_uses_singular_and_plural_correctly(int mfaOn, int total, string expected)
+        => Assert.Equal(expected, DutchCount.MfaCollegaBanner(mfaOn, total));
+
     [Fact]
     public void Class_overview_csv_preview_matches_first_rows_of_file()
     {
