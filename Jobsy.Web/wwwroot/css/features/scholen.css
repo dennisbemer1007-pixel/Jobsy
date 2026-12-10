@@ -252,6 +252,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
     gap: var(--space-4);
     margin-top: var(--space-5);
+}.sch-dash-grid > .sch-card {
+    min-width: 0;
 }.sch-dash-side {
     display: flex;
     flex-direction: column;

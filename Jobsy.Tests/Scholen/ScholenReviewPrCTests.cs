@@ -2,6 +2,7 @@ using System.Text;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Rules;
 using Jobsy.Core.Scholen;
 namespace Jobsy.Tests.Scholen;
 
@@ -21,6 +22,48 @@ public class ScholenReviewPrCTests
     [InlineData(2, 3, "2 van 3 collega's hebben 2FA aan")]
     public void Mfa_collega_banner_uses_singular_and_plural_correctly(int mfaOn, int total, string expected)
         => Assert.Equal(expected, DutchCount.MfaCollegaBanner(mfaOn, total));
+
+    [Theory]
+    [InlineData("Connection", "Samen met anderen")]
+    [InlineData("Growth", "Iets goed afmaken")]
+    [InlineData("Autonomy", "Zelf kiezen")]
+    public void Class_overview_csv_top_value_uses_dutch_b1_not_english_keys(string storedKey, string expectedNl)
+    {
+        var schoolClass = new SchoolClass { QuestionSet = PupilQuestionSet.Vo };
+        var code = new PupilCode
+        {
+            Status = PupilCodeStatus.Completed,
+            Result = new PupilResult { HollandCode = "RIS", TopValue = storedKey, DreamJobKey = "dierenarts" },
+            Progress = new PupilProgress { CompletedAtUtc = new DateTime(2026, 6, 15, 10, 0, 0, DateTimeKind.Utc) },
+        };
+        var row = TeacherClassOverviewCsv.BuildRow(code, schoolClass, "ABC-1234");
+        Assert.Equal(expectedNl, row.TopValue);
+    }
+
+    [Fact]
+    public void Class_overview_csv_rejects_english_schwartz_codes_in_drijfveer_column()
+    {
+        string[] englishCodes =
+        [
+            SchwartzValuesCatalog.Autonomy,
+            SchwartzValuesCatalog.Connection,
+            SchwartzValuesCatalog.Achievement,
+            SchwartzValuesCatalog.Stability,
+            SchwartzValuesCatalog.Impact,
+            "Growth",
+        ];
+        var schoolClass = new SchoolClass { QuestionSet = PupilQuestionSet.Vo };
+        foreach (var code in englishCodes)
+        {
+            var pupil = new PupilCode
+            {
+                Status = PupilCodeStatus.Completed,
+                Result = new PupilResult { HollandCode = "RIS", TopValue = code },
+            };
+            var row = TeacherClassOverviewCsv.BuildRow(pupil, schoolClass, "X1Y-Z2W");
+            Assert.DoesNotContain(code, row.TopValue, StringComparison.OrdinalIgnoreCase);
+        }
+    }
 
     [Fact]
     public void Class_overview_csv_preview_matches_first_rows_of_file()

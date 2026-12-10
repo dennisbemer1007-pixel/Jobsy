@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -108,7 +109,8 @@ public static class TeacherExportSsrHtml
         if (overview.GroupInsights.Visible)
         {
             var top = overview.GroupInsights.RiasecBars.Where(b => b.Count > 0).Take(3)
-                .Select(b => $"{b.Letter}: {b.Count.ToString(CultureInfo.InvariantCulture)}");
+                .Select(b =>
+                    $"{RiasecKidLabels.NlWord(b.Letter)} {b.Count.ToString(CultureInfo.InvariantCulture)}");
             sb.Append("<p class=\"muted\">");
             sb.Append(E("Groepsbeeld (top interesses):"));
             sb.Append("</p><p>");

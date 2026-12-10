@@ -117,7 +117,7 @@ public class ScholenPrCScreenshotEvidenceTests
                 new PupilCode
                 {
                     Status = PupilCodeStatus.InProgress,
-                    Result = new PupilResult { HollandCode = "EAS", TopValue = "Growth", DreamJobKey = "ingenieur" },
+                    Result = new PupilResult { HollandCode = "EAS", TopValue = "Achievement", DreamJobKey = "ingenieur" },
                     Progress = new PupilProgress(),
                 },
                 schoolClass,

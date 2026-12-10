@@ -24,15 +24,38 @@ public static class StaffScholenExportLabels
             return string.Empty;
         }
 
-        return key.Trim() switch
+        var normalized = NormalizeValueKey(key);
+        if (string.IsNullOrWhiteSpace(normalized))
+        {
+            return string.Empty;
+        }
+
+        var stored = DimensionLabels.MapStored(normalized);
+        if (!string.Equals(stored, normalized, StringComparison.Ordinal))
+        {
+            return stored;
+        }
+
+        return normalized switch
         {
             SchwartzValuesCatalog.Autonomy => "Zelf kiezen",
             SchwartzValuesCatalog.Connection => "Samen met anderen",
             SchwartzValuesCatalog.Achievement => "Iets goed afmaken",
             SchwartzValuesCatalog.Stability => "Rust en duidelijkheid",
             SchwartzValuesCatalog.Impact => "Verschil maken",
-            _ => key.Trim(),
+            _ => DimensionLabels.For(normalized) is { } label
+                 && !string.Equals(label, normalized, StringComparison.Ordinal)
+                ? label
+                : normalized,
         };
+    }
+
+    private static string NormalizeValueKey(string key)
+    {
+        var k = key.Trim();
+        return string.Equals(k, "Growth", StringComparison.OrdinalIgnoreCase)
+            ? SchwartzValuesCatalog.Achievement
+            : k;
     }
 
     public static string InterestsCsv(PupilResult? result, PupilProgress? progress, PupilQuestionSet questionSet)
