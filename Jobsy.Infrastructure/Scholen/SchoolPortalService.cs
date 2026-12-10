@@ -2010,7 +2010,7 @@ public static class OuderbriefTemplate
 
     public static string BuildGroep78CountLine(int itemCount)
         => itemCount <= 60
-            ? "Uw kind beantwoordt 60 korte vragen. Dat duurt ongeveer 45 minuten."
+            ? $"Uw kind beantwoordt 60 korte vragen. Dat duurt {PupilSessionDuration.Groep78}."
             : "Uw kind beantwoordt 80 korte vragen. Dat duurt ongeveer 45 tot 60 minuten.";
 
     /// <summary>Count line for default g78-2 item count (tests).</summary>

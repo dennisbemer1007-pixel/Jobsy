@@ -20,7 +20,9 @@ public class VoCopyAndOuderbriefTests
         var vo = OuderbriefTemplate.For(PupilQuestionSet.Vo);
         Assert.Contains("60 korte vragen", g78, StringComparison.Ordinal);
         Assert.Contains("80 korte vragen", g783, StringComparison.Ordinal);
-        Assert.DoesNotContain("30 minuten", g78, StringComparison.Ordinal);
+        Assert.Contains(PupilSessionDuration.Groep78, g78, StringComparison.Ordinal);
+        Assert.Contains("ongeveer 45 tot 60 minuten", g783, StringComparison.Ordinal);
+        Assert.DoesNotContain("ongeveer 45 tot 60 minuten", g78, StringComparison.Ordinal);
         Assert.Contains("100 korte vragen", vo, StringComparison.Ordinal);
         Assert.Contains("twee lesdelen", vo, StringComparison.Ordinal);
         Assert.DoesNotContain("60 kindvriendelijke", g78, StringComparison.Ordinal);

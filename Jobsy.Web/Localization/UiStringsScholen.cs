@@ -574,7 +574,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Result.JobsTitle"] = "Beroepen om eens te bekijken";
         nl["Leerling.G78.Result.ReadJobs"] = "Laat de beroepen voorlezen";
         nl["Leerling.G78.Result.TeacherNote"] =
-            "Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
+            "Je leraar kan jouw resultaat zien. Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
         nl["School.Results.VisibilityNote"] =
             "De leraar van de klas ziet het volledige verhaal. Ouders zien alleen hun eigen kind, met de leerlingcode én de oudercode.";
         nl["School.Parents.LetterPrivacy"] =

@@ -300,9 +300,9 @@ public static class PupilVerhaalCopy
         d["LeerlingStory.DislikesTitle"] = "Niet zo leuk vind je";
         d["LeerlingStory.JobsTitle"] = "Beroepen om eens te bekijken";
         d["LeerlingStory.Privacy"] =
-            "Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
+            "Je leraar kan jouw resultaat zien. Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
         d["LeerlingStory.Privacy.Vo"] =
-            "Je ouders kunnen thuis ook je paspoort bekijken. Daarvoor krijgen ze een eigen strookje van school.";
+            "Je docent of mentor kan jouw resultaat zien. Je ouders kunnen thuis ook je paspoort bekijken. Daarvoor krijgen ze een eigen strookje van school.";
         d["LeerlingStory.Pdf"] = "PDF";
         d["LeerlingStory.CheckDream"] = "Check je droombaan";
         d["LeerlingStory.Tile.ZoBenJij"] = "Zo ben jij";
