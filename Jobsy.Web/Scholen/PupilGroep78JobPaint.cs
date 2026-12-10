@@ -32,16 +32,36 @@ internal static class PupilGroep78JobPaint
     }
     internal static string PickCardImagePath(string jobKey, out bool escoPhoto)
     {
-        var uri = PupilDreamJobEscoCatalog.TryGetUri(jobKey);
-        var url = OccupationPhotoUrls.ResolveUrl(uri, null);
-        if (!string.IsNullOrWhiteSpace(url))
+        if (TryGetJobTileImage(jobKey, out var imagePath, out escoPhoto))
         {
-            escoPhoto = true;
-            return url;
+            return imagePath;
         }
 
         escoPhoto = false;
         return PaintImagePath(jobKey);
+    }
+
+    /// <summary>Same image as droombaan <c>jpick-paint</c> (ESCO webp when present, else themed job painting).</summary>
+    internal static bool TryGetJobTileImage(string? jobKey, out string imagePath, out bool escoPhoto)
+    {
+        imagePath = "";
+        escoPhoto = false;
+        if (string.IsNullOrWhiteSpace(jobKey))
+        {
+            return false;
+        }
+
+        var uri = PupilDreamJobEscoCatalog.TryGetUri(jobKey);
+        var url = OccupationPhotoUrls.ResolveUrl(uri, null);
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            imagePath = url;
+            escoPhoto = true;
+            return true;
+        }
+
+        imagePath = PaintImagePath(jobKey);
+        return !string.IsNullOrWhiteSpace(imagePath);
     }
 
     internal static string PaintImagePath(string jobKey)

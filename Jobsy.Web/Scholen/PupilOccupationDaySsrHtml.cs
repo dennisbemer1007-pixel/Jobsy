@@ -1,147 +1,95 @@
-using System.Net;
 using System.Text;
-using Jobsy.Core.Careers;
+using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.PupilPassport;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Localization;
-using Jobsy.Web.Services;
 
 namespace Jobsy.Web.Scholen;
 
 public static class PupilOccupationDaySsrHtml
 {
-    public static string Build(
+    public static string BuildGroep78(
         CultureState culture,
-        string? title,
-        OccupationDayResponse? day,
-        bool unknown,
-        bool error)
+        string? jobKey,
+        string? jobTitleNl,
+        string? journeyThemeKey,
+        IPupilQuestionSetRegistry registry)
     {
+        var page = PupilG78JobDayB1Catalog.PageTexts;
+        var title = string.IsNullOrWhiteSpace(jobTitleNl)
+            ? culture["Day.Eyebrow"]
+            : culture.Format("Day.Title", jobTitleNl);
+        PupilG78JobDayEntry? entry = null;
+        var hasStory = !string.IsNullOrWhiteSpace(jobKey)
+                       && PupilG78JobDayB1Catalog.TryGet(jobKey, out entry);
+
         var sb = new StringBuilder();
-        sb.Append("""<div class="ll-reis day-life" data-testid="leerling-occupation-day">""");
-        sb.Append("""<section class="day-life__card ll-card" aria-labelledby="day-title">""");
-        sb.Append("""<h1 id="day-title">""");
-        sb.Append(PupilLeerlingSsrParts.E(
-            string.IsNullOrWhiteSpace(title) ? culture["Day.Eyebrow"] : culture.Format("Day.Title", title)));
-        sb.Append("</h1><p class=\"day-life__disclaimer\">");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Day.Disclaimer"]));
-        sb.Append("</p>");
+        sb.Append("""<section class="band jb ll-g78-dream-band ll-g78-dream-band--occupation-day">""");
+        sb.Append("""<div class="wrap ll-g78-dream-band__journey">""");
+        sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
+            culture,
+            registry,
+            journeyThemeKey,
+            "dit-ben-jij",
+            culture["Leerling.G78.Dream.JourneyMeta"],
+            0,
+            0,
+            sceneMetaIsHtml: true));
+        sb.Append("</div></section>");
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap" data-testid="leerling-occupation-day-page"><div class="q-layout">""");
+        sb.Append("""<section class="card ll-dream-ssr card-deco" aria-labelledby="day-title">""");
+        sb.Append("""<h1 id="day-title" class="island-lead">""").Append(PupilLeerlingSsrParts.E(title)).Append("</h1>");
 
-        if (error)
+        if (hasStory && entry is not null)
         {
-            sb.Append("<p class=\"state-message\">").Append(PupilLeerlingSsrParts.E(culture["Common.Error"])).Append("</p>");
-        }
-        else if (unknown)
-        {
-            sb.Append("<p class=\"state-message\">").Append(PupilLeerlingSsrParts.E(culture["Day.Unknown"])).Append("</p>");
-        }
-        else if (day is { Enabled: false })
-        {
-            sb.Append("<p class=\"state-message\">").Append(PupilLeerlingSsrParts.E(culture["Day.Off"])).Append("</p>");
-        }
-        else if (day is not { Found: true })
-        {
-            sb.Append("<p class=\"state-message\">").Append(PupilLeerlingSsrParts.E(culture["Day.Empty"])).Append("</p>");
-        }
-        else
-        {
-            OccupationDaySsrTimeline.Append(sb, culture, day);
-        }
-
-        sb.Append("""<p class="day-life__back"><a class="btn btn-secondary" href="/leerling/paspoort">""");
-        sb.Append(PupilLeerlingSsrParts.E(culture["LeerlingPassport.Page.Back"]));
-        sb.Append("</a></p></section></div>");
-        return sb.ToString();
-    }
-}
-
-internal static class OccupationDaySsrTimeline
-{
-    internal static void Append(StringBuilder sb, CultureState culture, OccupationDayResponse day)
-    {
-        if (day.ThinSource)
-        {
-            sb.Append("<p class=\"day-life__lead\">").Append(WebUtility.HtmlEncode(culture["Day.Thin"])).Append("</p>");
-        }
-
-        var blocks = day.Blocks is { Count: > 0 }
-            ? day.Blocks
-            : BuildLegacy(day, culture);
-        sb.Append("<ol class=\"day-life__timeline");
-        if (blocks.Count >= 9)
-        {
-            sb.Append(" day-life__timeline--long");
-        }
-
-        sb.Append("\">");
-        foreach (var block in blocks)
-        {
-            sb.Append("<li class=\"day-life__block\">");
-            if (TrySplitClockLabel(block.Label, out var clock, out var moment))
+            var alt = string.IsNullOrWhiteSpace(jobTitleNl) ? title : jobTitleNl;
+            if (PupilGroep78MockHtml.OccupationDayJobPhotoHtml(jobKey, journeyThemeKey, alt) is { } photoHtml)
             {
-                sb.Append("<h2 class=\"day-life__chip\"><span class=\"day-life__time\">")
-                    .Append(WebUtility.HtmlEncode(clock))
-                    .Append("</span><span class=\"day-life__moment\">")
-                    .Append(WebUtility.HtmlEncode(moment))
-                    .Append("</span></h2>");
-            }
-            else
-            {
-                sb.Append("<h2 class=\"day-life__chip\">").Append(WebUtility.HtmlEncode(block.Label)).Append("</h2>");
+                sb.Append(photoHtml);
             }
 
-            sb.Append("<p>").Append(WebUtility.HtmlEncode(block.Text)).Append("</p></li>");
-        }
-
-        sb.Append("</ol>");
-        if ((day.Tasks ?? []).Count > 0)
-        {
-            sb.Append("""<section class="day-life__section"><h2>""").Append(WebUtility.HtmlEncode(culture["Day.Tasks"]));
-            sb.Append("""</h2><ul class="day-life__cloud">""");
-            foreach (var task in day.Tasks!)
+            sb.Append("<p class=\"ll-g78-day-intro\">").Append(PupilLeerlingSsrParts.E(page.Intro)).Append("</p>");
+            sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-tasks-title">""");
+            sb.Append("""<h2 id="day-tasks-title" class="jpick-explore-title">""")
+                .Append(PupilLeerlingSsrParts.E(page.KopWatJeVaakDoet)).Append("</h2><ul class=\"ll-g78-day-bullets\">");
+            foreach (var line in entry.WatJeVaakDoet)
             {
-                sb.Append("<li class=\"day-life__pill\">").Append(WebUtility.HtmlEncode(task)).Append("</li>");
+                sb.Append("<li>").Append(PupilLeerlingSsrParts.E(line)).Append("</li>");
             }
 
             sb.Append("</ul></section>");
-        }
-    }
-
-    private static List<OccupationDayBlock> BuildLegacy(OccupationDayResponse day, CultureState culture)
-    {
-        var rows = new List<OccupationDayBlock>();
-        Add("morning", culture["Day.Morning"], day.Morning);
-        Add("midday", culture["Day.Midday"], day.Midday);
-        Add("afternoon", culture["Day.Afternoon"], day.Afternoon);
-        Add("close", culture["Day.Closing"], day.Closing);
-        return rows;
-
-        void Add(string key, string label, string? text)
-        {
-            if (!string.IsNullOrWhiteSpace(text))
+            sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-timeline-title">""");
+            sb.Append("""<h2 id="day-timeline-title" class="jpick-explore-title">""")
+                .Append(PupilLeerlingSsrParts.E(page.KopDag)).Append("</h2>");
+            sb.Append("""<ol class="ll-g78-day-timeline">""");
+            foreach (var slot in entry.Dag)
             {
-                rows.Add(new OccupationDayBlock(key, label, text));
+                sb.Append("<li class=\"ll-g78-day-slot\">");
+                sb.Append("<time class=\"ll-g78-day-time\" datetime=\"")
+                    .Append(PupilLeerlingSsrParts.E(slot.Tijd))
+                    .Append("\">")
+                    .Append(PupilLeerlingSsrParts.E(slot.Tijd))
+                    .Append("</time>");
+                sb.Append("<p class=\"ll-g78-day-slot-text\">").Append(PupilLeerlingSsrParts.E(slot.Tekst)).Append("</p>");
+                sb.Append("</li>");
             }
-        }
-    }
 
-    private static bool TrySplitClockLabel(string? label, out string clock, out string moment)
-    {
-        clock = "";
-        moment = "";
-        var text = (label ?? "").Trim();
-        var space = text.IndexOf(' ');
-        if (space <= 0 || space >= text.Length - 1)
+            sb.Append("</ol></section>");
+        }
+        else
         {
-            return false;
+            sb.Append("<p class=\"ll-g78-day-missing\">").Append(PupilLeerlingSsrParts.E(page.GeenVerhaal)).Append("</p>");
         }
 
-        var head = text[..space];
-        if (!OccupationDayTimeline.TryParseLabelMinutes(head, out _))
-        {
-            return false;
-        }
-
-        clock = head;
-        moment = text[(space + 1)..].Trim();
-        return moment.Length > 0;
+        sb.Append("""<div class="qfoot"><a class="btn btn-ghost" href="/leerling/droombaan" data-testid="leerling-occupation-day-back">""")
+            .Append(PupilGroep78SsrParts.BackSvg).Append(PupilLeerlingSsrParts.E(page.Terug)).Append("</a></div></section>");
+        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
+            culture,
+            page.Kreeft,
+            page.Kreeft,
+            "ll-dream-coach",
+            lobsterImage: "kreeft-kijker.png"));
+        sb.Append("</div></div>");
+        return sb.ToString();
     }
 }

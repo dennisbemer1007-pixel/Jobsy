@@ -740,33 +740,31 @@ public static class PupilLeerlingJourneyEndpoints
         http.Response.Headers.CacheControl = "no-store";
         culture.InitializeFromRequest(http);
         var id = escoId.ToString("D");
-        var occupation = Jobsy.Core.Careers.OccupationCatalog.Shared.Get(id);
-        var unknown = occupation is null;
-        var error = false;
-        OccupationDayResponse? day = null;
-        if (!unknown)
+        var jobKey = Jobsy.Core.Careers.OccupationDayEscoResolve.JobKeyFromEscoId(id);
+        var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
+        PupilProgressStateDto? progress;
+        try
         {
-            try
-            {
-                day = await api.GetPupilOccupationDayAsync(escoId, culture.Language, ct);
-            }
-            catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
-            {
-                return await PupilSessionRecovery.RedirectToCodeLoginAsync(http);
-            }
-            catch
-            {
-                error = true;
-            }
+            progress = await LoadProgressAsync(http, api, progressCache, ct);
+        }
+        catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
+        {
+            return await PupilSessionRecovery.RedirectToCodeLoginAsync(http);
         }
 
-        var title = occupation?.Nl;
-        var pageTitle = string.IsNullOrWhiteSpace(title)
+        var themeKey = progress?.JourneyThemeKey;
+        var jobTitleNl = !string.IsNullOrWhiteSpace(jobKey)
+            ? PupilPassportLocalizedCopy.JobTitle(jobKey, "nl")
+            : Jobsy.Core.Careers.OccupationCatalog.Shared.Get(id)?.Nl;
+
+        var pageTitle = string.IsNullOrWhiteSpace(jobTitleNl)
             ? culture["Day.Eyebrow"]
-            : culture.Format("Day.Title", title);
-        var body = PupilOccupationDaySsrHtml.Build(culture, title, day, unknown, error);
+            : culture.Format("Day.Title", jobTitleNl);
+        var route = $"/leerling/beroep/{id}/dag";
+        var registry = http.RequestServices.GetRequiredService<IPupilQuestionSetRegistry>();
+        var body = PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, jobTitleNl, themeKey, registry);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        return Html(http, pageTitle, body, "/leerling/paspoort", useG78: true, themeKey: null, afHtml, showPause: false);
+        return Html(http, pageTitle, body, route, useG78: true, themeKey, afHtml, showPause: false, progress);
     }
 
     private static async Task<IResult> GetPaspoortAsync(HttpContext http, JobsyApiClient api, CultureState culture, IFeatureFlags features, IAntiforgery af, CancellationToken ct)

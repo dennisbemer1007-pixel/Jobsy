@@ -18,6 +18,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
+using Microsoft.Playwright;
 
 namespace Jobsy.Tests;
 
@@ -203,31 +204,26 @@ internal static class PassportDayLinkScreenshotHarness
         return topbar + PupilG78PassportSsrHtml.Render(model, culture);
     }
 
-    public static string PupilDayPage(CultureState culture)
+    public static string PupilDayPage(CultureState culture, string jobKey = "kok", string? themeKey = "zee")
     {
-        var day = new OccupationDayResponse
-        {
-            Enabled = true,
-            Found = true,
-            EscoId = CookId,
-            TitleNl = "kok",
-            Morning = "Je start je dag met de mise en place.",
-            Midday = "Rond het middaguur is het druk in de keuken.",
-            Afternoon = "In de middag serveer je de gerechten.",
-            Closing = "Je ruimt op en sluit af.",
-            Highlights = ["Samen koken"],
-            VariesNote = "Elke keuken werkt anders.",
-            ThinSource = false,
-            Language = "nl",
-            Blocks =
-            [
-                new OccupationDayBlock("07:00", "07:00 Start", "Je kijkt wat er op het menu staat."),
-                new OccupationDayBlock("12:00", "12:00 Lunch", "Het is druk. Je helpt mee met serveren."),
-            ],
-            Tasks = ["Porties klaarmaken"],
-            Skills = ["Nauwkeurig werken"],
-        };
-        return PupilOccupationDaySsrHtml.Build(culture, "kok", day, unknown: false, error: false);
+        var title = Jobsy.Core.Scholen.PupilPassport.PupilPassportLocalizedCopy.JobTitle(jobKey, "nl");
+        return PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, title, themeKey, new PupilQuestionSetRegistry());
+    }
+
+    public static string UniformityCompareDocument(string leftBody, string rightBody, string themeKey)
+    {
+        var themeClass = string.IsNullOrWhiteSpace(themeKey) ? "" : $" ll-g78-theme-{themeKey}";
+        var sb = new StringBuilder();
+        sb.Append("<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>");
+        sb.Append("<title>Uniformiteit</title></head><body class=\"ll-g78-shell");
+        sb.Append(themeClass);
+        sb.Append("\"><div class=\"uniform-compare\" style=\"display:flex;flex-direction:row;align-items:flex-start;gap:0;width:max-content;min-width:100%\">");
+        sb.Append("<div class=\"uniform-compare__pane\" style=\"flex:0 0 auto;width:50%;box-sizing:border-box\">");
+        sb.Append(leftBody);
+        sb.Append("</div><div class=\"uniform-compare__pane\" style=\"flex:0 0 auto;width:50%;box-sizing:border-box\">");
+        sb.Append(rightBody);
+        sb.Append("</div></div></body></html>");
+        return sb.ToString();
     }
 
     private sealed class EmptyAuth : AuthenticationStateProvider
@@ -243,5 +239,42 @@ internal static class PassportDayLinkScreenshotHarness
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
             => default;
+    }
+
+    public static async Task SetupWwwrootRoutingAsync(IPage page, string repoRoot)
+    {
+        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web/wwwroot");
+        await page.RouteAsync("**/*", async route =>
+        {
+            var uri = new Uri(route.Request.Url);
+            if (!string.Equals(uri.Host, "127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var relative = uri.AbsolutePath.TrimStart('/').Split('?')[0];
+            if (string.IsNullOrEmpty(relative))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var file = Path.Combine(wwwroot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(file))
+            {
+                await route.FulfillAsync(new() { Path = file });
+                return;
+            }
+
+            var imgFallback = Path.Combine(wwwroot, "img", "kreeft-kijker.png");
+            if (relative.Contains("kreeft", StringComparison.OrdinalIgnoreCase) && File.Exists(imgFallback))
+            {
+                await route.FulfillAsync(new() { Path = imgFallback });
+                return;
+            }
+
+            await route.FallbackAsync();
+        });
     }
 }
