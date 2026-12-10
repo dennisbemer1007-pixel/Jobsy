@@ -97,6 +97,7 @@ public sealed class PupilOccupationDayGroep78SsrTests
             journeyThemeKey: "zee",
             registry: Registry);
 
+        Assert.Contains("class=\"ll-g78-day-hero\"", html, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"leerling-occupation-day-photo\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"jpick-paint", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Bioloog\"", html, StringComparison.Ordinal);
@@ -136,6 +137,7 @@ public sealed class PupilOccupationDayGroep78SsrTests
             journeyThemeKey: "sterrenkust",
             registry: Registry);
 
+        Assert.Contains("""class="ll-g78-day-title-keep">Brandweerman/-vrouw</span>""", html, StringComparison.Ordinal);
         Assert.Contains("ll-g78-dream-band--occupation-day", html, StringComparison.Ordinal);
         var bandOpen = html.IndexOf("ll-g78-dream-band--occupation-day", StringComparison.Ordinal);
         Assert.True(bandOpen >= 0);
@@ -191,6 +193,14 @@ public sealed class PupilOccupationDayGroep78SsrTests
         Assert.DoesNotContain(
             sheets,
             s => s.Contains("occupation-day.css", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Job_title_without_slash_hyphen_stays_plain_text()
+    {
+        var html = PupilOccupationDaySsrHtml.JobTitleLineBreakHtml("Bioloog");
+        Assert.Equal("Bioloog", html);
+        Assert.DoesNotContain("ll-g78-day-title-keep", html, StringComparison.Ordinal);
     }
 
     private static CultureState CreateCulture() => PassportDayLinkScreenshotHarness.CreateCulture();
