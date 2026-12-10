@@ -55,7 +55,12 @@ public sealed record PupilProgressStateDto(
     string? JourneyThemeKey = null,
     DateTime? JourneyThemeChosenAtUtc = null,
     /// <summary>G78: g78-1 or g78-2; pins which bank rendered/scored for this session.</summary>
-    string? QuestionScoringVersion = null);
+    string? QuestionScoringVersion = null,
+    bool G78V3PendingOffer = false,
+    bool G78V3ReviewActive = false,
+    IReadOnlyList<int>? G78V3FlaggedGlobalIndices = null);
+
+public sealed record PupilG78V3ReviewChoiceRequest(bool Accept);
 
 public sealed record PupilJourneyThemeRequest(string Key);
 

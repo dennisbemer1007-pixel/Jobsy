@@ -47,7 +47,8 @@ public class SchoolClassFormBunitTests : BunitContext
         model.Year = 7;
         var primaryMarkup = RenderFormHtml(model, culture);
         Assert.Contains("Vragenlijst: Groep 7/8", primaryMarkup, StringComparison.Ordinal);
-        Assert.Contains("60 vragen", primaryMarkup, StringComparison.Ordinal);
+        Assert.Contains("80 vragen", primaryMarkup, StringComparison.Ordinal);
+        Assert.Contains("45 tot 60 minuten", primaryMarkup, StringComparison.Ordinal);
         Assert.Contains("1 pauze-eiland", primaryMarkup, StringComparison.Ordinal);
         Assert.Contains("role=\"radiogroup\"", primaryMarkup, StringComparison.Ordinal);
     }

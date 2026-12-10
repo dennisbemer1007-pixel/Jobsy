@@ -468,7 +468,7 @@ public class SchoolPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         using var mixClient = SchoolStaffClient(adminMix);
         var mix = await mixClient.GetFromJsonAsync<SchoolPrivacyDto>("api/school/privacy", Json);
         Assert.Equal(2, mix!.Ouderbrieven.Count);
-        Assert.Contains(mix.Ouderbrieven, l => l.QuestionSet == PupilQuestionSet.Groep78 && l.Text.Contains("60 korte vragen", StringComparison.Ordinal));
+        Assert.Contains(mix.Ouderbrieven, l => l.QuestionSet == PupilQuestionSet.Groep78 && l.Text.Contains("80 korte vragen", StringComparison.Ordinal));
         Assert.Contains(mix.Ouderbrieven, l => l.QuestionSet == PupilQuestionSet.Vo && l.Text.Contains("100 korte vragen", StringComparison.Ordinal));
     }
 

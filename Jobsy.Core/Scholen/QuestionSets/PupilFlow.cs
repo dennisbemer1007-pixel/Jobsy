@@ -123,6 +123,10 @@ public static class PupilFlow
             return false;
         }
 
-        return (id is >= 9001 and <= 9060) || (id is >= 9101 and <= 9200);
+        return (id is >= 9001 and <= 9060)
+               || (id is >= 9061 and <= 9068)
+               || (id is >= 9081 and <= 9085)
+               || (id is >= 9101 and <= 9200)
+               || (id is >= 9201 and <= 9252);
     }
 }

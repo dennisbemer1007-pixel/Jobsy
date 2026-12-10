@@ -7724,6 +7724,12 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<Guid>("PupilCodeId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AnswerMetaJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("G78V3FlowJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("AnswersJson")
                         .IsRequired()
                         .HasColumnType("text");
@@ -7824,8 +7830,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CompletedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ConsistencyFlagsJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("CultureScoresJson")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("DreamJobDisplayTitle")

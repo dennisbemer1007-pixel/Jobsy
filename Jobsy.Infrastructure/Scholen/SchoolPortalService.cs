@@ -1484,7 +1484,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
             .ToDictionary(
                 g => g.Key,
                 g => g.Key == PupilQuestionSet.Groep78
-                    ? _registry.ForClass(g.First()).Bank.AllItems.Count
+                    ? _registry.GetGroep78(PupilG78ScoringVersions.V3).Bank.AllItems.Count
                     : 100);
         var letters = itemCountBySet.Keys
             .OrderBy(s => (int)s)

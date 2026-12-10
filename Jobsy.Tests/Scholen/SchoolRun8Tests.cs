@@ -143,7 +143,17 @@ public class SchoolRun8ReadAloudTests : BunitContext
                  })
         {
             var text = File.ReadAllText(Path.Combine(root, file));
-            Assert.Contains("SpeakButton", text, StringComparison.Ordinal);
+            Assert.True(
+                text.Contains("SpeakButton", StringComparison.Ordinal)
+                || text.Contains("Groep78SpeakButton", StringComparison.Ordinal)
+                || text.Contains("Groep78SpeakRow", StringComparison.Ordinal)
+                || text.Contains("data-read-aloud-text", StringComparison.Ordinal),
+                $"Expected read-aloud control in {file}");
+        }
+
+        foreach (var helper in new[] { "Jobsy.Web/Scholen/PupilLeerlingSsrParts.cs", "Jobsy.Web/Scholen/PupilGroep78SsrParts.cs" })
+        {
+            var text = File.ReadAllText(Path.Combine(root, helper));
             Assert.Contains("data-read-aloud-text", text, StringComparison.Ordinal);
         }
 

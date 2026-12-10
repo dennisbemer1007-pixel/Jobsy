@@ -100,6 +100,21 @@ public sealed class TeacherClassesController : ControllerBase
         return dto is null ? NotFound() : Ok(dto);
     }
 
+    [HttpPost("{classId:guid}/codes/{codeId:guid}/groep78-redo")]
+    public async Task<IActionResult> RedoGroep78Pupil(
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken)
+    {
+        var (ok, error) = await _portal.RedoGroep78PupilAsync(User, classId, codeId, cancellationToken);
+        if (error == "not_found")
+        {
+            return NotFound();
+        }
+
+        return ok ? NoContent() : BadRequest();
+    }
+
     [HttpGet("{classId:guid}/codes/{codeId:guid}/passport/g78")]
     public async Task<ActionResult<PupilG78PassportWebDto>> G78Passport(
         Guid classId,

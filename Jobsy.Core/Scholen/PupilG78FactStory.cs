@@ -60,14 +60,25 @@ public static class PupilG78FactStory
     private static bool IsContrastV2(PupilResult result)
         => string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal);
 
+    private static bool IsG78V3(PupilResult result)
+        => string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
+
     private static IPupilQuestionBank BankFor(PupilResult result)
-        => IsContrastV2(result) ? BankV2 : BankV1;
+    {
+        if (IsG78V3(result))
+        {
+            return new PupilQuestionBankG78V3();
+        }
+
+        return IsContrastV2(result) ? BankV2 : BankV1;
+    }
 
     public static PupilG78StoryPackage Build(PupilResult result, PupilProgress? progress, string language = "nl")
     {
         var answers = ParseAnswers(progress?.AnswersJson);
         var contrast = IsContrastV2(result);
-        var clauses = CollectClauses(answers, language, BankFor(result), contrast);
+        var g78V3 = IsG78V3(result);
+        var clauses = CollectClauses(answers, language, BankFor(result), contrast || g78V3);
         var vak = PupilVakScores.Parse(progress?.VakScoresJson);
         var growthCategories = PupilG78GrowthCompetencies.SelectGrowthCategories(answers, maxCount: 4, contrast).ToList();
         var growthCategorySet = growthCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -148,7 +159,8 @@ public static class PupilG78FactStory
             storyReservedForTiles,
             fullStoryIds,
             answers,
-            contrast);
+            contrast,
+            g78V3);
         var tileIdSet = tileIds.ToHashSet();
         var body = string.Join(ParagraphBreak, paragraphs);
         body = PupilG78PageTextDedupe.ApplyFullStoryTileDedupe(body, tiles, tileIdSet, clauses);

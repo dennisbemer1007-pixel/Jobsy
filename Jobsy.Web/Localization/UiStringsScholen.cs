@@ -46,7 +46,9 @@ public static class UiStringsScholen
         nl["School.Col.Level"] = "Niveau";
         nl["School.Col.Year"] = "Leerjaar";
         nl["School.Col.QuestionSet"] = "Vragenlijst";
-        nl["School.QuestionSet.Groep78"] = "Vragenlijst groep 7/8 (60 vragen)";
+        nl["School.QuestionSet.Groep78"] = "Vragenlijst groep 7/8 (80 vragen)";
+        nl["School.QuestionSet.Groep78.V2"] = "Vragenlijst groep 7/8 (60 vragen)";
+        nl["School.QuestionSet.Groep78.V3"] = "Vragenlijst groep 7/8 (80 vragen)";
         nl["School.QuestionSet.Vo"] = "Vragenlijst VO (100 vragen)";
         nl["School.QuestionSet.MboHbo"] = "Vragenlijst MBO/HBO (5 testen)";
         nl["School.Results.TestSwitch"] = "Vragenlijst";
@@ -103,7 +105,8 @@ public static class UiStringsScholen
         nl["School.Class.CodesNote"] = "Lobsy maakt voor elke leerling een code. Namen vul je zelf in op de geprinte lijst.";
         nl["School.Class.SetNote.Shared"] = "Elke leerlingcode van deze klas krijgt deze vragenlijst. Leerlingen kiezen zelf niets.";
         nl["School.Class.SetNote.G78.Title"] = "Vragenlijst: Groep 7/8";
-        nl["School.Class.SetNote.G78.Body"] = "60 vragen (Nee … Ja!) · 1 pauze-eiland · " + PupilSessionDuration.Groep78 + ".";
+        nl["School.Class.SetNote.G78.Body"] = "80 vragen (Nee … Ja!) · 1 pauze-eiland · " + PupilSessionDuration.Groep78V3 + ".";
+        nl["School.Class.SetNote.G78.Body.V2"] = "60 vragen (Nee … Ja!) · 1 pauze-eiland · " + PupilSessionDuration.Groep78 + ".";
         nl["School.Class.SetNote.Vo.Title"] = "Vragenlijst: Middelbare school";
         nl["School.Class.SetNote.Vo.Body"] = "100 vragen (Klopt niet … Klopt helemaal) · " + PupilSessionDuration.VoLessons + ". Pauze na het Pauze-eiland: daar kan de les stoppen.";
         nl["School.Class.LevelLocked"] = "Soort klas ligt vast. Er zijn al leerlingen van deze klas begonnen. Wisselen tussen basisschool en middelbare school kan niet meer, want dan passen hun antwoorden niet bij de vragenlijst. Niveau en leerjaar binnen dezelfde soort kun je wel aanpassen.";
@@ -232,7 +235,7 @@ public static class UiStringsScholen
         nl["School.Material.Step1"] = "Ga naar lobsy.nl/leerling";
         nl["School.Material.Step2"] = "Kies school en klas";
         nl["School.Material.Step3"] = "Vul de code van de papieren lijst in";
-        nl["School.Material.Step4"] = "Start de ontdekkingsreis (groep 7/8: " + PupilSessionDuration.Groep78 + ", VO: " + PupilSessionDuration.VoLessons + ")";
+        nl["School.Material.Step4"] = "Start de ontdekkingsreis (groep 7/8: " + PupilSessionDuration.Groep78V3 + ", VO: " + PupilSessionDuration.VoLessons + ")";
 
         nl["School.Nav.Overview"] = "Overzicht";
         nl["School.Nav.Dashboard"] = "Dashboard";
@@ -431,6 +434,7 @@ public static class UiStringsScholen
         nl["Leerling.Start.Title"] = "Zo werkt het";
         nl["Leerling.Start.Lead"] = "Je gaat op reis door 4 werelden. Lobsy leert jou kennen — zonder namen.";
         nl["Leerling.Start.NoteTime"] = "Duurt " + PupilSessionDuration.Groep78 + ".";
+        nl["Leerling.Start.NoteTime.G78V3"] = "Duurt " + PupilSessionDuration.Groep78V3 + ".";
         nl["Leerling.Vo.Start.NoteTime"] = "Duurt " + PupilSessionDuration.VoLessons + ".";
         nl["Leerling.MboHbo.Start.NoteTime"] = "Duurt " + PupilSessionDuration.MboHbo + ".";
         nl["Leerling.Start.NoteNoWrong"] = "Er zijn geen foute antwoorden.";
@@ -567,12 +571,27 @@ public static class UiStringsScholen
         nl["Leerling.G78.Island.CoachDislikes"] = "Kies wat jij niet leuk vindt. Ook leeg mag.";
         nl["Leerling.G78.Island.Done"] = "Klaar, verder!";
         nl["Leerling.G78.Island.MetaProgress"] = "30 van 60 klaar";
+        nl["Leerling.G78.Island.MetaProgress.G78V3"] = "40 van 80 klaar";
         nl["Leerling.G78.Island.JourneyMeta"] = "<b>Pauze-eiland</b> · 30 van 60 klaar · even rust · stap {0} van 2";
+        nl["Leerling.G78.Island.JourneyMeta.G78V3"] = "<b>Pauze-eiland</b> · 40 van 80 klaar · even rust · stap {0} van 2";
         nl["Leerling.G78.Result.JourneyMeta"] = "<b>Klaar</b> · alle 60 vragen · jouw verhaal";
+        nl["Leerling.G78.Result.JourneyMeta.G78V3"] = "<b>Klaar</b> · alle 80 vragen · jouw verhaal";
         nl["Leerling.G78.ReisDone.JourneyMeta"] = "<b>Klaar</b> · alle vragen beantwoord";
         nl["Leerling.G78.ReisDone.Kicker"] = "Alle vragen af";
         nl["Leerling.G78.ReisDone.Title"] = "Klaar!";
         nl["Leerling.G78.ReisDone.Coach"] = "Super! Nu zie je straks jouw verhaal.";
+        nl["Leerling.G78V3.ReisDone.Coach"] = "Wauw, jij was snel! Wil je een paar vragen nog even rustig bekijken?";
+        nl["Leerling.G78V3.Review.Yes"] = "Ja, even kijken";
+        nl["Leerling.G78V3.Review.No"] = "Nee, ik ben klaar";
+        nl["Leraar.G78V3.Chip"] = "Misschien snel ingevuld";
+        nl["Leraar.G78V3.Legend"] = "Zacht signaal: misschien snel ingevuld";
+        nl["Leraar.G78V3.Note.Title"] = "Misschien snel ingevuld";
+        nl["Leraar.G78V3.Redo"] = "Laat opnieuw doen";
+        nl["Leraar.G78V3.Redo.Hint"] = "Dit hoeft niet. Je beslist zelf.";
+        nl["Leraar.G78V3.Dialog.Title"] = "Weet je het zeker?";
+        nl["Leraar.G78V3.Dialog.Body"] = "De antwoorden van deze leerling worden gewist. De code blijft hetzelfde.";
+        nl["Leraar.G78V3.Dialog.Confirm"] = "Ja, opnieuw laten doen";
+        nl["Leraar.G78V3.Dialog.Cancel"] = "Annuleren";
         nl["Leerling.G78.Journey.PauseMeta"] = "{0} · {1} van {2} vragen · even pauze";
         nl["Leerling.G78.ReadAloud"] = "Laat dit voorlezen";
         nl["Leerling.G78.Result.ReadStory"] = "Laat jouw verhaal voorlezen";
@@ -654,6 +673,7 @@ public static class UiStringsScholen
         nl["Leerling.World.Lighthouse.Sub"] = "Wat vind je belangrijk?";
         nl["Leerling.World.Lagoon.Title"] = "Lagune";
         nl["Leerling.World.Lagoon.Sub"] = "Waar voel je je thuis?";
+        nl["Leerling.World.Lagoon.Sub.G78V3"] = "Nog meer over jou";
         nl["Leerling.Answer.No"] = "Nee";
         nl["Leerling.Answer.NotReally"] = "Niet echt";
         nl["Leerling.Answer.Sometimes"] = "Soms";

@@ -15,7 +15,10 @@ public static class PupilProgressStatePatch
         var answers = new Dictionary<string, int>(state.Answers, StringComparer.Ordinal);
         answers[itemId] = value;
 
-        var completed = answer.Completed || string.Equals(answer.NextStep, "done", StringComparison.OrdinalIgnoreCase);
+        var offerStep = string.Equals(answer.NextStep, PupilG78V3SessionFlow.NextStepOffer, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(answer.NextStep, PupilG78V3SessionFlow.NextStepReview, StringComparison.OrdinalIgnoreCase);
+        var completed = !offerStep
+                        && (answer.Completed || string.Equals(answer.NextStep, "done", StringComparison.OrdinalIgnoreCase));
         var status = completed ? PupilCodeStatus.Completed : state.Status;
         var newShell = state.NewShell
                        || answer.AnsweredCount >= state.TotalItems

@@ -13,11 +13,13 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
     private readonly Dictionary<PupilQuestionSet, PupilQuestionSetDef> _bySet;
     private readonly PupilQuestionSetDef _g78V1;
     private readonly PupilQuestionSetDef _g78V2;
+    private readonly PupilQuestionSetDef _g78V3;
 
     public PupilQuestionSetRegistry()
     {
         var g78Bank = new PupilQuestionBank();
         var g78BankV2 = new PupilQuestionBankG78V2();
+        var g78BankV3 = new PupilQuestionBankG78V3();
         var voBank = new PupilQuestionBankVo();
         var g78Worlds = new PupilWorldPlan[]
         {
@@ -25,6 +27,13 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             new("schatgrot", 15),
             new("vuurtoren", 15),
             new("lagune", 15),
+        };
+        var g78WorldsV3 = new PupilWorldPlan[]
+        {
+            new("koraalrif", 20),
+            new("schatgrot", 20),
+            new("vuurtoren", 20),
+            new("lagune", 20),
         };
         var voWorlds = new PupilWorldPlan[]
         {
@@ -78,7 +87,7 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             CheerCount: 12,
             PartBreakAfterIsland: false,
             StartTimeKey: "Leerling.Start.NoteTime",
-            LabelKey: "School.QuestionSet.Groep78");
+            LabelKey: "School.QuestionSet.Groep78.V2");
 
         _g78V2 = new PupilQuestionSetDef(
             Set: PupilQuestionSet.Groep78,
@@ -100,6 +109,28 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             CheerCount: 12,
             PartBreakAfterIsland: false,
             StartTimeKey: "Leerling.Start.NoteTime",
+            LabelKey: "School.QuestionSet.Groep78.V2");
+
+        _g78V3 = new PupilQuestionSetDef(
+            Set: PupilQuestionSet.Groep78,
+            Key: "g78",
+            ScoringVersion: PupilG78ScoringVersions.V3,
+            Bank: g78BankV3,
+            Worlds: g78WorldsV3,
+            IslandAfter: 40,
+            PuzzleSlots:
+            [
+                new PupilPuzzleSlot(20, "schelpenrij"),
+                new PupilPuzzleSlot(40, "schatkaart"),
+                new PupilPuzzleSlot(60, "vuurtorenlampen"),
+            ],
+            AnswerLabels: g78ContrastLabels,
+            ItemsPerPlate: 8,
+            PlateCount: 10,
+            CheerKeyPrefix: "LeerlingQ.Cheer.",
+            CheerCount: 12,
+            PartBreakAfterIsland: false,
+            StartTimeKey: "Leerling.Start.NoteTime.G78V3",
             LabelKey: "School.QuestionSet.Groep78");
 
         var vo = new PupilQuestionSetDef(
@@ -167,9 +198,19 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
     }
 
     public PupilQuestionSetDef GetGroep78(string scoringVersion)
-        => string.Equals(scoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
-            ? _g78V2
-            : _g78V1;
+    {
+        if (string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal))
+        {
+            return _g78V3;
+        }
+
+        if (string.Equals(scoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal))
+        {
+            return _g78V2;
+        }
+
+        return _g78V1;
+    }
 
     public PupilQuestionSetDef Get(PupilQuestionSet set)
     {
@@ -208,6 +249,11 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
         if (_g78V2.Bank.GetById(itemId) is not null)
         {
             return _g78V2;
+        }
+
+        if (_g78V3.Bank.GetById(itemId) is not null)
+        {
+            return _g78V3;
         }
 
         return null;

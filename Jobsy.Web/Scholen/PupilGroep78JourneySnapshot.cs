@@ -33,7 +33,7 @@ public sealed record PupilGroep78JourneySnapshot(
         {
             return new PupilGroep78JourneySnapshot(
                 "dit-ben-jij",
-                culture["Leerling.G78.Result.JourneyMeta"],
+                culture[PupilG78SessionCopy.ResultJourneyMetaKey(progress.QuestionScoringVersion)],
                 SceneMetaIsHtml: true,
                 ShowStrip: true,
                 UseResultSceneBand: true);
@@ -67,16 +67,24 @@ public sealed record PupilGroep78JourneySnapshot(
 
         if (string.Equals(query["jc"], "1", StringComparison.Ordinal))
         {
+            var scoringVersion = query["jv"].ToString();
+            if (string.IsNullOrWhiteSpace(scoringVersion))
+            {
+                scoringVersion = PupilG78ScoringVersions.V3;
+            }
+
             return new PupilGroep78JourneySnapshot(
                 "dit-ben-jij",
-                culture["Leerling.G78.Result.JourneyMeta"],
+                culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
                 SceneMetaIsHtml: true,
                 ShowStrip: true,
                 UseResultSceneBand: true);
         }
 
         var answered = int.TryParse(query["ja"], out var a) ? a : 0;
-        var total = int.TryParse(query["jt"], out var t) ? t : 60;
+        var total = int.TryParse(query["jt"], out var t)
+            ? t
+            : PupilG78SessionCopy.TotalQuestions(query["jv"].ToString());
         var meta = string.Format(
             culture["Leerling.G78.Journey.PauseMeta"],
             StripTitle(culture, registry, themeKey, nodeKey),

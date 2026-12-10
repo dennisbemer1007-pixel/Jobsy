@@ -81,7 +81,16 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         RiasecScores? riasec;
         SchwartzValuesScores? values;
         CulturePersonalityScores? culture;
-        if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
+        if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
+            && bank is PupilQuestionBankG78V3 g78V3)
+        {
+            var items = g78V3.Questions;
+            competence = PupilG78BipolarScorer.ScoreCompetence(answers, items);
+            riasec = PupilG78BipolarScorer.ScoreCareer(answers, items);
+            values = PupilG78BipolarScorer.ScoreValues(answers, items);
+            culture = null;
+        }
+        else if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
             && bank is PupilQuestionBankG78V2 g78V2)
         {
             var items = g78V2.Questions;
@@ -135,8 +144,25 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         result.HollandCode = string.IsNullOrEmpty(holland) ? null : holland;
         result.ValuesScoresJson = SerializeScores(values);
         result.TopValue = topValue;
-        result.CultureScoresJson = SerializeScores(culture);
-        result.TopCulture = topCulture;
+        if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal))
+        {
+            result.CultureScoresJson = null;
+            result.TopCulture = null;
+            var flow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+            var flags = PupilG78V3SessionFlow.ComputeFlags(def, answersByString, code.Progress.AnswerMetaJson, flow);
+            if (flow.ReviewDone)
+            {
+                flags = flags with { ReviewDone = true };
+            }
+
+            result.ConsistencyFlagsJson = PupilG78V3ConsistencyDetector.Serialize(flags);
+        }
+        else
+        {
+            result.CultureScoresJson = SerializeScores(culture);
+            result.TopCulture = topCulture;
+            result.ConsistencyFlagsJson = null;
+        }
         // Per-test scoring version (G78 → "g78-1"; VO → "vo-1").
         result.ScoringVersion = def.ScoringVersion;
         result.DreamJobKey = code.Progress.DreamJobKey;

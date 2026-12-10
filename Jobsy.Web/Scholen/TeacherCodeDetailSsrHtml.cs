@@ -193,6 +193,11 @@ public static class TeacherCodeDetailSsrHtml
         sb.Append(E(culture["Leraar.Detail.OwnListHint"]));
         sb.Append("</p></header>");
 
+        if (detail.G78V3SoftSignal is { } softSignal)
+        {
+            AppendG78V3SoftSignal(sb, classId, codeId, culture, softSignal);
+        }
+
         if (g78Passport is { Enabled: true })
         {
             sb.Append("<section class=\"sch-card sch-passport-g78\" data-testid=\"leraar-paspoort-g78\"><h2>");
@@ -416,6 +421,49 @@ public static class TeacherCodeDetailSsrHtml
 
     private static string OwnWord(CultureState culture, string word)
         => $"{word} ({culture["Leraar.Detail.OwnWord"]})";
+
+    private static void AppendG78V3SoftSignal(
+        StringBuilder sb,
+        Guid classId,
+        Guid codeId,
+        CultureState culture,
+        TeacherG78V3SoftSignalDto signal)
+    {
+        var view = new PupilG78V3TeacherSignal.View(
+            signal.Clear,
+            signal.TooFast,
+            signal.Straightline,
+            signal.AttentionWrong,
+            signal.InconsistentPairs,
+            signal.ReviewDone);
+        var lead = PupilG78V3TeacherSignal.LeadSentence(view);
+        var action = $"/leraar/klas/{classId:D}/code/{codeId:D}/groep78-redo";
+        sb.Append("<section class=\"sch-card sch-g78v3-note\" data-testid=\"leraar-g78v3-note\"><h2>");
+        sb.Append(E(culture["Leraar.G78V3.Note.Title"]));
+        sb.Append("</h2><p>");
+        sb.Append(E(lead));
+        sb.Append(' ');
+        sb.Append(E(PupilG78V3TeacherSignal.TailSentence));
+        sb.Append("</p><p class=\"muted\">");
+        sb.Append(E(PupilG78V3TeacherSignal.TeacherMutedLine));
+        sb.Append("</p><div class=\"sch-admin-toolbar sch-g78v3-redo-toolbar\">");
+        sb.Append("<button type=\"button\" class=\"btn-compact btn-compact--gold\" data-sch-g78v3-redo-open>");
+        sb.Append(E(culture["Leraar.G78V3.Redo"]));
+        sb.Append("</button><p class=\"muted\">");
+        sb.Append(E(culture["Leraar.G78V3.Redo.Hint"]));
+        sb.Append("</p></div><dialog class=\"sch-dialog sch-g78v3-dialog\"><h3>");
+        sb.Append(E(culture["Leraar.G78V3.Dialog.Title"]));
+        sb.Append("</h3><p>");
+        sb.Append(E(culture["Leraar.G78V3.Dialog.Body"]));
+        sb.Append("</p><div class=\"sch-admin-toolbar sch-g78v3-dialog-actions\">");
+        sb.Append("<form method=\"post\" action=\"");
+        sb.Append(E(action));
+        sb.Append("\"><button type=\"submit\" class=\"btn-primary\">");
+        sb.Append(E(culture["Leraar.G78V3.Dialog.Confirm"]));
+        sb.Append("</button></form><button type=\"button\" class=\"btn-compact\" data-sch-g78v3-redo-cancel>");
+        sb.Append(E(culture["Leraar.G78V3.Dialog.Cancel"]));
+        sb.Append("</button></div></dialog><script src=\"/js/teacher-g78v3-redo.js\" defer></script></section>");
+    }
 
     private static void AppendParentCodePanel(StringBuilder sb, Guid classId, Guid codeId)
     {

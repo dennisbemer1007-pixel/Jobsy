@@ -38,7 +38,7 @@ public static class PupilEilandSsrHtml
         var sb = new StringBuilder();
         if (groep78)
         {
-            var islandMeta = IslandJourneyMetaHtml(culture, 1, 2);
+            var islandMeta = IslandJourneyMetaHtml(culture, state.QuestionScoringVersion, 1, 2);
             sb.Append(PupilLeerlingSsrParts.Groep78SceneHeader(
                 culture, registry, themeKey, "pauze-eiland", "pauze-eiland",
                 islandMeta, true, "center 45%", sceneMetaIsHtml: true));
@@ -91,7 +91,7 @@ public static class PupilEilandSsrHtml
         return sb.ToString();
     }
 
-    private static string IslandJourneyMetaHtml(CultureState culture, params int[] steps)
+    private static string IslandJourneyMetaHtml(CultureState culture, string? scoringVersion, params int[] steps)
     {
         var sb = new StringBuilder();
         for (var i = 0; i < steps.Length; i++)
@@ -106,7 +106,7 @@ public static class PupilEilandSsrHtml
             }
 
             sb.Append('>');
-            sb.Append(string.Format(culture["Leerling.G78.Island.JourneyMeta"], step));
+            sb.Append(string.Format(culture[PupilG78SessionCopy.IslandJourneyMetaKey(scoringVersion)], step));
             sb.Append("</span>");
         }
 
@@ -120,7 +120,7 @@ public static class PupilEilandSsrHtml
         var dislikeSet = new HashSet<string>(state.Dislikes, StringComparer.OrdinalIgnoreCase);
         sb.Append("""<div class="ll-island-step" data-ll-island-step="1">""");
         sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(islandTitle));
-        sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.MetaProgress"])).Append("</span></div>");
+        sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture[PupilG78SessionCopy.IslandMetaProgressKey(state.QuestionScoringVersion)])).Append("</span></div>");
         sb.Append("<span class=\"step-pill\">").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.G78.Island.Step"], 1))).Append("</span>");
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikesTitle"])).Append("</p>");
         sb.Append("<h1 class=\"island-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikesLead"])).Append("</h1>");
@@ -144,7 +144,7 @@ public static class PupilEilandSsrHtml
 
         sb.Append("""<div class="ll-island-step" data-ll-island-step="2" hidden>""");
         sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(islandTitle));
-        sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.MetaProgress"])).Append("</span></div>");
+        sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture[PupilG78SessionCopy.IslandMetaProgressKey(state.QuestionScoringVersion)])).Append("</span></div>");
         sb.Append("<span class=\"step-pill\">").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.G78.Island.Step"], 2))).Append("</span>");
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.DislikesTitle"])).Append("</p>");
         sb.Append("<h1 class=\"island-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.DislikesLead"])).Append("</h1>");

@@ -145,6 +145,14 @@ public static class TeacherKlasOverviewSsrHtml
             sb.Append("</span><span class=\"sch-class-status-tile__state\">");
             sb.Append(E(StatusTileLabel(culture, row.Status)));
             sb.Append("</span>");
+            if (row.G78V3MaybeFastFilled)
+            {
+                sb.Append("<span class=\"sch-g78v3-chip\" data-testid=\"leraar-g78v3-chip\">");
+                sb.Append("<i class=\"sch-g78v3-chip__dot\" aria-hidden=\"true\"></i>");
+                sb.Append(E(culture["Leraar.G78V3.Chip"]));
+                sb.Append("</span>");
+            }
+
             if (row.Status == PupilCodeStatus.Completed)
             {
                 sb.Append("</a>");
@@ -162,6 +170,8 @@ public static class TeacherKlasOverviewSsrHtml
         sb.Append(E(culture["Leraar.ClassStatus.LegendBusy"]));
         sb.Append("</span><span><i class=\"sch-class-status-legend__swatch sch-class-status-legend__swatch--idle\"></i>");
         sb.Append(E(culture["Leraar.ClassStatus.LegendNotStarted"]));
+        sb.Append("</span><span><i class=\"sch-g78v3-chip__dot\" aria-hidden=\"true\"></i>");
+        sb.Append(E(culture["Leraar.G78V3.Legend"]));
         sb.Append("</span></div></section>");
     }
 

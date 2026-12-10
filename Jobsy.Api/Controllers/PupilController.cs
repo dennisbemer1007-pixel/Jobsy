@@ -107,6 +107,17 @@ public sealed class PupilController : ControllerBase
         return ok is null ? StatusCode(status, error) : Ok(ok);
     }
 
+    [HttpPost("progress/g78v3-review-offer")]
+    [Authorize(Policy = JobsyPolicies.PupilSession)]
+    public async Task<IActionResult> G78V3ReviewOffer(
+        [FromBody] PupilG78V3ReviewChoiceRequest request,
+        CancellationToken cancellationToken)
+    {
+        NoStore();
+        var (ok, error, status) = await _portal.RespondG78V3ReviewOfferAsync(User, request.Accept, cancellationToken);
+        return ok is null ? StatusCode(status, error) : Ok(ok);
+    }
+
     [HttpPut("progress/vakscores")]
     [Authorize(Policy = JobsyPolicies.PupilSession)]
     public async Task<IActionResult> SaveVakScores(

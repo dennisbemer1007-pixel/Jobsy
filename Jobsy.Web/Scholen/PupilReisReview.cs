@@ -42,7 +42,15 @@ internal static class PupilReisReview
             return null;
         }
 
-        if (atGlobalIndex < 0 || atGlobalIndex > anchor.GlobalIndex)
+        if (progress.G78V3ReviewActive)
+        {
+            if (progress.G78V3FlaggedGlobalIndices is null
+                || !progress.G78V3FlaggedGlobalIndices.Contains(atGlobalIndex))
+            {
+                return null;
+            }
+        }
+        else if (atGlobalIndex < 0 || atGlobalIndex > anchor.GlobalIndex)
         {
             return null;
         }

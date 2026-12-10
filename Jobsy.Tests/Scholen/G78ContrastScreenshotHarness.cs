@@ -255,7 +255,7 @@ internal static class G78ContrastScreenshotHarness
         }
     }
 
-    private static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)
+    internal static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)
     {
         var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
         await page.RouteAsync("**/*", async route =>
@@ -285,7 +285,7 @@ internal static class G78ContrastScreenshotHarness
         });
     }
 
-    private static async Task AddPupilReisStylesAsync(IPage page, string repoRoot)
+    internal static async Task AddPupilReisStylesAsync(IPage page, string repoRoot)
     {
         var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
         foreach (var url in PageAssetCatalog.StylesheetsForPupilSsr("/leerling/reis")

@@ -54,6 +54,15 @@ public sealed partial class JobsyApiClient
         CancellationToken ct = default)
         => await GetApiJsonAsync<TeacherCodeDetailDto>($"api/teacher/classes/{classId}/codes/{codeId}", ct);
 
+    public async Task<bool> RedoTeacherGroep78PupilAsync(Guid classId, Guid codeId, CancellationToken ct = default)
+    {
+        using var response = await _http.PostAsync(
+            $"api/teacher/classes/{classId:D}/codes/{codeId:D}/groep78-redo",
+            null,
+            ct);
+        return response.IsSuccessStatusCode;
+    }
+
     public async Task<SchoolPortalCodeRowDto?> ReplaceTeacherCodeAsync(
         Guid classId,
         Guid codeId,

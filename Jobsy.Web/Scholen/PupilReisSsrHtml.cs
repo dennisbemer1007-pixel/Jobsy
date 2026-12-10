@@ -32,7 +32,8 @@ public static class PupilReisSsrHtml
         var world = PupilWorldCatalog.Find(worldKey);
         var contrast = groep78
             && item.IsContrast
-            && string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal);
+            && (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
+                || string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal));
         var qLabel = culture[item.TextKey];
         var qLabelB = contrast && !string.IsNullOrEmpty(item.TextKeyB) ? culture[item.TextKeyB!] : null;
         var speakLabel = qLabelB is not null ? $"{qLabel} {culture["Leerling.G78.Contrast.Or"]} {qLabelB}" : qLabel;
@@ -44,6 +45,12 @@ public static class PupilReisSsrHtml
         if (groep78)
         {
             var worldTitle = culture[PupilJourneyTheme.WorldTitleKey(themeKey, worldKey)];
+            if (string.Equals(worldKey, "lagune", StringComparison.OrdinalIgnoreCase)
+                && PupilG78SessionCopy.IsV3(def.ScoringVersion))
+            {
+                worldTitle = $"{worldTitle} · {culture[PupilG78SessionCopy.LagoonSubtitleKey(def.ScoringVersion)]}";
+            }
+
             var qInWorld = def.IndexInWorld(state.CurrentIndex) + 1;
             var qWorldTotal = def.Worlds.FirstOrDefault(w => string.Equals(w.WorldKey, worldKey, StringComparison.OrdinalIgnoreCase))?.ItemCount ?? 15;
             var partIndex = PupilGroep78SsrParts.WorldPartIndex(def, worldKey);
@@ -213,6 +220,50 @@ public static class PupilReisSsrHtml
             "ll-reis-done-coach",
             "kreeft-welkom.png",
             mobileGuideFirst: true));
+        sb.Append("</div></div>");
+        return sb.ToString();
+    }
+
+    public static string G78V3ReviewOfferCard(
+        CultureState culture,
+        string? themeKey,
+        IPupilQuestionSetRegistry registry,
+        string antiforgeryHtml)
+    {
+        var snapshot = new PupilGroep78JourneySnapshot(
+            "dit-ben-jij",
+            culture["Leerling.G78.ReisDone.JourneyMeta"],
+            SceneMetaIsHtml: true,
+            ShowStrip: true,
+            UseResultSceneBand: true);
+        var sb = new StringBuilder();
+        sb.Append(PupilGroep78ResultSceneSsrHtml.Render(culture, registry, themeKey, snapshot));
+        sb.Append("""<div class="wrap ll-reis ll-reis--g78 ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78 ll-g78v3-offer-wrap" data-testid="leerling-reis-g78v3-offer"><div class="q-layout">""");
+        sb.Append("""<section class="card ll-reis-done-card">""");
+        sb.Append("<div class=\"qmeta\"><span class=\"kicker\">")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.ReisDone.Kicker"]))
+            .Append("</span></div>");
+        sb.Append("<h1>")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.ReisDone.Title"]))
+            .Append("</h1>");
+        sb.Append("<p class=\"ll-reis-done-lead\">")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.DoneLead"]))
+            .Append("</p>");
+        sb.Append("""<form method="post" action="/leerling/reis/g78v3-review" class="qfoot ll-g78v3-offer-actions">""")
+            .Append(antiforgeryHtml);
+        sb.Append("""<button type="submit" name="accept" value="1" class="btn btn-main">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78V3.Review.Yes"]))
+            .Append("</button>");
+        sb.Append("""<button type="submit" name="accept" value="0" class="btn btn-ghost">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78V3.Review.No"]))
+            .Append("</button></form></section>");
+        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
+            culture,
+            culture["Leerling.G78V3.ReisDone.Coach"],
+            culture["Leerling.G78V3.ReisDone.Coach"],
+            "ll-g78v3-offer-coach",
+            "kreeft-welkom.png",
+            mobileGuideFirst: false));
         sb.Append("</div></div>");
         return sb.ToString();
     }

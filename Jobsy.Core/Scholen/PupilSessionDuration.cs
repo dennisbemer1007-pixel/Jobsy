@@ -8,6 +8,8 @@ public static class PupilSessionDuration
 {
     public const string Groep78 = "ongeveer 30 minuten";
 
+    public const string Groep78V3 = "ongeveer 45 tot 60 minuten";
+
     public const string VoLessons = "2 lesdelen van 40–45 minuten";
 
     /// <summary>Spelled out for the parent letter.</summary>

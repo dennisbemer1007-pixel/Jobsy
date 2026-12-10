@@ -1,0 +1,73 @@
+namespace Jobsy.Core.Scholen;
+
+/// <summary>Version-aware groep 7/8 copy (counts, durations, UI keys) for pinned sessions.</summary>
+public static class PupilG78SessionCopy
+{
+    public static bool IsV3(string? scoringVersion)
+        => string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
+
+    public static bool IsV2(string? scoringVersion)
+        => string.Equals(scoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal);
+
+    public static int TotalQuestions(string? scoringVersion)
+        => IsV3(scoringVersion) ? 80 : 60;
+
+    public static int IslandCheckpointAnswered(string? scoringVersion)
+        => IsV3(scoringVersion) ? 40 : 30;
+
+    public static string DurationPhrase(string? scoringVersion)
+        => IsV3(scoringVersion) ? PupilSessionDuration.Groep78V3 : PupilSessionDuration.Groep78;
+
+    public static string QuestionSetLabelKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "School.QuestionSet.Groep78" : "School.QuestionSet.Groep78.V2";
+
+    public static string ClassSetNoteBodyKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "School.Class.SetNote.G78.Body" : "School.Class.SetNote.G78.Body.V2";
+
+    public static string IslandMetaProgressKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "Leerling.G78.Island.MetaProgress.G78V3" : "Leerling.G78.Island.MetaProgress";
+
+    public static string IslandJourneyMetaKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "Leerling.G78.Island.JourneyMeta.G78V3" : "Leerling.G78.Island.JourneyMeta";
+
+    public static string ResultJourneyMetaKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "Leerling.G78.Result.JourneyMeta.G78V3" : "Leerling.G78.Result.JourneyMeta";
+
+    public static string LagoonSubtitleKey(string? scoringVersion)
+        => IsV3(scoringVersion) ? "Leerling.World.Lagoon.Sub.G78V3" : "Leerling.World.Lagoon.Sub";
+
+    public static string WorldSubtitleKey(string? themeKey, string worldKey, string? scoringVersion)
+    {
+        if (string.Equals(worldKey, "lagune", StringComparison.OrdinalIgnoreCase))
+        {
+            return LagoonSubtitleKey(scoringVersion);
+        }
+
+        return PupilJourneyTheme.WorldSubtitleKey(themeKey, worldKey);
+    }
+
+    public static int PuzzleGateQuestion(string puzzleKey, string? scoringVersion)
+    {
+        var key = puzzleKey.Trim().ToLowerInvariant();
+        if (IsV3(scoringVersion))
+        {
+            return key switch
+            {
+                "schatkaart" => 40,
+                "vuurtorenlampen" => 60,
+                _ => 20,
+            };
+        }
+
+        return key switch
+        {
+            "schatkaart" => 30,
+            "vuurtorenlampen" => 45,
+            _ => 15,
+        };
+    }
+
+    /// <summary>Default groep 7/8 scoring version when a class has no pinned pupils yet.</summary>
+    public static string DefaultNewClassVersion(bool contrastEnabledForNewSessions = true)
+        => PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions);
+}
