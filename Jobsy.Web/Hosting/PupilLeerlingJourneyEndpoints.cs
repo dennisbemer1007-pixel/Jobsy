@@ -175,8 +175,18 @@ public static class PupilLeerlingJourneyEndpoints
         var savedTheme = PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress)
             ? progress.JourneyThemeKey
             : null;
-        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath);
-        return Html(http, culture["Leerling.Wereld.Title"], body, "/leerling/wereld", useG78: true, savedTheme, afHtml, showPause: false);
+        var scoringVersion = progress.QuestionScoringVersion;
+        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath, scoringVersion);
+        return Html(
+            http,
+            culture["Leerling.Welkom.DocumentTitle"],
+            body,
+            "/leerling/wereld",
+            useG78: true,
+            savedTheme,
+            afHtml,
+            showPause: false,
+            hasLobsterCoach: true);
     }
 
     private static async Task<IResult> PostWereldAsync(
@@ -1423,7 +1433,8 @@ public static class PupilLeerlingJourneyEndpoints
         string? themeKey,
         string pauseAntiforgeryHtml,
         bool showPause = true,
-        PupilProgressStateDto? progress = null)
+        PupilProgressStateDto? progress = null,
+        bool hasLobsterCoach = false)
     {
         string pauseHtml = "";
         if (showPause)
@@ -1450,6 +1461,7 @@ public static class PupilLeerlingJourneyEndpoints
             JourneyThemeKey = themeKey,
             ShowPause = showPause,
             PauseFormHtml = pauseHtml,
+            HasLobsterCoach = hasLobsterCoach,
         });
         return Results.Content(doc, "text/html; charset=utf-8");
     }

@@ -45,7 +45,21 @@ public static partial class PageAssetCatalog
     }
 
     public static IReadOnlyList<string> LeerlingGroep78ThemeStylesheets(string? rawPath)
-        => IncludesLeerlingGroep78ThemeStyles(rawPath)
-            ? [WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath)]
-            : [];
+    {
+        if (!IncludesLeerlingGroep78ThemeStyles(rawPath))
+        {
+            return [];
+        }
+
+        var path = PageSeoCatalog.Normalize(rawPath);
+        var list = new List<string> { WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath) };
+        // Add routes as pages adopt the lobster.
+        if (path.Equals("/leerling/wereld", StringComparison.OrdinalIgnoreCase))
+        {
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-lobster.css"));
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-welkom.css"));
+        }
+
+        return list;
+    }
 }

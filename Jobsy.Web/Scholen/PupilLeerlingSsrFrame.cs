@@ -67,6 +67,11 @@ public static class PupilLeerlingSsrFrame
         {
             sb.Append("<div class=\"ll-g78-shell ");
             sb.Append(WebUtility.HtmlEncode(themeClass));
+            if (options.HasLobsterCoach)
+            {
+                sb.Append(" has-lobster");
+            }
+
             sb.Append("\" lang=\"");
             sb.Append(WebUtility.HtmlEncode(lang));
             sb.Append("\" data-testid=\"leerling-g78-shell\"><header class=\"top\"><a class=\"brand\" href=\"/leerling/wereld\">");
@@ -120,6 +125,21 @@ public static class PupilLeerlingSsrFrame
             sb.Append("\" defer></script><script src=\"");
             sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-journey-ssr.js"));
             sb.Append("\" defer></script>");
+        }
+
+        if (options.UseGroep78Shell)
+        {
+            sb.Append("<script src=\"");
+            sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-nickname.js"));
+            sb.Append("\" defer></script>");
+            if (options.HasLobsterCoach)
+            {
+                sb.Append("<script src=\"");
+                sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-welkom.js"));
+                sb.Append("\" defer></script><script src=\"");
+                sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-lobster.js"));
+                sb.Append("\" defer></script>");
+            }
         }
 
         if (options.UseMboHboShell)
@@ -269,8 +289,9 @@ public static class PupilLeerlingSsrFrame
             return "";
         }
 
+        var codeEnc = WebUtility.HtmlEncode(code);
         var label = WebUtility.HtmlEncode($"{cls} · {code}");
-        return $"""<span class="chip-code">{label}</span>""";
+        return $"""<span class="chip-code" data-ll-pupil-code="{codeEnc}">{label}</span>""";
     }
 }
 
@@ -284,6 +305,7 @@ public sealed class PupilLeerlingSsrDocumentOptions
     public bool UseMboHboShell { get; init; }
     public string? JourneyThemeKey { get; init; }
     public bool IncludeJourneyScripts { get; init; } = true;
+    public bool HasLobsterCoach { get; init; }
     public bool ShowPause { get; init; } = true;
     public string PauseFormHtml { get; init; } = """<form method="post" action="/leerling/pauze"><button type="submit" class="btn-pauze"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pauze</span></button></form>""";
 

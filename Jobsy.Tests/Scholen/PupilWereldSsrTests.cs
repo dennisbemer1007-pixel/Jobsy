@@ -1,3 +1,4 @@
+using AngleSharp.Html.Parser;
 using Jobsy.Core.Scholen;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
@@ -9,6 +10,61 @@ namespace Jobsy.Tests.Scholen;
 
 public class PupilWereldSsrTests
 {
+    [Theory]
+    [InlineData(PupilG78ScoringVersions.V3, "80 vragen", "20 vragen", "Ongeveer 45 tot 60 minuten")]
+    [InlineData(PupilG78ScoringVersions.V2, "60 vragen", "15 vragen", "Ongeveer 30 minuten")]
+    [InlineData(null, "60 vragen", "15 vragen", "Ongeveer 30 minuten")]
+    public void BuildBody_uses_session_copy_counts_not_hardcoded(
+        string? scoringVersion,
+        string totalPhrase,
+        string perPartPhrase,
+        string durationPhrase)
+    {
+        var culture = NlCulture();
+        var html = PupilWereldSsrHtml.BuildBody(
+            culture,
+            antiforgeryHtml: "",
+            savedTheme: null,
+            savePath: "/leerling/wereld/save",
+            scoringVersion: scoringVersion);
+
+        Assert.Contains(totalPhrase, html, StringComparison.Ordinal);
+        Assert.Equal(4, CountOccurrences(html, perPartPhrase));
+        Assert.Contains(durationPhrase, html, StringComparison.Ordinal);
+        Assert.DoesNotContain("read-aloud", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("kz-lob", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"guide\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"ll-wereld-zee\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"ll-wereld-tuin\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"ll-wereld-ster\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-lob-coach", html, StringComparison.Ordinal);
+        Assert.Contains(culture["Leerling.Welkom.Lobster.2"], html, StringComparison.Ordinal);
+        Assert.Contains("<h3 class=\"serif\">", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"ThemeKey\"", html, StringComparison.Ordinal);
+
+        var doc = new HtmlParser().ParseDocument(html);
+        var nickInput = doc.QuerySelector("#wkNickInput");
+        Assert.NotNull(nickInput);
+        Assert.Null(nickInput!.Closest("form"));
+        Assert.Equal(3, doc.QuerySelectorAll("form").Length);
+        foreach (var form in doc.QuerySelectorAll("form"))
+        {
+            Assert.Equal(1, form.QuerySelectorAll("input[name='ThemeKey']").Length);
+        }
+    }
+
+    private static int CountOccurrences(string haystack, string needle)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = haystack.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += needle.Length;
+        }
+
+        return count;
+    }
     [Fact]
     public void BuildBody_without_saved_theme_never_marks_a_card_selected()
     {
