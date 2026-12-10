@@ -238,7 +238,7 @@ public static class PupilReisSsrHtml
             UseResultSceneBand: true);
         var sb = new StringBuilder();
         sb.Append(PupilGroep78ResultSceneSsrHtml.Render(culture, registry, themeKey, snapshot));
-        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78" data-testid="leerling-reis-g78v3-offer"><div class="q-layout">""");
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78 ll-g78v3-offer-wrap" data-testid="leerling-reis-g78v3-offer"><div class="q-layout">""");
         sb.Append("""<section class="card ll-reis-done-card">""");
         sb.Append("<div class=\"qmeta\"><span class=\"kicker\">")
             .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.ReisDone.Kicker"]))
@@ -263,7 +263,7 @@ public static class PupilReisSsrHtml
             culture["Leerling.G78V3.ReisDone.Coach"],
             "ll-g78v3-offer-coach",
             "kreeft-welkom.png",
-            mobileGuideFirst: true));
+            mobileGuideFirst: false));
         sb.Append("</div></div>");
         return sb.ToString();
     }

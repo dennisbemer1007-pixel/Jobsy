@@ -2661,6 +2661,114 @@
   border-color: color-mix(in srgb, var(--brass2) 55%, transparent);
 }
 
+/* g78-3 end offer: compact card + normal-sized Ja/Nee (not full-width mobile blocks) */
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-card {
+  padding: 22px 26px 24px;
+  border-width: 1px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .qmeta {
+  margin-bottom: 4px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap h1.qtitle,
+.ll-g78-shell .ll-g78v3-offer-wrap .qtitle {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 3.2vw, 30px);
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 16px;
+  order: 0;
+  margin-left: 0 !important;
+  flex: 0 0 auto;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-main {
+  box-shadow: 0 3px 0 #8a3418;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach .bubble {
+  border: 1px solid color-mix(in srgb, var(--brass2) 45%, #eadfcb);
+  background: #fffdf8;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach .lob {
+  width: 180px;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .ll-g78v3-offer-wrap {
+    padding-bottom: 96px;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-card {
+    padding: 18px 18px 16px;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-main,
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-ghost {
+    width: auto !important;
+    max-width: none;
+    flex: 0 1 auto;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach-mobile {
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach-mobile .guide {
+    max-width: min(100%, 320px);
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach-mobile .bubble {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach.d-only {
+    display: block !important;
+    position: fixed;
+    right: 6px;
+    bottom: 10px;
+    z-index: 4;
+    pointer-events: none;
+    margin: 0;
+    width: auto;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach.d-only .bubble,
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach.d-only .bt {
+    display: none;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach.d-only .lob {
+    width: 108px;
+    margin: 0;
+  }
+}
+
 /* G78 mock blocks: puzzel intro, rtiles, pchip, jpick, result/dream bands */
 .ll-g78-shell .ll-g78-q-main {
   min-width: 0;
