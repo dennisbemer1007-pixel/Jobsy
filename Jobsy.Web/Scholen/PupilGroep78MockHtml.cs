@@ -175,6 +175,27 @@ internal static class PupilGroep78MockHtml
         return DreamJobCatalog.TryResolveExactKey(title, out var key) ? key : title;
     }
 
+    internal static string? OccupationDayJobPhotoHtml(string? jobKey, string? journeyThemeKey, string altText)
+    {
+        if (string.IsNullOrWhiteSpace(jobKey) || string.IsNullOrWhiteSpace(altText))
+        {
+            return null;
+        }
+
+        if (!PupilGroep78JobPaint.TryGetJobTileImage(jobKey, out var img, out var escoPhoto))
+        {
+            return null;
+        }
+
+        var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
+        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
+        return $"""
+            <div class="ll-g78-day-job-photo" data-testid="leerling-occupation-day-photo">
+            <figure class="jpick-paint {paintClass}{escoClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="{PupilLeerlingSsrParts.E(altText)}" width="400" height="400" loading="lazy" decoding="async" /></figure>
+            </div>
+            """;
+    }
+
     internal static string JobPickCard(
         CultureState culture,
         string jobKey,

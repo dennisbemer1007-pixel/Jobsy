@@ -71,6 +71,39 @@ public sealed class PupilOccupationDayGroep78SsrTests
     }
 
     [Fact]
+    public void Bioloog_page_includes_droombaan_tile_job_photo_with_alt()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: "bioloog",
+            jobTitleNl: "Bioloog",
+            journeyThemeKey: "zee");
+
+        Assert.Contains("data-testid=\"leerling-occupation-day-photo\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"jpick-paint", html, StringComparison.Ordinal);
+        Assert.Contains("alt=\"Bioloog\"", html, StringComparison.Ordinal);
+        var introPos = html.IndexOf("Zo kan een dag eruitzien", StringComparison.Ordinal);
+        var photoPos = html.IndexOf("leerling-occupation-day-photo", StringComparison.Ordinal);
+        var titlePos = html.IndexOf("id=\"day-title\"", StringComparison.Ordinal);
+        Assert.True(titlePos < photoPos && photoPos < introPos, "photo must sit between title and intro");
+    }
+
+    [Fact]
+    public void Geen_verhaal_page_has_no_job_photo_frame()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: null,
+            jobTitleNl: "Onbekend beroep",
+            journeyThemeKey: "zee");
+
+        Assert.DoesNotContain("leerling-occupation-day-photo", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("jpick-paint", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Pupil_ssr_stylesheets_include_g78_theme_css_for_occupation_day()
     {
         var sheets = PageAssetCatalog.StylesheetsForPupilSsr("/leerling/beroep/eee68e13-8248-43bb-a9fb-959832a6c217/dag");

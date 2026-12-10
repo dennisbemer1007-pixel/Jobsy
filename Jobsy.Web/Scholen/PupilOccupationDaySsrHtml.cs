@@ -33,6 +33,12 @@ public static class PupilOccupationDaySsrHtml
 
         if (hasStory && entry is not null)
         {
+            var alt = string.IsNullOrWhiteSpace(jobTitleNl) ? title : jobTitleNl;
+            if (PupilGroep78MockHtml.OccupationDayJobPhotoHtml(jobKey, journeyThemeKey, alt) is { } photoHtml)
+            {
+                sb.Append(photoHtml);
+            }
+
             sb.Append("<p class=\"ll-g78-day-intro\">").Append(PupilLeerlingSsrParts.E(page.Intro)).Append("</p>");
             sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-tasks-title">""");
             sb.Append("""<h2 id="day-tasks-title" class="ll-g78-day-sub">""")
