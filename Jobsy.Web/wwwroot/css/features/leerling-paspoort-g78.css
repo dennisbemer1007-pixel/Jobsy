@@ -838,6 +838,12 @@
     }
 }
 
+@media (max-width: 767px) {
+    .ll-g78-dream-wrap .ll-dream-ssr.card-deco h1.island-lead .ll-g78-day-title-keep {
+        white-space: nowrap;
+    }
+}
+
 .ll-g78-day-intro,
 .ll-g78-day-missing,
 .ll-g78-day-slot-text {

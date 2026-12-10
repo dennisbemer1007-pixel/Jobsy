@@ -16,9 +16,6 @@ public static class PupilOccupationDaySsrHtml
         IPupilQuestionSetRegistry registry)
     {
         var page = PupilG78JobDayB1Catalog.PageTexts;
-        var title = string.IsNullOrWhiteSpace(jobTitleNl)
-            ? culture["Day.Eyebrow"]
-            : culture.Format("Day.Title", jobTitleNl);
         PupilG78JobDayEntry? entry = null;
         var hasStory = !string.IsNullOrWhiteSpace(jobKey)
                        && PupilG78JobDayB1Catalog.TryGet(jobKey, out entry);
@@ -38,11 +35,13 @@ public static class PupilOccupationDaySsrHtml
         sb.Append("</div></section>");
         sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap" data-testid="leerling-occupation-day-page"><div class="q-layout">""");
         sb.Append("""<section class="card ll-dream-ssr card-deco" aria-labelledby="day-title">""");
-        sb.Append("""<h1 id="day-title" class="island-lead">""").Append(PupilLeerlingSsrParts.E(title)).Append("</h1>");
+        sb.Append("""<h1 id="day-title" class="island-lead">""").Append(DayHeadingHtml(culture, jobTitleNl)).Append("</h1>");
 
         if (hasStory && entry is not null)
         {
-            var alt = string.IsNullOrWhiteSpace(jobTitleNl) ? title : jobTitleNl;
+            var alt = string.IsNullOrWhiteSpace(jobTitleNl)
+                ? culture["Day.Eyebrow"]
+                : jobTitleNl;
             sb.Append("""<div class="ll-g78-day-hero">""");
             if (PupilGroep78MockHtml.OccupationDayJobPhotoHtml(jobKey, journeyThemeKey, alt) is { } photoHtml)
             {
@@ -93,5 +92,56 @@ public static class PupilOccupationDaySsrHtml
             lobsterImage: "kreeft-kijker.png"));
         sb.Append("</div></div>");
         return sb.ToString();
+    }
+
+    internal static string DayHeadingHtml(CultureState culture, string? jobTitleNl)
+    {
+        if (string.IsNullOrWhiteSpace(jobTitleNl))
+        {
+            return PupilLeerlingSsrParts.E(culture["Day.Eyebrow"]);
+        }
+
+        var template = culture["Day.Title"];
+        const string placeholder = "{0}";
+        var idx = template.IndexOf(placeholder, StringComparison.Ordinal);
+        if (idx < 0)
+        {
+            return PupilLeerlingSsrParts.E(culture.Format("Day.Title", jobTitleNl));
+        }
+
+        var before = template[..idx];
+        var after = template[(idx + placeholder.Length)..];
+        return PupilLeerlingSsrParts.E(before)
+               + JobTitleLineBreakHtml(jobTitleNl)
+               + PupilLeerlingSsrParts.E(after);
+    }
+
+    /// <summary>
+    /// Keeps Dutch gender suffixes like <c>Brandweerman/-vrouw</c> on one line on narrow viewports.
+    /// </summary>
+    internal static string JobTitleLineBreakHtml(string jobTitleNl)
+    {
+        const string slashHyphen = "/-";
+        var slashIdx = jobTitleNl.IndexOf(slashHyphen, StringComparison.Ordinal);
+        if (slashIdx < 0)
+        {
+            return PupilLeerlingSsrParts.E(jobTitleNl);
+        }
+
+        var keepStart = slashIdx;
+        while (keepStart > 0 && !char.IsWhiteSpace(jobTitleNl[keepStart - 1]))
+        {
+            keepStart--;
+        }
+
+        if (keepStart == 0)
+        {
+            return $"""<span class="ll-g78-day-title-keep">{PupilLeerlingSsrParts.E(jobTitleNl)}</span>""";
+        }
+
+        var prefix = jobTitleNl[..keepStart];
+        var keepTogether = jobTitleNl[keepStart..];
+        return PupilLeerlingSsrParts.E(prefix)
+               + $"""<span class="ll-g78-day-title-keep">{PupilLeerlingSsrParts.E(keepTogether)}</span>""";
     }
 }
