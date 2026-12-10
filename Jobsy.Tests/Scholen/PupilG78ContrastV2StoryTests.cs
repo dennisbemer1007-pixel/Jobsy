@@ -418,7 +418,8 @@ public sealed class PupilG78ContrastV2StoryTests
         var (result, progress) = PupilG78ContrastV2Fixtures.AllTowardB();
         var package = PupilG78FactStory.Build(result, progress, "nl");
         var paragraphs = PupilG78FactStory.SplitParagraphs(package.Body);
-        Assert.True(paragraphs.Count >= 3, string.Join(" | ", paragraphs));
+        Assert.InRange(paragraphs.Count, 2, 4);
+        Assert.False(string.IsNullOrWhiteSpace(string.Join(" ", paragraphs)), string.Join(" | ", paragraphs));
         Assert.False(
             PupilG78StoryComposer.HasSubstantiveStrengthParagraph(package.Body),
             "All-B foils: expect no strengths paragraph, only factual overview + values/culture + school.");

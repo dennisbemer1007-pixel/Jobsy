@@ -95,17 +95,22 @@ public static class TeacherPortalReadOnlySsrHtml
         var pdfHref = $"/leraar/klas/{classId:D}/codelist.pdf";
         var csvHref = $"/leraar/klas/{classId:D}/codelist.csv";
 
-        sb.Append("<section class=\"sch-card\"><h2>");
+        sb.Append("<section class=\"sch-card\" data-sch-export-confirm><h2>");
         sb.Append(WebUtility.HtmlEncode(culture["School.CodeList.Pdf"]));
-        sb.Append("</h2><div class=\"sch-admin-toolbar\"><a class=\"btn-primary\" href=\"");
+        sb.Append("</h2><p class=\"muted\">");
+        sb.Append(WebUtility.HtmlEncode(culture["Leraar.Material.Step1"]));
+        sb.Append("</p><label class=\"sch-export-confirm\"><input type=\"checkbox\" data-sch-export-checkbox /> ");
+        sb.Append(WebUtility.HtmlEncode("Ik bewaar dit bestand veilig en verwijder het als ik klaar ben."));
+        sb.Append("</label><div class=\"sch-admin-toolbar\"><a class=\"btn-primary is-disabled\" data-sch-export-link data-href=\"");
         sb.Append(WebUtility.HtmlEncode(pdfHref));
-        sb.Append("\">");
+        sb.Append("\" href=\"#\">");
         sb.Append(WebUtility.HtmlEncode(culture["School.CodeList.Pdf"]));
-        sb.Append("</a><a class=\"btn-compact\" href=\"");
+        sb.Append("</a><a class=\"btn-compact is-disabled\" data-sch-export-link data-href=\"");
         sb.Append(WebUtility.HtmlEncode(csvHref));
-        sb.Append("\">");
+        sb.Append("\" href=\"#\" aria-disabled=\"true\">");
         sb.Append(WebUtility.HtmlEncode(culture["School.CodeList.Csv"]));
         sb.Append("</a></div></section>");
+        sb.Append("<script src=\"/js/teacher-export.js\" defer></script>");
 
         sb.Append("<section class=\"sch-card\"><h2>");
         sb.Append(WebUtility.HtmlEncode(culture["School.Material.Lesbrief"]));

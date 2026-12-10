@@ -17,7 +17,8 @@ public static class PupilDitBenJijSsrHtml
         string? themeKey,
         IPupilQuestionSetRegistry registry,
         bool passportV2,
-        string pdfHref)
+        string pdfHref,
+        PupilProgressStateDto? progress = null)
     {
         if (!groep78)
         {
@@ -50,16 +51,22 @@ public static class PupilDitBenJijSsrHtml
         AppendG78ResultTiles(sb, result, culture);
         AppendG78GrowthCompetencies(sb, result, culture);
         sb.Append("</div>");
-        sb.Append("<div class=\"card ll-result-chips\"><h2 class=\"rsub\">");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Result.LikesTitle"])).Append("</h2><div class=\"chips\">");
-        foreach (var likeKey in result.Likes)
+        sb.Append("<div class=\"card ll-result-chips\">");
+        if (result.Likes.Count > 0)
         {
-            var chip = PupilInterestChipCatalog.LikeChips.FirstOrDefault(c => c.Key == likeKey);
-            var label = chip is null ? likeKey : culture[chip.LabelKey];
-            sb.Append("<span class=\"chip on\">").Append(PupilLeerlingSsrParts.E(label)).Append("</span>");
+            sb.Append("<h2 class=\"rsub\">");
+            sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Result.LikesTitle"])).Append("</h2><div class=\"chips\">");
+            foreach (var likeKey in result.Likes)
+            {
+                var chip = PupilInterestChipCatalog.LikeChips.FirstOrDefault(c => c.Key == likeKey);
+                var label = chip is null ? likeKey : culture[chip.LabelKey];
+                sb.Append("<span class=\"chip on\">").Append(PupilLeerlingSsrParts.E(label)).Append("</span>");
+            }
+
+            sb.Append("</div>");
         }
 
-        sb.Append("</div><h2 class=\"rsub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Result.JobsTitle"])).Append("</h2>");
+        sb.Append("<h2 class=\"rsub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Result.JobsTitle"])).Append("</h2>");
         sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(string.Join(", ", result.Story.JobIdeas), "ll-jobs", culture, "Leerling.G78.Result.ReadJobs"));
         sb.Append("<div class=\"chips ll-g78-result-jobs\" data-testid=\"ll-g78-result-jobs\">");
         if (result.JobExploreChips is { Count: > 0 } explore)
@@ -97,10 +104,11 @@ public static class PupilDitBenJijSsrHtml
         sb.Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.Pdf"])).Append("</a>");
         sb.Append("""<a class="btn btn-main" href="/leerling/droombaan">""").Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.CheckDream"]));
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a></div></div>");
+        var coachAside = culture[PupilG78DitBenJijCoach.CoachCultureKey(result, progress)];
         sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
             culture,
-            culture["Leerling.G78.Result.Coach"],
-            culture["Leerling.G78.Result.Coach"],
+            coachAside,
+            coachAside,
             "ll-result-coach",
             "kreeft-kijker.png",
             mobileGuideFirst: false));

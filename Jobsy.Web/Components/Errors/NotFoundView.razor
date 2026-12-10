@@ -5,8 +5,11 @@
 @using Jobsy.Core.Features
 @using Jobsy.Web.Navigation
 @using Jobsy.Web.Hosting
+@using Jobsy.Web.Security
+@using Jobsy.Core.Authorization
 @inject CultureState Culture
 @inject IConfiguration Configuration
+@inject IHttpContextAccessor HttpContextAccessor
 @*
   404 content (errors 01 / E3). Shared by /status/404 and by pages that answer 404 while keeping
   their own route and layout (VacancyDetail), the way ClosedVacancyView is shared for 410.
@@ -27,8 +30,11 @@
         </div>
 
         <div class="err-actions">
-            <a class="pub-btn pub-btn--primary" href="@_myLobsyHref">@Culture["Status.NotFound.ToMyLobsy"]</a>
-            <a class="pub-btn pub-btn--secondary" href="@_journeyHref">@Culture["Status.NotFound.ToJourney"]</a>
+            <a class="pub-btn pub-btn--primary" href="@_primaryHref">@_primaryLabel</a>
+            @if (!string.IsNullOrEmpty(_secondaryHref))
+            {
+                <a class="pub-btn pub-btn--secondary" href="@_secondaryHref">@_secondaryLabel</a>
+            }
         </div>
 
         @if (!Embedded)
@@ -51,8 +57,10 @@
     [Parameter] public bool SignedInCandidate { get; set; }
 
     private string _supportEmail = Jobsy.Web.Hosting.SupportContact.Default;
-    private string _myLobsyHref = PublicRoutes.Landing;
-    private string _journeyHref = OnboardingRoutes.KompasHubPath;
+    private string _primaryHref = PublicRoutes.Landing;
+    private string _primaryLabel = "";
+    private string _secondaryHref = "";
+    private string _secondaryLabel = "";
 
     private string SupportMailto => Jobsy.Web.Hosting.SupportContact.MailtoLink(_supportEmail);
 
@@ -63,15 +71,32 @@
     protected override Task OnInitializedAsync()
     {
         _supportEmail = Jobsy.Web.Hosting.SupportContact.Email(Configuration);
-        if (SignedInCandidate)
+        var user = HttpContextAccessor.HttpContext?.User;
+        if (user is not null && RoleClaimMatching.HasRole(user, JobsyRoles.Teacher))
         {
-            _myLobsyHref = FeatureRoutes.CandidateProfilePath;
-            _journeyHref = OnboardingRoutes.KompasHubPath;
+            _primaryLabel = Culture["Status.NotFound.ToTeacherClasses"];
+            _primaryHref = "/leraar";
+            _secondaryHref = "";
+        }
+        else if (user is not null && RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin))
+        {
+            _primaryLabel = Culture["Status.NotFound.ToSchoolPortal"];
+            _primaryHref = "/school";
+            _secondaryHref = "";
+        }
+        else if (SignedInCandidate)
+        {
+            _primaryLabel = Culture["Status.NotFound.ToMyLobsy"];
+            _primaryHref = FeatureRoutes.CandidateProfilePath;
+            _secondaryLabel = Culture["Status.NotFound.ToJourney"];
+            _secondaryHref = OnboardingRoutes.KompasHubPath;
         }
         else
         {
-            _myLobsyHref = PublicRoutes.Landing;
-            _journeyHref = PublicRoutes.Test;
+            _primaryLabel = Culture["Status.NotFound.ToMyLobsy"];
+            _primaryHref = PublicRoutes.Landing;
+            _secondaryLabel = Culture["Status.NotFound.ToJourney"];
+            _secondaryHref = PublicRoutes.Test;
         }
 
         return Task.CompletedTask;

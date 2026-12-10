@@ -24,6 +24,9 @@ internal static class PupilG78ContrastV2Fixtures
     internal static (PupilResult Result, PupilProgress Progress) AllTowardBNoLikes()
         => BuildProfile(5, likesJson: "[]");
 
+    internal static (PupilResult Result, PupilProgress Progress) AllAllebeiEven()
+        => BuildProfile(3, likesJson: "[]");
+
     private static (PupilResult Result, PupilProgress Progress) BuildMixedProfile()
     {
         var answersString = new Dictionary<string, int>(StringComparer.Ordinal);

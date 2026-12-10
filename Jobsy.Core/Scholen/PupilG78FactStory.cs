@@ -44,6 +44,11 @@ public sealed record PupilG78StoryPackage(
 public static class PupilG78FactStory
 {
     public const string ParagraphBreak = "\n\n";
+
+    public const string EmptyBlockText =
+        "Hier weet ik nog niet genoeg over. Je antwoorden gingen hier niet duidelijk één kant op.";
+
+    public const string CoachAllebeiEvenKey = "Leerling.G78.Result.Coach.AllebeiEven";
     private static readonly PupilQuestionBank BankV1 = new();
     private static readonly PupilQuestionBankG78V2 BankV2 = new();
 
@@ -212,6 +217,31 @@ public static class PupilG78FactStory
 
     public static string ForSpeakAloud(string body)
         => string.Join(' ', SplitParagraphs(body));
+
+    public static string? CoachAsideForTiles(
+        PupilResult result,
+        PupilProgress? progress,
+        IReadOnlyList<PupilStoryTileDto> tiles,
+        string language = "nl")
+    {
+        if (!IsContrastV2(result))
+        {
+            return null;
+        }
+
+        var factTiles = tiles.Count(t => PupilG78FactTileComposer.TileHasFact(t.Explanation, language));
+        if (factTiles >= 2)
+        {
+            return null;
+        }
+
+        if (PupilG78Signal.FractionAllebeiEven(progress?.AnswersJson, contrastV2: true) < 0.5)
+        {
+            return null;
+        }
+
+        return PupilVerhaalLocalized.Get("LeerlingStory.Coach.AllebeiEven", language);
+    }
 
     private static IReadOnlyList<string> PreviewTileJeSentences(
         IReadOnlyList<G78AnswerClause> clauses,

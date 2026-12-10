@@ -8,7 +8,6 @@ namespace Jobsy.Core.Scholen;
 internal static class PupilG78CompetenceFromAnswers
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
-    private static readonly PupilQuestionBank Bank = new();
 
     public static (string? Reflection, int? EvidenceItemId) PupilReflectionForEvidence(
         string slotKey,
@@ -19,9 +18,9 @@ internal static class PupilG78CompetenceFromAnswers
     {
         var contrastV2 = PupilG78ContrastAnswerPhrases.IsContrastSession(progress);
         var byId = ParseAnswers(answersJson, contrastV2);
-        if (byId.Count == 0 || evidenceItemIds.Count == 0)
+        if (evidenceItemIds.Count == 0)
         {
-            return ("dit kwam in je antwoorden niet naar voren.", null);
+            return (PupilG78CompetenceVerdict.ReflectionPhrase(PupilG78CompetenceVerdictKind.Unknown), null);
         }
 
         var scored = new List<(int Id, int Adjusted)>();
@@ -41,7 +40,8 @@ internal static class PupilG78CompetenceFromAnswers
             }
         }
 
-        if (scored.Count > 0)
+        var verdict = PupilG78CompetenceVerdict.ClassifyEvidence(answered, scored, contrastV2);
+        if (verdict == PupilG78CompetenceVerdictKind.StrongMatch)
         {
             var ordered = scored
                 .OrderByDescending(x => x.Adjusted)
@@ -50,39 +50,18 @@ internal static class PupilG78CompetenceFromAnswers
             var pick = ordered[RotateIndex($"{slotKey}:{jobKey}", ordered.Count)];
             var clause = ClauseForItem(pick.Id, byId, contrastV2);
             return clause is null
-                ? (null, pick.Id)
-                : ($"je gaf aan dat {clause}", pick.Id);
+                ? (PupilG78CompetenceVerdict.ReflectionPhrase(PupilG78CompetenceVerdictKind.StrongMatch), pick.Id)
+                : (PupilG78CompetenceVerdict.ReflectionPhrase(PupilG78CompetenceVerdictKind.StrongMatch, clause), pick.Id);
         }
 
-        if (answered.Count == 0)
-        {
-            return (contrastV2 ? "dit kwam minder naar voren in je antwoorden." : "dit kwam in je antwoorden niet naar voren.", null);
-        }
-
-        if (contrastV2)
-        {
-            return ("dit kwam minder naar voren in je antwoorden.", null);
-        }
-
-        if (answered.All(x => x.Adjusted <= 2))
-        {
-            return ("hierover zaten je antwoorden lager.", null);
-        }
-
-        if (answered.All(x => x.Adjusted == 3) || answered.Average(x => x.Adjusted) is >= 2.6 and <= 3.4)
-        {
-            return ("hierover zaten je antwoorden in het midden.", null);
-        }
-
-        return ("hierover zaten je antwoorden in het midden.", null);
+        return (PupilG78CompetenceVerdict.ReflectionPhrase(verdict), null);
     }
 
     private static string? ClauseForItem(int itemId, IReadOnlyDictionary<int, int> answers, bool contrastV2)
     {
         if (contrastV2)
         {
-            var bank = new PupilQuestionBankG78V2();
-            var q = bank.Questions.FirstOrDefault(x => x.Id == itemId);
+            var q = PupilG78QuestionBanks.ContrastQuestions(true).FirstOrDefault(x => x.Id == itemId);
             if (q is null || !answers.TryGetValue(itemId, out var raw))
             {
                 return null;
@@ -106,11 +85,11 @@ internal static class PupilG78CompetenceFromAnswers
     {
         if (contrastV2)
         {
-            var q = new PupilQuestionBankG78V2().Questions.FirstOrDefault(x => x.Id == itemId);
+            var q = PupilG78QuestionBanks.ContrastQuestions(true).FirstOrDefault(x => x.Id == itemId);
             return q is null ? raw : PupilG78ContrastAnswerPhrases.ContrastEffective(q, raw);
         }
 
-        var item = Bank.AllItems.FirstOrDefault(i => i.NumericId == itemId);
+        var item = PupilG78QuestionBanks.ForSession(false).AllItems.FirstOrDefault(i => i.NumericId == itemId);
         if (item is null)
         {
             return raw;
@@ -130,9 +109,7 @@ internal static class PupilG78CompetenceFromAnswers
         {
             var byString = JsonSerializer.Deserialize<Dictionary<string, int>>(json, JsonOpts) ?? [];
             var map = new Dictionary<int, int>();
-            var bankItems = contrastV2
-                ? new PupilQuestionBankG78V2().AllItems
-                : Bank.AllItems;
+            var bankItems = PupilG78QuestionBanks.ForSession(contrastV2).AllItems;
             foreach (var item in bankItems)
             {
                 if (byString.TryGetValue(item.Id, out var value) && LikertAnswerJson.IsValidAnswer(value))

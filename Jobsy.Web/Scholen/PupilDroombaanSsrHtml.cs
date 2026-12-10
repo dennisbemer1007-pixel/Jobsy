@@ -141,32 +141,58 @@ public static class PupilDroombaanSsrHtml
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(WebUtility.HtmlEncode(model.FormError)).Append("</p>");
         }
 
+        var picks = BuildJobPickList(model);
+        var realCount = picks.Count(p => p.IsRealMatch);
         sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.Kicker"]));
         sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.PickOne"])).Append("</span></div>");
-        sb.Append("<p class=\"job-intro-b1\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.Intro"])).Append("</p>");
-        sb.Append("<h1 class=\"island-lead\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.Title"])).Append("</h1>");
+        var intro = realCount switch
+        {
+            0 => culture["Leerling.G78.Dream.Intro.None"],
+            1 => culture["Leerling.G78.Dream.Intro.One"],
+            _ => string.Format(culture["Leerling.G78.Dream.Intro.Many"], realCount)
+        };
+        sb.Append("<p class=\"job-intro-b1\">").Append(WebUtility.HtmlEncode(intro)).Append("</p>");
+        var titleKey = realCount == 0 ? "Leerling.G78.Dream.Title.None" : "Leerling.G78.Dream.Title";
+        sb.Append("<h1 class=\"island-lead\">").Append(WebUtility.HtmlEncode(culture[titleKey])).Append("</h1>");
         sb.Append("<p class=\"jpick-hint\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.Hint"])).Append("</p>");
-        sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(culture["Leerling.G78.Dream.Coach"], "ll-dream-intro", culture, "Leerling.G78.Dream.ReadIntro"));
+        var coachKey = realCount == 0 ? "Leerling.G78.Dream.Coach.None" : "Leerling.G78.Dream.Coach";
+        sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(culture[coachKey], "ll-dream-intro", culture, "Leerling.G78.Dream.ReadIntro"));
         sb.Append($"""<form method="post" action="{PupilDroombaanFormEndpoints.SavePath}" class="ll-dream-ssr__form" data-ll-job-pick-form="1" autocomplete="off">""");
         sb.Append(antiforgeryFieldHtml);
         sb.Append("""<div class="job-picks" role="radiogroup" data-testid="ll-g78-job-picks" aria-label="Kies een beroep">""");
-        var picks = BuildJobPickList(model);
         var whyByKey = (model.Result.JobSuggestions ?? [])
-            .Select(s => (Key: PupilGroep78MockHtml.ResolveJobKey(s.Title), s.WhyFit))
-            .Where(x => !string.IsNullOrWhiteSpace(x.Key) && !string.IsNullOrWhiteSpace(x.WhyFit))
+            .Select(s => (Key: PupilGroep78MockHtml.ResolveJobKey(s.Title), s.WhyFit, s.MatchPercent))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Key))
             .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => g.First().WhyFit!, StringComparer.OrdinalIgnoreCase);
-        foreach (var (key, title, domain, blurb) in picks)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var exploreOpen = false;
+        foreach (var pick in picks)
         {
-            whyByKey.TryGetValue(key, out var whyFit);
-            var whyPanel = PupilLeerlingSsrParts.Groep78JobWhyPanel(key, title, whyFit);
-            var (meterParts, meterLabel, coachLine) = ResolveJobPickMiniMeter(key, model);
+            if (!pick.IsRealMatch && !exploreOpen)
+            {
+                exploreOpen = true;
+                sb.Append("<h2 class=\"jpick-explore-title\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.ExploreTitle"])).Append("</h2>");
+                sb.Append("<p class=\"jpick-explore-lead\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.ExploreLead"])).Append("</p>");
+            }
+
+            string? whyPanel = null;
+            int meterParts = 0;
+            string? meterLabel = null;
+            string? coachLine = null;
+            if (pick.IsRealMatch
+                && whyByKey.TryGetValue(pick.Key, out var suggestion)
+                && suggestion.MatchPercent >= 70)
+            {
+                whyPanel = PupilLeerlingSsrParts.Groep78JobWhyPanel(pick.Key, pick.Title, suggestion.WhyFit);
+                (meterParts, meterLabel, coachLine) = ResolveJobPickMiniMeter(pick.Key, model, suggestion.MatchPercent);
+            }
+
             sb.Append(PupilGroep78MockHtml.JobPickCard(
                 culture,
-                key,
-                title,
-                domain,
-                blurb,
+                pick.Key,
+                pick.Title,
+                pick.Domain,
+                pick.Blurb,
                 selected: false,
                 journeyThemeKey,
                 whyPanel,
@@ -186,8 +212,8 @@ public static class PupilDroombaanSsrHtml
         sb.Append("<p class=\"jpick-hint\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.ConfirmHint"])).Append("</p></section>");
         sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
             culture,
-            culture["Leerling.G78.Dream.Coach"],
-            culture["Leerling.G78.Dream.Coach"],
+            culture[coachKey],
+            culture[coachKey],
             "ll-dream-coach",
             "kreeft-kijker.png"));
         sb.Append("</div></div>");
@@ -235,7 +261,7 @@ public static class PupilDroombaanSsrHtml
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</button></div></form>");
 
         var suggestions = model.Result.JobSuggestions ?? [];
-        if (suggestions.Count > 0)
+        if (suggestions.Count > 0 && suggestions.Any(s => s.MatchPercent >= 70))
         {
             sb.Append("<p class=\"jpick-hint\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.SuggestionsLead"])).Append("</p>");
             sb.Append("""<div class="ll-g78-job-suggestions" data-testid="ll-g78-dream-suggestions">""");
@@ -316,8 +342,14 @@ public static class PupilDroombaanSsrHtml
 
     private static (int Parts, string? Label, string? CoachLine) ResolveJobPickMiniMeter(
         string jobKey,
-        PupilDroombaanPageModel model)
+        PupilDroombaanPageModel model,
+        int matchPercent)
     {
+        if (matchPercent < 70)
+        {
+            return (0, null, null);
+        }
+
         var snapshot = model.Result.G78Scoring;
         if (snapshot is null)
         {
@@ -330,11 +362,13 @@ public static class PupilDroombaanSsrHtml
         return (meter.MatchParts, meter.Label, coach);
     }
 
-    private static IReadOnlyList<(string Key, string Title, string Domain, string Blurb)> BuildJobPickList(PupilDroombaanPageModel model)
+    private sealed record JobPickRow(string Key, string Title, string Domain, string Blurb, bool IsRealMatch);
+
+    private static IReadOnlyList<JobPickRow> BuildJobPickList(PupilDroombaanPageModel model)
     {
-        var list = new List<(string Key, string Title, string Domain, string Blurb)>();
+        var list = new List<JobPickRow>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void Add(string key, string title, string domain, string blurb)
+        void Add(string key, string title, string domain, string blurb, bool isReal)
         {
             if (list.Count >= 5 || !seen.Add(key))
             {
@@ -348,12 +382,17 @@ public static class PupilDroombaanSsrHtml
                 blurb = string.IsNullOrWhiteSpace(blurb) ? copy.Blurb : blurb;
             }
 
-            list.Add((key, title, domain, blurb));
+            list.Add(new JobPickRow(key, title, domain, blurb, isReal));
         }
 
         foreach (var job in model.Result.JobSuggestions ?? [])
         {
-            Add(PupilGroep78MockHtml.ResolveJobKey(job.Title), job.Title, job.DomainLabel, job.Blurb);
+            if (job.MatchPercent < 70)
+            {
+                continue;
+            }
+
+            Add(PupilGroep78MockHtml.ResolveJobKey(job.Title), job.Title, job.DomainLabel, job.Blurb, isReal: true);
         }
 
         foreach (var jobTitle in model.Result.Story.JobIdeas)
@@ -364,7 +403,7 @@ public static class PupilDroombaanSsrHtml
             }
 
             var key = PupilGroep78MockHtml.ResolveJobKey(jobTitle);
-            Add(key, jobTitle, "", "");
+            Add(key, jobTitle, "", "", isReal: false);
         }
 
         foreach (var fallback in PupilGroep78MockHtml.FallbackJobPicks)
@@ -374,7 +413,7 @@ public static class PupilDroombaanSsrHtml
                 break;
             }
 
-            Add(fallback.Key, fallback.TitleNl, fallback.Domain, fallback.Blurb);
+            Add(fallback.Key, fallback.TitleNl, fallback.Domain, fallback.Blurb, isReal: false);
         }
 
         return list;

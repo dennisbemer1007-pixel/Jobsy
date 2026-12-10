@@ -725,7 +725,8 @@ public static class PupilLeerlingJourneyEndpoints
         var flag = await features.GetAsync(ct);
         var passportV2 = flag.PupilPassportV2Enabled && result.QuestionSet == PupilQuestionSet.Groep78;
         var pdfHref = PupilStoryPdfLink.Href(null, PupilStoryPdfLink.NormalizeLanguageCode(culture.Language) ?? culture.Language);
-        var body = PupilDitBenJijSsrHtml.BuildBody(result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref);
+        var body = PupilDitBenJijSsrHtml.BuildBody(
+            result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref, progress);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress);
     }

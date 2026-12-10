@@ -3261,6 +3261,39 @@
   position: relative;
 }
 
+.ll-g78-shell .jpick .jbody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+}
+
+.ll-g78-shell .jpick .g78-job-why-wrap {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ll-g78-shell .jpick .g78-job-why-panel.ll-info {
+  grid-column: 1 / -1;
+}
+
+.ll-g78-shell .jpick .jtitle {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 0 2px;
+}
+
+.ll-g78-shell .jpick .metarow,
+.ll-g78-shell .jpick .jblurb,
+.ll-g78-shell .jpick .jpick-lob {
+  grid-column: 1 / -1;
+}
+
+.ll-g78-shell .jpick .g78-job-why-btn.ll-info-btn {
+  position: static;
+}
+
 .ll-g78-shell .g78-job-why-btn.ll-info-btn,
 .lp-g78 .g78-job-why-btn.ll-info-btn {
   position: absolute;
@@ -3613,10 +3646,34 @@
   cursor: pointer;
 }
 
+.ll-g78-shell .jpick .jtitle-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 2px;
+}
+
+.ll-g78-shell .jpick .jtitle-row .g78-job-why-wrap {
+  position: relative;
+  flex: none;
+}
+
+.ll-g78-shell .jpick .jtitle-row .g78-job-why-btn.ll-info-btn {
+  position: static;
+  top: auto;
+  right: auto;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+
 .ll-g78-shell .jpick .jtitle {
   font-size: 20px;
   font-weight: 700;
-  margin: 0 0 2px;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .ll-g78-shell .jpick .jdom {
@@ -3673,8 +3730,8 @@
 
 .ll-g78-shell .jpick .jpick-lob p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 1.45;
   color: #4a463d;
 }
 
@@ -3683,6 +3740,23 @@
   color: var(--muted);
   line-height: 1.45;
   margin: 0;
+}
+
+.ll-g78-shell .jpick .jwhy {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ll-g78-shell .ll-dream-check,
+.ll-g78-shell .ll-g78-coach-mobile {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .ll-dream-check *,
+.ll-g78-shell .ll-g78-coach-mobile * {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .ll-g78-shell .jpick.sel,
@@ -3801,6 +3875,14 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
+}
+
+.ll-g78-shell .ll-dream-check,
+.ll-g78-shell .ll-g78-coach-mobile,
+.ll-g78-shell .ll-dream-check__catalog,
+.ll-g78-shell .ll-dream-check__nav.res-foot {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ll-g78-shell .ll-dream-check .field {

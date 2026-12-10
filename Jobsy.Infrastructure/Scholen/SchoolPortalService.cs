@@ -980,6 +980,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
 
         var schoolClass = await _db.SchoolClasses.AsNoTracking()
             .Include(c => c.PupilCodes)
+            .ThenInclude(pc => pc.Progress)
             .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
         if (schoolClass is null)
         {
@@ -1006,12 +1007,19 @@ public sealed class SchoolPortalService : ISchoolPortalService
                     var display = _codes.Unprotect(c.CodeProtected) is { } raw
                         ? PupilCodeFormat.Display(raw)
                         : "******";
+                    var interest = PupilG78StaffResultsDisplay.InterestDisplay(
+                        r, c.Progress, schoolClass.QuestionSet);
+                    var topValue = PupilG78StaffResultsDisplay.TopValueKey(
+                        r, c.Progress, schoolClass.QuestionSet)
+                                   ?? (schoolClass.QuestionSet == PupilQuestionSet.Groep78 && r is not null
+                                       ? PupilG78Signal.NoClearPictureNl
+                                       : null);
                     return new SchoolPortalPerCodeResultDto(
                         c.Id,
                         display,
                         c.Status,
-                        r?.HollandCode,
-                        r?.TopValue,
+                        interest,
+                        topValue,
                         r?.DreamJobKey);
                 })
                 .ToList();

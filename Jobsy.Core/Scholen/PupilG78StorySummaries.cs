@@ -91,13 +91,13 @@ public static class PupilG78StorySummaries
         bool contrastV2 = false)
     {
         var sentences = new List<string>();
-        var valueLine = TopValueSummary(result.TopValue);
+        var valueLine = FactualTopValueSummary(result, null);
         if (valueLine.Length > 0 && !ConflictsWithTiles(valueLine, avoidTileSentences))
         {
             sentences.Add(valueLine);
         }
 
-        var cultureLine = TopCultureSummary(result.TopCulture);
+        var cultureLine = FactualTopCultureSummary(result, null);
         if (cultureLine.Length > 0
             && !ConflictsWithTiles(cultureLine, avoidTileSentences)
             && !CultureLineClashesChangeTile(cultureLine, avoidTileSentences))
@@ -142,10 +142,10 @@ public static class PupilG78StorySummaries
     {
         _ = contrastV2;
         var sentences = new List<string>();
-        var vakNames = BuildVakStoryNames(vak);
+        var (vakNames, tiedAtTop) = BuildVakStoryNames(vak);
         if (vakNames.Count > 0)
         {
-            sentences.Add(MaakVakSummary(vakNames));
+            sentences.Add(MaakVakSummary(vakNames, tiedAtTop));
         }
 
         var hobbies = HobbyLabels(progress, language);
@@ -154,7 +154,7 @@ public static class PupilG78StorySummaries
             sentences.Add($"In je vrije tijd ben je graag bezig met {JoinDutchList(hobbies.Select(h => h.ToLowerInvariant()).ToList())}.");
         }
 
-        var riasec = RiasecTopTwoSentence(result, growthCategories);
+        var riasec = RiasecTopTwoSentence(result, growthCategories, progress);
         if (riasec.Length > 0)
         {
             sentences.Add(riasec);
@@ -170,9 +170,15 @@ public static class PupilG78StorySummaries
 
     public static string RiasecTopTwoSentence(
         PupilResult result,
-        IReadOnlySet<string>? growthCategories = null)
+        IReadOnlySet<string>? growthCategories = null,
+        PupilProgress? progress = null)
     {
-        var holland = (result.HollandCode ?? "").Trim().ToUpperInvariant();
+        if (!PupilG78Signal.HasRiasecFact(result, progress))
+        {
+            return "";
+        }
+
+        var holland = (PupilG78Signal.DisplayHollandCode(result, progress) ?? result.HollandCode ?? "").Trim().ToUpperInvariant();
         var bits = new List<string>();
         foreach (var ch in holland.Take(3))
         {
@@ -223,16 +229,37 @@ public static class PupilG78StorySummaries
         return bits.Count switch
         {
             0 => "",
-            1 => $"In de beroepentest kwam vooral {bits[0]} naar voren.",
-            _ => $"In de beroepentest kwam vooral {bits[0]} en {bits[1]} naar voren."
+            1 => $"In je antwoorden over werk kwam vooral {bits[0]} naar voren.",
+            _ => $"In je antwoorden over werk kwamen vooral {bits[0]} en {bits[1]} naar voren."
         };
     }
 
-    private static IReadOnlyList<string> BuildVakStoryNames(IReadOnlyList<PupilVakScoreEntry> vak)
+    public static string FactualTopValueSummary(PupilResult result, PupilProgress? progress)
     {
-        var ranked = vak
-            .Where(e => e.Leuk >= 4)
-            .OrderByDescending(e => e.Leuk + e.Goed)
+        var key = PupilG78Signal.FactualTopValueKey(result, progress);
+        return key is null ? "" : TopValueSummary(key);
+    }
+
+    public static string FactualTopCultureSummary(PupilResult result, PupilProgress? progress)
+    {
+        var key = PupilG78Signal.FactualTopCultureKey(result, progress);
+        return key is null ? "" : TopCultureSummary(key);
+    }
+
+    private static (IReadOnlyList<string> Names, int TiedAtTop) BuildVakStoryNames(IReadOnlyList<PupilVakScoreEntry> vak)
+    {
+        var eligible = vak.Where(e => e.Leuk >= 4).ToList();
+        if (eligible.Count == 0)
+        {
+            return ([], 0);
+        }
+
+        var topLeuk = eligible.Max(e => e.Leuk);
+        var tiedAtTop = eligible.Count(e => e.Leuk == topLeuk);
+        var ranked = eligible
+            .Where(e => e.Leuk == topLeuk)
+            .OrderByDescending(e => e.Goed)
+            .ThenBy(e => e.SubjectKey, StringComparer.OrdinalIgnoreCase)
             .Select(e => e.SubjectKey)
             .ToList();
 
@@ -281,10 +308,12 @@ public static class PupilG78StorySummaries
             names.Add(FormatVakStoryName(key));
         }
 
-        return names
+        var finalNames = names
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(n => n.StartsWith("het vak", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+            .Take(3)
             .ToList();
+        return (finalNames, tiedAtTop);
     }
 
     private static string FormatVakStoryName(string subjectKey)
@@ -297,8 +326,13 @@ public static class PupilG78StorySummaries
         return PupilVakSubjectLabels.NlStoryList(subjectKey);
     }
 
-    private static string MaakVakSummary(IReadOnlyList<string> vakNames)
-        => $"Op school heb je het meest plezier in {JoinDutchList(vakNames)}.";
+    private static string MaakVakSummary(IReadOnlyList<string> vakNames, int tiedAtTopCount)
+    {
+        var list = JoinDutchList(vakNames);
+        return tiedAtTopCount > 3
+            ? $"Op school vind je onder andere {list} het leukst."
+            : $"Op school vind je {list} het leukst.";
+    }
 
     public static string TopValueSummary(string? topValue) => topValue?.Trim() switch
     {
