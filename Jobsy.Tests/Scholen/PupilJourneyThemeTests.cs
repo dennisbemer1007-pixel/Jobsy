@@ -34,7 +34,10 @@ public sealed class PupilJourneyThemeTests
     {
         Assert.Equal([1, 2, 2, 3, 1], PupilJourneyTheme.SchelpenrijPatternSequence());
         Assert.Equal(2, PupilJourneyTheme.SchelpenrijPatternAnswer());
-        Assert.Equal(5, PupilJourneyTheme.SchelpenrijPatternChoices().Count);
+        Assert.Equal([1, 2, 3], PupilJourneyTheme.SchelpenrijPatternChoicePool());
+        var shuffled = PupilJourneyTheme.SchelpenrijPatternChoicesShuffled(42);
+        Assert.Equal(3, shuffled.Count);
+        Assert.Equal(3, shuffled.Distinct().Count());
     }
 
     [Theory]

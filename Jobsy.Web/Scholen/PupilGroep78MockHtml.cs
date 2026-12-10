@@ -31,10 +31,27 @@ internal static class PupilGroep78MockHtml
             """;
     }
 
-    internal static string PuzzlePreviewRow(bool ariaHidden = true)
+    internal static string SchelpenrijPatternRowAria(CultureState culture)
+    {
+        var names = PupilJourneyTheme.SchelpenrijPatternSequence()
+            .Select(t => culture[PupilJourneyTheme.SchelpenrijShellNameKey(t)])
+            .ToList();
+        var sequence = string.Join(", ", names);
+        return string.Format(culture["Leerling.G78.Puzzle.PatternRow.Aria"], sequence);
+    }
+
+    internal static string PuzzlePreviewRow(CultureState culture, bool ariaHidden = true)
     {
         var sb = new StringBuilder("""<div class="prev-row-box"><div class="prev-row" """);
-        sb.Append(ariaHidden ? "aria-hidden=\"true\"" : "");
+        if (ariaHidden)
+        {
+            sb.Append("aria-hidden=\"true\"");
+        }
+        else
+        {
+            sb.Append("aria-label=\"").Append(PupilLeerlingSsrParts.E(SchelpenrijPatternRowAria(culture))).Append('"');
+        }
+
         sb.Append('>');
         foreach (var n in PupilJourneyTheme.SchelpenrijPatternSequence())
         {
@@ -89,15 +106,16 @@ internal static class PupilGroep78MockHtml
             """;
     }
 
-    internal static string PuzzlePatternPlay(CultureState culture)
+    internal static string PuzzlePatternPlay(CultureState culture, int choiceShuffleSeed)
     {
         var sb = new StringBuilder();
-        sb.Append(PuzzlePreviewRow(ariaHidden: false));
+        sb.Append(PuzzlePreviewRow(culture, ariaHidden: false));
         sb.Append("<p class=\"ll-puzzle__hint\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Puzzle.Step3"])).Append("</p>");
         sb.Append("""<div class="answers ll-puzzle-schelp-choices" role="group" aria-label="Kies een schelp">""");
-        foreach (var n in PupilJourneyTheme.SchelpenrijPatternChoices())
+        foreach (var n in PupilJourneyTheme.SchelpenrijPatternChoicesShuffled(choiceShuffleSeed))
         {
-            var shellAria = string.Format(culture["Leerling.G78.Puzzle.ShellChoice.Aria"], n);
+            var shellName = culture[PupilJourneyTheme.SchelpenrijShellNameKey(n)];
+            var shellAria = string.Format(culture["Leerling.G78.Puzzle.ShellChoice.NamedAria"], shellName);
             sb.Append("<button type=\"button\" class=\"ans\" data-ll-schelp-choice=\"").Append(n)
                 .Append("\" data-testid=\"ll-puzzle-shell\" aria-label=\"")
                 .Append(PupilLeerlingSsrParts.E(shellAria))
@@ -142,8 +160,14 @@ internal static class PupilGroep78MockHtml
     {
         var sb = new StringBuilder();
         sb.Append("<p class=\"ll-puzzle__hint\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.Vuurtoren.Hint"])).Append("</p>");
-        _ = themeKey;
-        sb.Append("""<div class="ll-puzzle__lamps ll-puzzle__lamps--g78" role="group" aria-label="Vuurtorenlampen">""");
+        var lampGroupLabel = themeKey switch
+        {
+            PupilJourneyTheme.Eilandtuin => culture["Leerling.G78.Strip.Tuin.vuurtorenlampen"],
+            PupilJourneyTheme.Sterrenkust => culture["Leerling.G78.Strip.Ster.vuurtorenlampen"],
+            _ => culture["Leerling.G78.Strip.vuurtorenlampen"],
+        };
+        sb.Append("<div class=\"ll-puzzle__lamps ll-puzzle__lamps--g78\" role=\"group\" aria-label=\"")
+            .Append(PupilLeerlingSsrParts.E(lampGroupLabel)).Append("\">");
         for (var i = 0; i < 3; i++)
         {
             sb.Append(PuzzleLampBeaconMarkup(i, asButton: true, culture));

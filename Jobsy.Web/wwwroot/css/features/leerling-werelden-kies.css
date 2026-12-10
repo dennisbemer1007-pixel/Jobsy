@@ -1233,6 +1233,16 @@
   color: var(--navy);
 }
 
+.ll-g78-shell .btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.ll-g78-shell .btn[disabled]:hover {
+  filter: none;
+}
+
 .ll-g78-shell .btn-quiet {
   background: transparent;
   color: var(--navy);

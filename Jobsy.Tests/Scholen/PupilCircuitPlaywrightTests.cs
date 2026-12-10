@@ -2363,7 +2363,7 @@ public sealed class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWe
         await Assertions.Expect(page.Locator("[data-ll-puzzle-phase=play]:not([hidden])")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("[data-ll-puzzle-phase=play]:not([hidden]) .prev-row-box")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Vind het patroon in de rij schelpen op het rif." })).ToBeVisibleAsync();
-        Assert.True(await page.Locator(".ll-puzzle-schelp-choices img").CountAsync() >= 5);
+        Assert.Equal(3, await page.Locator(".ll-puzzle-schelp-choices [data-ll-schelp-choice]").CountAsync());
 
         await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(artifactDir, "after-mid-game.png"), FullPage = true });
 
@@ -3858,6 +3858,103 @@ public sealed class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWe
             Path = Path.Combine(dir, fileName),
             FullPage = true
         });
+    }
+
+    [Theory]
+    [InlineData(1280, 800, "1280")]
+    [InlineData(390, 844, "390")]
+    public async Task PrE_reis_details_evidence_screenshots(int width, int height, string tag)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var baseUrl = EnsureWeb();
+        var outDir = Path.Combine("/opt/cursor/artifacts", "pr-e-reis-details", tag);
+        Directory.CreateDirectory(outDir);
+
+        await using var context = width <= 400
+            ? await NewMobileContextAsync()
+            : await _browser!.NewContextAsync(new BrowserNewContextOptions
+            {
+                ViewportSize = new ViewportSize { Width = width, Height = height }
+            });
+
+        async Task<IPage> NewPageAsync() => await context.NewPageAsync();
+
+        var islandSeeds = await SeedGroep78AtAsync(1, answered: 30, chipsSaved: false, completeActivePuzzleGate: true);
+        var islandSeed = islandSeeds[0];
+        await using (var page = await NewPageAsync())
+        {
+            page.SetDefaultTimeout(90_000);
+            await LoginAsync(page, $"{baseUrl}/leerling?schoolId={islandSeed.SchoolId:D}&classId={islandSeed.ClassId:D}", islandSeed.PlainCode, islandSeed.ClassId);
+            await page.WaitForURLAsync("**/leerling/eiland**", UrlCommitted);
+            await page.Locator("[data-ll-other-toggle=like]").ClickAsync();
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "01-island-like-other.png"), FullPage = true });
+        }
+
+        var qSeeds = await SeedGroep78AtAsync(1, answered: 0, chipsSaved: false, journeyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+        await using (var page = await NewPageAsync())
+        {
+            page.SetDefaultTimeout(90_000);
+            await LoginAsync(page, $"{baseUrl}/leerling?schoolId={qSeeds[0].SchoolId:D}&classId={qSeeds[0].ClassId:D}", qSeeds[0].PlainCode, qSeeds[0].ClassId);
+            await page.GotoAsync($"{baseUrl}/leerling/reis", new() { WaitUntil = WaitUntilState.Commit, Timeout = 90_000 });
+            await page.Locator("[data-testid=ll-reis-prev] button[disabled]").WaitForAsync();
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "02-reis-vorige-disabled.png"), FullPage = true });
+        }
+
+        var schelpSeeds = await SeedGroep78AtAsync(1, answered: 15, chipsSaved: false, journeyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+        await using (var page = await NewPageAsync())
+        {
+            page.SetDefaultTimeout(90_000);
+            await LoginAsync(page, $"{baseUrl}/leerling?schoolId={schelpSeeds[0].SchoolId:D}&classId={schelpSeeds[0].ClassId:D}", schelpSeeds[0].PlainCode, schelpSeeds[0].ClassId);
+            await page.WaitForURLAsync("**/leerling/puzzel/schelpenrij**", UrlCommitted);
+            await page.GetByRole(AriaRole.Button, new() { Name = "Start de puzzel" }).ClickAsync();
+            await page.Locator("[data-ll-puzzle-phase=play]:not([hidden])").WaitForAsync();
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "03-schelpenrij-play.png"), FullPage = true });
+        }
+
+        var lampSeeds = await SeedGroep78AtAsync(1, answered: 45, chipsSaved: false, journeyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+        await using (var page = await NewPageAsync())
+        {
+            page.SetDefaultTimeout(90_000);
+            await LoginAsync(page, $"{baseUrl}/leerling?schoolId={lampSeeds[0].SchoolId:D}&classId={lampSeeds[0].ClassId:D}", lampSeeds[0].PlainCode, lampSeeds[0].ClassId);
+            await page.WaitForURLAsync("**/leerling/puzzel/vuurtorenlampen**", UrlCommitted);
+            await page.GetByRole(AriaRole.Button, new() { Name = "Start de puzzel" }).ClickAsync();
+            await page.WaitForFunctionAsync(
+                "() => document.querySelector('[data-ll-lamp-turn]') && !document.querySelector('[data-ll-lamp-turn]').hidden",
+                null,
+                new PageWaitForFunctionOptions { Timeout = 25_000 });
+            for (var attempt = 0; attempt < 6; attempt++)
+            {
+                await page.Locator("[data-ll-lamp-index=\"2\"]").ClickAsync();
+                if (await page.GetByText("Bijna! Kijk nog eens goed.").IsVisibleAsync())
+                {
+                    break;
+                }
+
+                await page.WaitForTimeoutAsync(200);
+            }
+
+            await page.GetByText("Bijna! Kijk nog eens goed.").WaitForAsync(new() { Timeout = 5_000 });
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "04-lampen-bijna.png"), FullPage = true });
+        }
+
+        foreach (var (theme, fileStem) in new[]
+                 {
+                     (PupilJourneyTheme.ZeeExpeditie, "zee"),
+                     (PupilJourneyTheme.Eilandtuin, "tuin"),
+                     (PupilJourneyTheme.Sterrenkust, "ster"),
+                 })
+        {
+            var seed = await SeedOpenClassAsync();
+            await using var page = await NewPageAsync();
+            page.SetDefaultTimeout(90_000);
+            await LoginAsync(page, $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}", seed.PlainCode, seed.ClassId, chooseDefaultWorld: false);
+            await page.WaitForURLAsync("**/leerling/wereld**", UrlCommitted);
+            await page.Locator($"[data-testid=ll-wereld-{fileStem}]").ClickAsync();
+            await page.WaitForURLAsync("**/leerling/start**", UrlCommitted);
+            await page.Locator(".rk-stops").WaitForAsync();
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, $"05-route-{fileStem}.png"), FullPage = true });
+        }
     }
 
     private static class AcceptatieE2E
