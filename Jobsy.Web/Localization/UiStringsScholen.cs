@@ -322,6 +322,7 @@ public static class UiStringsScholen
         nl["Leraar.Nav.Export"] = "Exporteren";
         nl["Leraar.ClassStatus.Title"] = "Zo staat de klas ervoor";
         nl["Leraar.ClassStatus.Summary"] = "{0} van de {1} leerlingen zijn klaar. {2} {3}. {4} {5}.";
+        nl["Leraar.ClassStatus.SummaryOne"] = "1 van de {1} leerlingen is klaar. {2} {3}. {4} {5}.";
         nl["Leraar.ClassStatus.TileDone"] = "Klaar";
         nl["Leraar.ClassStatus.LegendDone"] = "Klaar: tik om het paspoort te openen";
         nl["Leraar.ClassStatus.LegendBusy"] = "Bezig";

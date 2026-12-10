@@ -26,4 +26,30 @@ public static class RiasecKidLabels
 
         return "Leraar.Riasec.Unknown";
     }
+
+    /// <summary>Plain Dutch words for CSV/exports (matches UiStringsScholen Leraar.Riasec.*).</summary>
+    public static string NlWord(string letter) => (letter ?? "").Trim().ToUpperInvariant() switch
+    {
+        "R" => "Maken",
+        "I" => "Onderzoeken",
+        "A" => "Creatief",
+        "S" => "Helpen",
+        "E" => "Leiden",
+        "C" => "Ordenen",
+        _ => "Overig",
+    };
+
+    public static string NlWordsFromHollandCode(string? hollandCode)
+    {
+        if (string.IsNullOrWhiteSpace(hollandCode))
+        {
+            return string.Empty;
+        }
+
+        var parts = hollandCode.Trim().ToUpperInvariant()
+            .Where(c => c is >= 'A' and <= 'Z')
+            .Select(c => NlWord(c.ToString()))
+            .ToList();
+        return parts.Count == 0 ? string.Empty : string.Join(", ", parts);
+    }
 }

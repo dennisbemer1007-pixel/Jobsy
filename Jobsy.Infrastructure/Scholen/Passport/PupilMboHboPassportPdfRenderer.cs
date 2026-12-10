@@ -28,7 +28,7 @@ internal static class PupilMboHboPassportPdfRenderer
         var date = DateOnly.FromDateTime(
             code.Result?.CompletedAtUtc ?? code.Progress?.CompletedAtUtc ?? DateTime.UtcNow);
 
-        return Document.Create(container =>
+        return QuestPdfScholenDocument.GeneratePdf(Document.Create(container =>
         {
             container.Page(page =>
             {
@@ -116,6 +116,6 @@ internal static class PupilMboHboPassportPdfRenderer
                         .FontSize(8).FontColor(Muted);
                 });
             });
-        }).GeneratePdf();
+        }), "Paspoort Lobsy");
     }
 }

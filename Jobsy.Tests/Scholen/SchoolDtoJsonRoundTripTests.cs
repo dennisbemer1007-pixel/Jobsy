@@ -57,7 +57,7 @@ public class SchoolDtoJsonRoundTripTests
 
         var overview = new TeacherClassOverviewDto(
             classId, "1A", SchoolLevel.Havo, 1, "2026-2027", 10, 0, 0, 10, 0, null,
-            TestWindowState.Open, new DateOnly(2026, 11, 1), true, null, [],
+            TestWindowState.Open, new DateOnly(2026, 11, 1), true, null, [], [TeacherClassOverviewCsv.Header],
             new TeacherGroupInsightsDto(false, 0, [], [], [], [], [], [], PupilQuestionSet.Vo),
             PupilQuestionSet.Vo);
 

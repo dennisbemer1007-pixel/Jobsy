@@ -49,9 +49,7 @@ public static class TeacherKlasOverviewSsrHtml
         sb.Append(" · ");
         sb.Append(E(overview.SchoolYearLabel));
         sb.Append(" · ");
-        sb.Append(overview.CodeCount.ToString(CultureInfo.InvariantCulture));
-        sb.Append(' ');
-        sb.Append(E(culture["Leraar.Kpi.Codes"]));
+        sb.Append(E(DutchCount.Format(overview.CodeCount, "code", "codes")));
         sb.Append("</p>");
         if (overview.TestWindow == TestWindowState.Open && overview.TestWindowClosesOn is DateOnly until)
         {
@@ -112,13 +110,16 @@ public static class TeacherKlasOverviewSsrHtml
     {
         var busyLabel = overview.InProgressCount == 1 ? "is bezig" : "zijn bezig";
         var notStartedLabel = overview.NotStartedCount == 1 ? "moet nog beginnen" : "moeten nog beginnen";
+        var summaryKey = overview.CompletedCount == 1
+            ? "Leraar.ClassStatus.SummaryOne"
+            : "Leraar.ClassStatus.Summary";
         sb.Append("<section class=\"sch-card sch-card--cream sch-class-status\" data-testid=\"leraar-class-status\">");
         sb.Append("<h2>");
         sb.Append(E(culture["Leraar.ClassStatus.Title"]));
         sb.Append("</h2><p class=\"sch-class-status__summary\"><strong>");
         sb.Append(E(string.Format(
             CultureInfo.CurrentCulture,
-            culture["Leraar.ClassStatus.Summary"],
+            culture[summaryKey],
             overview.CompletedCount,
             overview.CodeCount,
             overview.InProgressCount,
@@ -174,7 +175,11 @@ public static class TeacherKlasOverviewSsrHtml
     private static void AppendKpis(StringBuilder sb, TeacherClassOverviewDto overview, CultureState culture)
     {
         sb.Append("<div class=\"sch-kpi-row sch-kpi-row--overview\" data-testid=\"leraar-kpi-row\">");
-        AppendKpi(sb, culture["Leraar.Kpi.Pupils"], overview.CodeCount.ToString(CultureInfo.InvariantCulture), null);
+        AppendKpi(
+            sb,
+            culture["Leraar.Kpi.Pupils"],
+            DutchCount.Format(overview.CodeCount, "leerling", "leerlingen"),
+            null);
         var completedSub = culture.Format("Leraar.Kpi.CompletedSub", overview.CompletedCount, overview.CodeCount);
         AppendKpi(
             sb,
@@ -183,7 +188,11 @@ public static class TeacherKlasOverviewSsrHtml
             $"{overview.CompletedPercent:0}%",
             completedSub,
             "positive");
-        AppendKpi(sb, culture["Leraar.Kpi.InProgress"], overview.InProgressCount.ToString(CultureInfo.InvariantCulture), null);
+        AppendKpi(
+            sb,
+            culture["Leraar.Kpi.InProgress"],
+            DutchCount.Format(overview.InProgressCount, "leerling", "leerlingen"),
+            null);
         var avg = overview.AverageMinutes is int m ? $"{m} min" : "n.v.t.";
         AppendKpi(sb, culture["Leraar.Kpi.AvgTime"], avg, null);
         sb.Append("</div>");

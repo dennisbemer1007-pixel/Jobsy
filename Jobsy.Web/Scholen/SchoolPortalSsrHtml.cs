@@ -35,22 +35,20 @@ public static class SchoolPortalSsrHtml
         sb.Append(" · ");
         sb.Append(E(dash.SchoolYearLabel));
         sb.Append(" · ");
-        sb.Append(dash.ClassCount.ToString(CultureInfo.InvariantCulture));
-        sb.Append(' ');
-        sb.Append(E(culture["School.Kpi.Classes"]));
+        sb.Append(E(DutchCount.Format(dash.ClassCount, "klas", "klassen")));
         sb.Append("</p><div class=\"sch-admin-toolbar\"><a class=\"btn-primary\" href=\"/school/klassen/nieuw\">");
         sb.Append(E(culture["School.Class.New"]));
         sb.Append("</a></div></header>");
 
         sb.Append("<div class=\"sch-kpi-row\">");
-        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Classes"], dash.ClassCount.ToString(CultureInfo.InvariantCulture), null);
-        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Codes"], dash.CodeCount.ToString(CultureInfo.InvariantCulture), culture["School.Kpi.CodesNote"]);
-        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Completed"], dash.CompletedCount.ToString(CultureInfo.InvariantCulture),
+        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Classes"], DutchCount.Format(dash.ClassCount, "klas", "klassen"), null);
+        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Codes"], DutchCount.Format(dash.CodeCount, "code", "codes"), culture["School.Kpi.CodesNote"]);
+        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Completed"], DutchCount.Format(dash.CompletedCount, "leerling", "leerlingen"),
             $"{dash.CompletedPercent:0}%", "positive");
         var mfaDelta = dash.TeachersWithoutMfa > 0
             ? string.Format(culture["School.Kpi.TeachersNoMfa"], dash.TeachersWithoutMfa)
             : null;
-        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Teachers"], dash.TeacherCount.ToString(CultureInfo.InvariantCulture),
+        SchoolPortalSsrHelpers.AppendKpi(sb, culture["School.Kpi.Teachers"], DutchCount.Format(dash.TeacherCount, "leraar", "leraren"),
             mfaDelta, dash.TeachersWithoutMfa > 0 ? "warn" : "neutral");
         sb.Append("</div>");
 
@@ -1210,8 +1208,9 @@ public static class SchoolPortalSsrHtml
             }
             else
             {
-                SchoolPortalSsrHelpers.AppendDataTableOpen(sb);
-                sb.Append("<thead><tr><th scope=\"col\">");
+                sb.Append("<div class=\"ent-data-table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"");
+                sb.Append(E(culture["School.Results.PerCode"]));
+                sb.Append("\"><table class=\"ent-data-table data-table\"><thead><tr><th scope=\"col\">");
                 sb.Append(E(culture["School.Col.Code"]));
                 sb.Append("</th><th scope=\"col\">");
                 sb.Append(E(culture["School.Col.Status"]));
@@ -1229,8 +1228,7 @@ public static class SchoolPortalSsrHtml
                     sb.Append("</td></tr>");
                 }
 
-                sb.Append("</tbody>");
-                SchoolPortalSsrHelpers.AppendDataTableClose(sb);
+                sb.Append("</tbody></table></div>");
             }
 
             sb.Append("</section>");
@@ -1423,13 +1421,11 @@ public static class SchoolPortalSsrHtml
                 sb.Append("</td><td data-label=\"");
                 sb.Append(E("Wie"));
                 sb.Append("\">");
-                sb.Append(E(row.ActorDisplayName));
-                sb.Append(" <span class=\"sch-chip\">");
-                sb.Append(E(row.ActorRole));
-                sb.Append("</span></td><td data-label=\"");
+                sb.Append(E(SchoolDownloadLogLabels.WhoColumn(row.ActorDisplayName, row.ActorRole)));
+                sb.Append("</td><td data-label=\"");
                 sb.Append(E("Wat"));
                 sb.Append("\">");
-                sb.Append(E($"{row.Resource} · {row.Action}"));
+                sb.Append(E(SchoolDownloadLogLabels.Describe(row.Resource, row.Action)));
                 if (!string.IsNullOrWhiteSpace(row.Detail))
                 {
                     sb.Append(" <span class=\"muted\">(");

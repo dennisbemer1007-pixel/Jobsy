@@ -50,6 +50,7 @@ public sealed class TeacherMboHboPortalSsrTests
             true,
             null,
             [],
+            [TeacherClassOverviewCsv.Header],
             new TeacherGroupInsightsDto(
                 true,
                 5,

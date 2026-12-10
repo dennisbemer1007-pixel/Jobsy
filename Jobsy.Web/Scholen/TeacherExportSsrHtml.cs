@@ -94,12 +94,14 @@ public static class TeacherExportSsrHtml
         sb.Append("</h2><div class=\"sch-card sch-export-preview\"><p class=\"muted\">");
         sb.Append(E("Klasoverzicht (eerste regels):"));
         sb.Append("</p><pre class=\"sch-export-preview__sample\">");
-        sb.Append(E("code;status;afgerond_op;interessecode;top_waarde;droombaan"));
-        var sample = overview.CodesPreview.Take(3);
-        foreach (var row in sample)
+        foreach (var line in overview.ClassOverviewCsvPreview)
         {
-            sb.Append('\n');
-            sb.Append(E($"{row.DisplayCode};{row.Status};;;"));
+            if (line != overview.ClassOverviewCsvPreview[0])
+            {
+                sb.Append('\n');
+            }
+
+            sb.Append(E(line));
         }
 
         sb.Append("</pre>");

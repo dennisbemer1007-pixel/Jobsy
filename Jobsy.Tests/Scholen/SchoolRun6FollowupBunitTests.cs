@@ -383,6 +383,7 @@ public class TeacherSchoolLabelBunitTests : BunitContext
                 true,
                 null,
                 [],
+                [TeacherClassOverviewCsv.Header],
                 new TeacherGroupInsightsDto(
                     true,
                     6,

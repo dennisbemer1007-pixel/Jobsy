@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
+using Jobsy.Infrastructure.Scholen;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -62,7 +63,7 @@ internal static class PupilPassportGroep78PdfRenderer
     internal static byte[] Render(PupilPassportPdfModel m)
     {
         PupilPassportFonts.EnsureRegistered();
-        return BuildDocument(m).GeneratePdf();
+        return QuestPdfScholenDocument.GeneratePdf(BuildDocument(m), "Paspoort Lobsy");
     }
 
     internal static byte[] RenderFirstPagePng(PupilPassportPdfModel m, int dpi)

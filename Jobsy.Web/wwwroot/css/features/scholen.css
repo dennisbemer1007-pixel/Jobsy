@@ -393,8 +393,12 @@
     gap: var(--space-2);
 }.sch-breadcrumb {
     font-size: var(--text-sm);
-    color: var(--muted);
+    color: #5a4f45;
     margin: 0 0 var(--space-2);
+}.sch-shell .sch-page-header .muted,
+.sch-shell .ent-kpi-card__label,
+.sch-shell .sch-card .muted {
+    color: #5a4f45;
 }.sch-filter-row {
     margin-bottom: var(--space-4);
 }.sch-kpi-row {
