@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -94,19 +95,22 @@ public static class TeacherExportSsrHtml
         sb.Append("</h2><div class=\"sch-card sch-export-preview\"><p class=\"muted\">");
         sb.Append(E("Klasoverzicht (eerste regels):"));
         sb.Append("</p><pre class=\"sch-export-preview__sample\">");
-        sb.Append(E("code;status;afgerond_op;interessecode;top_waarde;droombaan"));
-        var sample = overview.CodesPreview.Take(3);
-        foreach (var row in sample)
+        foreach (var line in overview.ClassOverviewCsvPreview)
         {
-            sb.Append('\n');
-            sb.Append(E($"{row.DisplayCode};{row.Status};;;"));
+            if (line != overview.ClassOverviewCsvPreview[0])
+            {
+                sb.Append('\n');
+            }
+
+            sb.Append(E(line));
         }
 
         sb.Append("</pre>");
         if (overview.GroupInsights.Visible)
         {
             var top = overview.GroupInsights.RiasecBars.Where(b => b.Count > 0).Take(3)
-                .Select(b => $"{b.Letter}: {b.Count.ToString(CultureInfo.InvariantCulture)}");
+                .Select(b =>
+                    $"{RiasecKidLabels.NlWord(b.Letter)} {b.Count.ToString(CultureInfo.InvariantCulture)}");
             sb.Append("<p class=\"muted\">");
             sb.Append(E("Groepsbeeld (top interesses):"));
             sb.Append("</p><p>");

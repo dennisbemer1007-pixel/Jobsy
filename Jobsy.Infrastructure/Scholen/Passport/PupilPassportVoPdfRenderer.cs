@@ -1,5 +1,6 @@
 using System.Globalization;
 using Jobsy.Core.Scholen.PupilPassport;
+using Jobsy.Infrastructure.Scholen;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -16,7 +17,8 @@ internal static class PupilPassportVoPdfRenderer
     private static readonly Color SoftPeach = Color.FromHex("#fff5f0");
     private static readonly Color SoftPurple = Color.FromHex("#f5effd");
 
-    internal static byte[] Render(PupilPassportPdfModel m) => BuildDocument(m).GeneratePdf();
+    internal static byte[] Render(PupilPassportPdfModel m)
+        => QuestPdfScholenDocument.GeneratePdf(BuildDocument(m), "Paspoort Lobsy");
 
     internal static byte[] RenderFirstPagePng(PupilPassportPdfModel m, int dpi)
         => BuildDocument(m).GenerateImages(new ImageGenerationSettings
