@@ -32,7 +32,8 @@ public sealed record TeacherClassOverviewDto(
     IReadOnlyList<TeacherCodeRowDto> CodesPreview,
     TeacherGroupInsightsDto GroupInsights,
     PupilQuestionSet QuestionSet,
-    string? RetentionBanner = null);
+    string? RetentionBanner = null,
+    bool ShowParentCodeStripNotice = false);
 
 public sealed record TeacherCodeRowDto(
     Guid Id,

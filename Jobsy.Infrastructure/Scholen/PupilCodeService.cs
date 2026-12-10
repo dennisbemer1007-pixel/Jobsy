@@ -22,16 +22,33 @@ public interface IPupilCodeService
 
     string? Unprotect(string protectedPayload);
 
+    string ParentLookupHash(string normalizedParentCode);
+
+    string ProtectParent(string normalizedParentCode);
+
+    string? UnprotectParent(string? protectedPayload);
+
+    void AssignNewParentCode(PupilCode row, ISet<string> usedParentHashes);
+
+    Task EnsureParentCodesForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default);
+
+    Task<(PupilCode? Code, string? Error)> ResetParentCodeAsync(
+        PupilCode code,
+        CancellationToken cancellationToken = default);
+
     Task<PupilCode> ReplaceAsync(PupilCode existing, CancellationToken cancellationToken = default);
 }
 
 public sealed class PupilCodeService : IPupilCodeService
 {
     public const string ProtectPurpose = "Scholen.PupilCode";
+    public const string ParentProtectPurpose = "Scholen.ParentCode";
+    private const string ParentHashPurposePrefix = "parent-v1:";
     private const string DevKeyFileName = "scholen-code-hmac.key";
 
     private readonly JobsyDbContext _db;
     private readonly IDataProtector _protector;
+    private readonly IDataProtector _parentProtector;
     private readonly byte[] _hmacKey;
 
     public PupilCodeService(
@@ -42,6 +59,7 @@ public sealed class PupilCodeService : IPupilCodeService
     {
         _db = db;
         _protector = dataProtection.CreateProtector(ProtectPurpose);
+        _parentProtector = dataProtection.CreateProtector(ParentProtectPurpose);
         _hmacKey = ResolveHmacKey(configuration, environment);
     }
 
@@ -71,10 +89,11 @@ public sealed class PupilCodeService : IPupilCodeService
         var created = new List<PupilCode>(count);
         var alphabet = PupilCodeFormat.Alphabet.ToCharArray();
         // Allocate once per batch — never stackalloc inside the collision retry loop (CA2014).
-        Span<char> chars = stackalloc char[PupilCodeFormat.Length];
+        Span<char> pupilChars = stackalloc char[PupilCodeFormat.Length];
+        var parentHashes = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < count; i++)
         {
-            var code = NextUniquePlainCode(alphabet, chars, used, LookupHash);
+            var code = NextUniquePlainCode(alphabet, pupilChars, used, LookupHash, PupilCodeFormat.Length);
             var hash = LookupHash(code);
 
             var row = new PupilCode
@@ -88,6 +107,7 @@ public sealed class PupilCodeService : IPupilCodeService
                 SessionVersion = 0,
                 CreatedAtUtc = DateTime.UtcNow
             };
+            AssignNewParentCode(row, parentHashes);
             _db.PupilCodes.Add(row);
             created.Add(row);
         }
@@ -126,6 +146,96 @@ public sealed class PupilCodeService : IPupilCodeService
         }
     }
 
+    public string ParentLookupHash(string normalizedParentCode)
+    {
+        var code = ParentCodeFormat.Normalize(normalizedParentCode);
+        var material = ParentHashPurposePrefix + code;
+        var hash = HMACSHA256.HashData(_hmacKey, Encoding.UTF8.GetBytes(material));
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    public string ProtectParent(string normalizedParentCode)
+    {
+        var code = ParentCodeFormat.Normalize(normalizedParentCode);
+        return _parentProtector.Protect(code);
+    }
+
+    public string? UnprotectParent(string? protectedPayload)
+    {
+        if (string.IsNullOrWhiteSpace(protectedPayload))
+        {
+            return null;
+        }
+
+        try
+        {
+            return _parentProtector.Unprotect(protectedPayload);
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    public void AssignNewParentCode(PupilCode row, ISet<string> usedParentHashes)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(usedParentHashes);
+        var alphabet = ParentCodeFormat.Alphabet.ToCharArray();
+        Span<char> chars = stackalloc char[ParentCodeFormat.Length];
+        var plain = NextUniquePlainCode(
+            alphabet,
+            chars,
+            new HashSet<string>(usedParentHashes, StringComparer.Ordinal),
+            ParentLookupHash,
+            ParentCodeFormat.Length,
+            "Kon geen unieke oudercode genereren.",
+            maxAttempts: 200);
+        row.ParentCodeHash = ParentLookupHash(plain);
+        row.ParentCodeProtected = ProtectParent(plain);
+        usedParentHashes.Add(row.ParentCodeHash);
+    }
+
+    public async Task EnsureParentCodesForClassAsync(Guid schoolClassId, CancellationToken cancellationToken = default)
+    {
+        var codes = await _db.PupilCodes
+            .Where(c => c.SchoolClassId == schoolClassId && c.ParentCodeHash == null)
+            .ToListAsync(cancellationToken);
+        if (codes.Count == 0)
+        {
+            return;
+        }
+
+        var parentHashes = await _db.PupilCodes.AsNoTracking()
+            .Where(c => c.SchoolClassId == schoolClassId && c.ParentCodeHash != null)
+            .Select(c => c.ParentCodeHash!)
+            .ToListAsync(cancellationToken);
+        var used = new HashSet<string>(parentHashes, StringComparer.Ordinal);
+        foreach (var code in codes)
+        {
+            AssignNewParentCode(code, used);
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(PupilCode? Code, string? Error)> ResetParentCodeAsync(
+        PupilCode code,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        var parentHashes = await _db.PupilCodes.AsNoTracking()
+            .Where(c => c.SchoolClassId == code.SchoolClassId && c.Id != code.Id && c.ParentCodeHash != null)
+            .Select(c => c.ParentCodeHash!)
+            .ToListAsync(cancellationToken);
+        var used = new HashSet<string>(parentHashes, StringComparer.Ordinal);
+        AssignNewParentCode(code, used);
+        code.ParentCodeVersion++;
+        code.ParentCodeStripPrintedAtUtc = null;
+        await _db.SaveChangesAsync(cancellationToken);
+        return (code, null);
+    }
+
     public async Task<PupilCode> ReplaceAsync(PupilCode existing, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(existing);
@@ -148,6 +258,7 @@ public sealed class PupilCodeService : IPupilCodeService
             chars,
             used,
             LookupHash,
+            PupilCodeFormat.Length,
             "Kon geen nieuwe unieke leerlingcode genereren.");
         var hash = LookupHash(code);
 
@@ -155,6 +266,13 @@ public sealed class PupilCodeService : IPupilCodeService
         existing.CodeProtected = Protect(code);
         existing.SessionVersion++;
         existing.LockedUntilUtc = null;
+        var parentHashes = await _db.PupilCodes.AsNoTracking()
+            .Where(c => c.SchoolClassId == existing.SchoolClassId && c.Id != existing.Id && c.ParentCodeHash != null)
+            .Select(c => c.ParentCodeHash!)
+            .ToListAsync(cancellationToken);
+        AssignNewParentCode(existing, new HashSet<string>(parentHashes, StringComparer.Ordinal));
+        existing.ParentCodeVersion++;
+        existing.ParentCodeStripPrintedAtUtc = null;
         if (existing.Result is not null)
         {
             _db.PupilResults.Remove(existing.Result);
@@ -175,15 +293,16 @@ public sealed class PupilCodeService : IPupilCodeService
         Span<char> chars,
         HashSet<string> used,
         Func<string, string> lookupHash,
+        int length,
         string exhaustedMessage = "Kon geen unieke leerlingcode genereren.",
         int maxAttempts = 100)
     {
         ArgumentNullException.ThrowIfNull(alphabet);
         ArgumentNullException.ThrowIfNull(used);
         ArgumentNullException.ThrowIfNull(lookupHash);
-        if (chars.Length < PupilCodeFormat.Length)
+        if (chars.Length < length)
         {
-            throw new ArgumentException("Buffer is te klein voor een leerlingcode.", nameof(chars));
+            throw new ArgumentException("Buffer is te klein voor een code.", nameof(chars));
         }
 
         var attempts = 0;
@@ -194,8 +313,8 @@ public sealed class PupilCodeService : IPupilCodeService
                 throw new InvalidOperationException(exhaustedMessage);
             }
 
-            RandomNumberGenerator.GetItems(alphabet, chars[..PupilCodeFormat.Length]);
-            var code = new string(chars[..PupilCodeFormat.Length]);
+            RandomNumberGenerator.GetItems(alphabet, chars[..length]);
+            var code = new string(chars[..length]);
             var hash = lookupHash(code);
             if (used.Add(hash))
             {

@@ -14,6 +14,10 @@ public interface IParentPassportLoginProtection
     void RecordFailure(string partition);
 
     bool IsCoolingDown(string partition, out TimeSpan remaining);
+
+    bool IsParentCodeLocked(Guid pupilCodeId, out TimeSpan remaining);
+
+    void RecordParentCodeFailure(Guid pupilCodeId);
 }
 
 public sealed class ParentPassportLoginProtection : IParentPassportLoginProtection
@@ -22,7 +26,12 @@ public sealed class ParentPassportLoginProtection : IParentPassportLoginProtecti
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
     public static readonly TimeSpan Cooldown = TimeSpan.FromMinutes(15);
 
+    public const int ParentCodeFailLimit = 10;
+    public static readonly TimeSpan ParentCodeWindow = TimeSpan.FromHours(24);
+    public static readonly TimeSpan ParentCodeCooldown = TimeSpan.FromHours(1);
+
     private readonly ConcurrentDictionary<string, Bucket> _buckets = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Bucket> _parentCodeBuckets = new(StringComparer.Ordinal);
     private readonly byte[] _hmacKey;
     private readonly TimeProvider _clock;
 
@@ -71,9 +80,58 @@ public sealed class ParentPassportLoginProtection : IParentPassportLoginProtecti
     }
 
     public bool IsCoolingDown(string partition, out TimeSpan remaining)
+        => IsBucketCoolingDown(_buckets, partition, out remaining);
+
+    public bool IsParentCodeLocked(Guid pupilCodeId, out TimeSpan remaining)
+        => IsBucketCoolingDown(_parentCodeBuckets, pupilCodeId.ToString("D"), out remaining);
+
+    public void RecordParentCodeFailure(Guid pupilCodeId)
+        => RecordBucketFailure(
+            _parentCodeBuckets,
+            pupilCodeId.ToString("D"),
+            ParentCodeWindow,
+            ParentCodeFailLimit,
+            ParentCodeCooldown);
+
+    private void RecordBucketFailure(
+        ConcurrentDictionary<string, Bucket> store,
+        string key,
+        TimeSpan window,
+        int failLimit,
+        TimeSpan cooldown)
+    {
+        var now = _clock.GetUtcNow().UtcDateTime;
+        var bucket = store.GetOrAdd(key, _ => new Bucket());
+        lock (bucket)
+        {
+            if (bucket.CooldownUntilUtc is DateTime until && until > now)
+            {
+                return;
+            }
+
+            if (now - bucket.WindowStartUtc >= window)
+            {
+                bucket.WindowStartUtc = now;
+                bucket.Count = 0;
+            }
+
+            bucket.Count++;
+            if (bucket.Count >= failLimit)
+            {
+                bucket.CooldownUntilUtc = now.Add(cooldown);
+                bucket.Count = 0;
+                bucket.WindowStartUtc = now;
+            }
+        }
+    }
+
+    private bool IsBucketCoolingDown(
+        ConcurrentDictionary<string, Bucket> store,
+        string key,
+        out TimeSpan remaining)
     {
         remaining = TimeSpan.Zero;
-        if (!_buckets.TryGetValue(partition, out var bucket))
+        if (!store.TryGetValue(key, out var bucket))
         {
             return false;
         }

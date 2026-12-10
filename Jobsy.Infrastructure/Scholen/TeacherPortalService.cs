@@ -114,6 +114,25 @@ public interface ITeacherPortalService
         Guid classId,
         Guid codeId,
         CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSingleOuderstrookjePdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool Ok, string? Error)> ResetParentCodeAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class TeacherPortalService : ITeacherPortalService
@@ -293,7 +312,8 @@ public sealed class TeacherPortalService : ITeacherPortalService
             CodesPreview: preview,
             GroupInsights: group,
             QuestionSet: schoolClass.QuestionSet,
-            RetentionBanner: banner);
+            RetentionBanner: banner,
+            ShowParentCodeStripNotice: codes.Any(c => c.ParentCodeStripPrintedAtUtc is null));
     }
 
     public async Task<IReadOnlyList<TeacherCodeRowDto>?> ListCodesAsync(
@@ -834,6 +854,51 @@ public sealed class TeacherPortalService : ITeacherPortalService
         bool exportConfirmed,
         CancellationToken cancellationToken = default)
         => _schoolPortal.BuildCodeListCsvAsync(user, classId, exportConfirmed, cancellationToken);
+
+    public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+        => _schoolPortal.BuildOuderstrookjesPdfAsync(user, classId, exportConfirmed, cancellationToken);
+
+    public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSingleOuderstrookjePdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+        => _schoolPortal.BuildSingleOuderstrookjePdfAsync(user, classId, codeId, exportConfirmed, cancellationToken);
+
+    public async Task<(bool Ok, string? Error)> ResetParentCodeAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!await _scope.CanTeachClassAsync(user, classId, cancellationToken))
+        {
+            return (false, "not_found");
+        }
+
+        var code = await _db.PupilCodes
+            .Include(c => c.SchoolClass)
+            .FirstOrDefaultAsync(c => c.Id == codeId && c.SchoolClassId == classId, cancellationToken);
+        if (code?.SchoolClass is null)
+        {
+            return (false, "not_found");
+        }
+
+        await _codes.ResetParentCodeAsync(code, cancellationToken);
+        await LogClassExportAsync(
+            user,
+            classId,
+            code.SchoolClass.SchoolId,
+            "school.parent-code.reset",
+            "reset",
+            cancellationToken);
+        return (true, null);
+    }
 
     private async Task<(SchoolPortalCodeRowDto? Row, string? Error)> ReplaceCodeAsTeacherAsync(
         ClaimsPrincipal user,

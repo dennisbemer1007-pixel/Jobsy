@@ -3372,6 +3372,8 @@ public class JobsyDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.CodeLookupHash).HasMaxLength(64).IsRequired();
             entity.Property(e => e.CodeProtected).HasMaxLength(512).IsRequired();
+            entity.Property(e => e.ParentCodeHash).HasMaxLength(64);
+            entity.Property(e => e.ParentCodeProtected).HasMaxLength(512);
             entity.Property(e => e.Status).HasConversion<int>();
             entity.HasIndex(e => new { e.SchoolClassId, e.CodeLookupHash }).IsUnique();
             entity.HasOne(e => e.SchoolClass)

@@ -203,6 +203,68 @@ public sealed class TeacherClassesController : ControllerBase
         return File(bytes, "application/pdf", fileName);
     }
 
+    [HttpGet("{classId:guid}/ouderstrookjes.pdf")]
+    public async Task<IActionResult> OuderstrookjesPdf(
+        Guid classId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildOuderstrookjesPdfAsync(
+            User, classId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "application/pdf", fileName);
+    }
+
+    [HttpGet("{classId:guid}/codes/{codeId:guid}/ouderstrookje.pdf")]
+    public async Task<IActionResult> SingleOuderstrookjePdf(
+        Guid classId,
+        Guid codeId,
+        [FromQuery] string? confirmed,
+        CancellationToken cancellationToken)
+    {
+        var exportConfirmed = string.Equals(confirmed, "1", StringComparison.Ordinal);
+        var (bytes, fileName, error) = await _portal.BuildSingleOuderstrookjePdfAsync(
+            User, classId, codeId, exportConfirmed, cancellationToken);
+        if (error == "confirmation_required")
+        {
+            return BadRequest();
+        }
+
+        if (error == "not_found" || bytes is null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "application/pdf", fileName);
+    }
+
+    [HttpPost("{classId:guid}/codes/{codeId:guid}/parent-code/reset")]
+    public async Task<IActionResult> ResetParentCode(
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken)
+    {
+        var (ok, error) = await _portal.ResetParentCodeAsync(User, classId, codeId, cancellationToken);
+        if (error == "not_found" || !ok)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
     [HttpGet("{classId:guid}/codelist.csv")]
     public async Task<IActionResult> CodeListCsv(
         Guid classId,

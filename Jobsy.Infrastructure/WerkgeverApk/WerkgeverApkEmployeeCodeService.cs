@@ -79,6 +79,7 @@ public sealed class WerkgeverApkEmployeeCodeService : IWerkgeverApkEmployeeCodeS
                 chars,
                 used,
                 LookupHash,
+                PupilCodeFormat.Length,
                 "Kon geen unieke medewerkercode genereren.");
             var hash = LookupHash(code);
 
