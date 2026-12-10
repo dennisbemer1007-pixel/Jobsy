@@ -1,0 +1,55 @@
+using Jobsy.Core.Careers;
+using Jobsy.Core.Scholen;
+using Jobsy.Web.Localization;
+using Jobsy.Web.Scholen;
+
+namespace Jobsy.Tests.Scholen;
+
+public sealed class PupilOccupationDayGroep78SsrTests
+{
+    private const string BioloogEscoId = "eee68e13-8248-43bb-a9fb-959832a6c217";
+
+    [Fact]
+    public void Bioloog_page_uses_b1_copy_without_english_jargon()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: "bioloog",
+            jobTitleNl: "Bioloog",
+            journeyThemeKey: "zee");
+
+        Assert.Contains("Je telt hoeveel vogels er in het bos zijn.", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gathering", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("specimen", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("organisme", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("<time", html, StringComparison.Ordinal);
+        Assert.Contains("datetime=\"09:30\"", html, StringComparison.Ordinal);
+        Assert.Contains("datetime=\"11:00\"", html, StringComparison.Ordinal);
+        Assert.Contains("datetime=\"15:30\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/leerling/droombaan\"", html, StringComparison.Ordinal);
+        Assert.Contains(PupilG78JobDayB1Catalog.PageTexts.Kreeft, html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Unknown_job_shows_geen_verhaal_text()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: null,
+            jobTitleNl: "Onbekend beroep",
+            journeyThemeKey: "sterrenkust");
+
+        Assert.Contains(PupilG78JobDayB1Catalog.PageTexts.GeenVerhaal, html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gathering", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Esco_id_resolves_to_catalog_job_key_for_bioloog()
+    {
+        Assert.Equal("bioloog", OccupationDayEscoResolve.JobKeyFromEscoId(BioloogEscoId));
+    }
+
+    private static CultureState CreateCulture() => PassportDayLinkScreenshotHarness.CreateCulture();
+}

@@ -772,3 +772,95 @@
         margin-block-start: 0;
     }
 }
+
+/* Groep 7/8 — static B1 "Een dag als …" (H7) */
+.ll-g78-shell .ll-g78-day-scene .ll-g78-result-band {
+    min-height: 200px;
+}
+
+.ll-g78-day-card {
+    padding: var(--space-4) var(--space-3);
+    border: 1px solid var(--ll-gold-line, #e8d9a8);
+}
+
+.ll-g78-day-card .island-lead {
+    color: #0a2044;
+    margin-block-end: var(--space-3);
+}
+
+.ll-g78-day-intro,
+.ll-g78-day-missing,
+.ll-g78-day-slot-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.ll-g78-day-sub {
+    color: #0a2044;
+    font-size: 1.05rem;
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.ll-g78-day-bullets {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.ll-g78-day-bullets li + li {
+    margin-block-start: 0.35rem;
+}
+
+.ll-g78-day-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ll-g78-day-slot {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, auto) 1fr;
+    gap: var(--space-2) var(--space-3);
+    align-items: start;
+    padding-block: var(--space-2);
+    border-block-start: 1px solid rgba(232, 217, 168, 0.65);
+}
+
+.ll-g78-day-slot:first-child {
+    border-block-start: none;
+}
+
+.ll-g78-day-time {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #f3e6b8;
+    color: #0a2044;
+    border: 1px solid #e0cd88;
+    white-space: nowrap;
+}
+
+.ll-g78-day-back {
+    margin-block-start: var(--space-4);
+    margin-block-end: 0;
+}
+
+.ll-g78-day-wrap .ll-g78-coach,
+.ll-g78-day-wrap [data-testid="ll-g78-coach-mobile"] {
+    z-index: 2;
+}
+
+@media (max-width: 480px) {
+    .ll-g78-day-wrap {
+        padding-block-end: 5.5rem;
+    }
+
+    .ll-g78-day-slot {
+        grid-template-columns: 1fr;
+    }
+}

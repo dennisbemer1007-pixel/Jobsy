@@ -44,6 +44,37 @@ public static class PupilDreamJobEscoCatalog
     public static bool HasEscoMatch(string? jobKey)
         => !string.IsNullOrWhiteSpace(TryGetUri(jobKey));
 
+    public static string? TryGetJobKeyFromEscoGuid(string? escoGuid)
+    {
+        if (string.IsNullOrWhiteSpace(escoGuid))
+        {
+            return null;
+        }
+
+        var normalized = escoGuid.Trim().TrimEnd('/');
+        foreach (var pair in Map.Value)
+        {
+            if (GuidFromEscoUri(pair.Value.Uri) is { } guid
+                && string.Equals(guid, normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                return pair.Key;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? GuidFromEscoUri(string? uri)
+    {
+        if (string.IsNullOrWhiteSpace(uri))
+        {
+            return null;
+        }
+
+        var tail = uri.Trim().TrimEnd('/').Split('/').LastOrDefault();
+        return Guid.TryParse(tail, out _) ? tail : null;
+    }
+
     public static IReadOnlyList<string> UnmatchedJobKeys => Unmatched.Value;
 
     private static IReadOnlyDictionary<string, Entry> Load()

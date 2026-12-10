@@ -66,7 +66,7 @@ public sealed class PassportDayLinkScreenshotTests
                     ViewportSize = new() { Width = width, Height = 900 },
                     DeviceScaleFactor = 2
                 });
-                await SetupWwwrootRoutingAsync(page, root);
+                await PassportDayLinkScreenshotHarness.SetupWwwrootRoutingAsync(page, root);
                 await page.SetContentAsync(html, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
                 foreach (var css in cssPaths)
                 {
@@ -121,7 +121,7 @@ public sealed class PassportDayLinkScreenshotTests
 
                 if (name == "pupil-day-page")
                 {
-                    await Assertions.Expect(page.Locator(".day-life__back a")).ToBeVisibleAsync();
+                    await Assertions.Expect(page.Locator("[data-testid=\"leerling-occupation-day-back\"]")).ToBeVisibleAsync();
                 }
 
                 await page.ScreenshotAsync(new()
@@ -132,43 +132,6 @@ public sealed class PassportDayLinkScreenshotTests
                 await page.CloseAsync();
             }
         }
-    }
-
-    private static async Task SetupWwwrootRoutingAsync(IPage page, string repoRoot)
-    {
-        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web/wwwroot");
-        await page.RouteAsync("**/*", async route =>
-        {
-            var uri = new Uri(route.Request.Url);
-            if (!string.Equals(uri.Host, "127.0.0.1", StringComparison.Ordinal))
-            {
-                await route.FallbackAsync();
-                return;
-            }
-
-            var relative = uri.AbsolutePath.TrimStart('/');
-            if (string.IsNullOrEmpty(relative))
-            {
-                await route.FallbackAsync();
-                return;
-            }
-
-            var file = Path.Combine(wwwroot, relative.Replace('/', Path.DirectorySeparatorChar));
-            if (File.Exists(file))
-            {
-                await route.FulfillAsync(new() { Path = file });
-                return;
-            }
-
-            var imgFallback = Path.Combine(wwwroot, "img", "kreeft-kijker.png");
-            if (relative.Contains("kreeft", StringComparison.OrdinalIgnoreCase) && File.Exists(imgFallback))
-            {
-                await route.FulfillAsync(new() { Path = imgFallback });
-                return;
-            }
-
-            await route.FallbackAsync();
-        });
     }
 
     private static string RepoRoot()

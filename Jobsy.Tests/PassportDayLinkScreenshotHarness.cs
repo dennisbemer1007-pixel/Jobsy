@@ -18,6 +18,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
+using Microsoft.Playwright;
 
 namespace Jobsy.Tests;
 
@@ -203,31 +204,10 @@ internal static class PassportDayLinkScreenshotHarness
         return topbar + PupilG78PassportSsrHtml.Render(model, culture);
     }
 
-    public static string PupilDayPage(CultureState culture)
+    public static string PupilDayPage(CultureState culture, string jobKey = "kok", string? themeKey = "zee")
     {
-        var day = new OccupationDayResponse
-        {
-            Enabled = true,
-            Found = true,
-            EscoId = CookId,
-            TitleNl = "kok",
-            Morning = "Je start je dag met de mise en place.",
-            Midday = "Rond het middaguur is het druk in de keuken.",
-            Afternoon = "In de middag serveer je de gerechten.",
-            Closing = "Je ruimt op en sluit af.",
-            Highlights = ["Samen koken"],
-            VariesNote = "Elke keuken werkt anders.",
-            ThinSource = false,
-            Language = "nl",
-            Blocks =
-            [
-                new OccupationDayBlock("07:00", "07:00 Start", "Je kijkt wat er op het menu staat."),
-                new OccupationDayBlock("12:00", "12:00 Lunch", "Het is druk. Je helpt mee met serveren."),
-            ],
-            Tasks = ["Porties klaarmaken"],
-            Skills = ["Nauwkeurig werken"],
-        };
-        return PupilOccupationDaySsrHtml.Build(culture, "kok", day, unknown: false, error: false);
+        var title = Jobsy.Core.Scholen.PupilPassport.PupilPassportLocalizedCopy.JobTitle(jobKey, "nl");
+        return PupilOccupationDaySsrHtml.BuildGroep78(culture, jobKey, title, themeKey);
     }
 
     private sealed class EmptyAuth : AuthenticationStateProvider
@@ -243,5 +223,42 @@ internal static class PassportDayLinkScreenshotHarness
 
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
             => default;
+    }
+
+    public static async Task SetupWwwrootRoutingAsync(IPage page, string repoRoot)
+    {
+        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web/wwwroot");
+        await page.RouteAsync("**/*", async route =>
+        {
+            var uri = new Uri(route.Request.Url);
+            if (!string.Equals(uri.Host, "127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var relative = uri.AbsolutePath.TrimStart('/');
+            if (string.IsNullOrEmpty(relative))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var file = Path.Combine(wwwroot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(file))
+            {
+                await route.FulfillAsync(new() { Path = file });
+                return;
+            }
+
+            var imgFallback = Path.Combine(wwwroot, "img", "kreeft-kijker.png");
+            if (relative.Contains("kreeft", StringComparison.OrdinalIgnoreCase) && File.Exists(imgFallback))
+            {
+                await route.FulfillAsync(new() { Path = imgFallback });
+                return;
+            }
+
+            await route.FallbackAsync();
+        });
     }
 }
