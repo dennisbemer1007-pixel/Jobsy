@@ -34,8 +34,10 @@ public sealed class ParentPassportServiceTests
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
 
-        var plain = codes.Unprotect(code.CodeProtected)!;
-        var (ok, _, status) = await service.OpenSessionAsync(PupilCodeFormat.Display(plain));
+        var (pupilPlain, parentPlain) = ParentPlains(codes, code);
+        var (ok, _, status) = await service.OpenSessionAsync(
+            PupilCodeFormat.Display(pupilPlain),
+            ParentCodeFormat.Display(parentPlain));
         Assert.Null(ok);
         Assert.Equal(404, status);
     }
@@ -52,8 +54,10 @@ public sealed class ParentPassportServiceTests
         code.CreatedAtUtc = DateTime.UtcNow.AddDays(-5);
         await db.SaveChangesAsync();
 
-        var plain = codes.Unprotect(code.CodeProtected)!;
-        var (ok, _, status) = await service.OpenSessionAsync(PupilCodeFormat.Display(plain));
+        var (pupilPlain, parentPlain) = ParentPlains(codes, code);
+        var (ok, _, status) = await service.OpenSessionAsync(
+            PupilCodeFormat.Display(pupilPlain),
+            ParentCodeFormat.Display(parentPlain));
         Assert.Equal(200, status);
         Assert.NotNull(ok);
         Assert.Equal(code.Id, ok!.PupilCodeId);
@@ -122,7 +126,8 @@ public sealed class ParentPassportServiceTests
 
         var principal = service.CreatePrincipal(new ParentPassportSessionDto(
             code.Id,
-            DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds()));
+            DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds(),
+            code.ParentCodeVersion));
         var (bytes, fileName, _, status) = await service.BuildAnswersPdfAsync(principal, "nl");
         Assert.Equal(200, status);
         Assert.NotNull(bytes);
@@ -182,6 +187,58 @@ public sealed class ParentPassportServiceTests
         service = sp.GetRequiredService<ParentPassportService>();
         codes = codeService;
         return sp;
+    }
+
+    [Fact]
+    public async Task OpenSession_wrong_parent_code_counts_failure()
+    {
+        await using var scope = CreateScope(out var db, out var service, out var codes);
+        var schoolClass = await SeedClassAsync(db);
+        var created = await codes.GenerateAsync(1, schoolClass);
+        var code = created[0];
+        code.Status = PupilCodeStatus.Completed;
+        code.Result = MinimalResult(code, schoolClass.Id);
+        await db.SaveChangesAsync();
+
+        var (pupilPlain, parentPlain) = ParentPlains(codes, code);
+        var wrong = parentPlain[0] == 'A' ? "BBBBBBBB" : "AAAAAAAA";
+        var (ok, _, status) = await service.OpenSessionAsync(
+            PupilCodeFormat.Display(pupilPlain),
+            ParentCodeFormat.Display(wrong));
+        Assert.Null(ok);
+        Assert.Equal(404, status);
+    }
+
+    [Fact]
+    public async Task OpenSession_rejects_stale_parent_code_version_on_resolve()
+    {
+        await using var scope = CreateScope(out var db, out var service, out var codes);
+        var schoolClass = await SeedClassAsync(db);
+        var created = await codes.GenerateAsync(1, schoolClass);
+        var code = created[0];
+        code.Status = PupilCodeStatus.Completed;
+        code.Result = MinimalResult(code, schoolClass.Id);
+        await db.SaveChangesAsync();
+
+        var principal = service.CreatePrincipal(new ParentPassportSessionDto(
+            code.Id,
+            DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds(),
+            ParentCodeVersion: 1));
+        code.ParentCodeVersion = 2;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+
+        var (_, error, status) = await service.GetG78PassportWebAsync(principal, "nl");
+        Assert.NotNull(error);
+        Assert.Equal(404, status);
+    }
+
+    private static (string PupilPlain, string ParentPlain) ParentPlains(PupilCodeService codes, PupilCode code)
+    {
+        var pupil = codes.Unprotect(code.CodeProtected)!;
+        var parent = codes.UnprotectParent(code.ParentCodeProtected)!;
+        Assert.NotNull(parent);
+        return (pupil, parent);
     }
 
     private static PupilResult MinimalResult(PupilCode code, Guid classId)

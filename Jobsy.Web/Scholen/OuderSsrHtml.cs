@@ -58,6 +58,7 @@ public static class OuderSsrHtml
     public static string RenderLoginForm(CultureState culture, string? errorCode, string antiforgeryHtml)
     {
         var error = MapError(culture, errorCode);
+        var errorId = string.IsNullOrEmpty(error) ? "" : " ouder-login-error";
         var sb = new StringBuilder();
         sb.Append("<div class=\"ll-login\"><section class=\"ll-card\" data-testid=\"ouder-login\"><h1>");
         sb.Append(E(culture["Ouder.Page.Title"]));
@@ -66,21 +67,34 @@ public static class OuderSsrHtml
         sb.Append("</p>");
         if (!string.IsNullOrEmpty(error))
         {
-            sb.Append("<p class=\"ll-error\" role=\"alert\">");
+            sb.Append("<p id=\"ouder-login-error\" class=\"ll-error\" role=\"alert\">");
             sb.Append(E(error));
             sb.Append("</p>");
         }
 
         sb.Append("<form method=\"post\" action=\"/ouder/kijk\" class=\"ll-form\">");
         sb.Append(antiforgeryHtml);
-        sb.Append("""
-            <label class="ll-field"><span>
-            """);
-        sb.Append(E(culture["Ouder.Form.Code"]));
-        sb.Append("""
-            </span><input name="code" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="K7Q-M2P" required /></label>
-            <button type="submit" class="btn-primary ll-login__submit">
-            """);
+        sb.Append("<label class=\"ll-field\"><span>");
+        sb.Append(E(culture["Ouder.Form.PupilCode"]));
+        sb.Append("</span><span class=\"muted ll-field-hint\">");
+        sb.Append(E(culture["Ouder.Form.PupilCode.Hint"]));
+        sb.Append("</span><input name=\"pupilCode\" type=\"text\" maxlength=\"7\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" inputmode=\"text\" placeholder=\"K7Q-M2P\" required");
+        if (!string.IsNullOrEmpty(errorId))
+        {
+            sb.Append(" aria-describedby=\"ouder-login-error\"");
+        }
+
+        sb.Append(" /></label><label class=\"ll-field\"><span>");
+        sb.Append(E(culture["Ouder.Form.ParentCode"]));
+        sb.Append("</span><span class=\"muted ll-field-hint\">");
+        sb.Append(E(culture["Ouder.Form.ParentCode.Hint"]));
+        sb.Append("</span><input name=\"parentCode\" type=\"text\" maxlength=\"9\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" inputmode=\"text\" placeholder=\"ABCD-EFGH\" required");
+        if (!string.IsNullOrEmpty(errorId))
+        {
+            sb.Append(" aria-describedby=\"ouder-login-error\"");
+        }
+
+        sb.Append(" /></label><button type=\"submit\" class=\"btn-primary ll-login__submit\">");
         sb.Append(E(culture["Ouder.Form.Submit"]));
         sb.Append("</button></form></section></div>");
         return sb.ToString();

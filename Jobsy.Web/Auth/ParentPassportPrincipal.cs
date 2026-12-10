@@ -14,6 +14,8 @@ public static class ParentPassportPrincipal
             new(ParentPassportClaimTypes.PupilCodeId, session.PupilCodeId.ToString("D")),
             new(ParentPassportClaimTypes.AccessExpiresUtc,
                 session.AccessExpiresUnix.ToString(CultureInfo.InvariantCulture)),
+            new(ParentPassportClaimTypes.ParentCodeVersion,
+                session.ParentCodeVersion.ToString(CultureInfo.InvariantCulture)),
         };
         return new ClaimsPrincipal(new ClaimsIdentity(claims, ParentPassportAuthDefaults.Scheme));
     }

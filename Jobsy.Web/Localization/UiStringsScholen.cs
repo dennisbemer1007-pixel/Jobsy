@@ -178,7 +178,8 @@ public static class UiStringsScholen
         nl["School.Teachers.SendInvite"] = "Uitnodiging versturen";
 
         nl["School.Results.Title"] = "Resultaten";
-        nl["School.Results.Lead"] = "Per klas en per code. Namen zie je hier nooit. Die staan alleen op de eigen lijst van de leraar.";
+        nl["School.Results.Lead"] =
+            "Per code zie je alleen of de test klaar is. Uitkomsten zie je als totaal per klas, vanaf 5 afgeronde tests. Namen zie je hier nooit.";
         nl["School.Results.PickClass"] = "Kies een klas.";
         nl["School.Results.ClassFailed"] = "De resultaten van deze klas konden niet geladen worden. Probeer het opnieuw.";
         nl["School.Results.Totals"] = "Totalen per klas";
@@ -573,14 +574,13 @@ public static class UiStringsScholen
         nl["Leerling.G78.Result.JobsTitle"] = "Beroepen om eens te bekijken";
         nl["Leerling.G78.Result.ReadJobs"] = "Laat de beroepen voorlezen";
         nl["Leerling.G78.Result.TeacherNote"] =
-            "Je leraar en de schoolbeheerder van jouw school kunnen jouw resultaat zien. " +
-            "Je ouder kan het paspoort en je antwoorden bekijken met jouw code op /ouder.";
+            "Je leraar kan jouw resultaat zien. Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
         nl["School.Results.VisibilityNote"] =
-            "Alleen de schoolbeheerder ziet hier interessecode en top-drijfveer per code. " +
-            "De leraar van de klas ziet het volledige verhaal. Ouders zien alleen hun kind met de code.";
+            "De leraar van de klas ziet het volledige verhaal. Ouders zien alleen hun eigen kind, met de leerlingcode én de oudercode.";
         nl["School.Parents.LetterPrivacy"] =
-            "Met de code op /ouder kunnen ouders het paspoort en een PDF met antwoorden bekijken. " +
-            "De leraar en schoolbeheerder zien schoolresultaten; anderen niet.";
+            "Ouders bekijken het paspoort en de antwoorden van hun eigen kind op lobsy.nl/ouder. " +
+            "Daarvoor hebben ze de leerlingcode én de oudercode nodig. Die staan op het ouderstrookje. " +
+            "De leraar ziet de uitkomsten per code. De schoolbeheerder ziet per code alleen de voortgang, en uitkomsten als totaal vanaf 5 leerlingen.";
         nl["Leerling.G78.Result.Passport"] = "Jouw DNA-paspoort";
         nl["Leerling.G78.Result.Coach"] = "Kijk, dit ben jij.";
         nl["Leerling.G78.Result.Coach.AllebeiEven"] =
