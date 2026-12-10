@@ -1381,7 +1381,10 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.Contains("css/features/scholen.css", html, StringComparison.Ordinal);
         Assert.Contains("css/app.min.css?v=" + AssetVersions.Version("css/app.min.css"), html, StringComparison.Ordinal);
-        Assert.Contains("js/leerling-login.js", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "js/leerling-journey-ssr.js?v=" + AssetVersions.Version("js/leerling-journey-ssr.js"),
+            html,
+            StringComparison.Ordinal);
         Assert.Contains("data-testid=\"leerling-vo-paspoort\"", html, StringComparison.Ordinal);
     }
 
