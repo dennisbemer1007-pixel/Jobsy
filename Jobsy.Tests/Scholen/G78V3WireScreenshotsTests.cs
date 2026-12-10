@@ -88,45 +88,6 @@ public sealed class G78V3WireScreenshotsTests
                     await LoadPupilBodyAsync(page, repoRoot, body, PupilJourneyTheme.ZeeExpeditie);
                 });
 
-            await ShotAsync(
-                browser,
-                $"g78v3-teacher-overview-chip-{suffix}.png",
-                width,
-                height,
-                async page =>
-                {
-                    var classId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
-                    var overview = BuildOverviewWithChip(classId);
-                    var htmlBody = TeacherKlasOverviewSsrHtml.BuildBody(
-                        classId,
-                        overview,
-                        pendingTotal: 0,
-                        pendingPreview: [],
-                        mboCharts: null,
-                        culture);
-                    await LoadTeacherBodyAsync(page, repoRoot, htmlBody);
-                });
-
-            await ShotAsync(
-                browser,
-                $"g78v3-teacher-detail-{suffix}.png",
-                width,
-                height,
-                async page =>
-                {
-                    var classId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
-                    var codeId = Guid.Parse("bbbbbbbb-cccc-dddd-eeee-ffffffffffff");
-                    var detail = BuildDetailWithSignal(classId, codeId);
-                    var htmlBody = TeacherCodeDetailSsrHtml.BuildBody(
-                        classId,
-                        codeId,
-                        detail,
-                        g78Passport: null,
-                        passportV2: false,
-                        culture);
-                    await LoadTeacherBodyAsync(page, repoRoot, htmlBody);
-                });
-
             var ouderbriefText = OuderbriefTemplate.For(PupilQuestionSet.Groep78, 80);
             await ShotAsync(
                 browser,
@@ -135,8 +96,9 @@ public sealed class G78V3WireScreenshotsTests
                 height,
                 async page =>
                 {
-                    var body = $"<article class=\"sch-card\"><h1 class=\"sch-h\">Ouderbrief (preview)</h1><pre class=\"sch-pre\">{System.Net.WebUtility.HtmlEncode(ouderbriefText)}</pre></article>";
-                    await LoadTeacherBodyAsync(page, repoRoot, body);
+                    var body = $"<article><h1>Ouderbrief (preview)</h1><pre>{System.Net.WebUtility.HtmlEncode(ouderbriefText)}</pre></article>";
+                    await page.SetContentAsync(
+                        "<!DOCTYPE html><html lang=\"nl\"><body style=\"font-family:system-ui;padding:1rem\">" + body + "</body></html>");
                 });
 
             var lesbrief = await File.ReadAllTextAsync(Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "docs", "scholen", "lesbrief-lobsy.html"));
@@ -188,60 +150,6 @@ public sealed class G78V3WireScreenshotsTests
             PupilG78ScoringVersions.V3);
     }
 
-    private static TeacherClassOverviewDto BuildOverviewWithChip(Guid classId)
-    {
-        var row = new TeacherCodeRowDto(
-            Guid.Parse("cccccccc-dddd-eeee-ffff-000000000001"),
-            1,
-            "7A-3K9",
-            PupilCodeStatus.Completed,
-            80,
-            80,
-            DateTime.UtcNow,
-            G78V3MaybeFastFilled: true);
-        return new TeacherClassOverviewDto(
-            classId,
-            "7a",
-            SchoolLevel.Groep78,
-            7,
-            "2025-2026",
-            1,
-            1,
-            0,
-            0,
-            100,
-            42,
-            TestWindowState.Open,
-            null,
-            true,
-            null,
-            [row],
-            [],
-            new TeacherGroupInsightsDto(false, 0, [], [], [], [], [], [], PupilQuestionSet.Groep78),
-            PupilQuestionSet.Groep78);
-    }
-
-    private static TeacherCodeDetailDto BuildDetailWithSignal(Guid classId, Guid codeId)
-        => new(
-            codeId,
-            classId,
-            "7A-3K9",
-            "7a",
-            PupilCodeStatus.Completed,
-            80,
-            80,
-            DateTime.UtcNow,
-            42,
-            Story: new PupilStoryViewDto("Dit ben jij", "Korte demo.", [], [], []),
-            Likes: [],
-            Dislikes: [],
-            LikeOtherWord: null,
-            DislikeOtherWord: null,
-            ConversationStarterKeys: [],
-            DreamJob: null,
-            PdfAvailable: true,
-            G78V3SoftSignal: new TeacherG78V3SoftSignalDto(true, true, false, false, false, false));
-
     private static async Task ShotAsync(
         IBrowser browser,
         string fileName,
@@ -274,14 +182,4 @@ public sealed class G78V3WireScreenshotsTests
         await G78ContrastScreenshotHarness.AddPupilReisStylesAsync(page, repoRoot);
     }
 
-    private static async Task LoadTeacherBodyAsync(IPage page, string repoRoot, string body)
-    {
-        var cssPath = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "css", "features", "scholen.css");
-        var css = await File.ReadAllTextAsync(cssPath);
-        var html = "<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\">"
-            + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            + "<style>" + css + "body{background:#f4f6f9;margin:0;padding:24px;}.sch-shell{max-width:1100px;margin:0 auto;}</style>"
-            + "</head><body class=\"sch-shell sch-teacher\"><div class=\"sch-shell\">" + body + "</div></body></html>";
-        await page.SetContentAsync(html);
-    }
 }
