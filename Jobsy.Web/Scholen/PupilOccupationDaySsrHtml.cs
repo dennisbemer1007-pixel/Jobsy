@@ -43,11 +43,13 @@ public static class PupilOccupationDaySsrHtml
         if (hasStory && entry is not null)
         {
             var alt = string.IsNullOrWhiteSpace(jobTitleNl) ? title : jobTitleNl;
+            sb.Append("""<div class="ll-g78-day-hero">""");
             if (PupilGroep78MockHtml.OccupationDayJobPhotoHtml(jobKey, journeyThemeKey, alt) is { } photoHtml)
             {
                 sb.Append(photoHtml);
             }
 
+            sb.Append("""<div class="ll-g78-day-hero-main">""");
             sb.Append("<p class=\"ll-g78-day-intro\">").Append(PupilLeerlingSsrParts.E(page.Intro)).Append("</p>");
             sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-tasks-title">""");
             sb.Append("""<h2 id="day-tasks-title" class="jpick-explore-title">""")
@@ -57,8 +59,8 @@ public static class PupilOccupationDaySsrHtml
                 sb.Append("<li>").Append(PupilLeerlingSsrParts.E(line)).Append("</li>");
             }
 
-            sb.Append("</ul></section>");
-            sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-timeline-title">""");
+            sb.Append("</ul></section></div></div>");
+            sb.Append("""<section class="ll-g78-day-section ll-g78-day-section--timeline" aria-labelledby="day-timeline-title">""");
             sb.Append("""<h2 id="day-timeline-title" class="jpick-explore-title">""")
                 .Append(PupilLeerlingSsrParts.E(page.KopDag)).Append("</h2>");
             sb.Append("""<ol class="ll-g78-day-timeline">""");

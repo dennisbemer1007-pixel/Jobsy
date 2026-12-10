@@ -97,6 +97,7 @@ public sealed class PupilOccupationDayGroep78SsrTests
             journeyThemeKey: "zee",
             registry: Registry);
 
+        Assert.Contains("class=\"ll-g78-day-hero\"", html, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"leerling-occupation-day-photo\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"jpick-paint", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Bioloog\"", html, StringComparison.Ordinal);
