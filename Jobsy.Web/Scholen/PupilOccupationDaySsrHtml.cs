@@ -23,11 +23,8 @@ public static class PupilOccupationDaySsrHtml
         var hasStory = !string.IsNullOrWhiteSpace(jobKey)
                        && PupilG78JobDayB1Catalog.TryGet(jobKey, out entry);
 
-        var (bandStem, bandPos) = PupilJourneyTheme.ResultSceneBand(journeyThemeKey);
         var sb = new StringBuilder();
-        sb.Append("<section class=\"band jb ll-g78-dream-band\" style=\"");
-        PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
-        sb.Append(";min-height:360px\">");
+        sb.Append("""<section class="band jb ll-g78-dream-band ll-g78-dream-band--occupation-day">""");
         sb.Append("""<div class="wrap ll-g78-dream-band__journey">""");
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture,

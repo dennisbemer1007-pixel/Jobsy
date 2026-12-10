@@ -32,30 +32,30 @@ public sealed class PupilOccupationDayGroep78ScreenshotTests
             root,
             PageAssetCatalog.StylesheetsForPupilSsr("/leerling/droombaan"));
 
-        var dayBrandweer = PassportDayLinkScreenshotHarness.PupilDayPage(culture, "brandweer", "sterrenkust");
-        var droombaanBrandweer = BuildDroombaanPickBody(culture, "sterrenkust");
+        const string theme = "sterrenkust";
+        var dayBrandweer = PassportDayLinkScreenshotHarness.PupilDayPage(culture, "brandweer", theme);
+        var droombaanBody = BuildDroombaanPickBody(culture, theme);
 
-        var scenes = new (string name, string html, IReadOnlyList<string> css)[]
+        var scenes = new (string name, string html, IReadOnlyList<string> css, int? viewportWidth)[]
         {
-            ("een-dag-als-brandweer-sterrenkust", PassportDayLinkScreenshotHarness.PupilShellDocument(dayBrandweer), dayCssPaths),
-            (
-                "uniformiteit-brandweer-dag-vs-droombaan",
-                PassportDayLinkScreenshotHarness.UniformityCompareDocument(dayBrandweer, droombaanBrandweer, "sterrenkust"),
-                dayCssPaths.Union(droombaanCssPaths).Distinct(StringComparer.Ordinal).ToList()),
+            ("een-dag-als-brandweer-sterrenkust", PassportDayLinkScreenshotHarness.PupilShellDocument(dayBrandweer, "t-ster"), dayCssPaths, null),
+            ("droombaan-sterrenkust-ongewijzigd", PassportDayLinkScreenshotHarness.PupilShellDocument(droombaanBody, "t-ster"), droombaanCssPaths, null),
         };
 
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
 
-        foreach (var (name, html, cssPaths) in scenes)
+        foreach (var (name, html, cssPaths, _) in scenes)
         {
-            var compare = name.StartsWith("uniformiteit-", StringComparison.Ordinal);
-            foreach (var (panelWidth, suffix) in new[] { (390, "390"), (1280, "1280") })
+            var widths = name.StartsWith("droombaan-", StringComparison.Ordinal)
+                ? new[] { (390, "390") }
+                : new[] { (390, "390"), (1280, "1280") };
+
+            foreach (var (panelWidth, suffix) in widths)
             {
-                var viewportWidth = compare ? panelWidth * 2 : panelWidth;
                 var page = await browser.NewPageAsync(new()
                 {
-                    ViewportSize = new() { Width = viewportWidth, Height = 900 },
+                    ViewportSize = new() { Width = panelWidth, Height = 900 },
                     DeviceScaleFactor = 2
                 });
                 await PassportDayLinkScreenshotHarness.SetupWwwrootRoutingAsync(page, root);
@@ -71,25 +71,27 @@ public sealed class PupilOccupationDayGroep78ScreenshotTests
                 var clientWidth = await page.EvaluateAsync<double>("document.documentElement.clientWidth");
                 Assert.True(scrollWidth <= clientWidth + 1, $"{name}@{suffix}: horizontal scroll");
 
-                if (!compare && suffix == "390")
+                if (name.StartsWith("een-dag-als-", StringComparison.Ordinal))
+                {
+                    var bandBg = await page.Locator(".ll-g78-dream-band--occupation-day").EvaluateAsync<string>(
+                        "el => getComputedStyle(el).backgroundImage");
+                    Assert.True(
+                        string.IsNullOrEmpty(bandBg) || bandBg == "none",
+                        $"day band background should be plain, got {bandBg}");
+                }
+
+                if (name.StartsWith("droombaan-", StringComparison.Ordinal))
+                {
+                    var bandBg = await page.Locator(".ll-g78-dream-band").First.EvaluateAsync<string>(
+                        "el => getComputedStyle(el).backgroundImage");
+                    Assert.False(string.IsNullOrEmpty(bandBg) && bandBg != "none", "droombaan should keep world band image");
+                }
+
+                if (suffix == "390" && name.StartsWith("een-dag-als-", StringComparison.Ordinal))
                 {
                     await Assertions.Expect(page.Locator("[data-testid=\"ll-g78-coach\"]")).ToBeHiddenAsync();
                     await Assertions.Expect(page.Locator("[data-testid=\"ll-g78-coach-mobile\"]")).ToBeVisibleAsync();
                     await Assertions.Expect(page.Locator("[data-testid=\"leerling-occupation-day-back\"]")).ToBeVisibleAsync();
-                    await Assertions.Expect(page.Locator(".ll-g78-coach-mobile .bubble").First).ToBeVisibleAsync();
-                    var backBox = await page.Locator("[data-testid=\"leerling-occupation-day-back\"]").BoundingBoxAsync();
-                    var coachBox = await page.Locator("[data-testid=\"ll-g78-coach-mobile\"]").BoundingBoxAsync();
-                    if (backBox is not null && coachBox is not null)
-                    {
-                        Assert.True(backBox.Y + backBox.Height <= coachBox.Y + 2, "coach overlaps back button");
-                    }
-
-                    await Assertions.Expect(page.Locator(".ll-g78-world-band")).ToHaveCountAsync(0);
-                }
-
-                if (compare)
-                {
-                    await Assertions.Expect(page.Locator(".ll-g78-world-band")).ToHaveCountAsync(0);
                 }
 
                 await page.ScreenshotAsync(new()

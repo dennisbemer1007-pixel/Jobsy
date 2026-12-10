@@ -773,6 +773,17 @@
     }
 }
 
+/* Groep 7/8 — "Een dag als …" only: journey strip without world illustration band */
+.ll-g78-shell .ll-g78-dream-band.ll-g78-dream-band--occupation-day {
+    background-image: none;
+    background-color: var(--cream, #faf6ef);
+    min-height: 0;
+}
+
+.ll-g78-shell .ll-g78-dream-band.ll-g78-dream-band--occupation-day .ll-g78-dream-band__journey {
+    padding-top: 20px;
+}
+
 /* Groep 7/8 — static B1 "Een dag als …" (H7), inside ll-dream-ssr card */
 .ll-g78-dream-wrap .ll-dream-ssr .ll-g78-day-job-photo {
     display: flex;

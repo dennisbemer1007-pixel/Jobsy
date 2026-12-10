@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Jobsy.Core.Careers;
+using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Hosting;
@@ -121,6 +123,62 @@ public sealed class PupilOccupationDayGroep78SsrTests
 
         Assert.DoesNotContain("leerling-occupation-day-photo", html, StringComparison.Ordinal);
         Assert.DoesNotContain("jpick-paint", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Occupation_day_dream_band_has_no_world_illustration_background()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: "brandweer",
+            jobTitleNl: "Brandweerman/-vrouw",
+            journeyThemeKey: "sterrenkust",
+            registry: Registry);
+
+        Assert.Contains("ll-g78-dream-band--occupation-day", html, StringComparison.Ordinal);
+        var bandOpen = html.IndexOf("ll-g78-dream-band--occupation-day", StringComparison.Ordinal);
+        Assert.True(bandOpen >= 0);
+        var bandClose = html.IndexOf('>', bandOpen);
+        var bandTag = html.Substring(bandOpen, bandClose - bandOpen);
+        Assert.DoesNotContain("style=", bandTag, StringComparison.Ordinal);
+        Assert.DoesNotContain("/leerling/werelden/", bandTag, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"leerling-g78-journey\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Droombaan_pick_still_has_world_background_in_dream_band()
+    {
+        var culture = CreateCulture();
+        var story = new PupilStoryViewDto("T", "B", [], [], []);
+        var model = new PupilDroombaanPageModel(
+            new PupilResultPageDto(
+                "8B",
+                "X",
+                "School",
+                story,
+                [],
+                [],
+                null,
+                null,
+                QuestionSet: PupilQuestionSet.Groep78,
+                JobSuggestions: null),
+            null,
+            "",
+            null);
+
+        var html = PupilDroombaanSsrHtml.BuildBody(
+            model,
+            culture,
+            "",
+            useGroep78Shell: true,
+            journeyThemeKey: "sterrenkust",
+            registry: Registry,
+            forceJobPick: true);
+
+        Assert.DoesNotContain("ll-g78-dream-band--occupation-day", html, StringComparison.Ordinal);
+        Assert.Contains("ll-g78-dream-band", html, StringComparison.Ordinal);
+        Assert.Contains("background-image:", html, StringComparison.Ordinal);
     }
 
     [Fact]
