@@ -16,4 +16,7 @@ public static class ParentPassportClaimTypes
 
     /// <summary>Unix seconds when parent access ends (min of code window and cookie).</summary>
     public const string AccessExpiresUtc = "parent_access_expires";
+
+    /// <summary>Must match <see cref="Entities.Scholen.PupilCode.ParentCodeVersion"/> for the session to stay valid.</summary>
+    public const string ParentCodeVersion = "parent_code_version";
 }

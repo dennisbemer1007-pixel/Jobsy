@@ -35,7 +35,8 @@ public static class ParentPassportAuthEndpoints
             }
 
             var form = await http.Request.ReadFormAsync();
-            var code = form["code"].ToString();
+            var pupilCode = form["pupilCode"].ToString();
+            var parentCode = form["parentCode"].ToString();
             var apiBase = JobsyPublicUrl.NormalizeBaseUrl(configuration["ApiBaseUrl"], "http://localhost:5200/");
             var client = httpClientFactory.CreateClient("JobsyAuthProvision");
             client.BaseAddress = new Uri(apiBase);
@@ -43,7 +44,7 @@ public static class ParentPassportAuthEndpoints
 
             using var response = await client.PostAsJsonAsync(
                 "api/parent/passport/session",
-                new ParentPassportCodeRequest(code));
+                new ParentPassportCodeRequest(pupilCode, parentCode));
             if (!response.IsSuccessStatusCode)
             {
                 var err = (int)response.StatusCode == 429 ? "cooldown" : "invalid";
@@ -64,12 +65,14 @@ public static class ParentPassportAuthEndpoints
                 if (!doc.RootElement.TryGetProperty("pupilCodeId", out var idEl)
                     || !Guid.TryParse(idEl.GetString(), out var codeId)
                     || !doc.RootElement.TryGetProperty("accessExpiresUnix", out var expEl)
-                    || !expEl.TryGetInt64(out var expiresUnix))
+                    || !expEl.TryGetInt64(out var expiresUnix)
+                    || !doc.RootElement.TryGetProperty("parentCodeVersion", out var verEl)
+                    || !verEl.TryGetInt32(out var parentVersion))
                 {
                     return Results.Redirect("/ouder?error=invalid");
                 }
 
-                session = new ParentPassportSessionDto(codeId, expiresUnix);
+                session = new ParentPassportSessionDto(codeId, expiresUnix, parentVersion);
             }
             catch (JsonException)
             {

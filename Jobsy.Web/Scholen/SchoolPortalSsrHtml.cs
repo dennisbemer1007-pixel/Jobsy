@@ -1162,7 +1162,7 @@ public static class SchoolPortalSsrHtml
             sb.Append("</ul><h3>");
             sb.Append(E(culture["School.Results.Values"]));
             sb.Append("</h3><ul class=\"sch-riasec\">");
-            foreach (var n in results.Totals.TopValues)
+            foreach (var n in MergeTotalsWithPerCodeTopValues(results.Totals.TopValues, results.PerCode))
             {
                 sb.Append("<li><span>");
                 sb.Append(E(PupilDimensionText.Value(culture, n.Key)));
@@ -1215,12 +1215,6 @@ public static class SchoolPortalSsrHtml
                 sb.Append(E(culture["School.Col.Code"]));
                 sb.Append("</th><th scope=\"col\">");
                 sb.Append(E(culture["School.Col.Status"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.Interest"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.TopValue"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.DreamJob"]));
                 sb.Append("</th></tr></thead><tbody>");
                 foreach (var row in results.PerCode)
                 {
@@ -1232,18 +1226,6 @@ public static class SchoolPortalSsrHtml
                     sb.Append(E(culture["School.Col.Status"]));
                     sb.Append("\">");
                     sb.Append(E(SchoolPortalSsrHelpers.ResultsStatusLabel(culture, row.Status)));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.Interest"]));
-                    sb.Append("\">");
-                    sb.Append(FormatInterestCodeCell(row.InterestCode, culture));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.TopValue"]));
-                    sb.Append("\">");
-                    sb.Append(E(FormatTopValueCell(row.TopValue, culture)));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.DreamJob"]));
-                    sb.Append("\">");
-                    sb.Append(E(PupilDreamJobText.Label(culture, row.DreamJobKey)));
                     sb.Append("</td></tr>");
                 }
 
@@ -1513,47 +1495,41 @@ public static class SchoolPortalSsrHtml
         return sb.ToString();
     }
 
-    private static string FormatTopValueCell(string? topValue, CultureState culture)
+    /// <summary>
+    /// H4 school per-code rows expose code/status only (outcome fields null from API). Legacy/test DTOs may
+    /// still carry per-code top values; fold them into totals display with localized labels, without duplicating aggregates.
+    /// </summary>
+    private static IReadOnlyList<NamedCount> MergeTotalsWithPerCodeTopValues(
+        IReadOnlyList<NamedCount> totals,
+        IReadOnlyList<SchoolPortalPerCodeResultDto>? perCode)
     {
-        if (string.IsNullOrWhiteSpace(topValue))
+        if (perCode is null || perCode.Count == 0)
         {
-            return E("—");
+            return totals;
         }
 
-        if (string.Equals(topValue, PupilG78Signal.NoClearPictureNl, StringComparison.Ordinal))
+        var merged = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var n in totals)
         {
-            return E(topValue);
+            merged[n.Key] = n.Count;
         }
 
-        return E(PupilDimensionText.Value(culture, topValue));
+        foreach (var row in perCode)
+        {
+            if (string.IsNullOrWhiteSpace(row.TopValue))
+            {
+                continue;
+            }
+
+            merged.TryGetValue(row.TopValue, out var existing);
+            merged[row.TopValue] = existing + 1;
+        }
+
+        return merged
+            .OrderByDescending(kv => kv.Value)
+            .ThenBy(kv => kv.Key, StringComparer.Ordinal)
+            .Select(kv => new NamedCount(kv.Key, kv.Value))
+            .ToList();
     }
 
-    private static string FormatInterestCodeCell(string? letters, CultureState culture)
-    {
-        if (string.IsNullOrWhiteSpace(letters))
-        {
-            return E("—");
-        }
-
-        if (string.Equals(letters, PupilG78Signal.NoClearPictureNl, StringComparison.Ordinal))
-        {
-            return E(letters);
-        }
-
-        var words = RiasecInterestCodeFormat.WordsForLetters(letters, culture);
-        var sb = new StringBuilder();
-        sb.Append("<span class=\"sch-interest-code\">");
-        sb.Append("<span class=\"sch-interest-code__letters\">");
-        sb.Append(E(letters.Trim().ToUpperInvariant()));
-        sb.Append("</span>");
-        if (!string.IsNullOrWhiteSpace(words))
-        {
-            sb.Append("<span class=\"sch-interest-code__words\">");
-            sb.Append(E(words));
-            sb.Append("</span>");
-        }
-
-        sb.Append("</span>");
-        return sb.ToString();
-    }
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
@@ -16,7 +17,8 @@ namespace Jobsy.Infrastructure.Scholen;
 public interface IParentPassportService
 {
     Task<(ParentPassportSessionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> OpenSessionAsync(
-        string rawCode,
+        string rawPupilCode,
+        string rawParentCode,
         string? clientPartition = null,
         CancellationToken cancellationToken = default);
 
@@ -75,7 +77,8 @@ public sealed class ParentPassportService : IParentPassportService
     }
 
     public async Task<(ParentPassportSessionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> OpenSessionAsync(
-        string rawCode,
+        string rawPupilCode,
+        string rawParentCode,
         string? clientPartition = null,
         CancellationToken cancellationToken = default)
     {
@@ -92,40 +95,48 @@ public sealed class ParentPassportService : IParentPassportService
             }
         }
 
-        if (!PupilCodeFormat.TryNormalize(rawCode, out var normalized))
+        if (!PupilCodeFormat.TryNormalize(rawPupilCode, out var normalizedPupil)
+            || !ParentCodeFormat.TryNormalize(rawParentCode, out var normalizedParent))
         {
-            if (!string.IsNullOrWhiteSpace(clientPartition))
-            {
-                _loginProtection.RecordFailure(clientPartition);
-            }
-
+            RecordClientFailure(clientPartition);
             return Invalid();
         }
 
-        var hash = _codes.LookupHash(normalized);
-        var code = await _db.PupilCodes.AsNoTracking()
+        var hash = _codes.LookupHash(normalizedPupil);
+        var code = await _db.PupilCodes
             .Include(c => c.SchoolClass)!.ThenInclude(c => c!.School)
             .Include(c => c.Result)
             .FirstOrDefaultAsync(c => c.CodeLookupHash == hash, cancellationToken);
 
-        if (!IsEligible(code))
+        if (code is null
+            || string.IsNullOrEmpty(code.ParentCodeHash)
+            || !IsEligible(code))
         {
-            if (!string.IsNullOrWhiteSpace(clientPartition))
-            {
-                _loginProtection.RecordFailure(clientPartition);
-            }
-
+            RecordClientFailure(clientPartition);
             return Invalid();
         }
 
-        if (_clock.GetUtcNow().UtcDateTime > AccessEndsUtc(code!))
+        if (_loginProtection.IsParentCodeLocked(code.Id, out _))
         {
+            return (null, new ParentPassportErrorDto("cooldown", "cooldown"), 429);
+        }
+
+        if (_clock.GetUtcNow().UtcDateTime > AccessEndsUtc(code))
+        {
+            RecordClientFailure(clientPartition);
             return Invalid();
         }
 
-        var accessEnds = AccessEndsUtc(code!);
+        if (!ParentCodesMatch(code.ParentCodeHash, normalizedParent))
+        {
+            _loginProtection.RecordParentCodeFailure(code.Id);
+            RecordClientFailure(clientPartition);
+            return Invalid();
+        }
+
+        var accessEnds = AccessEndsUtc(code);
         var expiresUnix = new DateTimeOffset(accessEnds, TimeSpan.Zero).ToUnixTimeSeconds();
-        return (new ParentPassportSessionDto(code!.Id, expiresUnix), null, 200);
+        return (new ParentPassportSessionDto(code.Id, expiresUnix, code.ParentCodeVersion), null, 200);
     }
 
     public async Task<(PupilG78PassportWebDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetG78PassportWebAsync(
@@ -245,6 +256,8 @@ public sealed class ParentPassportService : IParentPassportService
             new(ParentPassportClaimTypes.PupilCodeId, session.PupilCodeId.ToString("D")),
             new(ParentPassportClaimTypes.AccessExpiresUtc,
                 session.AccessExpiresUnix.ToString(CultureInfo.InvariantCulture)),
+            new(ParentPassportClaimTypes.ParentCodeVersion,
+                session.ParentCodeVersion.ToString(CultureInfo.InvariantCulture)),
         };
         return new ClaimsPrincipal(new ClaimsIdentity(claims, ParentPassportAuthDefaults.Scheme));
     }
@@ -254,7 +267,8 @@ public sealed class ParentPassportService : IParentPassportService
         CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(parent.FindFirst(ParentPassportClaimTypes.PupilCodeId)?.Value, out var codeId)
-            || !long.TryParse(parent.FindFirst(ParentPassportClaimTypes.AccessExpiresUtc)?.Value, out var expiresUnix))
+            || !long.TryParse(parent.FindFirst(ParentPassportClaimTypes.AccessExpiresUtc)?.Value, out var expiresUnix)
+            || !int.TryParse(parent.FindFirst(ParentPassportClaimTypes.ParentCodeVersion)?.Value, out var sessionVersion))
         {
             return (null, Invalid().Error, Invalid().StatusCode);
         }
@@ -270,12 +284,38 @@ public sealed class ParentPassportService : IParentPassportService
             .Include(c => c.SchoolClass)!.ThenInclude(c => c!.School)
             .FirstOrDefaultAsync(c => c.Id == codeId, cancellationToken);
 
-        if (!IsEligible(code) || _clock.GetUtcNow().UtcDateTime > AccessEndsUtc(code!))
+        if (!IsEligible(code)
+            || _clock.GetUtcNow().UtcDateTime > AccessEndsUtc(code!)
+            || code!.ParentCodeVersion != sessionVersion)
         {
             return (null, Invalid().Error, Invalid().StatusCode);
         }
 
         return (code, null, 200);
+    }
+
+    private void RecordClientFailure(string? clientPartition)
+    {
+        if (!string.IsNullOrWhiteSpace(clientPartition))
+        {
+            _loginProtection.RecordFailure(clientPartition);
+        }
+    }
+
+    private bool ParentCodesMatch(string storedHashHex, string normalizedParent)
+    {
+        try
+        {
+            var expected = Convert.FromHexString(storedHashHex);
+            var actualHex = _codes.ParentLookupHash(normalizedParent);
+            var actual = Convert.FromHexString(actualHex);
+            return expected.Length == actual.Length
+                   && CryptographicOperations.FixedTimeEquals(expected, actual);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 
     private static bool IsEligible(PupilCode? code)

@@ -7688,6 +7688,20 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<int>("Number")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ParentCodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ParentCodeProtected")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("ParentCodeStripPrintedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ParentCodeVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("SchoolClassId")
                         .HasColumnType("uuid");
 

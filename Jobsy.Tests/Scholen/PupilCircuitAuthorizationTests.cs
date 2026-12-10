@@ -86,7 +86,10 @@ public class PupilCircuitAuthorizationTests
         {
             if (ctx.Request.Path.StartsWithSegments("/ouder/sign-in"))
             {
-                var session = new ParentPassportSessionDto(CodeId, DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds());
+                var session = new ParentPassportSessionDto(
+                    CodeId,
+                    DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds(),
+                    ParentCodeVersion: 1);
                 await ctx.SignInAsync(
                     ParentPassportAuthDefaults.Scheme,
                     ParentPassportPrincipal.Create(session));

@@ -84,7 +84,7 @@ public static class TeacherPortalReadOnlySsrHtml
         return sb.ToString();
     }
 
-    public static string BuildMaterialsBody(Guid classId, CultureState culture)
+    public static string BuildMaterialsBody(Guid classId, CultureState culture, bool showParentCodeNotice = false)
     {
         var sb = new StringBuilder();
         AppendClassBreadcrumb(sb, classId, culture, culture["Leraar.Material.Title"]);
@@ -111,6 +111,31 @@ public static class TeacherPortalReadOnlySsrHtml
         sb.Append(WebUtility.HtmlEncode(culture["School.CodeList.Csv"]));
         sb.Append("</a></div></section>");
         sb.Append("<script src=\"/js/teacher-export.js\" defer></script>");
+
+        var stripHref = $"/leraar/klas/{classId:D}/ouderstrookjes.pdf";
+        sb.Append("<section class=\"sch-card\" data-sch-export-confirm><h2>");
+        sb.Append(WebUtility.HtmlEncode("Ouderstrookjes (PDF)"));
+        sb.Append("</h2><p class=\"muted\">");
+        sb.Append(WebUtility.HtmlEncode(
+            "Print de strookjes en geef elk kind er één mee naar huis, in een dichte envelop. " +
+            "Op elk strookje staan de leerlingcode en een geheime oudercode. " +
+            "Alleen met allebei de codes kan een ouder het paspoort zien."));
+        sb.Append("</p>");
+        if (showParentCodeNotice)
+        {
+            sb.Append("<p class=\"sch-banner-info\">");
+            sb.Append(WebUtility.HtmlEncode(
+                "Nieuw: ouders hebben nu ook een oudercode nodig. Print de ouderstrookjes en geef ze mee naar huis."));
+            sb.Append("</p>");
+        }
+
+        sb.Append("<label class=\"sch-export-confirm\"><input type=\"checkbox\" data-sch-export-checkbox /> ");
+        sb.Append(WebUtility.HtmlEncode("Ik bewaar dit bestand veilig en verwijder het als ik klaar ben."));
+        sb.Append("</label><div class=\"sch-admin-toolbar\"><a class=\"btn-primary is-disabled\" data-sch-export-link data-href=\"");
+        sb.Append(WebUtility.HtmlEncode(stripHref));
+        sb.Append("\" href=\"#\">");
+        sb.Append(WebUtility.HtmlEncode("Ouderstrookjes downloaden"));
+        sb.Append("</a></div></section>");
 
         sb.Append("<section class=\"sch-card\"><h2>");
         sb.Append(WebUtility.HtmlEncode(culture["School.Material.Lesbrief"]));

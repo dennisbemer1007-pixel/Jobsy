@@ -129,7 +129,9 @@ public static class TeacherCodeDetailSsrHtml
         var sb = AppendBreadcrumb(new StringBuilder(), classId, detail, culture);
         sb.Append("<h1>");
         sb.Append(E(detail.DisplayCode));
-        sb.Append("</h1></header>");
+        sb.Append("</h1>");
+        AppendParentCodePanel(sb, classId, detail.CodeId);
+        sb.Append("</header>");
         if (detail.QuestionSet == PupilQuestionSet.MboHbo
             && detail.ProgressTotal == PupilMboHboTeacherProgress.BlockCount
             && detail.ProgressCurrent == PupilMboHboTeacherProgress.BlockCount)
@@ -183,7 +185,9 @@ public static class TeacherCodeDetailSsrHtml
         sb.Append($"/leraar/klas/{classId:D}/code/{codeId:D}/report.pdf");
         sb.Append("\">");
         sb.Append(E(culture["Leraar.Detail.Pdf"]));
-        sb.Append("</a></div><p class=\"sch-banner-info\">");
+        sb.Append("</a></div>");
+        AppendParentCodePanel(sb, classId, codeId);
+        sb.Append("<p class=\"sch-banner-info\">");
         sb.Append(E(culture["Leraar.Detail.NoNameNote"]));
         sb.Append("</p><p class=\"muted\">");
         sb.Append(E(culture["Leraar.Detail.OwnListHint"]));
@@ -412,6 +416,38 @@ public static class TeacherCodeDetailSsrHtml
 
     private static string OwnWord(CultureState culture, string word)
         => $"{word} ({culture["Leraar.Detail.OwnWord"]})";
+
+    private static void AppendParentCodePanel(StringBuilder sb, Guid classId, Guid codeId)
+    {
+        var stripHref = $"/leraar/klas/{classId:D}/code/{codeId:D}/ouderstrookje.pdf";
+        var resetAction = $"/leraar/klas/{classId:D}/code/{codeId:D}/parent-code/reset";
+        sb.Append("""
+            <section class="sch-card" data-sch-parent-code-reset><h2>Oudercode</h2>
+            <p class="muted">De oudercode staat op het ouderstrookje voor thuis.</p>
+            <div class="sch-admin-toolbar">
+            <button type="button" class="btn-compact" data-sch-parent-reset-open>Nieuwe oudercode maken</button>
+            </div>
+            <dialog class="sch-dialog">
+            <h3>Nieuwe oudercode maken?</h3>
+            <p>De oude oudercode werkt daarna niet meer. Print daarna een nieuw ouderstrookje voor deze leerling.</p>
+            <div class="sch-admin-toolbar">
+            <form method="post" data-sch-parent-reset-form action="
+            """);
+        sb.Append(E(resetAction));
+        sb.Append("""
+            "><button type="submit" class="btn-primary" data-sch-parent-reset-confirm>Ja, maak een nieuwe oudercode</button></form>
+            <button type="button" class="btn-compact" data-sch-parent-reset-cancel>Annuleren</button>
+            </div></dialog>
+            <div data-sch-export-confirm><label class="sch-export-confirm"><input type="checkbox" data-sch-export-checkbox />
+            Ik bewaar dit bestand veilig en verwijder het als ik klaar bent.</label>
+            <a class="btn-secondary is-disabled" data-sch-export-link data-href="
+            """);
+        sb.Append(E(stripHref));
+        sb.Append("""
+            " href="#">Ouderstrookje van deze leerling downloaden</a></div>
+            <script src="/js/teacher-parent-code.js" defer></script></section>
+            """);
+    }
 
     private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 }
