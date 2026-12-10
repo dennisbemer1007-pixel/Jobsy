@@ -1,5 +1,7 @@
+using System.Text.RegularExpressions;
 using Jobsy.Core.Careers;
 using Jobsy.Core.Scholen;
+using Jobsy.Web.Hosting;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
 
@@ -49,6 +51,35 @@ public sealed class PupilOccupationDayGroep78SsrTests
     public void Esco_id_resolves_to_catalog_job_key_for_bioloog()
     {
         Assert.Equal("bioloog", OccupationDayEscoResolve.JobKeyFromEscoId(BioloogEscoId));
+    }
+
+    [Fact]
+    public void Coach_markup_appears_once_per_channel_and_back_uses_qfoot_button()
+    {
+        var culture = CreateCulture();
+        var html = PupilOccupationDaySsrHtml.BuildGroep78(
+            culture,
+            jobKey: "kok",
+            jobTitleNl: "Kok",
+            journeyThemeKey: "zee");
+
+        Assert.Single(Regex.Matches(html, "data-testid=\"ll-g78-coach\"", RegexOptions.None).Cast<Match>());
+        Assert.Single(Regex.Matches(html, "data-testid=\"ll-g78-coach-mobile\"", RegexOptions.None).Cast<Match>());
+        Assert.Contains("class=\"qfoot ll-g78-day-back\"", html, StringComparison.Ordinal);
+        Assert.Contains("<div class=\"qfoot", html, StringComparison.Ordinal);
+        Assert.Contains("btn btn-ghost", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Pupil_ssr_stylesheets_include_g78_theme_css_for_occupation_day()
+    {
+        var sheets = PageAssetCatalog.StylesheetsForPupilSsr("/leerling/beroep/eee68e13-8248-43bb-a9fb-959832a6c217/dag");
+        Assert.Contains(
+            sheets,
+            s => s.Contains("leerling-werelden-kies.css", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            sheets,
+            s => s.Contains("occupation-day.css", StringComparison.Ordinal));
     }
 
     private static CultureState CreateCulture() => PassportDayLinkScreenshotHarness.CreateCulture();

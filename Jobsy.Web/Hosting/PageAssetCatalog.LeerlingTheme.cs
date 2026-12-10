@@ -39,7 +39,9 @@ public static partial class PageAssetCatalog
                || path.Equals("/leerling/dit-ben-jij", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/paspoort", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/droombaan", StringComparison.OrdinalIgnoreCase)
-               || path.StartsWith("/leerling/puzzel", StringComparison.OrdinalIgnoreCase);
+               || path.StartsWith("/leerling/puzzel", StringComparison.OrdinalIgnoreCase)
+               || (path.StartsWith("/leerling/beroep/", StringComparison.OrdinalIgnoreCase)
+                   && path.EndsWith("/dag", StringComparison.OrdinalIgnoreCase));
     }
 
     public static IReadOnlyList<string> LeerlingGroep78ThemeStylesheets(string? rawPath)

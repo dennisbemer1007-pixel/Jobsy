@@ -27,7 +27,7 @@ public static class PupilOccupationDaySsrHtml
         sb.Append("<section class=\"band ll-g78-world-band ll-g78-result-band\" style=\"");
         PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
         sb.Append("\" aria-hidden=\"true\"></section></section>");
-        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-day-wrap"><div class="q-layout">""");
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap ll-g78-day-wrap" data-testid="leerling-occupation-day-page"><div class="q-layout">""");
         sb.Append("""<section class="card ll-g78-day-card card-deco" aria-labelledby="day-title">""");
         sb.Append("""<h1 id="day-title" class="island-lead">""").Append(PupilLeerlingSsrParts.E(title)).Append("</h1>");
 
@@ -66,15 +66,14 @@ public static class PupilOccupationDaySsrHtml
             sb.Append("<p class=\"ll-g78-day-missing\">").Append(PupilLeerlingSsrParts.E(page.GeenVerhaal)).Append("</p>");
         }
 
-        sb.Append("""<p class="ll-g78-day-back"><a class="btn btn-ghost" href="/leerling/droombaan" data-testid="leerling-occupation-day-back">""")
-            .Append(PupilLeerlingSsrParts.E(page.Terug)).Append("</a></p></section>");
+        sb.Append("""<div class="qfoot ll-g78-day-back"><a class="btn btn-ghost" href="/leerling/droombaan" data-testid="leerling-occupation-day-back">""")
+            .Append(PupilGroep78SsrParts.BackSvg).Append(PupilLeerlingSsrParts.E(page.Terug)).Append("</a></div></section>");
         sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
             culture,
             page.Kreeft,
             page.Kreeft,
             "ll-day-coach",
-            lobsterImage: "kreeft-kijker.png",
-            mobileGuideFirst: true));
+            lobsterImage: "kreeft-kijker.png"));
         sb.Append("</div></div>");
         return sb.ToString();
     }

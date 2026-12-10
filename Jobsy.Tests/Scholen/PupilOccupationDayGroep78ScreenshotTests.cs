@@ -58,7 +58,10 @@ public sealed class PupilOccupationDayGroep78ScreenshotTests
 
                 if (width == 390)
                 {
+                    await Assertions.Expect(page.Locator("[data-testid=\"ll-g78-coach\"]")).ToBeHiddenAsync();
+                    await Assertions.Expect(page.Locator("[data-testid=\"ll-g78-coach-mobile\"]")).ToBeVisibleAsync();
                     await Assertions.Expect(page.Locator("[data-testid=\"leerling-occupation-day-back\"]")).ToBeVisibleAsync();
+                    await Assertions.Expect(page.Locator(".ll-g78-coach-mobile .bubble").First).ToBeVisibleAsync();
                     var backBox = await page.Locator("[data-testid=\"leerling-occupation-day-back\"]").BoundingBoxAsync();
                     var coachBox = await page.Locator("[data-testid=\"ll-g78-coach-mobile\"]").BoundingBoxAsync();
                     if (backBox is not null && coachBox is not null)
