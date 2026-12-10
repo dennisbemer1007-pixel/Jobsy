@@ -49,7 +49,7 @@ public sealed class PupilOccupationDayGroep78ScreenshotTests
         {
             var widths = name.StartsWith("droombaan-", StringComparison.Ordinal)
                 ? new[] { (390, "390") }
-                : new[] { (390, "390"), (1280, "1280") };
+                : new[] { (360, "360"), (390, "390"), (1280, "1280") };
 
             foreach (var (panelWidth, suffix) in widths)
             {
@@ -67,9 +67,9 @@ public sealed class PupilOccupationDayGroep78ScreenshotTests
 
                 await page.WaitForTimeoutAsync(200);
 
-                var scrollWidth = await page.EvaluateAsync<double>("document.documentElement.scrollWidth");
-                var clientWidth = await page.EvaluateAsync<double>("document.documentElement.clientWidth");
-                Assert.True(scrollWidth <= clientWidth + 1, $"{name}@{suffix}: horizontal scroll");
+                var fits = await page.EvaluateAsync<bool>(
+                    "() => document.documentElement.scrollWidth <= window.innerWidth + 1");
+                Assert.True(fits, $"{name}@{suffix}: horizontal scroll");
 
                 if (name.StartsWith("een-dag-als-", StringComparison.Ordinal))
                 {

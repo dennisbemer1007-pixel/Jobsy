@@ -839,8 +839,16 @@
 }
 
 @media (max-width: 767px) {
-    .ll-g78-dream-wrap .ll-dream-ssr.card-deco h1.island-lead .ll-g78-day-title-keep {
+    .ll-g78-dream-wrap[data-testid="leerling-occupation-day-page"] .ll-dream-ssr.card-deco h1#day-title.island-lead {
+        font-size: clamp(1.35rem, 6.2vw, 1.5rem);
+        max-width: 100%;
+        hyphens: none;
+        overflow-wrap: anywhere;
+    }
+
+    .ll-g78-dream-wrap[data-testid="leerling-occupation-day-page"] .ll-dream-ssr.card-deco h1#day-title.island-lead .ll-g78-day-title-keep {
         white-space: nowrap;
+        max-width: 100%;
     }
 }
 
