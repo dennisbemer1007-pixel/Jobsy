@@ -9,6 +9,11 @@ public sealed class PupilWelcomeG78ScreenshotTests
     [Fact]
     public async Task Capture_welcome_screenshots_for_pr()
     {
+        if (!string.Equals(Environment.GetEnvironmentVariable("JOBSY_CAPTURE_G78_WELCOME"), "1", StringComparison.Ordinal))
+        {
+            return;
+        }
+
         _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
         var artifactDir = Path.Combine("/opt/cursor/artifacts", "g78-welkom");
         Directory.CreateDirectory(artifactDir);
