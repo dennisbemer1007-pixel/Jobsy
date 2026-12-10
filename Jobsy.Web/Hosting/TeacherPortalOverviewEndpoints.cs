@@ -28,6 +28,19 @@ public static class TeacherPortalOverviewEndpoints
             => RenderCodeDetailAsync(http, api, culture, features, classId, codeId, ct))
             .RequireAuthorization(auth);
 
+        app.MapPost("/leraar/klas/{classId:guid}/code/{codeId:guid}/groep78-redo", async (
+            Guid classId,
+            Guid codeId,
+            HttpContext http,
+            JobsyApiClient api,
+            CancellationToken ct) =>
+        {
+            var ok = await api.RedoTeacherGroep78PupilAsync(classId, codeId, ct);
+            return Results.Redirect(ok
+                ? $"/leraar/klas/{classId:D}/code/{codeId:D}"
+                : $"/leraar/klas/{classId:D}/code/{codeId:D}?error=redo");
+        }).RequireAuthorization(auth);
+
         return app;
     }
 

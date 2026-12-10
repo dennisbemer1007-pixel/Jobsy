@@ -7727,6 +7727,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("AnswerMetaJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("G78V3FlowJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("AnswersJson")
                         .IsRequired()
                         .HasColumnType("text");

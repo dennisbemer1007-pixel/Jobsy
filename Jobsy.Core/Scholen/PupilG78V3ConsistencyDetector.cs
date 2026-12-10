@@ -59,6 +59,31 @@ public static class PupilG78V3ConsistencyDetector
     public static string Serialize(Flags flags)
         => JsonSerializer.Serialize(flags, JsonOptions);
 
+    public static bool TryParse(string? json, out Flags flags)
+    {
+        flags = default!;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<Flags>(json, JsonOptions);
+            if (parsed is null)
+            {
+                return false;
+            }
+
+            flags = parsed;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static bool AttentionWrong(IReadOnlyDictionary<int, int> answers)
     {
         if (!answers.TryGetValue(PupilG78V3ConsistencyThresholds.AttentionItemId, out var raw))

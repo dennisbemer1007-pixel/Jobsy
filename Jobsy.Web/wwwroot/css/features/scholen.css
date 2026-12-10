@@ -2432,6 +2432,51 @@ html.using-keyboard .ll-question__text:focus-visible {
     color: var(--gold, #c19a3b);
 }
 
+.sch-g78v3-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.35rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #f8efd4;
+    border: 1px solid #e3cf94;
+    color: #5b4310;
+}
+
+.sch-g78v3-chip__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #c19a3b;
+    display: inline-block;
+}
+
+.sch-g78v3-note {
+    background: linear-gradient(180deg, #fffaf0 0%, #fbf3dc 100%);
+    border: 1px solid #e3cf94;
+    border-radius: 14px;
+}
+
+.sch-g78v3-dialog {
+    background: #fffaf0;
+    border: 1px solid #e3cf94;
+}
+
+@media (max-width: 640px) {
+    .sch-g78v3-dialog-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sch-g78v3-dialog-actions .btn-primary,
+    .sch-g78v3-dialog-actions .btn-compact {
+        width: 100%;
+    }
+}
+
 .sch-export-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

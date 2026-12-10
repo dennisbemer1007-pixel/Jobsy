@@ -55,4 +55,7 @@ public class PupilProgress
 
     /// <summary>g78-3: per-item answer timing map (item id → ms/at); null for legacy rows.</summary>
     public string? AnswerMetaJson { get; set; }
+
+    /// <summary>g78-3: offer/review flow (<see cref="PupilG78V3FlowState"/>).</summary>
+    public string? G78V3FlowJson { get; set; }
 }

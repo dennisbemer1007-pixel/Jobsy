@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Scholen;
@@ -20,6 +21,7 @@ public static class PupilLeerlingJourneyEndpoints
 {
     public const string WereldSavePath = "/leerling/wereld/save";
     public const string ReisAnswerPath = "/leerling/reis/answer";
+    public const string G78V3ReviewOfferPath = "/leerling/reis/g78v3-review";
     public const string EilandSavePath = "/leerling/eiland/save";
     public const string VakkenSavePath = "/leerling/vakken/save";
     public const string VoPaspoortSavePath = "/leerling/vo-paspoort/save";
@@ -36,6 +38,7 @@ public static class PupilLeerlingJourneyEndpoints
         app.MapPost(WereldSavePath, PostWereldAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/reis", GetReisAsync).RequireAuthorization(pupil);
         app.MapPost(ReisAnswerPath, PostReisAnswerAsync).RequireAuthorization(pupil);
+        app.MapPost(G78V3ReviewOfferPath, PostG78V3ReviewOfferAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/eiland", GetEilandAsync).RequireAuthorization(pupil);
         app.MapPost(EilandSavePath, PostEilandAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/vakken", GetVakkenAsync).RequireAuthorization(pupil);
@@ -235,6 +238,35 @@ public static class PupilLeerlingJourneyEndpoints
             return Html(http, culture["Leerling.Reis.Title"], closed, "/leerling/reis", groep78, progress.JourneyThemeKey, closedAf, progress: progress);
         }
 
+        if (progress.G78V3PendingOffer)
+        {
+            var offerAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
+            var offerBody = PupilReisSsrHtml.G78V3ReviewOfferCard(
+                culture,
+                progress.JourneyThemeKey,
+                registry,
+                offerAf);
+            return Html(
+                http,
+                culture["Leerling.Reis.Title"],
+                offerBody,
+                "/leerling/reis",
+                groep78,
+                progress.JourneyThemeKey,
+                offerAf,
+                progress: progress);
+        }
+
+        if (progress.G78V3ReviewActive
+            && !int.TryParse(http.Request.Query["at"], out _))
+        {
+            if (progress.G78V3FlaggedGlobalIndices is { Count: > 0 } flaggedIdx)
+            {
+                var idx = flaggedIdx[0];
+                return Results.Redirect($"/leerling/reis?at={idx.ToString(CultureInfo.InvariantCulture)}");
+            }
+        }
+
         if (progress.Completed)
         {
             var doneAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
@@ -342,6 +374,53 @@ public static class PupilLeerlingJourneyEndpoints
         catch
         {
             return ReisAnswerSaveFailed(culture, wantsJson, StatusCodes.Status502BadGateway);
+        }
+    }
+
+    private static async Task<IResult> PostG78V3ReviewOfferAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        PupilWebProgressCache progressCache,
+        CultureState culture,
+        IAntiforgery af,
+        CancellationToken ct)
+    {
+        if (!http.Request.HasFormContentType || !await af.IsRequestValidAsync(http))
+        {
+            return Results.Redirect("/leerling/reis?error=save");
+        }
+
+        var form = await http.Request.ReadFormAsync(ct);
+        var accept = string.Equals(form["accept"].ToString(), "1", StringComparison.Ordinal);
+        try
+        {
+            var (progress, apiStatus, _) = await api.RespondG78V3ReviewOfferAsync(accept, ct);
+            if (progress is null)
+            {
+                return Results.Redirect(apiStatus is >= 400 and < 500
+                    ? "/leerling/reis?error=save"
+                    : "/leerling/reis?error=wait");
+            }
+
+            if (PupilCodeId(http) is { } codeId)
+            {
+                progressCache.RememberSnapshot(codeId, progress);
+            }
+
+            if (accept && progress.G78V3FlaggedGlobalIndices is { Count: > 0 } flagged)
+            {
+                var first = flagged[0];
+                return Results.Redirect($"/leerling/reis?at={first.ToString(CultureInfo.InvariantCulture)}");
+            }
+
+            var redirect = progress.Completed
+                ? PupilGroep78EntryPaths.Result
+                : "/leerling/reis";
+            return Results.Redirect(redirect);
+        }
+        catch
+        {
+            return Results.Redirect("/leerling/reis?error=wait");
         }
     }
 

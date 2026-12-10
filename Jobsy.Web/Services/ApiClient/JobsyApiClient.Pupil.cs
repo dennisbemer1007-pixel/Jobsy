@@ -59,6 +59,24 @@ public sealed partial class JobsyApiClient
         return await ReadApiJsonAsync<PupilJourneyThemeResponse>(response.Content, ct);
     }
 
+    public async Task<(PupilProgressStateDto? Ok, int StatusCode, string? ErrorBody)> RespondG78V3ReviewOfferAsync(
+        bool accept,
+        CancellationToken ct = default)
+    {
+        using var response = await PostApiJsonAsync(
+            "api/pupil/progress/g78v3-review-offer",
+            new PupilG78V3ReviewChoiceRequest(accept),
+            ct);
+        if (response.IsSuccessStatusCode)
+        {
+            var ok = await ReadApiJsonAsync<PupilProgressStateDto>(response.Content, ct);
+            return (ok, (int)response.StatusCode, null);
+        }
+
+        var body = await response.Content.ReadAsStringAsync(ct);
+        return (null, (int)response.StatusCode, body);
+    }
+
     public async Task<(PupilAnswerResponse? Ok, int StatusCode, string? ErrorBody)> SavePupilAnswerAsync(
         string itemId,
         int value,

@@ -61,6 +61,12 @@ public static class PupilLeerlingProgressRouting
 
     public static string? RedirectAfterAnswer(PupilAnswerResponse result)
     {
+        if (string.Equals(result.NextStep, PupilG78V3SessionFlow.NextStepOffer, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(result.NextStep, PupilG78V3SessionFlow.NextStepReview, StringComparison.OrdinalIgnoreCase))
+        {
+            return "/leerling/reis";
+        }
+
         if (result.Completed || string.Equals(result.NextStep, "done", StringComparison.OrdinalIgnoreCase))
         {
             return PupilGroep78EntryPaths.Result;

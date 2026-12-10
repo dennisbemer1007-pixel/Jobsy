@@ -48,6 +48,11 @@ public interface IPupilPortalService
         int value,
         CancellationToken cancellationToken = default);
 
+    Task<(PupilProgressStateDto? Ok, PupilErrorDto? Error, int StatusCode)> RespondG78V3ReviewOfferAsync(
+        ClaimsPrincipal pupil,
+        bool accept,
+        CancellationToken cancellationToken = default);
+
     Task<(PupilVakScoresResponse? Ok, PupilErrorDto? Error, int StatusCode)> SaveVakScoresAsync(
         ClaimsPrincipal pupil,
         PupilVakScoresRequest request,
@@ -103,7 +108,7 @@ public interface IPupilPortalService
     ClaimsPrincipal CreatePrincipal(PupilLoginResponse login);
 }
 
-public sealed class PupilPortalService : IPupilPortalService
+public sealed partial class PupilPortalService : IPupilPortalService
 {
     public const string GenericCodeError = "invalid_code";
     public const string WindowClosedError = "window_closed";
@@ -427,14 +432,21 @@ public sealed class PupilPortalService : IPupilPortalService
         var islandDone = code.Progress?.ChipsSavedAtUtc is not null;
         var puzzles = ParsePuzzles(code.Progress?.PuzzlesJson);
         var vakkenDone = VakkenComplete(def, code.Progress);
-        var completed = code.Status == PupilCodeStatus.Completed
+        var g78Ui = ResolveG78V3ProgressUi(def, code.Progress, code.Status == PupilCodeStatus.Completed
                         || code.Progress?.CompletedAtUtc is not null
-                        || code.Result is not null;
+                        || code.Result is not null);
+        var completed = (code.Status == PupilCodeStatus.Completed
+                        || code.Progress?.CompletedAtUtc is not null
+                        || code.Result is not null)
+                        && !g78Ui.LobsterChoiceOpen
+                        && !g78Ui.FlaggedReviewMode;
         var windowOpen = schoolClass.TestWindow == TestWindowState.Open;
         var step = completed
             ? new PupilFlowStep(PupilFlowStepKind.Done, total, null, null, null)
             : PupilFlow.Next(def, answers, islandDone, puzzles, vakkenDone);
-        var nextStep = PupilFlow.ToNextStepToken(step.Kind);
+        var nextStep = g78Ui.LobsterChoiceOpen || g78Ui.FlaggedReviewMode
+            ? g78Ui.NextStep
+            : PupilFlow.ToNextStepToken(step.Kind);
         var needsIsland = step.Kind == PupilFlowStepKind.Island;
         var currentIndex = step.Kind == PupilFlowStepKind.Done
             ? total
@@ -473,7 +485,10 @@ public sealed class PupilPortalService : IPupilPortalService
             step.PuzzleKey,
             code.Progress?.JourneyThemeKey,
             code.Progress?.JourneyThemeChosenAtUtc,
-            def.ScoringVersion), null, 200);
+            def.ScoringVersion,
+            g78Ui.LobsterChoiceOpen,
+            g78Ui.FlaggedReviewMode,
+            g78Ui.Flagged), null, 200);
     }
 
     public async Task<(PupilJourneyThemeResponse? Ok, PupilErrorDto? Error, int StatusCode)> SaveJourneyThemeAsync(
@@ -588,10 +603,18 @@ public sealed class PupilPortalService : IPupilPortalService
         }
 
         var now = _clock.GetUtcNow().UtcDateTime;
+        var earlyFlow = PupilG78V3FlowState.Parse(code.Progress?.G78V3FlowJson);
+        var isG78V3 = PupilG78V3FlowState.IsG78V3(def.ScoringVersion);
+        var reviewActive = isG78V3 && earlyFlow.ReviewActive;
 
-        if (code.Status == PupilCodeStatus.Completed || code.Progress?.CompletedAtUtc is not null)
+        if ((code.Status == PupilCodeStatus.Completed || code.Progress?.CompletedAtUtc is not null) && !reviewActive)
         {
             return (null, new PupilErrorDto("already_completed", "Je reis is al klaar."), 409);
+        }
+
+        if (isG78V3 && earlyFlow.PendingOffer)
+        {
+            return (null, new PupilErrorDto("offer_pending", "Kies eerst of je nog even wilt kijken."), 409);
         }
 
         if (schoolClass.TestWindow != TestWindowState.Open)
@@ -623,11 +646,13 @@ public sealed class PupilPortalService : IPupilPortalService
         var answers = ParseAnswers(progress.AnswersJson);
         var islandDone = progress.ChipsSavedAtUtc is not null;
         var puzzles = ParsePuzzles(progress.PuzzlesJson);
+        var flow = PupilG78V3FlowState.Parse(progress.G78V3FlowJson);
         var step = PupilFlow.Next(def, answers, islandDone, puzzles, VakkenComplete(def, progress));
         var alreadyAnswered = answers.ContainsKey(item.Id);
-        var allowed =
-            alreadyAnswered
-            || (step.Kind == PupilFlowStepKind.Question && item.GlobalIndex <= step.Index);
+        var allowed = reviewActive
+            ? flow.FlaggedGlobalIndices.Contains(item.GlobalIndex)
+            : alreadyAnswered
+              || (step.Kind == PupilFlowStepKind.Question && item.GlobalIndex <= step.Index);
 
         if (!allowed)
         {
@@ -661,6 +686,15 @@ public sealed class PupilPortalService : IPupilPortalService
             return (BuildAnswerResponse(def, progress, answers, completed: false, resultPending: false), null, 200);
         }
 
+        if (isG78V3)
+        {
+            var since = progress.UpdatedAtUtc > progress.StartedAtUtc ? progress.UpdatedAtUtc : progress.StartedAtUtc;
+            var durationMs = (long)Math.Max(0, (now - since).TotalMilliseconds);
+            var meta = PupilG78V3AnswerMeta.Parse(progress.AnswerMetaJson);
+            PupilG78V3AnswerMeta.RecordAnswer(meta, item.Id, now, durationMs, alreadyAnswered);
+            progress.AnswerMetaJson = PupilG78V3AnswerMeta.Serialize(meta);
+        }
+
         answers[item.Id] = value;
         progress.AnswersJson = JsonSerializer.Serialize(answers);
         progress.UpdatedAtUtc = now;
@@ -677,6 +711,12 @@ public sealed class PupilPortalService : IPupilPortalService
         var resultPending = false;
         var completed = false;
 
+        if (reviewActive)
+        {
+            flow = PupilG78V3SessionFlow.MarkReviewVisit(flow, item.GlobalIndex);
+            progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
 
         if (allAnswered)
@@ -684,34 +724,81 @@ public sealed class PupilPortalService : IPupilPortalService
             var vakkenDone = VakkenComplete(def, progress);
             if (vakkenDone)
             {
-                try
+                if (isG78V3)
                 {
-                    await _results.BuildAsync(code.Id, cancellationToken);
+                    var (offerPending, _) = await TryG78V3CompletionAsync(
+                        code,
+                        def,
+                        progress,
+                        answers,
+                        cancellationToken);
+                    if (offerPending)
+                    {
+                        answers = ParseAnswers(progress.AnswersJson);
+                        return (
+                            BuildAnswerResponse(def, progress, answers, completed: false, resultPending: false),
+                            null,
+                            200);
+                    }
+
                     await _db.Entry(code).ReloadAsync(cancellationToken);
                     if (code.Progress is not null)
                     {
                         await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                        progress = code.Progress;
                     }
 
                     await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
                     completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
-                    if (!completed)
-                    {
-                        resultPending = true;
-                    }
+                    resultPending = !completed && !reviewActive;
                 }
-                catch (Exception ex)
+                else
                 {
-                    _logger.LogWarning(ex, "Pupil result builder failed for {CodeId}", code.Id);
-                    await _db.Entry(code).ReloadAsync(cancellationToken);
-                    if (code.Progress is not null)
+                    try
                     {
-                        await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
-                    }
+                        await _results.BuildAsync(code.Id, cancellationToken);
+                        await _db.Entry(code).ReloadAsync(cancellationToken);
+                        if (code.Progress is not null)
+                        {
+                            await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                        }
 
-                    resultPending = true;
-                    completed = false;
+                        await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
+                        completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
+                        if (!completed)
+                        {
+                            resultPending = true;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Pupil result builder failed for {CodeId}", code.Id);
+                        await _db.Entry(code).ReloadAsync(cancellationToken);
+                        if (code.Progress is not null)
+                        {
+                            await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                        }
+
+                        resultPending = true;
+                        completed = false;
+                    }
                 }
+            }
+        }
+        else if (reviewActive)
+        {
+            var (_, finalized) = await TryG78V3CompletionAsync(code, def, progress, answers, cancellationToken);
+            if (finalized)
+            {
+                await _db.Entry(code).ReloadAsync(cancellationToken);
+                if (code.Progress is not null)
+                {
+                    await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                    progress = code.Progress;
+                }
+
+                await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
+                completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
             }
         }
 
@@ -728,7 +815,8 @@ public sealed class PupilPortalService : IPupilPortalService
     {
         var total = def.Bank.AllItems.Count;
         var vakkenComplete = VakkenComplete(def, progress);
-        var nextStep = completed
+        var g78Ui = ResolveG78V3ProgressUi(def, progress, completed);
+        var nextFlowStep = completed && !g78Ui.LobsterChoiceOpen && !g78Ui.FlaggedReviewMode
             ? new PupilFlowStep(PupilFlowStepKind.Done, total, null, null, null)
             : PupilFlow.Next(
                 def,
@@ -736,24 +824,28 @@ public sealed class PupilPortalService : IPupilPortalService
                 progress.ChipsSavedAtUtc is not null,
                 ParsePuzzles(progress.PuzzlesJson),
                 vakkenComplete);
-        var needsIsland = nextStep.Kind == PupilFlowStepKind.Island;
-        string? nextId = nextStep.Kind == PupilFlowStepKind.Question ? nextStep.ItemId : null;
-        string? nextWorld = nextStep.Kind == PupilFlowStepKind.Island
+        var needsIsland = nextFlowStep.Kind == PupilFlowStepKind.Island;
+        string? nextId = nextFlowStep.Kind == PupilFlowStepKind.Question ? nextFlowStep.ItemId : null;
+        string? nextWorld = nextFlowStep.Kind == PupilFlowStepKind.Island
             ? "pauze-eiland"
-            : nextStep.WorldKey;
-        var responseIndex = nextStep.Kind == PupilFlowStepKind.Done ? total : nextStep.Index;
+            : nextFlowStep.WorldKey;
+        var responseIndex = nextFlowStep.Kind == PupilFlowStepKind.Done ? total : nextFlowStep.Index;
+        var useG78Step = g78Ui.LobsterChoiceOpen || g78Ui.FlaggedReviewMode;
+        var nextStepToken = useG78Step
+            ? g78Ui.NextStep
+            : PupilFlow.ToNextStepToken(nextFlowStep.Kind);
 
         return new PupilAnswerResponse(
             responseIndex,
             answers.Count,
             def.PlatesShed(answers.Count),
-            completed,
+            completed && !g78Ui.LobsterChoiceOpen && !g78Ui.FlaggedReviewMode,
             nextId,
             nextWorld,
             needsIsland,
             resultPending,
-            PupilFlow.ToNextStepToken(nextStep.Kind),
-            nextStep.PuzzleKey);
+            nextStepToken,
+            nextFlowStep.PuzzleKey);
     }
 
     private void InvalidatePupilSessionCache(ClaimsPrincipal pupil)

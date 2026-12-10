@@ -133,6 +133,12 @@ public interface ITeacherPortalService
         Guid classId,
         Guid codeId,
         CancellationToken cancellationToken = default);
+
+    Task<(bool Ok, string? Error)> RedoGroep78PupilAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class TeacherPortalService : ITeacherPortalService
@@ -509,6 +515,19 @@ public sealed class TeacherPortalService : ITeacherPortalService
             }).ToList();
         }
 
+        TeacherG78V3SoftSignalDto? softSignal = null;
+        if (questionSet == PupilQuestionSet.Groep78
+            && PupilG78V3TeacherSignal.TryParseView(code.Result?.ConsistencyFlagsJson) is { } view)
+        {
+            softSignal = new TeacherG78V3SoftSignalDto(
+                view.Clear,
+                view.TooFast,
+                view.Straightline,
+                view.AttentionWrong,
+                view.InconsistentPairs,
+                view.ReviewDone);
+        }
+
         return new TeacherCodeDetailDto(
             CodeId: code.Id,
             ClassId: classId,
@@ -529,7 +548,54 @@ public sealed class TeacherPortalService : ITeacherPortalService
             PdfAvailable: pdfAvailable,
             ResultPending: resultPending,
             QuestionSet: questionSet,
-            MboHboOutcomes: mboOutcomes);
+            MboHboOutcomes: mboOutcomes,
+            G78V3SoftSignal: softSignal);
+    }
+
+    public async Task<(bool Ok, string? Error)> RedoGroep78PupilAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!await _scope.CanSeePerCodeDetailAsync(user, classId, cancellationToken))
+        {
+            return (false, "not_found");
+        }
+
+        var code = await _db.PupilCodes
+            .Include(c => c.Progress)
+            .Include(c => c.Result)
+            .Include(c => c.SchoolClass)
+            .FirstOrDefaultAsync(c => c.Id == codeId && c.SchoolClassId == classId, cancellationToken);
+        if (code?.SchoolClass is null || code.SchoolClass.QuestionSet != PupilQuestionSet.Groep78)
+        {
+            return (false, "not_found");
+        }
+
+        var features = await _features.GetAsync(cancellationToken);
+        if (code.Result is not null)
+        {
+            _db.PupilResults.Remove(code.Result);
+        }
+
+        PupilG78V3Groep78Reset.ApplyTeacherRedo(code, code.SchoolClass.QuestionSet, features.G78ContrastQuestionsEnabled);
+        await _db.SaveChangesAsync(cancellationToken);
+
+        var userId = GetUserId(user) ?? Guid.Empty;
+        var role = RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin)
+            ? JobsyRoles.SchoolAdmin
+            : JobsyRoles.Teacher;
+        await _accessLog.LogAsync(new PersonalDataAccessEntry(
+            userId,
+            role,
+            "school.pupil-code",
+            "groep78-redo",
+            SubjectPupilCodeId: codeId,
+            SchoolId: code.SchoolClass.SchoolId,
+            SchoolClassId: classId), cancellationToken);
+
+        return (true, null);
     }
 
     public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildPupilReportPdfAsync(
@@ -1122,6 +1188,7 @@ public sealed class TeacherPortalService : ITeacherPortalService
             ? PupilCodeFormat.Display(raw)
             : "******";
         var (progressCurrent, totalQuestions) = ResolveProgressCounts(code, schoolClass);
+        var maybeFast = PupilG78V3TeacherSignal.TryParseView(code.Result?.ConsistencyFlagsJson) is not null;
         return new TeacherCodeRowDto(
             code.Id,
             code.Number,
@@ -1129,7 +1196,8 @@ public sealed class TeacherPortalService : ITeacherPortalService
             code.Status,
             progressCurrent,
             totalQuestions,
-            code.LastSeenAtUtc);
+            code.LastSeenAtUtc,
+            maybeFast);
     }
 
     private (int Current, int Total) ResolveProgressCounts(PupilCode code, SchoolClass schoolClass)

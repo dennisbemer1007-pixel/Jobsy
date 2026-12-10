@@ -148,11 +148,20 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         {
             result.CultureScoresJson = null;
             result.TopCulture = null;
+            var flow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+            var flags = PupilG78V3SessionFlow.ComputeFlags(def, answersByString, code.Progress.AnswerMetaJson, flow);
+            if (flow.ReviewDone)
+            {
+                flags = flags with { ReviewDone = true };
+            }
+
+            result.ConsistencyFlagsJson = PupilG78V3ConsistencyDetector.Serialize(flags);
         }
         else
         {
             result.CultureScoresJson = SerializeScores(culture);
             result.TopCulture = topCulture;
+            result.ConsistencyFlagsJson = null;
         }
         // Per-test scoring version (G78 → "g78-1"; VO → "vo-1").
         result.ScoringVersion = def.ScoringVersion;

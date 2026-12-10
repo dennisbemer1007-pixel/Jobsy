@@ -43,7 +43,16 @@ public sealed record TeacherCodeRowDto(
     PupilCodeStatus Status,
     int ProgressCurrent,
     int ProgressTotal,
-    DateTime? LastSeenAtUtc);
+    DateTime? LastSeenAtUtc,
+    bool G78V3MaybeFastFilled = false);
+
+public sealed record TeacherG78V3SoftSignalDto(
+    bool Clear,
+    bool TooFast,
+    bool Straightline,
+    bool AttentionWrong,
+    bool InconsistentPairs,
+    bool ReviewDone);
 
 public sealed record TeacherGroupInsightsDto(
     bool Visible,
@@ -95,7 +104,8 @@ public sealed record TeacherCodeDetailDto(
     bool PdfAvailable,
     bool ResultPending = false,
     PupilQuestionSet QuestionSet = PupilQuestionSet.Groep78,
-    IReadOnlyList<TeacherMboHboBlockOutcomeDto>? MboHboOutcomes = null);
+    IReadOnlyList<TeacherMboHboBlockOutcomeDto>? MboHboOutcomes = null,
+    TeacherG78V3SoftSignalDto? G78V3SoftSignal = null);
 
 /// <summary>Rendered "Dit ben jij" story (text regenerated from templates).</summary>
 public sealed record PupilStoryViewDto(
