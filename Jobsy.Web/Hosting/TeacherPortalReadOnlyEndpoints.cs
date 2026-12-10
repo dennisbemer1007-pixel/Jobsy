@@ -137,9 +137,10 @@ public static class TeacherPortalReadOnlyEndpoints
             culture["Leraar.Material.Title"],
             async () =>
             {
+                TeacherClassOverviewDto? overview;
                 try
                 {
-                    var overview = await api.GetTeacherOverviewAsync(classId, ct);
+                    overview = await api.GetTeacherOverviewAsync(classId, ct);
                     if (overview is null)
                     {
                         return ErrorBody(culture["Leraar.Class.NotFound"]);
@@ -154,7 +155,10 @@ public static class TeacherPortalReadOnlyEndpoints
                     return ErrorBody(culture["Leraar.LoadFailed"]);
                 }
 
-                return TeacherPortalReadOnlySsrHtml.BuildMaterialsBody(classId, culture);
+                return TeacherPortalReadOnlySsrHtml.BuildMaterialsBody(
+                    classId,
+                    culture,
+                    overview.ShowParentCodeStripNotice);
             },
             ct);
     }

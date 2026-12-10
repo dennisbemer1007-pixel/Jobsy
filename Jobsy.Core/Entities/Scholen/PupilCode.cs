@@ -16,6 +16,14 @@ public class PupilCode
     public string CodeLookupHash { get; set; } = string.Empty;
     /// <summary>Data Protection payload (purpose Scholen.PupilCode) for reprint.</summary>
     public string CodeProtected { get; set; } = string.Empty;
+    /// <summary>HMAC-SHA256 of normalized parent code (separate purpose from pupil lookup).</summary>
+    public string? ParentCodeHash { get; set; }
+    /// <summary>Data Protection payload (purpose Scholen.ParentCode) for ouderstrookjes reprint.</summary>
+    public string? ParentCodeProtected { get; set; }
+    /// <summary>Incremented when parent code is reset; invalidates parent sessions.</summary>
+    public int ParentCodeVersion { get; set; } = 1;
+    /// <summary>Set when an ouderstrookje PDF including this code was generated.</summary>
+    public DateTime? ParentCodeStripPrintedAtUtc { get; set; }
     public PupilCodeStatus Status { get; set; } = PupilCodeStatus.NotStarted;
     public int SessionVersion { get; set; }
     public DateTime? LockedUntilUtc { get; set; }

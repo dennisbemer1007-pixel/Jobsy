@@ -104,6 +104,26 @@ public sealed partial class JobsyApiClient
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
+    public Task<HttpResponseMessage> GetTeacherOuderstrookjeFileAsync(
+        Guid classId,
+        Guid? codeId,
+        CancellationToken ct = default)
+    {
+        var path = codeId is Guid cid
+            ? $"api/teacher/classes/{classId:D}/codes/{cid:D}/ouderstrookje.pdf?confirmed=1"
+            : $"api/teacher/classes/{classId:D}/ouderstrookjes.pdf?confirmed=1";
+        return _http.GetAsync(path, HttpCompletionOption.ResponseHeadersRead, ct);
+    }
+
+    public Task<HttpResponseMessage> PostTeacherParentCodeResetAsync(
+        Guid classId,
+        Guid codeId,
+        CancellationToken ct = default)
+        => _http.PostAsync(
+            $"api/teacher/classes/{classId:D}/codes/{codeId:D}/parent-code/reset",
+            content: null,
+            ct);
+
     public Task<HttpResponseMessage> GetTeacherPupilReportFileAsync(
         Guid classId,
         Guid codeId,

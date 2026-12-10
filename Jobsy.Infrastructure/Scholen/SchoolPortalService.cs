@@ -94,6 +94,19 @@ public interface ISchoolPortalService
         bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSingleOuderstrookjePdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default);
+
     Task<(SchoolPortalClassDetailDto? Detail, string? Error, string? ErrorCode)> SetParentalConfirmationAsync(
         ClaimsPrincipal user,
         Guid classId,
@@ -183,6 +196,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
     private readonly ISchoolScopeService _scope;
     private readonly IPupilCodeService _codes;
     private readonly ISchoolCodeListPdfService _pdf;
+    private readonly IParentOuderstrookjesPdfService _ouderstrookjesPdf;
     private readonly ISchoolStaffInviteService _invites;
     private readonly IPlatformFeatureService _features;
     private readonly IPersonalDataAccessLogger _accessLog;
@@ -196,6 +210,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         ISchoolScopeService scope,
         IPupilCodeService codes,
         ISchoolCodeListPdfService pdf,
+        IParentOuderstrookjesPdfService ouderstrookjesPdf,
         ISchoolStaffInviteService invites,
         IPlatformFeatureService features,
         IPersonalDataAccessLogger accessLog,
@@ -208,6 +223,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         _scope = scope;
         _codes = codes;
         _pdf = pdf;
+        _ouderstrookjesPdf = ouderstrookjesPdf;
         _invites = invites;
         _features = features;
         _accessLog = accessLog;
@@ -745,6 +761,99 @@ public sealed class SchoolPortalService : ISchoolPortalService
         return (bytes, $"codelijst-{SanitizeFile(pack.Value.ClassName)}.csv", null);
     }
 
+    public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+        => BuildOuderstrookjesPdfCoreAsync(user, classId, codeId: null, exportConfirmed, cancellationToken);
+
+    public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSingleOuderstrookjePdfAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken = default)
+        => BuildOuderstrookjesPdfCoreAsync(user, classId, codeId, exportConfirmed, cancellationToken);
+
+    private async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfCoreAsync(
+        ClaimsPrincipal user,
+        Guid classId,
+        Guid? codeId,
+        bool exportConfirmed,
+        CancellationToken cancellationToken)
+    {
+        if (!exportConfirmed)
+        {
+            return (null, null, "confirmation_required");
+        }
+
+        if (!await _scope.CanManageClassAsync(user, classId, cancellationToken)
+            && !await _scope.CanTeachClassAsync(user, classId, cancellationToken))
+        {
+            return (null, null, "not_found");
+        }
+
+        await _codes.EnsureParentCodesForClassAsync(classId, cancellationToken);
+        var schoolClass = await _db.SchoolClasses
+            .Include(c => c.School)
+            .Include(c => c.PupilCodes)
+            .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
+        if (schoolClass?.School is null)
+        {
+            return (null, null, "not_found");
+        }
+
+        var codes = schoolClass.PupilCodes.OrderBy(c => c.Number).ToList();
+        if (codeId is Guid single)
+        {
+            codes = codes.Where(c => c.Id == single).ToList();
+            if (codes.Count == 0)
+            {
+                return (null, null, "not_found");
+            }
+        }
+
+        var rows = codes.Select(c =>
+        {
+            var pupil = _codes.Unprotect(c.CodeProtected) is { } pr
+                ? PupilCodeFormat.Display(pr)
+                : "******";
+            var parent = _codes.UnprotectParent(c.ParentCodeProtected) is { } pa
+                ? ParentCodeFormat.Display(pa)
+                : "******";
+            var ends = ParentAccessEndsLabel(c);
+            return new ParentOuderstrookjeRow(pupil, parent, ends);
+        }).ToList();
+
+        var bytes = _ouderstrookjesPdf.Render(rows);
+        var now = DateTime.UtcNow;
+        foreach (var c in codes)
+        {
+            c.ParentCodeStripPrintedAtUtc = now;
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+        var logResource = codeId is null ? "school.export.ouderstrookjes-pdf" : "school.export.ouderstrookje-pdf";
+        await LogSchoolExportAsync(user, schoolClass.SchoolId, classId, logResource, "download", cancellationToken);
+        var suffix = codeId is null
+            ? SanitizeFile(schoolClass.Name)
+            : SanitizeFile(codes[0].Number.ToString(CultureInfo.InvariantCulture));
+        var fileName = codeId is null
+            ? $"ouderstrookjes-{suffix}.pdf"
+            : $"ouderstrookje-{suffix}.pdf";
+        return (bytes, fileName, null);
+    }
+
+    private static string ParentAccessEndsLabel(PupilCode code)
+    {
+        var ends = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(
+                code.CreatedAtUtc.Add(ParentPassportAuthDefaults.AccessWindow),
+                Amsterdam));
+        return ends.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+    }
+
     public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolClassTotalsCsvAsync(
         ClaimsPrincipal user,
         PupilQuestionSet? questionSetFilter,
@@ -1003,24 +1112,16 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 .OrderBy(c => c.Number)
                 .Select(c =>
                 {
-                    byCode.TryGetValue(c.Id, out var r);
                     var display = _codes.Unprotect(c.CodeProtected) is { } raw
                         ? PupilCodeFormat.Display(raw)
                         : "******";
-                    var interest = PupilG78StaffResultsDisplay.InterestDisplay(
-                        r, c.Progress, schoolClass.QuestionSet);
-                    var topValue = PupilG78StaffResultsDisplay.TopValueKey(
-                        r, c.Progress, schoolClass.QuestionSet)
-                                   ?? (schoolClass.QuestionSet == PupilQuestionSet.Groep78 && r is not null
-                                       ? PupilG78Signal.NoClearPictureNl
-                                       : null);
                     return new SchoolPortalPerCodeResultDto(
                         c.Id,
                         display,
                         c.Status,
-                        interest,
-                        topValue,
-                        r?.DreamJobKey);
+                        InterestCode: null,
+                        TopValue: null,
+                        DreamJobKey: null);
                 })
                 .ToList();
         }
@@ -1393,7 +1494,13 @@ public sealed class SchoolPortalService : ISchoolPortalService
             .Select(c => c.QuestionSet)
             .Distinct()
             .OrderBy(s => (int)s)
-            .Select(s => new SchoolOuderbriefDto(s, OuderbriefTemplate.For(s)))
+            .Select(s => new SchoolOuderbriefDto(
+                s,
+                OuderbriefTemplate.For(
+                    s,
+                    s == PupilQuestionSet.Groep78
+                        ? _registry.Get(s).Bank.AllItems.Count
+                        : 100)))
             .ToList();
 
         var downloads = await LoadRecentDownloadLogAsync(schoolId, cancellationToken);
@@ -1719,30 +1826,27 @@ public sealed class SchoolPortalService : ISchoolPortalService
     private byte[] BuildPerCodeCsvContent(SchoolClass schoolClass)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("code;status;afgerond_op;interessecode;top_waarde;droombaan");
+        sb.AppendLine("code;status");
         foreach (var code in schoolClass.PupilCodes.OrderBy(c => c.Number))
         {
             var display = _codes.Unprotect(code.CodeProtected) is { } raw
                 ? PupilCodeFormat.Display(raw)
                 : "******";
-            var status = code.Status.ToString();
-            var done = code.Result?.CompletedAtUtc is DateTime d
-                ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                : "";
-            var interest = code.Result?.HollandCode ?? "";
-            var value = code.Result?.TopValue ?? "";
-            var dream = code.Result?.DreamJobKey ?? "";
+            var status = SchoolPerCodeStatusLabel(code.Status);
             sb.Append(EscapeCsvField(display));
             sb.Append(';').Append(EscapeCsvField(status));
-            sb.Append(';').Append(EscapeCsvField(done));
-            sb.Append(';').Append(EscapeCsvField(interest));
-            sb.Append(';').Append(EscapeCsvField(value));
-            sb.Append(';').Append(EscapeCsvField(dream));
             sb.AppendLine();
         }
 
         return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
     }
+
+    private static string SchoolPerCodeStatusLabel(PupilCodeStatus status) => status switch
+    {
+        PupilCodeStatus.Completed => "Afgerond",
+        PupilCodeStatus.InProgress => "Bezig",
+        _ => "Nog niet gestart",
+    };
 
     private static string EscapeCsvField(string value)
     {
@@ -1855,40 +1959,70 @@ public sealed class SchoolPortalService : ISchoolPortalService
     }
 }
 
-/// <summary>Static Dutch ouderbrief templates — one letter per test, no comparison text.</summary>
+/// <summary>Static Dutch ouderbrief templates — one letter per test type.</summary>
 public static class OuderbriefTemplate
 {
-    public const string SharedBodyAfterCount =
+    public const string Groep78Intro =
         """
+        Beste ouder(s)/verzorger(s),
+
+        Op school gaan we werken met Lobsy. Dat is een online ontdekkingsreis. Uw kind ontdekt wat het leuk vindt, wat het belangrijk vindt en welke beroepen daarbij kunnen passen. {regel}
 
         Belangrijk:
-        • Lobsy bewaart geen namen. Iedere leerling krijgt een code van school. Alleen school houdt de koppeling tussen code en naam.
-        • Er is geen kunstmatige intelligentie op leerlinggegevens, geen vacatures, geen reclame en geen werkgeverscontact.
-        • De school is verwerkingsverantwoordelijke; Lobsy verwerkt de gegevens in opdracht (verwerker).
-        • De schoolbeheerder ziet totalen per klas (vanaf 5 afgeronde tests). De leraar van de klas ziet de voortgang en (waar toegestaan) korte uitkomsten per code.
-        • Individuele leerlinggegevens worden na het schooljaar automatisch verwijderd (standaard 31 juli). Anonieme totalen vanaf 5 leerlingen kunnen voor rapportage bewaard blijven.
+        • Lobsy bewaart geen namen. Iedere leerling krijgt een code van school. Alleen de school weet welke code bij welke naam hoort.
+        • Er is geen kunstmatige intelligentie op de gegevens van uw kind. Er zijn geen vacatures, geen reclame en geen contact met werkgevers.
+        • De school is verantwoordelijk voor de gegevens (verwerkingsverantwoordelijke). Lobsy verwerkt de gegevens in opdracht van de school (verwerker).
+        • Wie ziet wat?
+          – Uw kind ziet zijn eigen uitkomst. Daarin staan geen cijfers of percentages.
+          – U ziet thuis het paspoort en de antwoorden van uw eigen kind. Daarvoor heeft u de leerlingcode én de oudercode nodig. Die staan op het ouderstrookje dat u van school krijgt.
+          – De leraar van de klas ziet per code de voortgang en de uitkomst. Daarbij ziet de leraar ook hoe goed een beroep past, in procenten.
+          – De schoolbeheerder ziet per code alleen of de test klaar is. Uitkomsten ziet de schoolbeheerder alleen als totaal per klas, vanaf 5 afgeronde tests.
+        • De gegevens van uw kind worden na het schooljaar automatisch verwijderd (standaard op 31 juli). Anonieme totalen vanaf 5 leerlingen kunnen voor rapportage bewaard blijven.
 
-        Bezwaar: wilt u dat uw kind niet meedoet, of wilt u gegevens laten verwijderen? Neem contact op met school. School kan de betreffende code direct laten verwijderen.
+        Bezwaar: wilt u niet dat uw kind meedoet, of wilt u de gegevens laten verwijderen? Neem dan contact op met school. De school kan de code van uw kind direct laten verwijderen.
 
         Met vriendelijke groet,
         Schoolleiding
         """;
 
-    public const string Groep78CountLine =
-        "De vragenlijst bestaat uit 60 korte vragen en duurt " + PupilSessionDuration.Groep78 + ".";
+    public const string VoIntro =
+        """
+        Beste ouder(s)/verzorger(s),
+
+        Op school gaan we met Lobsy werken: een digitale ontdekkingstocht waarmee leerlingen hun interesses, drijfveren en een mogelijke droombaan verkennen. De vragenlijst bestaat uit 100 korte vragen en wordt in twee lesdelen gemaakt.
+
+        Belangrijk:
+        • Lobsy bewaart geen namen. Iedere leerling krijgt een code van school. Alleen de school weet welke code bij welke naam hoort.
+        • Er is geen kunstmatige intelligentie op de gegevens van uw kind. Er zijn geen vacatures, geen reclame en geen contact met werkgevers.
+        • De school is verantwoordelijk voor de gegevens (verwerkingsverantwoordelijke). Lobsy verwerkt de gegevens in opdracht van de school (verwerker).
+        • Wie ziet wat?
+          – Uw kind ziet zijn eigen uitkomst. Daarin staan geen cijfers of percentages.
+          – U ziet thuis het paspoort en de antwoorden van uw eigen kind. Daarvoor heeft u de leerlingcode én de oudercode nodig. Die staan op het ouderstrookje dat u van school krijgt.
+          – De leraar van de klas ziet per code de voortgang en de uitkomst. Daarbij ziet de leraar ook hoe goed een beroep past, in procenten.
+          – De schoolbeheerder ziet per code alleen of de test klaar is. Uitkomsten ziet de schoolbeheerder alleen als totaal per klas, vanaf 5 afgeronde tests.
+        • De gegevens van uw kind worden na het schooljaar automatisch verwijderd (standaard op 31 juli). Anonieme totalen vanaf 5 leerlingen kunnen voor rapportage bewaard blijven.
+
+        Bezwaar: wilt u niet dat uw kind meedoet, of wilt u de gegevens laten verwijderen? Neem dan contact op met school. De school kan de code van uw kind direct laten verwijderen.
+
+        Met vriendelijke groet,
+        Schoolleiding
+        """;
+
+    public static string BuildGroep78CountLine(int itemCount)
+        => itemCount <= 60
+            ? "Uw kind beantwoordt 60 korte vragen. Dat duurt ongeveer 45 minuten."
+            : "Uw kind beantwoordt 80 korte vragen. Dat duurt ongeveer 45 tot 60 minuten.";
+
+    /// <summary>Count line for default g78-2 item count (tests).</summary>
+    public static string Groep78CountLine => BuildGroep78CountLine(60);
 
     public const string VoCountLine =
         "De vragenlijst bestaat uit 100 korte vragen en wordt in " + PupilSessionDuration.VoLetter + " gemaakt.";
 
-    public static string For(PupilQuestionSet set)
-        => """
-        Beste ouder(s)/verzorger(s),
-
-        Op school gaan we met Lobsy werken: een digitale ontdekkingstocht waarmee leerlingen hun interesses, drijfveren en een mogelijke droombaan verkennen. 
-        """.TrimEnd()
-        + " "
-        + (set == PupilQuestionSet.Groep78 ? Groep78CountLine : VoCountLine)
-        + SharedBodyAfterCount;
+    public static string For(PupilQuestionSet set, int groep78ItemCount = 60)
+        => set == PupilQuestionSet.Groep78
+            ? Groep78Intro.Replace("{regel}", BuildGroep78CountLine(groep78ItemCount), StringComparison.Ordinal)
+            : VoIntro;
 
     /// <summary>Legacy alias — VO letter. Prefer <see cref="For"/>.</summary>
     public static string DutchText => For(PupilQuestionSet.Vo);

@@ -52,7 +52,13 @@ public class PupilCodeServiceTests
             return calls <= 55 ? "collision" : "ok-" + code;
         }
 
-        var code = PupilCodeService.NextUniquePlainCode(alphabet, chars, used, Hash, maxAttempts: 100);
+        var code = PupilCodeService.NextUniquePlainCode(
+            alphabet,
+            chars,
+            used,
+            Hash,
+            PupilCodeFormat.Length,
+            maxAttempts: 100);
         Assert.False(string.IsNullOrWhiteSpace(code));
         Assert.True(calls > 50, $"expected >50 collision retries, got {calls}");
         Assert.Contains(used, h => h.StartsWith("ok-", StringComparison.Ordinal));

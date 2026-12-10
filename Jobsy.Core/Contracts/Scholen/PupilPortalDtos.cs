@@ -177,8 +177,8 @@ public sealed record PupilVoPassportSaveRequest(
     string? OwnWords,
     IReadOnlyList<string>? LearningGoals);
 
-public sealed record ParentPassportCodeRequest(string Code);
+public sealed record ParentPassportCodeRequest(string PupilCode, string ParentCode);
 
 public sealed record ParentPassportErrorDto(string Code, string Message);
 
-public sealed record ParentPassportSessionDto(Guid PupilCodeId, long AccessExpiresUnix);
+public sealed record ParentPassportSessionDto(Guid PupilCodeId, long AccessExpiresUnix, int ParentCodeVersion);

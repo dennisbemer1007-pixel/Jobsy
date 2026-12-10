@@ -52,6 +52,7 @@ public static class TeacherExportSsrHtml
         sb.Append("</h2><div class=\"sch-export-grid\">");
         AppendExportCard(sb, classId, "codelist.pdf", "Codelijst", "PDF", "Om uit te printen. Elk kind krijgt een code.");
         AppendExportCard(sb, classId, "codelist.csv", "Codelijst", "CSV", "Voor je eigen administratie.");
+        AppendExportCard(sb, classId, "ouderstrookjes.pdf", "Ouderstrookjes", "PDF", "Leerlingcode en oudercode voor thuis.");
         AppendExportCard(sb, classId, "klasoverzicht.csv", "Klasoverzicht", "CSV", "Status, interesses en droombaan per code.");
         if (overview.GroupInsights.Visible)
         {

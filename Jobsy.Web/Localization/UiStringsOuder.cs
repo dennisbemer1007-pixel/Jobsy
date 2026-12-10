@@ -33,21 +33,53 @@ public static class UiStringsOuder
             "عرض جواز التلميذ");
 
         Add("Ouder.Page.Lead",
-            "Vul de leerlingcode in die je van school kreeg. Je ziet daarna het paspoort alleen om te lezen.",
-            "Enter the pupil code you received from school. You can then read the passport.",
-            "Wpisz kod ucznia od szkoły. Potem możesz tylko przeczytać paszport.",
-            "Introdu codul de elev de la școală. Apoi poți doar citi pașaportul.",
-            "أدخل رمز التلميذ من المدرسة. بعدها يمكنك قراءة الجواز فقط.");
+            "Vul de leerlingcode en de oudercode in die u van school kreeg. U ziet daarna het paspoort alleen om te lezen.",
+            "Enter the pupil code and parent code you received from school. You can then read the passport.",
+            "Wpisz kod ucznia i kod rodzica od szkoły. Potem możesz tylko przeczytać paszport.",
+            "Introdu codul de elev și codul pentru părinți de la școală. Apoi poți doar citi pașaportul.",
+            "أدخل رمز التلميذ ورمز الوالدين من المدرسة. بعدها يمكنك قراءة الجواز فقط.");
 
-        Add("Ouder.Form.Code", "Leerlingcode", "Pupil code", "Kod ucznia", "Cod elev", "رمز التلميذ");
-        Add("Ouder.Form.Submit", "Paspoort openen", "Open passport", "Otwórz paszport", "Deschide pașaportul", "فتح الجواز");
+        Add("Ouder.Form.PupilCode",
+            "Leerlingcode",
+            "Pupil code",
+            "Kod ucznia",
+            "Cod elev",
+            "رمز التلميذ");
+
+        Add("Ouder.Form.PupilCode.Hint",
+            "Deze code gebruikt uw kind in de klas.",
+            "Your child uses this code in class.",
+            "To kod, którego dziecko używa w klasie.",
+            "Copilul folosește acest cod la clasă.",
+            "يستخدم طفلك هذا الرمز في الصف.");
+
+        Add("Ouder.Form.ParentCode",
+            "Oudercode",
+            "Parent code",
+            "Kod rodzica",
+            "Cod pentru părinți",
+            "رمز الوالدين");
+
+        Add("Ouder.Form.ParentCode.Hint",
+            "Deze code staat op het ouderstrookje dat u van school kreeg.",
+            "This code is on the parent slip you received from school.",
+            "Ten kod jest na pasku dla rodziców od szkoły.",
+            "Acest cod este pe foaia pentru părinți de la școală.",
+            "هذا الرمز على ورقة الوالدين من المدرسة.");
+
+        Add("Ouder.Form.Submit",
+            "Bekijk het paspoort",
+            "View the passport",
+            "Zobacz paszport",
+            "Vezi pașaportul",
+            "عرض الجواز");
 
         Add("Ouder.Error.Invalid",
-            "Deze code klopt niet of is niet meer geldig. Vraag de leraar om een nieuwe code.",
-            "This code is not valid or has expired. Ask the teacher for a new code.",
-            "Ten kod jest nieprawidłowy lub wygasł. Poproś nauczyciela o nowy kod.",
-            "Codul nu este valid sau a expirat. Cere profesorului un cod nou.",
-            "الرمز غير صالح أو منتهٍ. اطلب من المعلّم رمزاً جديداً.");
+            "Deze codes kloppen niet of horen niet bij elkaar. Kijk ze nog eens goed na. Lukt het niet? Vraag de leraar van uw kind om hulp.",
+            "These codes do not match or do not belong together. Check them again. Still stuck? Ask your child's teacher for help.",
+            "Te kody nie pasują lub nie należą do siebie. Sprawdź je ponownie. Nie idzie? Poproś nauczyciela dziecka o pomoc.",
+            "Codurile nu se potrivesc sau nu aparțin aceluiași copil. Verifică-le din nou. Nu merge? Cere ajutor profesorului.",
+            "الرموز غير صحيحة أو لا تنتمي لنفس الطفل. راجعها. إن لم ينجح، اطلب مساعدة المعلّم.");
 
         Add("Ouder.Error.Cooldown",
             "Even wachten en opnieuw proberen.",

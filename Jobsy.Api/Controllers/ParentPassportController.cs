@@ -37,7 +37,11 @@ public sealed class ParentPassportController : ControllerBase
         var partition = _loginProtection.ClientPartition(
             HttpContext.Connection.RemoteIpAddress?.ToString(),
             Request.Headers.UserAgent.ToString());
-        var (ok, error, status) = await _parent.OpenSessionAsync(request.Code, partition, cancellationToken);
+        var (ok, error, status) = await _parent.OpenSessionAsync(
+            request.PupilCode,
+            request.ParentCode,
+            partition,
+            cancellationToken);
         if (ok is null)
         {
             return StatusCode(status, error);
@@ -54,7 +58,13 @@ public sealed class ParentPassportController : ControllerBase
                 ExpiresUtc = DateTimeOffset.FromUnixTimeSeconds(ok.AccessExpiresUnix)
             });
 
-        return Ok(new { ok = true, pupilCodeId = ok.PupilCodeId, accessExpiresUnix = ok.AccessExpiresUnix });
+        return Ok(new
+        {
+            ok = true,
+            pupilCodeId = ok.PupilCodeId,
+            accessExpiresUnix = ok.AccessExpiresUnix,
+            parentCodeVersion = ok.ParentCodeVersion
+        });
     }
 
     [HttpGet("g78")]

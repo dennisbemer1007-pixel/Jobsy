@@ -1215,12 +1215,6 @@ public static class SchoolPortalSsrHtml
                 sb.Append(E(culture["School.Col.Code"]));
                 sb.Append("</th><th scope=\"col\">");
                 sb.Append(E(culture["School.Col.Status"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.Interest"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.TopValue"]));
-                sb.Append("</th><th scope=\"col\">");
-                sb.Append(E(culture["School.Results.DreamJob"]));
                 sb.Append("</th></tr></thead><tbody>");
                 foreach (var row in results.PerCode)
                 {
@@ -1232,18 +1226,6 @@ public static class SchoolPortalSsrHtml
                     sb.Append(E(culture["School.Col.Status"]));
                     sb.Append("\">");
                     sb.Append(E(SchoolPortalSsrHelpers.ResultsStatusLabel(culture, row.Status)));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.Interest"]));
-                    sb.Append("\">");
-                    sb.Append(FormatInterestCodeCell(row.InterestCode, culture));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.TopValue"]));
-                    sb.Append("\">");
-                    sb.Append(E(FormatTopValueCell(row.TopValue, culture)));
-                    sb.Append("</td><td data-label=\"");
-                    sb.Append(E(culture["School.Results.DreamJob"]));
-                    sb.Append("\">");
-                    sb.Append(E(PupilDreamJobText.Label(culture, row.DreamJobKey)));
                     sb.Append("</td></tr>");
                 }
 
@@ -1513,47 +1495,4 @@ public static class SchoolPortalSsrHtml
         return sb.ToString();
     }
 
-    private static string FormatTopValueCell(string? topValue, CultureState culture)
-    {
-        if (string.IsNullOrWhiteSpace(topValue))
-        {
-            return E("—");
-        }
-
-        if (string.Equals(topValue, PupilG78Signal.NoClearPictureNl, StringComparison.Ordinal))
-        {
-            return E(topValue);
-        }
-
-        return E(PupilDimensionText.Value(culture, topValue));
-    }
-
-    private static string FormatInterestCodeCell(string? letters, CultureState culture)
-    {
-        if (string.IsNullOrWhiteSpace(letters))
-        {
-            return E("—");
-        }
-
-        if (string.Equals(letters, PupilG78Signal.NoClearPictureNl, StringComparison.Ordinal))
-        {
-            return E(letters);
-        }
-
-        var words = RiasecInterestCodeFormat.WordsForLetters(letters, culture);
-        var sb = new StringBuilder();
-        sb.Append("<span class=\"sch-interest-code\">");
-        sb.Append("<span class=\"sch-interest-code__letters\">");
-        sb.Append(E(letters.Trim().ToUpperInvariant()));
-        sb.Append("</span>");
-        if (!string.IsNullOrWhiteSpace(words))
-        {
-            sb.Append("<span class=\"sch-interest-code__words\">");
-            sb.Append(E(words));
-            sb.Append("</span>");
-        }
-
-        sb.Append("</span>");
-        return sb.ToString();
-    }
 }

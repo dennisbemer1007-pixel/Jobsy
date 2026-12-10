@@ -6,7 +6,7 @@ namespace Jobsy.Core.Scholen;
 /// </summary>
 public static class PupilSessionDuration
 {
-    public const string Groep78 = "ongeveer 30 minuten";
+    public const string Groep78 = "ongeveer 45 minuten";
 
     public const string VoLessons = "2 lesdelen van 40–45 minuten";
 
