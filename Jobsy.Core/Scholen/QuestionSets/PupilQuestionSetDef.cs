@@ -56,6 +56,14 @@ public sealed record PupilQuestionSetDef(
         => CheerKeyPrefix + (((answeredCount / ItemsPerPlate) % CheerCount) + 1)
             .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>Questions between puzzle breaks (first slot's <c>AfterItem</c>, e.g. 15 for g78-2, 20 for g78-3).</summary>
+    public int PuzzleInterval =>
+        PuzzleSlots.Count > 0
+            ? PuzzleSlots[0].AfterItem
+            : Worlds.Count > 0
+                ? Worlds[0].ItemCount
+                : 15;
+
     public string? WorldOf(int globalIndex)
         => Bank.GetByGlobalIndex(globalIndex)?.WorldKey;
 

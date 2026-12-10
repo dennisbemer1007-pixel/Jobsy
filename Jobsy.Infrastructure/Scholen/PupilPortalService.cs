@@ -910,7 +910,7 @@ public sealed class PupilPortalService : IPupilPortalService
                 PupilCopy.AnswersSavedWindow(schoolClass.QuestionSet)), 409);
         }
 
-        var (likes, dislikes, likeOther, dislikeOther, error) = ValidateChips(request);
+        var (likes, dislikes, error) = ValidateChips(request);
         if (error is not null)
         {
             return (null, error, 400);
@@ -933,8 +933,6 @@ public sealed class PupilPortalService : IPupilPortalService
 
         progress.LikesJson = JsonSerializer.Serialize(likes);
         progress.DislikesJson = JsonSerializer.Serialize(dislikes);
-        progress.LikeOtherWord = likeOther;
-        progress.DislikeOtherWord = dislikeOther;
         progress.ChipsSavedAtUtc = now;
         progress.UpdatedAtUtc = now;
         code.LastSeenAtUtc = now;
@@ -1463,8 +1461,7 @@ public sealed class PupilPortalService : IPupilPortalService
         return string.IsNullOrWhiteSpace(cleaned) ? "klas" : cleaned.ToLowerInvariant();
     }
 
-    private static (List<string> Likes, List<string> Dislikes, string? LikeOther, string? DislikeOther, PupilErrorDto? Error)
-        ValidateChips(PupilChipsRequest request)
+    private static (List<string> Likes, List<string> Dislikes, PupilErrorDto? Error) ValidateChips(PupilChipsRequest request)
     {
         var allowedLike = PupilInterestChipCatalog.LikeChips.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
         var allowedDislike = PupilInterestChipCatalog.DislikeChips.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
@@ -1490,51 +1487,8 @@ public sealed class PupilPortalService : IPupilPortalService
             }
         }
 
-        var likeOther = NormalizeOther(request.LikeOtherWord, out var likeErr);
-        if (likeErr is not null)
-        {
-            return ([], [], null, null, likeErr);
-        }
-
-        var dislikeOther = NormalizeOther(request.DislikeOtherWord, out var dislikeErr);
-        if (dislikeErr is not null)
-        {
-            return ([], [], null, null, dislikeErr);
-        }
-
-        return (likes, dislikes, likeOther, dislikeOther, null);
-    }
-
-    private static string? NormalizeOther(string? raw, out PupilErrorDto? error)
-    {
-        error = null;
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return null;
-        }
-
-        var trimmed = raw.Trim();
-        if (trimmed.Any(char.IsDigit) || trimmed.Contains('@', StringComparison.Ordinal))
-        {
-            error = new PupilErrorDto("invalid_other", "Gebruik alleen letters, spaties of een streepje (max. 24).");
-            return null;
-        }
-
-        if (!PupilInterestChipCatalog.OtherWordPattern.IsMatch(trimmed))
-        {
-            error = new PupilErrorDto("invalid_other", "Gebruik alleen letters, spaties of een streepje (max. 24).");
-            return null;
-        }
-
-        if (PupilNameGuard.LooksLikeName(trimmed))
-        {
-            error = new PupilErrorDto("name_rejected", "Dat lijkt op een naam. Kies liever een knop.");
-            return null;
-        }
-
-        return trimmed.Length > PupilInterestChipCatalog.OtherWordMaxLength
-            ? trimmed[..PupilInterestChipCatalog.OtherWordMaxLength]
-            : trimmed;
+        // Pauze-eiland: vrije-tekst LikeOther/DislikeOther niet meer via chips-endpoint (kolommen blijven voor bestaande data).
+        return (likes, dislikes, null);
     }
 
     public async Task<(bool Ok, PupilErrorDto? Error, int StatusCode)> ClearLoginPauseAsync(

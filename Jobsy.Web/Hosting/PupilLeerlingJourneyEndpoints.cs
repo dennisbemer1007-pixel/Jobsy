@@ -493,14 +493,12 @@ public static class PupilLeerlingJourneyEndpoints
         {
             dislikes.RemoveAll(d => string.Equals(d, key, StringComparison.OrdinalIgnoreCase));
         }
-        var likeOther = form["LikeOther"].ToString();
-        var dislikeOther = form["DislikeOther"].ToString();
         try
         {
             var result = await api.SavePupilChipsAsync(new PupilChipsRequest(
                 likes, dislikes,
-                string.IsNullOrWhiteSpace(likeOther) ? null : likeOther.Trim(),
-                string.IsNullOrWhiteSpace(dislikeOther) ? null : dislikeOther.Trim()), ct);
+                LikeOtherWord: null,
+                DislikeOtherWord: null), ct);
             if (result is null)
             {
                 return Results.Redirect("/leerling/eiland?error=save");
@@ -655,7 +653,7 @@ public static class PupilLeerlingJourneyEndpoints
         var groep78 = progress.QuestionSet == PupilQuestionSet.Groep78 && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
         var savePath = $"/leerling/puzzel/{Uri.EscapeDataString(key)}/save";
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        var body = PupilPuzzelSsrHtml.BuildBody(key, culture, afHtml, savePath, groep78, progress.JourneyThemeKey, registry, null);
+        var body = PupilPuzzelSsrHtml.BuildBody(key, culture, afHtml, savePath, groep78, progress.JourneyThemeKey, registry, null, progress.PupilCodeId);
         return Html(http, culture["Leerling.Puzzle.Title"], body, $"/leerling/puzzel/{key}", groep78, progress.JourneyThemeKey, afHtml, progress: progress);
     }
 

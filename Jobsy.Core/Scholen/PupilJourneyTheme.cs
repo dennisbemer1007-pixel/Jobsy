@@ -44,13 +44,13 @@ public static class PupilJourneyTheme
             {
                 (Eilandtuin, "schelpenrij") => "Leerling.G78.Strip.Tuin.schelpenrij",
                 (Eilandtuin, "schatkaart") => "Leerling.G78.Strip.Tuin.schatkaart",
-                (Eilandtuin, "vuurtorenlampen") => "Leerling.G78.Strip.Tuin.lampen",
+                (Eilandtuin, "vuurtorenlampen") => "Leerling.G78.Strip.Tuin.vuurtorenlampen",
                 (Sterrenkust, "schelpenrij") => "Leerling.G78.Strip.Ster.schelpenrij",
                 (Sterrenkust, "schatkaart") => "Leerling.G78.Strip.Ster.schatkaart",
-                (Sterrenkust, "vuurtorenlampen") => "Leerling.G78.Strip.Ster.lampen",
+                (Sterrenkust, "vuurtorenlampen") => "Leerling.G78.Strip.Ster.vuurtorenlampen",
                 (_, "schelpenrij") => "Leerling.Puzzle.Schelpenrij.Short",
                 (_, "schatkaart") => "Leerling.Puzzle.Schatkaart.Short",
-                (_, "vuurtorenlampen") => "Leerling.G78.Strip.lampen",
+                (_, "vuurtorenlampen") => "Leerling.G78.Strip.vuurtorenlampen",
                 _ => "Leerling.Puzzle.Title",
             };
         }
@@ -74,7 +74,9 @@ public static class PupilJourneyTheme
         themeKey = NormalizeOrDefault(themeKey);
         if (string.Equals(worldKey, "pauze-eiland", StringComparison.OrdinalIgnoreCase))
         {
-            return "Leerling.World.Island.Title";
+            return themeKey == Sterrenkust
+                ? "Leerling.World.Island.Title.Ster"
+                : "Leerling.World.Island.Title";
         }
 
         return (themeKey, worldKey.ToLowerInvariant()) switch
@@ -173,12 +175,12 @@ public static class PupilJourneyTheme
         themeKey = NormalizeOrDefault(themeKey);
         return (themeKey, puzzle) switch
         {
-            (Eilandtuin, "schelpenrij") => "Leerling.Puzzle.Tuin.Schelpenrij.Title",
-            (Eilandtuin, "schatkaart") => "Leerling.Puzzle.Tuin.Schatkaart.Title",
-            (Eilandtuin, "vuurtorenlampen") => "Leerling.Puzzle.Tuin.Vuurtoren.Title",
-            (Sterrenkust, "schelpenrij") => "Leerling.Puzzle.Ster.Schelpenrij.Title",
-            (Sterrenkust, "schatkaart") => "Leerling.Puzzle.Ster.Schatkaart.Title",
-            (Sterrenkust, "vuurtorenlampen") => "Leerling.Puzzle.Ster.Vuurtoren.Title",
+            (Eilandtuin, "schelpenrij") => "Leerling.G78.Strip.Tuin.schelpenrij",
+            (Eilandtuin, "schatkaart") => "Leerling.G78.Strip.Tuin.schatkaart",
+            (Eilandtuin, "vuurtorenlampen") => "Leerling.G78.Strip.Tuin.vuurtorenlampen",
+            (Sterrenkust, "schelpenrij") => "Leerling.G78.Strip.Ster.schelpenrij",
+            (Sterrenkust, "schatkaart") => "Leerling.G78.Strip.Ster.schatkaart",
+            (Sterrenkust, "vuurtorenlampen") => "Leerling.G78.Strip.Ster.vuurtorenlampen",
             (_, "schelpenrij") => "Leerling.Puzzle.Schelpenrij.Title",
             (_, "schatkaart") => "Leerling.Puzzle.Schatkaart.Title",
             (_, "vuurtorenlampen") => "Leerling.Puzzle.Vuurtoren.Title",
@@ -316,7 +318,35 @@ public static class PupilJourneyTheme
 
     public static int SchelpenrijPatternAnswer() => 2;
 
-    public static IReadOnlyList<int> SchelpenrijPatternChoices() => [1, 2, 3, 2, 1];
+    public static IReadOnlyList<int> SchelpenrijPatternChoicePool() => [1, 2, 3];
+
+    public static IReadOnlyList<int> SchelpenrijPatternChoicesShuffled(int seed)
+    {
+        var list = SchelpenrijPatternChoicePool().ToList();
+        var rng = new Random(seed);
+        for (var i = list.Count - 1; i > 0; i--)
+        {
+            var j = rng.Next(i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+
+        return list;
+    }
+
+    /// <summary>Dutch pupil-facing name for pattern shell type 1–3 (see schelp-*.png art).</summary>
+    public static string SchelpenrijShellNameKey(int shellType)
+        => shellType switch
+        {
+            1 => "Leerling.G78.Puzzle.ShellName.1",
+            2 => "Leerling.G78.Puzzle.ShellName.2",
+            3 => "Leerling.G78.Puzzle.ShellName.3",
+            _ => "Leerling.G78.Puzzle.ShellName.Fallback",
+        };
+
+    public static string RouteBubbleKey(string? themeKey)
+        => NormalizeOrDefault(themeKey) == Sterrenkust
+            ? "Leerling.G78.Route.Bubble.Ster"
+            : "Leerling.G78.Route.Bubble.ZeeTuin";
 
     public static string SchelpenrijIntroSubKey(string? themeKey)
         => NormalizeOrDefault(themeKey) switch
