@@ -71,6 +71,13 @@ public sealed class PupilEilandSsrHtmlTests
         Assert.Contains("data-ll-island-coach-step=\"1\"", html, StringComparison.Ordinal);
         Assert.Contains("data-ll-island-coach-step=\"2\"", html, StringComparison.Ordinal);
         Assert.Contains("Kies wat jij niet leuk vindt", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Iets anders", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-ll-other-toggle", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-ll-other-panel", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"LikeOther\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"DislikeOther\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Wat vind jij nog meer leuk", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Zet hier geen namen", html, StringComparison.Ordinal);
     }
 
     private static CultureState NlCulture()

@@ -131,15 +131,7 @@ public static class PupilEilandSsrHtml
             sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, likeSet.Contains(chip.Key), dislike: false));
         }
 
-        sb.Append("""<button type="button" class="pchip other" data-ll-other-toggle="like" aria-expanded="false"><span class="ico">""").Append(PupilGroep78ChipIcons.Svg("__other__"));
-        sb.Append("</span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Other"])).Append("</button>");
         sb.Append("</div>");
-        sb.Append("<label class=\"field ll-other\" data-ll-other-panel=\"like\" hidden><span class=\"island-sub\">");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikeOtherLabel"])).Append("</span><input maxlength=\"24\" name=\"LikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.LikeOtherWord)).Append("\" placeholder=\"");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherPlaceholder"])).Append("\" /></label>");
-        sb.Append("<p class=\"warn\"><b>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarn"])).Append("</b> ");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarnBody"])).Append("</p>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
@@ -163,14 +155,7 @@ public static class PupilEilandSsrHtml
             sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, dislikeSet.Contains(chip.Key), dislike: true));
         }
 
-        sb.Append("""<button type="button" class="pchip other" data-ll-other-toggle="dislike" aria-expanded="false"><span class="ico">""").Append(PupilGroep78ChipIcons.Svg("__other__"));
-        sb.Append("</span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Other"])).Append("</button></div>");
-        sb.Append("<label class=\"field ll-other\" data-ll-other-panel=\"dislike\" hidden><span class=\"island-sub\">");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherLabel"])).Append("</span><input maxlength=\"24\" name=\"DislikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.DislikeOtherWord)).Append("\" placeholder=\"");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherPlaceholder"])).Append("\" /></label>");
-        sb.Append("<p class=\"warn\"><b>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarn"])).Append("</b> ");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarnBody"])).Append("</p>");
+        sb.Append("</div>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
@@ -191,10 +176,6 @@ public static class PupilEilandSsrHtml
         sb.Append(PupilLeerlingSsrParts.CoachCue(culture["Leerling.Coach.Island"]));
         AppendChipFieldset(sb, culture, culture["Leerling.Island.Likes"], PupilInterestChipCatalog.LikeChips, like: true);
         AppendChipFieldset(sb, culture, culture["Leerling.Island.Dislikes"], PupilInterestChipCatalog.DislikeChips, like: false);
-        sb.Append("<label class=\"ll-other\" data-ll-other-panel=\"like\"><input maxlength=\"24\" name=\"LikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.LikeOtherWord)).Append("\" /></label>");
-        sb.Append("<label class=\"ll-other\" data-ll-other-panel=\"dislike\"><input maxlength=\"24\" name=\"DislikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.DislikeOtherWord)).Append("\" /></label>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");

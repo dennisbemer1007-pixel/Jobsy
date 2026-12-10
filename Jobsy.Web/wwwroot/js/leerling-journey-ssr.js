@@ -530,23 +530,6 @@
         });
       });
 
-      form.querySelectorAll("[data-ll-other-toggle]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-ll-other-toggle");
-          var panel = form.querySelector('[data-ll-other-panel="' + target + '"]');
-          if (!panel) return;
-          var opening = panel.hidden;
-          panel.hidden = !opening;
-          if (opening) panel.removeAttribute("hidden");
-          else panel.setAttribute("hidden", "");
-          btn.setAttribute("aria-expanded", opening ? "true" : "false");
-          if (opening) {
-            var input = panel.querySelector("input");
-            if (input) input.focus();
-          }
-        });
-      });
-
       form.addEventListener("submit", function (e) {
         syncHiddenFields();
         if (form.querySelector("[data-ll-island-step]")) {

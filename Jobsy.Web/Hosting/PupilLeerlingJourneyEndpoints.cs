@@ -493,14 +493,12 @@ public static class PupilLeerlingJourneyEndpoints
         {
             dislikes.RemoveAll(d => string.Equals(d, key, StringComparison.OrdinalIgnoreCase));
         }
-        var likeOther = form["LikeOther"].ToString();
-        var dislikeOther = form["DislikeOther"].ToString();
         try
         {
             var result = await api.SavePupilChipsAsync(new PupilChipsRequest(
                 likes, dislikes,
-                string.IsNullOrWhiteSpace(likeOther) ? null : likeOther.Trim(),
-                string.IsNullOrWhiteSpace(dislikeOther) ? null : dislikeOther.Trim()), ct);
+                LikeOtherWord: null,
+                DislikeOtherWord: null), ct);
             if (result is null)
             {
                 return Results.Redirect("/leerling/eiland?error=save");

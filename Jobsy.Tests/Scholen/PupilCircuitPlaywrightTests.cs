@@ -3887,8 +3887,9 @@ public sealed class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWe
             page.SetDefaultTimeout(90_000);
             await LoginAsync(page, $"{baseUrl}/leerling?schoolId={islandSeed.SchoolId:D}&classId={islandSeed.ClassId:D}", islandSeed.PlainCode, islandSeed.ClassId);
             await page.WaitForURLAsync("**/leerling/eiland**", UrlCommitted);
-            await page.Locator("[data-ll-other-toggle=like]").ClickAsync();
-            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "01-island-like-other.png"), FullPage = true });
+            await Assertions.Expect(page.GetByText("+ Iets anders")).ToHaveCountAsync(0);
+            await Assertions.Expect(page.Locator("[name=LikeOther]")).ToHaveCountAsync(0);
+            await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(outDir, "01-island-fixed-chips.png"), FullPage = true });
         }
 
         var qSeeds = await SeedGroep78AtAsync(1, answered: 0, chipsSaved: false, journeyThemeKey: PupilJourneyTheme.ZeeExpeditie);

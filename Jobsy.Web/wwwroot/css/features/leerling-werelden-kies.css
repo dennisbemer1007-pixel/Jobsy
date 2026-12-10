@@ -2883,18 +2883,6 @@
   color: #fff;
 }
 
-.ll-g78-shell .pchip.other {
-  border-style: dashed;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.ll-g78-shell .pchip.other .ico {
-  background: transparent;
-  border: 1.5px dashed #b9ab8f;
-  color: var(--muted);
-}
-
 .ll-g78-shell .step-pill {
   display: inline-block;
   background: var(--navy);

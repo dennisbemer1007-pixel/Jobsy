@@ -564,12 +564,6 @@ public static class UiStringsScholen
         nl["Leerling.G78.Island.DislikesLead"] = "Even verder. Kies wat jíj liever niet doet — mag ook helemaal niets.";
         nl["Leerling.G78.Island.CoachLikes"] = "Je bent halverwege. Kies wat jij leuk vindt. Je mag ook niks kiezen.";
         nl["Leerling.G78.Island.CoachDislikes"] = "Kies wat jij niet leuk vindt. Ook leeg mag.";
-        nl["Leerling.G78.Island.Other"] = "+ Iets anders";
-        nl["Leerling.G78.Island.LikeOtherLabel"] = "Wat vind jij nog meer leuk? Schrijf het in één of twee woorden.";
-        nl["Leerling.G78.Island.OtherLabel"] = "Iets anders";
-        nl["Leerling.G78.Island.OtherPlaceholder"] = "bijv. paardrijden";
-        nl["Leerling.G78.Island.OtherWarn"] = "Let op.";
-        nl["Leerling.G78.Island.OtherWarnBody"] = "Zet hier geen namen, adres of telefoonnummer.";
         nl["Leerling.G78.Island.Done"] = "Klaar, verder!";
         nl["Leerling.G78.Island.MetaProgress"] = "30 van 60 klaar";
         nl["Leerling.G78.Island.JourneyMeta"] = "<b>Pauze-eiland</b> · 30 van 60 klaar · even rust · stap {0} van 2";
@@ -742,9 +736,6 @@ public static class UiStringsScholen
         nl["Leerling.Island.Lead"] = "Even uitrusten. Waar word jij blij van?";
         nl["Leerling.Island.Likes"] = "Wat vind jij leuk?";
         nl["Leerling.Island.Dislikes"] = "Wat vind je níet leuk?";
-        nl["Leerling.Island.Other"] = "Iets anders";
-        nl["Leerling.Island.OtherHint"] = "Typ geen namen (ook niet je eigen naam), adres of telefoonnummer.";
-        nl["Leerling.Island.OtherPlaceholder"] = "bijv. paardrijden";
         nl["Leerling.Island.Continue"] = "Klaar, verder";
         nl["Leerling.Island.ProgressLabel"] = "Voortgang reis";
         nl["Leerling.Island.ToWorld3"] = "Door naar wereld 3";

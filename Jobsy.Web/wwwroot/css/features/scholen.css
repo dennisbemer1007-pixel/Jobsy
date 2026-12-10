@@ -1098,16 +1098,6 @@
     border-color: color-mix(in srgb, var(--gold-deep, var(--brand)) 40%, var(--border));
 }.ll-chip--other {
     border-style: dashed;
-}.ll-other {
-    display: block;
-    margin-top: var(--space-2);
-}.ll-other input {
-    width: min(100%, 280px);
-    min-height: 44px;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border);
-    border-radius:var(--r-md);
-    font: inherit;
 }.ll-island__warn {
     display: flex;
     gap: var(--space-2);
