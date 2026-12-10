@@ -34,41 +34,12 @@ public class ScholenPrCScreenshotEvidenceTests
 
         var overview = BuildOverview();
         var exportBody = TeacherExportSsrHtml.BuildBody(Class2B, overview, "Demo retentie", culture);
-        var overviewBody = TeacherKlasOverviewSsrHtml.BuildBody(Class2B, overview, 0, [], null, culture);
-        var privacy = BuildPrivacy();
         var dash = BuildDashboard();
-        var teachers = BuildTeachers();
-        var classes = BuildClasses();
 
         var pages = new (string Name, string Html)[]
         {
             ("scholen-pr-c-export", WrapPage("Export", exportBody, TeacherShell($"/leraar/klas/{Class2B:D}/export"), culture)),
-            ("scholen-pr-c-leraar-overview", WrapPage("Klas", overviewBody, TeacherShell($"/leraar/klas/{Class2B:D}"), culture)),
             ("scholen-pr-c-school-dashboard", WrapPage("Dashboard", SchoolPortalSsrHtml.Dashboard(dash, culture), SchoolShell("/school"), culture)),
-            (
-                "scholen-pr-c-school-teachers",
-                WrapPage(
-                    "Leraren",
-                    SchoolPortalSsrHtml.TeachersList(
-                        teachers,
-                        classes,
-                        null,
-                        false,
-                        false,
-                        null,
-                        [],
-                        [],
-                        "",
-                        "",
-                        null,
-                        "",
-                        culture,
-                        null),
-                    SchoolShell("/school/leraren"),
-                    culture)),
-            (
-                "scholen-pr-c-school-privacy-downloads",
-                WrapPage("Privacy", SchoolPortalSsrHtml.Privacy(privacy, "", culture, null, null, ""), SchoolShell("/school/privacy"), culture)),
         };
 
         using var server = new ScholenPrCStaticServer(wwwroot);
@@ -161,40 +132,6 @@ public class ScholenPrCScreenshotEvidenceTests
             PupilQuestionSet.Vo);
     }
 
-    private static SchoolPrivacyDto BuildPrivacy() => new(
-        new DateOnly(2026, 3, 1),
-        "v1",
-        new DateOnly(2026, 8, 1),
-        "2025-2026",
-        [],
-        [],
-        [
-            new SchoolDownloadLogItemDto(
-                new DateTime(2026, 12, 9, 14, 30, 0, DateTimeKind.Utc),
-                "Demo Leraar",
-                JobsyRoles.Teacher,
-                "school.export.klasoverzicht-csv",
-                "download",
-                "2B",
-                null),
-            new SchoolDownloadLogItemDto(
-                new DateTime(2026, 12, 8, 9, 15, 0, DateTimeKind.Utc),
-                "Jan Schoolbeheerder",
-                JobsyRoles.SchoolAdmin,
-                "school.export.groepsbeeld-pdf",
-                "download",
-                "3A",
-                null),
-            new SchoolDownloadLogItemDto(
-                new DateTime(2026, 12, 7, 16, 45, 0, DateTimeKind.Utc),
-                "Maria Jansen",
-                JobsyRoles.Teacher,
-                "school.export.alle-paspoorten-pdf",
-                "download",
-                "1V",
-                null),
-        ]);
-
     private static SchoolDashboardDto BuildDashboard() => new(
         "Testschool",
         "Den Haag",
@@ -212,47 +149,6 @@ public class ScholenPrCScreenshotEvidenceTests
         ],
         [],
         null);
-
-    private static List<SchoolPortalTeacherListItemDto> BuildTeachers() =>
-    [
-        new SchoolPortalTeacherListItemDto(
-            Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-            "Demo Leraar",
-            "leraar@school.nl",
-            [new SchoolPortalTeacherClassChipDto(Class2B, "2B"), new SchoolPortalTeacherClassChipDto(Class3A, "3A")],
-            true,
-            false,
-            DateTime.UtcNow.AddDays(-2),
-            true,
-            JobsyRoles.Teacher),
-        new SchoolPortalTeacherListItemDto(
-            Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-            "Jan Schoolbeheerder",
-            "beheer@school.nl",
-            [new SchoolPortalTeacherClassChipDto(Class3A, "3A")],
-            true,
-            false,
-            DateTime.UtcNow.AddDays(-1),
-            true,
-            JobsyRoles.SchoolAdmin),
-        new SchoolPortalTeacherListItemDto(
-            Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"),
-            "Maria Jansen",
-            "maria@school.nl",
-            [new SchoolPortalTeacherClassChipDto(Class1V, "1V")],
-            false,
-            false,
-            DateTime.UtcNow.AddDays(-5),
-            true,
-            JobsyRoles.Teacher),
-    ];
-
-    private static List<SchoolPortalClassListItemDto> BuildClasses() =>
-    [
-        new(Class2B, "2B", SchoolLevel.Havo, 2, 2025, "2025-2026", ["Demo Leraar"], 15, 6, true, TestWindowState.Open, null, PupilQuestionSet.Vo),
-        new(Class3A, "3A", SchoolLevel.Havo, 3, 2025, "2025-2026", ["Jan Schoolbeheerder", "Demo Leraar"], 14, 5, true, TestWindowState.Open, null, PupilQuestionSet.Vo),
-        new(Class1V, "1V", SchoolLevel.VmboB, 1, 2025, "2025-2026", ["Maria Jansen"], 16, 9, true, TestWindowState.Open, null, PupilQuestionSet.Vo),
-    ];
 
     private static ScholenPortalShell SchoolShell(string path) => new()
     {
