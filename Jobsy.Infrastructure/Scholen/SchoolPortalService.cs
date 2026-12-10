@@ -1157,17 +1157,6 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 (a, c) => new { a.TeacherUserId, c.Id, c.Name })
             .ToListAsync(cancellationToken);
 
-        var pending = await _db.SchoolStaffInvites.AsNoTracking()
-            .Where(i => i.SchoolId == schoolId
-                        && (i.Role == JobsyRoles.Teacher || i.Role == JobsyRoles.SchoolAdmin)
-                        && i.AcceptedAtUtc == null
-                        && i.RevokedAtUtc == null
-                        && i.ExpiresAtUtc > DateTime.UtcNow
-                        && i.InvitedUserId != null)
-            .Select(i => i.InvitedUserId!.Value)
-            .ToListAsync(cancellationToken);
-        var pendingSet = pending.ToHashSet();
-
         var list = teachers.Select(t =>
         {
             var classes = assignments
@@ -1182,7 +1171,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
                 t.Email,
                 classes,
                 t.AuthenticatorEnabled,
-                pendingSet.Contains(t.Id) || (!t.AuthenticatorEnabled && t.LastLoginAtUtc is null),
+                t.LastLoginAtUtc is null || !t.AuthenticatorEnabled,
                 t.LastLoginAtUtc,
                 t.IsActive,
                 staffRole);

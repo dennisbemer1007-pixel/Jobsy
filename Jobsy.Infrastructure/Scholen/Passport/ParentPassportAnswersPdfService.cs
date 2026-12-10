@@ -31,7 +31,7 @@ public sealed class ParentPassportAnswersPdfService : IParentPassportAnswersPdfS
             ? System.Globalization.CultureInfo.GetCultureInfo("en-GB")
             : System.Globalization.CultureInfo.GetCultureInfo("nl-NL");
 
-        return Document.Create(doc =>
+        return QuestPdfScholenDocument.GeneratePdf(Document.Create(doc =>
         {
             foreach (var section in model.Sections)
             {
@@ -55,7 +55,7 @@ public sealed class ParentPassportAnswersPdfService : IParentPassportAnswersPdfS
                     page.Footer().AlignCenter().Text(model.Footer).FontSize(7f).FontColor(Muted).LineHeight(1.25f);
                 });
             }
-        }).GeneratePdf();
+        }), "Paspoort Lobsy");
     }
 
     private static void Header(IContainer c, ParentPassportAnswersPdfModel m, System.Globalization.CultureInfo dateCulture)

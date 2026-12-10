@@ -30,6 +30,7 @@ public sealed record TeacherClassOverviewDto(
     bool ParentalInfoConfirmed,
     DateTime? LoginPausedUntilUtc,
     IReadOnlyList<TeacherCodeRowDto> CodesPreview,
+  IReadOnlyList<string> ClassOverviewCsvPreview,
     TeacherGroupInsightsDto GroupInsights,
     PupilQuestionSet QuestionSet,
     string? RetentionBanner = null,

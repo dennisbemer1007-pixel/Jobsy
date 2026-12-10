@@ -25,7 +25,7 @@ public sealed class ParentOuderstrookjesPdfService : IParentOuderstrookjesPdfSer
             ordered = [new ParentOuderstrookjeRow("—", "—", "—")];
         }
 
-        return Document.Create(container =>
+        return QuestPdfScholenDocument.GeneratePdf(Document.Create(container =>
         {
             const int perPage = 8;
             for (var pageStart = 0; pageStart < ordered.Count; pageStart += perPage)
@@ -45,7 +45,7 @@ public sealed class ParentOuderstrookjesPdfService : IParentOuderstrookjesPdfSer
                     });
                 });
             }
-        }).GeneratePdf();
+        }), "Ouderstrookjes Lobsy");
     }
 
     private static void Strip(IContainer container, ParentOuderstrookjeRow row)

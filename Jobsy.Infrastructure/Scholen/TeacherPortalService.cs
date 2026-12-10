@@ -234,6 +234,8 @@ public sealed class TeacherPortalService : ITeacherPortalService
         var schoolClass = await _db.SchoolClasses.AsNoTracking()
             .Include(c => c.PupilCodes)
             .ThenInclude(c => c.Progress)
+            .Include(c => c.PupilCodes)
+            .ThenInclude(c => c.Result)
             .FirstOrDefaultAsync(c => c.Id == classId, cancellationToken);
         if (schoolClass is null)
         {
@@ -286,6 +288,17 @@ public sealed class TeacherPortalService : ITeacherPortalService
             : MapGroupInsights(results, schoolClass.QuestionSet);
 
         var preview = codes.Select(c => MapCodeRow(c, schoolClass)).ToList();
+        var csvRows = codes
+            .OrderBy(c => c.Number)
+            .Select(c =>
+            {
+                var display = _codes.Unprotect(c.CodeProtected) is { } raw
+                    ? PupilCodeFormat.Display(raw)
+                    : "******";
+                return TeacherClassOverviewCsv.BuildRow(c, schoolClass, display);
+            })
+            .ToList();
+        var csvPreview = TeacherClassOverviewCsv.PreviewLines(csvRows);
         var snap = await _features.GetAsync(cancellationToken);
         var banner = SchoolPortalService.BuildRetentionBanner(
             SchoolPortalService.TodayAmsterdam(),
@@ -310,6 +323,7 @@ public sealed class TeacherPortalService : ITeacherPortalService
             ParentalInfoConfirmed: schoolClass.ParentalInfoConfirmedAtUtc is not null,
             LoginPausedUntilUtc: schoolClass.LoginPausedUntilUtc,
             CodesPreview: preview,
+            ClassOverviewCsvPreview: csvPreview,
             GroupInsights: group,
             QuestionSet: schoolClass.QuestionSet,
             RetentionBanner: banner,
@@ -1209,37 +1223,17 @@ public sealed class TeacherPortalService : ITeacherPortalService
             return (null, null, "not_found");
         }
 
-        var sb = new StringBuilder();
-        sb.AppendLine("code;status;afgerond_op;interessecode;top_waarde;droombaan");
-        foreach (var code in schoolClass.PupilCodes.OrderBy(c => c.Number))
-        {
-            var display = _codes.Unprotect(code.CodeProtected) is { } raw
-                ? PupilCodeFormat.Display(raw)
-                : "******";
-            var status = code.Status.ToString();
-            var done = code.Result?.CompletedAtUtc is DateTime d
-                ? DateOnly.FromDateTime(d).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                : "";
-            var questionSet = schoolClass.QuestionSet;
-            var interest = PupilG78StaffResultsDisplay.InterestDisplay(
-                code.Result, code.Progress, questionSet);
-            var valueKey = PupilG78StaffResultsDisplay.TopValueKey(
-                code.Result, code.Progress, questionSet);
-            var value = valueKey
-                        ?? (questionSet == PupilQuestionSet.Groep78 && code.Result is not null
-                            ? PupilG78Signal.NoClearPictureNl
-                            : "");
-            var dream = code.Result?.DreamJobKey ?? "";
-            sb.Append(EscapeCsv(display));
-            sb.Append(';').Append(EscapeCsv(status));
-            sb.Append(';').Append(EscapeCsv(done));
-            sb.Append(';').Append(EscapeCsv(interest));
-            sb.Append(';').Append(EscapeCsv(value));
-            sb.Append(';').Append(EscapeCsv(dream));
-            sb.AppendLine();
-        }
-
-        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        var rows = schoolClass.PupilCodes
+            .OrderBy(c => c.Number)
+            .Select(c =>
+            {
+                var display = _codes.Unprotect(c.CodeProtected) is { } raw
+                    ? PupilCodeFormat.Display(raw)
+                    : "******";
+                return TeacherClassOverviewCsv.BuildRow(c, schoolClass, display);
+            })
+            .ToList();
+        var bytes = TeacherClassOverviewCsv.BuildFileContent(rows);
         var safeName = SanitizeExportClassName(schoolClass.Name);
         await LogClassExportAsync(user, classId, schoolClass.SchoolId, "school.export.klasoverzicht-csv", "download", cancellationToken);
         return (bytes, $"Lobsy_klas-{safeName}_{DateOnly.FromDateTime(DateTime.UtcNow):yyyy-MM-dd}.csv", null);
@@ -1284,32 +1278,24 @@ public sealed class TeacherPortalService : ITeacherPortalService
             "Interesses:",
         };
         lines.AddRange(group.RiasecBars.Where(b => b.Count > 0).Select(b => $"{b.Letter}: {b.Count}"));
-        var bytes = Document.Create(container =>
-        {
-            container.Page(page =>
+        var bytes = QuestPdfScholenDocument.GeneratePdf(
+            Document.Create(container =>
             {
-                page.Content().Padding(24).Column(col =>
+                container.Page(page =>
                 {
-                    foreach (var line in lines)
+                    page.Content().Padding(24).Column(col =>
                     {
-                        col.Item().Text(line);
-                    }
+                        foreach (var line in lines)
+                        {
+                            col.Item().Text(line);
+                        }
+                    });
                 });
-            });
-        }).GeneratePdf();
+            }),
+            "Groepsbeeld Lobsy");
         var safeName = SanitizeExportClassName(schoolClass.Name);
         await LogClassExportAsync(user, classId, schoolClass.SchoolId, "school.export.groepsbeeld-pdf", "download", cancellationToken);
         return (bytes, $"Lobsy_groepsbeeld-{safeName}.pdf", null);
-    }
-
-    private static string EscapeCsv(string value)
-    {
-        if (value.Contains(';') || value.Contains('"') || value.Contains('\n'))
-        {
-            return $"\"{value.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
-        }
-
-        return value;
     }
 
     private static string SanitizeExportClassName(string className)

@@ -23,7 +23,7 @@ public sealed class PupilReportPdfService : IPupilReportPdfService
         ArgumentNullException.ThrowIfNull(model);
         var dateLabel = model.Date.ToString("dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
-        return Document.Create(container =>
+        return QuestPdfScholenDocument.GeneratePdf(Document.Create(container =>
         {
             container.Page(page =>
             {
@@ -152,7 +152,7 @@ public sealed class PupilReportPdfService : IPupilReportPdfService
                         .FontFamily(Fonts.CourierNew);
                 });
             });
-        }).GeneratePdf();
+        }), "Paspoort Lobsy");
     }
 
     private static IContainer TileCell(IContainer c)

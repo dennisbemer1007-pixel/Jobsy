@@ -26,7 +26,7 @@ public sealed class SchoolCodeListPdfService : ISchoolCodeListPdfService
         ArgumentNullException.ThrowIfNull(rows);
         var ordered = rows.OrderBy(r => r.Number).ToList();
 
-        return Document.Create(container =>
+        return QuestPdfScholenDocument.GeneratePdf(Document.Create(container =>
         {
             container.Page(page =>
             {
@@ -112,7 +112,7 @@ public sealed class SchoolCodeListPdfService : ISchoolCodeListPdfService
                     });
                 });
             }
-        }).GeneratePdf();
+        }), "Codelijst Lobsy");
     }
 
     private static IContainer HeaderCell(IContainer c) =>
