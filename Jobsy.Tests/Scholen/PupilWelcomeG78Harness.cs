@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Hosting;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
@@ -14,6 +15,8 @@ namespace Jobsy.Tests.Scholen;
 internal static class PupilWelcomeG78Harness
 {
     public const string DemoCode = "K4M-7XP";
+
+    public static readonly IPupilQuestionSetRegistry QuestionSetRegistry = new PupilQuestionSetRegistry();
 
     public static CultureState CreateCulture()
     {
@@ -44,7 +47,8 @@ internal static class PupilWelcomeG78Harness
             antiforgeryHtml: "",
             savedTheme: null,
             savePath: "/leerling/wereld/save",
-            scoringVersion: scoringVersion);
+            QuestionSetRegistry,
+            scoringVersion);
         return PupilLeerlingSsrFrame.RenderDocument(new PupilLeerlingSsrDocumentOptions
         {
             PageTitle = culture["Leerling.Welkom.DocumentTitle"],

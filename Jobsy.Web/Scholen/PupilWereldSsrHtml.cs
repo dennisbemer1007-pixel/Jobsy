@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
@@ -24,11 +26,36 @@ public static class PupilWereldSsrHtml
         string antiforgeryHtml,
         string? savedTheme,
         string savePath,
-        string? scoringVersion = null)
+        IPupilQuestionSetRegistry registry,
+        PupilProgressStateDto progress)
     {
-        var totalQuestions = PupilG78SessionCopy.TotalQuestions(scoringVersion);
-        var perPart = PupilG78SessionCopy.QuestionsPerPart(scoringVersion);
-        var duration = CapitalizeDuration(PupilG78SessionCopy.DurationPhrase(scoringVersion));
+        var (totalQuestions, perPart, durationKey) = PupilG78WelcomeCopy.Metrics(registry, progress);
+        var duration = PupilG78WelcomeCopy.WelcomeDurationPhrase(culture, durationKey);
+        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, totalQuestions, perPart, duration);
+    }
+
+    public static string BuildBody(
+        CultureState culture,
+        string antiforgeryHtml,
+        string? savedTheme,
+        string savePath,
+        IPupilQuestionSetRegistry registry,
+        string? questionScoringVersion)
+    {
+        var (totalQuestions, perPart, durationKey) = PupilG78WelcomeCopy.Metrics(registry, questionScoringVersion);
+        var duration = PupilG78WelcomeCopy.WelcomeDurationPhrase(culture, durationKey);
+        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, totalQuestions, perPart, duration);
+    }
+
+    private static string BuildBodyCore(
+        CultureState culture,
+        string antiforgeryHtml,
+        string? savedTheme,
+        string savePath,
+        int totalQuestions,
+        int perPart,
+        string duration)
+    {
         var partsSub = string.Format(CultureInfo.InvariantCulture, culture["Leerling.Welkom.Parts.Sub"], totalQuestions);
         var nickPrivacyBlock = PupilLeerlingSsrParts.E(culture["Leerling.Welkom.Nick.Hint"])
             + " "
@@ -62,16 +89,6 @@ public static class PupilWereldSsrHtml
         sb.Append("</section></div></main>");
         sb.Append(PupilG78LobsterCoachSsr.Render(culture));
         return sb.ToString();
-    }
-
-    private static string CapitalizeDuration(string phrase)
-    {
-        if (string.IsNullOrEmpty(phrase))
-        {
-            return phrase;
-        }
-
-        return char.ToUpper(phrase[0], CultureInfo.GetCultureInfo("nl-NL")) + phrase[1..];
     }
 
     private static void AppendNicknameEdit(StringBuilder sb, CultureState culture, string nickPrivacyBlock)

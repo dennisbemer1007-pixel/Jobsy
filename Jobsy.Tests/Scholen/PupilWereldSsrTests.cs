@@ -1,5 +1,6 @@
 using AngleSharp.Html.Parser;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -10,6 +11,8 @@ namespace Jobsy.Tests.Scholen;
 
 public class PupilWereldSsrTests
 {
+    private static readonly IPupilQuestionSetRegistry Registry = new PupilQuestionSetRegistry();
+
     [Theory]
     [InlineData(PupilG78ScoringVersions.V3, "80 vragen", "20 vragen", "Ongeveer 45 tot 60 minuten")]
     [InlineData(PupilG78ScoringVersions.V2, "60 vragen", "15 vragen", "Ongeveer 30 minuten")]
@@ -26,7 +29,8 @@ public class PupilWereldSsrTests
             antiforgeryHtml: "",
             savedTheme: null,
             savePath: "/leerling/wereld/save",
-            scoringVersion: scoringVersion);
+            Registry,
+            scoringVersion);
 
         Assert.Contains(totalPhrase, html, StringComparison.Ordinal);
         Assert.Equal(4, CountOccurrences(html, perPartPhrase));
@@ -73,7 +77,9 @@ public class PupilWereldSsrTests
             culture,
             antiforgeryHtml: "",
             savedTheme: null,
-            savePath: "/leerling/wereld/save");
+            savePath: "/leerling/wereld/save",
+            Registry,
+            PupilG78ScoringVersions.V3);
 
         Assert.DoesNotContain("class=\"wcard sel", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Gekozen", html, StringComparison.Ordinal);
@@ -89,7 +95,9 @@ public class PupilWereldSsrTests
             culture,
             antiforgeryHtml: "",
             savedTheme: PupilJourneyTheme.Eilandtuin,
-            savePath: "/leerling/wereld/save");
+            savePath: "/leerling/wereld/save",
+            Registry,
+            PupilG78ScoringVersions.V3);
 
         Assert.Contains("data-testid=\"ll-wereld-tuin\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"wcard sel", html, StringComparison.Ordinal);

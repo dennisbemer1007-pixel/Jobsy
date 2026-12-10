@@ -155,7 +155,13 @@ public static class PupilLeerlingJourneyEndpoints
         return Results.Content(doc, "text/html; charset=utf-8");
     }
 
-    private static async Task<IResult> GetWereldAsync(HttpContext http, JobsyApiClient api, CultureState culture, IAntiforgery af, CancellationToken ct)
+    private static async Task<IResult> GetWereldAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        CultureState culture,
+        IPupilQuestionSetRegistry registry,
+        IAntiforgery af,
+        CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
         culture.InitializeFromRequest(http);
@@ -175,8 +181,7 @@ public static class PupilLeerlingJourneyEndpoints
         var savedTheme = PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress)
             ? progress.JourneyThemeKey
             : null;
-        var scoringVersion = progress.QuestionScoringVersion;
-        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath, scoringVersion);
+        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath, registry, progress);
         return Html(
             http,
             culture["Leerling.Welkom.DocumentTitle"],
