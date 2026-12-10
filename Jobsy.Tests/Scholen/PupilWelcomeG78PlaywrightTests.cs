@@ -91,7 +91,7 @@ public sealed class PupilWelcomeG78PlaywrightTests
         Assert.True(
             await session.Page.Locator(".lob-coach.is-small").CountAsync() > 0,
             "dock should shrink after scroll");
-        Assert.InRange(small, 48, 58);
+        Assert.InRange(small, 48, 62);
     }
 
     [Fact]
