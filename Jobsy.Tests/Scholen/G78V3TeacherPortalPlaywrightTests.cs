@@ -227,7 +227,7 @@ public sealed class G78V3TeacherPortalPlaywrightTests
             SchoolClassId = classId,
             CompletedAtUtc = DateTime.UtcNow,
             HollandCode = "SAE",
-            TopValue = "Helpen",
+            TopValue = "Connection",
             TopCulture = null,
             CultureScoresJson = null,
             DreamJobKey = "kok",

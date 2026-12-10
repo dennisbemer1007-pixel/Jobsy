@@ -238,12 +238,12 @@ public static class PupilReisSsrHtml
             UseResultSceneBand: true);
         var sb = new StringBuilder();
         sb.Append(PupilGroep78ResultSceneSsrHtml.Render(culture, registry, themeKey, snapshot));
-        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78 ll-g78v3-offer-wrap" data-testid="leerling-reis-g78v3-offer"><div class="q-layout">""");
+        sb.Append("""<div class="wrap ll-reis ll-reis--g78 ll-g78-overlap ll-g78-overlap--below-journey ll-reis-done--g78 ll-g78v3-offer-wrap" data-testid="leerling-reis-g78v3-offer"><div class="q-layout">""");
         sb.Append("""<section class="card ll-reis-done-card">""");
         sb.Append("<div class=\"qmeta\"><span class=\"kicker\">")
             .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.ReisDone.Kicker"]))
             .Append("</span></div>");
-        sb.Append("<h1 class=\"island-lead qtitle\">")
+        sb.Append("<h1>")
             .Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.ReisDone.Title"]))
             .Append("</h1>");
         sb.Append("<p class=\"ll-reis-done-lead\">")

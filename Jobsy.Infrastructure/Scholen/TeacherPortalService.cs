@@ -1207,7 +1207,8 @@ public sealed class TeacherPortalService : ITeacherPortalService
             return PupilMboHboTeacherProgress.ProgressCounts(code, schoolClass);
         }
 
-        var totalQuestions = _registry.ForClass(schoolClass).Bank.AllItems.Count;
+        var def = ResolvePupilQuestionSetDef(code, schoolClass);
+        var totalQuestions = def.Bank.AllItems.Count;
         var answered = CountAnswers(code.Progress?.AnswersJson);
         var progressCurrent = code.Status switch
         {
@@ -1216,6 +1217,20 @@ public sealed class TeacherPortalService : ITeacherPortalService
             _ => 0
         };
         return (progressCurrent, totalQuestions);
+    }
+
+    private PupilQuestionSetDef ResolvePupilQuestionSetDef(PupilCode code, SchoolClass schoolClass)
+    {
+        if (schoolClass.QuestionSet == PupilQuestionSet.Groep78)
+        {
+            var g78Version = code.Progress?.QuestionScoringVersion ?? code.Result?.ScoringVersion;
+            if (!string.IsNullOrWhiteSpace(g78Version))
+            {
+                return _registry.ForClass(schoolClass, g78Version);
+            }
+        }
+
+        return _registry.ForClass(schoolClass);
     }
 
     private static int CountAnswers(string? answersJson)
