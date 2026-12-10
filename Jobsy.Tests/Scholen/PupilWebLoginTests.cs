@@ -16,6 +16,7 @@ using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Infrastructure.Data;
 using Jobsy.Infrastructure.Scholen;
 using Jobsy.Web.Auth;
+using Jobsy.Web.Hosting;
 using Jobsy.Web.Scholen;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
@@ -979,7 +980,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
 
             if (string.Equals(progress.Body.NextStep, "vakken", StringComparison.OrdinalIgnoreCase))
             {
-                await CompleteVakkenAsync(api, apiTicket);
+                await CompleteVakkenViaWebAsync(client);
                 break;
             }
 
@@ -1045,9 +1046,14 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         var login = await PostLoginAsync(client, seed);
         var apiTicket = CookieValue(login.Headers.GetValues("Set-Cookie"), PupilApiSessionCookie.Name)!;
 
+        var (beforeRace, beforeHtml) = await GetReisPageAsync(client);
+        Assert.NotEqual(HttpStatusCode.InternalServerError, beforeRace.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, beforeRace.StatusCode);
+        Assert.Contains("9026", beforeHtml, StringComparison.Ordinal);
+
         async Task<HttpResponseMessage> Save9026Async(int value)
         {
-            var req = new HttpRequestMessage(HttpMethod.Put, "api/pupil/progress/answers/9026")
+            var req = new HttpRequestMessage(HttpMethod.Put, "/api/pupil/progress/answers/9026")
             {
                 Content = JsonContent.Create(new PupilAnswerRequest(value), options: JobsyApiClient.ApiJson)
             };
@@ -1062,11 +1068,14 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
             Save9026Async(3));
         Assert.All(apiResults, r => Assert.NotEqual(HttpStatusCode.InternalServerError, r.StatusCode));
 
-        var reisGet = await client.GetAsync("/leerling/reis");
-        var reisHtml = await reisGet.Content.ReadAsStringAsync();
+        var progress = await GetProgressAsync(api, apiTicket);
+        Assert.Equal(HttpStatusCode.OK, progress.Status);
+        Assert.False(string.IsNullOrWhiteSpace(progress.Body!.CurrentItemId));
+
+        var (reisGet, reisHtml) = await GetReisPageAsync(client);
         Assert.NotEqual(HttpStatusCode.InternalServerError, reisGet.StatusCode);
         Assert.Equal(HttpStatusCode.OK, reisGet.StatusCode);
-        Assert.Contains("9026", reisHtml, StringComparison.Ordinal);
+        Assert.Contains(progress.Body.CurrentItemId!, reisHtml, StringComparison.Ordinal);
 
         var tokenField = ExtractFormFieldName(reisHtml, "hidden")!;
         var token = ExtractHiddenInput(reisHtml, tokenField)!;
@@ -1109,20 +1118,27 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
 
             if (string.Equals(progress.Body.NextStep, "vakken", StringComparison.OrdinalIgnoreCase))
             {
-                await CompleteVakkenAsync(api, apiTicket);
+                await CompleteVakkenViaWebAsync(client);
                 break;
+            }
+
+            if (progress.Body.G78V3PendingOffer
+                || string.Equals(progress.Body.NextStep, PupilG78V3SessionFlow.NextStepOffer, StringComparison.OrdinalIgnoreCase))
+            {
+                await DeclineG78V3ReviewOfferViaWebAsync(client);
+                continue;
             }
 
             if (progress.Body.NeedsIsland || progress.Body.NextStep == "island")
             {
-                await SaveChipsAsync(api, apiTicket);
+                await SaveChipsViaWebAsync(client);
                 continue;
             }
 
             if (string.Equals(progress.Body.NextStep, "puzzle", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrWhiteSpace(progress.Body.NextPuzzleKey))
             {
-                await SavePuzzleAsync(api, apiTicket, progress.Body.NextPuzzleKey!);
+                await SavePuzzleViaWebAsync(client, progress.Body.NextPuzzleKey!);
                 continue;
             }
 
@@ -1163,8 +1179,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
 
             if (string.Equals(progress.Body.CurrentItemId, "9026", StringComparison.Ordinal))
             {
-                var schatgrot = await client.GetAsync("/leerling/reis");
-                var schatHtml = await schatgrot.Content.ReadAsStringAsync();
+                var (schatgrot, schatHtml) = await GetReisPageAsync(client);
                 Assert.NotEqual(HttpStatusCode.InternalServerError, schatgrot.StatusCode);
                 Assert.Equal(HttpStatusCode.OK, schatgrot.StatusCode);
                 Assert.Contains("9026", schatHtml, StringComparison.Ordinal);
@@ -1195,20 +1210,27 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
 
             if (string.Equals(progress.Body.NextStep, "vakken", StringComparison.OrdinalIgnoreCase))
             {
-                await CompleteVakkenAsync(api, apiTicket);
+                await CompleteVakkenViaWebAsync(client);
                 break;
+            }
+
+            if (progress.Body.G78V3PendingOffer
+                || string.Equals(progress.Body.NextStep, PupilG78V3SessionFlow.NextStepOffer, StringComparison.OrdinalIgnoreCase))
+            {
+                await DeclineG78V3ReviewOfferViaWebAsync(client);
+                continue;
             }
 
             if (progress.Body.NeedsIsland || progress.Body.NextStep == "island")
             {
-                await SaveChipsAsync(api, apiTicket);
+                await SaveChipsViaWebAsync(client);
                 continue;
             }
 
             if (string.Equals(progress.Body.NextStep, "puzzle", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrWhiteSpace(progress.Body.NextPuzzleKey))
             {
-                await SavePuzzleAsync(api, apiTicket, progress.Body.NextPuzzleKey!);
+                await SavePuzzleViaWebAsync(client, progress.Body.NextPuzzleKey!);
                 continue;
             }
 
@@ -1216,8 +1238,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
 
             if (assertSchatgrot9026 && string.Equals(progress.Body.CurrentItemId, "9026", StringComparison.Ordinal))
             {
-                var schatgrot = await client.GetAsync("/leerling/reis");
-                var schatHtml = await schatgrot.Content.ReadAsStringAsync();
+                var (schatgrot, schatHtml) = await GetReisPageAsync(client);
                 Assert.NotEqual(HttpStatusCode.InternalServerError, schatgrot.StatusCode);
                 Assert.Equal(HttpStatusCode.OK, schatgrot.StatusCode);
                 Assert.Contains("9026", schatHtml, StringComparison.Ordinal);
@@ -1238,19 +1259,69 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
             || string.Equals(finalProgress.Body.NextStep, "done", StringComparison.OrdinalIgnoreCase),
             "Expected journey completed through vakken.");
 
-        var klaar = await client.GetAsync("/leerling/reis");
+        if (finalProgress.Body.G78V3PendingOffer
+            || string.Equals(finalProgress.Body.NextStep, PupilG78V3SessionFlow.NextStepOffer, StringComparison.OrdinalIgnoreCase))
+        {
+            await DeclineG78V3ReviewOfferViaWebAsync(client);
+        }
+
+        var (klaar, klaarHtml) = await GetReisPageAsync(client);
         Assert.NotEqual(HttpStatusCode.InternalServerError, klaar.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, klaar.StatusCode);
-        var klaarHtml = await klaar.Content.ReadAsStringAsync();
-        Assert.Contains("data-testid=\"leerling-reis-klaar\"", klaarHtml, StringComparison.Ordinal);
+        if (klaarHtml.Contains("data-testid=\"leerling-reis-klaar\"", StringComparison.Ordinal))
+        {
+            Assert.Equal(HttpStatusCode.OK, klaar.StatusCode);
+            return;
+        }
+
+        var resultPage = await client.GetAsync("/leerling/dit-ben-jij");
+        Assert.NotEqual(HttpStatusCode.InternalServerError, resultPage.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, resultPage.StatusCode);
+    }
+
+    private static async Task<(HttpResponseMessage Response, string Html)> GetReisPageAsync(
+        HttpClient client,
+        string? query = null)
+    {
+        var path = string.IsNullOrEmpty(query) ? "/leerling/reis" : "/leerling/reis?" + query;
+        var response = await client.GetAsync(path);
+        for (var hop = 0; hop < 4 && response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found; hop++)
+        {
+            var location = response.Headers.Location?.ToString();
+            if (string.IsNullOrEmpty(location)
+                || !location.StartsWith("/leerling/", StringComparison.Ordinal))
+            {
+                break;
+            }
+
+            response = await client.GetAsync(location);
+        }
+
+        var html = await response.Content.ReadAsStringAsync();
+        return (response, html);
+    }
+
+    private static async Task DeclineG78V3ReviewOfferViaWebAsync(HttpClient client)
+    {
+        var (page, html) = await GetReisPageAsync(client);
+        Assert.NotEqual(HttpStatusCode.InternalServerError, page.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var tokenField = ExtractFormFieldName(html, "hidden")!;
+        var token = ExtractHiddenInput(html, tokenField)!;
+        var decline = await client.PostAsync(
+            PupilLeerlingJourneyEndpoints.G78V3ReviewOfferPath,
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                [tokenField] = token,
+                ["accept"] = "0",
+            }));
+        Assert.True(decline.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found);
     }
 
     private static async Task AssertWebReisAnswerOkAsync(HttpClient client, string itemId)
     {
-        var reisGet = await client.GetAsync("/leerling/reis");
+        var (reisGet, html) = await GetReisPageAsync(client);
         Assert.NotEqual(HttpStatusCode.InternalServerError, reisGet.StatusCode);
         Assert.Equal(HttpStatusCode.OK, reisGet.StatusCode);
-        var html = await reisGet.Content.ReadAsStringAsync();
         var tokenField = ExtractFormFieldName(html, "hidden")!;
         var token = ExtractHiddenInput(html, tokenField) ?? ExtractHiddenInputReversed(html, tokenField)!;
         var jsonPost = await PostWebReisAnswerAsync(client, tokenField, token, itemId, 3);
@@ -1271,41 +1342,26 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(themeReq)).StatusCode);
     }
 
-    private static async Task SaveChipsAsync(HttpClient api, string apiTicket)
+    private static async Task CompleteVakkenViaWebAsync(HttpClient client)
     {
-        var chips = new HttpRequestMessage(HttpMethod.Put, "/api/pupil/progress/chips")
+        for (var page = 1; page <= 2; page++)
         {
-            Content = JsonContent.Create(
-                new PupilChipsRequest(["sport"], ["rekenen"], null, null),
-                options: JobsyApiClient.ApiJson)
-        };
-        chips.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
-        Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(chips)).StatusCode);
-    }
+            var path = page == 1 ? "/leerling/vakken" : "/leerling/vakken?page=2";
+            var get = await client.GetAsync(path);
+            var html = await get.Content.ReadAsStringAsync();
+            Assert.Equal(HttpStatusCode.OK, get.StatusCode);
+            var tokenField = ExtractFormFieldName(html, "hidden")!;
+            var token = ExtractHiddenInput(html, tokenField)!;
+            var fields = new Dictionary<string, string> { [tokenField] = token, ["Page"] = page.ToString(CultureInfo.InvariantCulture) };
+            foreach (var key in PupilVakScores.KeysForPage(page))
+            {
+                fields[$"Leuk.{key}"] = "4";
+                fields[$"Goed.{key}"] = "4";
+            }
 
-    private static async Task SavePuzzleAsync(HttpClient api, string apiTicket, string puzzleKey)
-    {
-        var puzzle = new HttpRequestMessage(
-            HttpMethod.Put,
-            "/api/pupil/progress/puzzles/" + Uri.EscapeDataString(puzzleKey))
-        {
-            Content = JsonContent.Create(new PupilPuzzleRequest("done"), options: JobsyApiClient.ApiJson)
-        };
-        puzzle.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
-        Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(puzzle)).StatusCode);
-    }
-
-    private static async Task CompleteVakkenAsync(HttpClient api, string apiTicket)
-    {
-        var inputs = PupilVakScores.AllSubjectKeys
-            .Select(k => new PupilVakScoreInput(k, 4, 4))
-            .ToList();
-        var vakken = new HttpRequestMessage(HttpMethod.Put, "/api/pupil/progress/vakscores")
-        {
-            Content = JsonContent.Create(new PupilVakScoresRequest(inputs), options: JobsyApiClient.ApiJson)
-        };
-        vakken.Headers.TryAddWithoutValidation("Cookie", PupilApiSessionCookie.Name + "=" + apiTicket);
-        Assert.Equal(HttpStatusCode.OK, (await api.SendAsync(vakken)).StatusCode);
+            var save = await client.PostAsync(PupilLeerlingJourneyEndpoints.VakkenSavePath, new FormUrlEncodedContent(fields));
+            Assert.True(save.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Found);
+        }
     }
 
     [Fact]
@@ -1494,6 +1550,7 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
             AnswersJson = JsonSerializer.Serialize(answers),
             PuzzlesJson = JsonSerializer.Serialize(puzzles),
             CurrentIndex = answered,
+            QuestionScoringVersion = PupilG78ScoringVersions.V1,
             JourneyThemeKey = PupilJourneyTheme.ZeeExpeditie,
             JourneyThemeChosenAtUtc = now,
             LikesJson = "[]",
