@@ -253,7 +253,7 @@ internal static class PassportDayLinkScreenshotHarness
                 return;
             }
 
-            var relative = uri.AbsolutePath.TrimStart('/');
+            var relative = uri.AbsolutePath.TrimStart('/').Split('?')[0];
             if (string.IsNullOrEmpty(relative))
             {
                 await route.FallbackAsync();

@@ -73,6 +73,10 @@ public sealed class PupilOccupationDayGroep78SsrTests
         Assert.Contains("class=\"qfoot\"", html, StringComparison.Ordinal);
         Assert.Contains("ll-g78-dream-band", html, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"leerling-g78-journey\"", html, StringComparison.Ordinal);
+        Assert.Contains("is-cur", html, StringComparison.Ordinal);
+        var journeyPos = html.IndexOf("data-testid=\"leerling-g78-journey\"", StringComparison.Ordinal);
+        var tasksTitlePos = html.IndexOf("id=\"day-tasks-title\"", StringComparison.Ordinal);
+        Assert.True(journeyPos >= 0 && journeyPos < tasksTitlePos);
         Assert.DoesNotContain("ll-g78-world-band", html, StringComparison.Ordinal);
         Assert.DoesNotContain("ll-g78-day-scene", html, StringComparison.Ordinal);
         Assert.DoesNotContain("ll-g78-day-card", html, StringComparison.Ordinal);
@@ -93,7 +97,11 @@ public sealed class PupilOccupationDayGroep78SsrTests
 
         Assert.Contains("data-testid=\"leerling-occupation-day-photo\"", html, StringComparison.Ordinal);
         Assert.Contains("class=\"jpick-paint", html, StringComparison.Ordinal);
-        Assert.Contains("alt=\"Bioloog\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Bioloog\"", html, StringComparison.Ordinal);
+        Assert.Contains(PupilGroep78MockHtml.JobPickPaintImgOnError, html, StringComparison.Ordinal);
+        Assert.DoesNotContain("alt=\"Bioloog\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"jpick-explore-title\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ll-g78-day-sub", html, StringComparison.Ordinal);
         var introPos = html.IndexOf("Zo kan een dag eruitzien", StringComparison.Ordinal);
         var photoPos = html.IndexOf("leerling-occupation-day-photo", StringComparison.Ordinal);
         var titlePos = html.IndexOf("id=\"day-title\"", StringComparison.Ordinal);

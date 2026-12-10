@@ -793,12 +793,6 @@
     margin: 0;
 }
 
-.ll-g78-day-sub {
-    color: #0a2044;
-    font-size: 1.05rem;
-    margin: var(--space-4) 0 var(--space-2);
-}
-
 .ll-g78-day-bullets {
     margin: 0;
     padding-inline-start: 1.25rem;

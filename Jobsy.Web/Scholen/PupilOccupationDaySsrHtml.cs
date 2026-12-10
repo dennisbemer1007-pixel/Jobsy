@@ -33,8 +33,8 @@ public static class PupilOccupationDaySsrHtml
             culture,
             registry,
             journeyThemeKey,
-            "droombaan",
-            culture["Leerling.G78.Dream.CheckJourneyMeta"],
+            "dit-ben-jij",
+            culture["Leerling.G78.Dream.JourneyMeta"],
             0,
             0,
             sceneMetaIsHtml: true));
@@ -53,7 +53,7 @@ public static class PupilOccupationDaySsrHtml
 
             sb.Append("<p class=\"ll-g78-day-intro\">").Append(PupilLeerlingSsrParts.E(page.Intro)).Append("</p>");
             sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-tasks-title">""");
-            sb.Append("""<h2 id="day-tasks-title" class="ll-g78-day-sub">""")
+            sb.Append("""<h2 id="day-tasks-title" class="jpick-explore-title">""")
                 .Append(PupilLeerlingSsrParts.E(page.KopWatJeVaakDoet)).Append("</h2><ul class=\"ll-g78-day-bullets\">");
             foreach (var line in entry.WatJeVaakDoet)
             {
@@ -62,7 +62,7 @@ public static class PupilOccupationDaySsrHtml
 
             sb.Append("</ul></section>");
             sb.Append("""<section class="ll-g78-day-section" aria-labelledby="day-timeline-title">""");
-            sb.Append("""<h2 id="day-timeline-title" class="ll-g78-day-sub">""")
+            sb.Append("""<h2 id="day-timeline-title" class="jpick-explore-title">""")
                 .Append(PupilLeerlingSsrParts.E(page.KopDag)).Append("</h2>");
             sb.Append("""<ol class="ll-g78-day-timeline">""");
             foreach (var slot in entry.Dag)

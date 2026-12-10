@@ -175,6 +175,22 @@ internal static class PupilGroep78MockHtml
         return DreamJobCatalog.TryResolveExactKey(title, out var key) ? key : title;
     }
 
+    internal const string JobPickPaintImgOnError =
+        "this.onerror=null;this.remove();var f=this.closest('figure');if(f)f.classList.remove('jpick-paint--esco');";
+
+    internal static string JobPickPaintFigure(string jobKey, string? journeyThemeKey, string? ariaLabel = null)
+    {
+        var img = PupilGroep78JobPaint.PickCardImagePath(jobKey, out var escoPhoto);
+        var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
+        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
+        var figureAria = string.IsNullOrWhiteSpace(ariaLabel)
+            ? ""
+            : $""" role="img" aria-label="{PupilLeerlingSsrParts.E(ariaLabel)}" """;
+        return $"""
+            <figure class="jpick-paint {paintClass}{escoClass}"{figureAria}><img src="{PupilLeerlingSsrParts.E(img)}" alt="" width="400" height="400" loading="lazy" decoding="async" onerror="{JobPickPaintImgOnError}" /></figure>
+            """;
+    }
+
     internal static string? OccupationDayJobPhotoHtml(string? jobKey, string? journeyThemeKey, string altText)
     {
         if (string.IsNullOrWhiteSpace(jobKey) || string.IsNullOrWhiteSpace(altText))
@@ -182,16 +198,14 @@ internal static class PupilGroep78MockHtml
             return null;
         }
 
-        if (!PupilGroep78JobPaint.TryGetJobTileImage(jobKey, out var img, out var escoPhoto))
+        if (!PupilGroep78JobPaint.TryGetJobTileImage(jobKey, out _, out _))
         {
             return null;
         }
 
-        var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
-        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
         return $"""
             <div class="ll-g78-day-job-photo" data-testid="leerling-occupation-day-photo">
-            <figure class="jpick-paint {paintClass}{escoClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="{PupilLeerlingSsrParts.E(altText)}" width="400" height="400" loading="lazy" decoding="async" /></figure>
+            {JobPickPaintFigure(jobKey, journeyThemeKey, altText)}
             </div>
             """;
     }
@@ -209,9 +223,6 @@ internal static class PupilGroep78MockHtml
         string? miniMeterLabel = null,
         string? coachLinePlain = null)
     {
-        var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
-        var img = PupilGroep78JobPaint.PickCardImagePath(jobKey, out var escoPhoto);
-        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
         _ = selected;
         var mark = """<span class="jmark">✓ Jouw keuze</span>""";
         var whyBlock = string.IsNullOrWhiteSpace(whyPanelHtml) ? "" : whyPanelHtml;
@@ -221,7 +232,7 @@ internal static class PupilGroep78MockHtml
         return $"""
             <label class="jpick{(selected ? " sel" : "")}" data-ll-job-pick="{PupilLeerlingSsrParts.E(title)}">
             <input type="radio" name="DreamJob" value="{PupilLeerlingSsrParts.E(title)}" class="visually-hidden" aria-label="{PupilLeerlingSsrParts.E(title)}"{checkedAttr} />
-            <figure class="jpick-paint {paintClass}{escoClass}"><img src="{PupilLeerlingSsrParts.E(img)}" alt="" width="400" height="400" loading="lazy" decoding="async" /></figure>
+            {JobPickPaintFigure(jobKey, journeyThemeKey)}
             <div class="jbody"><div class="jtitle-row"><p class="jtitle">{PupilLeerlingSsrParts.E(title)}</p>{whyBlock}</div><div class="metarow"><p class="jdom">{PupilLeerlingSsrParts.E(domain)}</p>{chip}</div><p class="jblurb">{PupilLeerlingSsrParts.E(blurb)}</p>{lob}</div>
             <span class="jspeak">{PupilGroep78SsrParts.Groep78SpeakButton(blurb, $"ll-job-{jobKey}", culture)}</span>
             {mark}
