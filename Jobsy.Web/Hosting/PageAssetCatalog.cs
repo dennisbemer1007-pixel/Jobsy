@@ -532,9 +532,6 @@ public static partial class PageAssetCatalog
             [
                 .. LeerlingGroep78ThemeStylesheets(path),
                 WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"),
-                .. (path.Contains("/beroep/", StringComparison.OrdinalIgnoreCase)
-                    ? new[] { WwwrootAssetCatalog.UrlLeadingSlash("css/features/occupation-day.css") }
-                    : Array.Empty<string>()),
             ];
         }
 

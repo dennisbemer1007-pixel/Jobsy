@@ -15,6 +15,7 @@ public class LeerlingGroep78ThemeCssCatalogTests
         ["/leerling/dit-ben-jij"],
         ["/leerling/paspoort"],
         ["/leerling/droombaan"],
+        ["/leerling/beroep/eee68e13-8248-43bb-a9fb-959832a6c217/dag"],
         ["/leerling/stop"],
         ["/leerling/stop?done=1&g78=1"],
     ];

@@ -3785,6 +3785,16 @@
   margin: 0 0 12px;
 }
 
+.ll-g78-shell .jpick-explore-title {
+  font-family: "Lexend", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
 .ll-g78-shell .ll-result--g78 .ll-g78-coach {
   margin-top: 10px;
 }

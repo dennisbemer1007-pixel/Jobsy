@@ -30,4 +30,7 @@ public static class OccupationDayEscoResolve
     }
 
     public static string? FromTitle(string? title) => FromTitleOrEscoId(null, title);
+
+    public static string? JobKeyFromEscoId(string? escoId)
+        => PupilDreamJobEscoCatalog.TryGetJobKeyFromEscoGuid(escoId);
 }
