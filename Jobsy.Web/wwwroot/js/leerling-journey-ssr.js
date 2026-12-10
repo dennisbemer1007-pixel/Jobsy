@@ -530,14 +530,6 @@
         });
       });
 
-      form.querySelectorAll("[data-ll-other-toggle]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-ll-other-toggle");
-          var panel = form.querySelector('[data-ll-other-panel="' + target + '"]');
-          if (panel) panel.hidden = !panel.hidden;
-        });
-      });
-
       form.addEventListener("submit", function (e) {
         syncHiddenFields();
         if (form.querySelector("[data-ll-island-step]")) {
@@ -1025,6 +1017,33 @@
         var watchEl = playSection.querySelector("[data-ll-lamp-watch]");
         var turnEl = playSection.querySelector("[data-ll-lamp-turn]");
         var replayBtn = playSection.querySelector("[data-ll-puzzle-replay]");
+        var lampPlayWrap = section.querySelector('[data-ll-puzzle-phase="play"]') || playSection;
+        var tryAgainMsg = lampPlayWrap.getAttribute("data-ll-lamp-try-again") || "";
+        var reduceMotion =
+          typeof window !== "undefined" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function showLampTryAgain() {
+          if (!tryAgainMsg) return;
+          var bubble = playSection.querySelector("[data-ll-lamp-try-again-status]");
+          if (!bubble) {
+            bubble = document.createElement("p");
+            bubble.className = "ll-puzzle__status ll-puzzle-lamp-try-again";
+            bubble.setAttribute("role", "status");
+            bubble.setAttribute("data-ll-lamp-try-again-status", "1");
+            var hint = playSection.querySelector(".ll-puzzle__hint");
+            if (hint && hint.parentNode) hint.parentNode.insertBefore(bubble, hint.nextSibling);
+            else playSection.insertBefore(bubble, playSection.firstChild);
+          }
+          bubble.textContent = tryAgainMsg;
+          bubble.hidden = false;
+          bubble.removeAttribute("hidden");
+          setTimeout(function () {
+            bubble.hidden = true;
+            bubble.setAttribute("hidden", "");
+          }, 1500);
+        }
 
         function setLampUi(state) {
           if (watchEl) watchEl.hidden = state !== "watch";
@@ -1041,6 +1060,9 @@
             clRemove(b, "is-lit");
           });
           var i = 0;
+          var litMs = reduceMotion ? 0 : 950;
+          var gapMs = reduceMotion ? 120 : 400;
+          var startMs = reduceMotion ? 0 : 700;
           function nextLamp() {
             if (i >= pattern.length) {
               playMode = false;
@@ -1051,13 +1073,19 @@
             var lamp = pattern[i];
             var el = playSection.querySelector('[data-ll-lamp-index="' + lamp + '"]');
             clAdd(el, "is-lit");
+            if (reduceMotion) {
+              clRemove(el, "is-lit");
+              i++;
+              setTimeout(nextLamp, gapMs);
+              return;
+            }
             setTimeout(function () {
               clRemove(el, "is-lit");
               i++;
-              setTimeout(nextLamp, 400);
-            }, 950);
+              setTimeout(nextLamp, gapMs);
+            }, litMs);
           }
-          setTimeout(nextLamp, 700);
+          setTimeout(nextLamp, startMs);
         }
 
         playPattern();
@@ -1078,6 +1106,7 @@
             }, 350);
             if (pattern[step] !== lamp) {
               step = 0;
+              showLampTryAgain();
               playPattern();
               return;
             }

@@ -1233,6 +1233,16 @@
   color: var(--navy);
 }
 
+.ll-g78-shell .btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.ll-g78-shell .btn[disabled]:hover {
+  filter: none;
+}
+
 .ll-g78-shell .btn-quiet {
   background: transparent;
   color: var(--navy);
@@ -2871,18 +2881,6 @@
 .ll-g78-shell .pchip.on.dislike .ico {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
-}
-
-.ll-g78-shell .pchip.other {
-  border-style: dashed;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.ll-g78-shell .pchip.other .ico {
-  background: transparent;
-  border: 1.5px dashed #b9ab8f;
-  color: var(--muted);
 }
 
 .ll-g78-shell .step-pill {

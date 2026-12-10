@@ -39,6 +39,9 @@ public static class PupilGroep78RouteSsrHtml
             _ => "zeekaart.jpg",
         };
         var firstWorld = def.Worlds.Count > 0 ? def.Worlds[0].WorldKey : "koraalrif";
+        var bubbleText = string.Format(
+            culture[PupilJourneyTheme.RouteBubbleKey(themeKey)],
+            def.PuzzleInterval.ToString(System.Globalization.CultureInfo.InvariantCulture));
         var firstStrip = culture[PupilJourneyTheme.StripTitleKey(themeKey, new PupilGroep78JourneyNode(firstWorld, PupilGroep78JourneyNodeKind.World))];
         var toFirst = string.Format(
             culture[themeKey == PupilJourneyTheme.Eilandtuin ? "Leerling.G78.Route.ToFirstDe" : "Leerling.G78.Route.ToFirst"],
@@ -55,10 +58,10 @@ public static class PupilGroep78RouteSsrHtml
         sb.Append(RouteOverlaySvg(themeKey));
         sb.Append("</div>");
         sb.Append("""<div class="d-only rk-lob"><div class="ring" aria-hidden="true"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Route.Bubble"]));
+        sb.Append(PupilLeerlingSsrParts.E(bubbleText));
         sb.Append("""<div class="bt">""");
         sb.Append(PupilGroep78SsrParts.Groep78SpeakButton(
-            culture["Leerling.G78.Route.Bubble"],
+            bubbleText,
             "ll-route-coach",
             culture));
         sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
@@ -70,10 +73,10 @@ public static class PupilGroep78RouteSsrHtml
         sb.Append("""<a class="btn btn-quiet" href="/leerling/wereld">""").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Route.ChangeWorld"])).Append("</a>");
         sb.Append("</div></div></div>");
         sb.Append("""<div class="m-only wrap rk-mobile-coach"><div class="guide"><div class="ring" aria-hidden="true"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Route.Bubble"]));
+        sb.Append(PupilLeerlingSsrParts.E(bubbleText));
         sb.Append("""<div class="bt">""");
         sb.Append(PupilGroep78SsrParts.Groep78SpeakButton(
-            culture["Leerling.G78.Route.Bubble"],
+            bubbleText,
             "ll-route-coach",
             culture));
         sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
@@ -81,11 +84,7 @@ public static class PupilGroep78RouteSsrHtml
     }
 
     private static string RoutePuzzleTitle(CultureState culture, string puzzleKey, string? themeKey)
-        => puzzleKey.ToLowerInvariant() switch
-        {
-            "vuurtorenlampen" => culture["Leerling.G78.Route.Puzzle.Vuurtorenlampen"],
-            _ => culture[PupilGroep78Journey.TitleKey(themeKey, new(puzzleKey, PupilGroep78JourneyNodeKind.Puzzle))],
-        };
+        => culture[PupilJourneyTheme.StripTitleKey(themeKey, new(puzzleKey, PupilGroep78JourneyNodeKind.Puzzle))];
 
     private static string RouteListItems(PupilQuestionSetDef def, CultureState culture, string? themeKey)
     {

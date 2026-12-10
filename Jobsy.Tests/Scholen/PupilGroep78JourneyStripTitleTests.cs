@@ -10,7 +10,7 @@ public sealed class PupilGroep78JourneyStripTitleTests
 {
     [Theory]
     [InlineData(PupilJourneyTheme.ZeeExpeditie, "schatgrot", "Schatgrot")]
-    [InlineData(PupilJourneyTheme.Eilandtuin, "schatgrot", "Koraaltuin")]
+    [InlineData(PupilJourneyTheme.Eilandtuin, "schatgrot", "Kruidentuin")]
     [InlineData(PupilJourneyTheme.Sterrenkust, "schatgrot", "Maangrot")]
     [InlineData(PupilJourneyTheme.Eilandtuin, "koraalrif", "Bloemenbaai")]
     [InlineData(PupilJourneyTheme.Sterrenkust, "lagune", "Sterrenbaai")]

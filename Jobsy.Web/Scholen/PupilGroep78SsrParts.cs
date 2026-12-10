@@ -186,7 +186,7 @@ public static class PupilGroep78SsrParts
             return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><a class="btn btn-ghost" href="/leerling/reis?prev=1" data-ll-reis-prev="1">{BackSvg}{label}</a></div>""";
         }
 
-        return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><button type="button" class="btn btn-ghost" disabled>{BackSvg}{label}</button></div>""";
+        return $"""<div class="qfoot ll-question__nav" data-testid="ll-reis-prev"><button type="button" class="btn btn-ghost" disabled aria-disabled="true">{BackSvg}{label}</button></div>""";
     }
 
     /// <summary>Scene band meta matching mockup: bold world · deel · vraag.</summary>

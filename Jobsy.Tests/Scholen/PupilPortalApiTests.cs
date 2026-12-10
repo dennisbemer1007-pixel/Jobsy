@@ -427,7 +427,7 @@ public class PupilPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
     }
 
     [Fact]
-    public async Task Chips_reject_digits_at_and_first_names_and_enforce_exclusivity()
+    public async Task Chips_ignore_free_text_other_fields_and_enforce_exclusivity()
     {
         await EnableSchoolsAsync(true);
         var seed = await SeedOpenClassAsync();
@@ -441,34 +441,30 @@ public class PupilPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
             Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         }
 
-        var digits = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
-            [], [], "test123", null));
-        Assert.Equal(HttpStatusCode.BadRequest, digits.StatusCode);
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+            var progress = await db.PupilProgresses.FirstAsync(p => p.PupilCodeId == seed.CodeId);
+            progress.LikeOtherWord = "bewaard";
+            progress.DislikeOtherWord = "ook-bewaard";
+            await db.SaveChangesAsync();
+        }
 
-        var at = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
-            [], [], "a@b", null));
-        Assert.Equal(HttpStatusCode.BadRequest, at.StatusCode);
-
-        var name = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
-            [], [], "Emma", null));
-        Assert.Equal(HttpStatusCode.BadRequest, name.StatusCode);
-        var nameBody = await name.Content.ReadAsStringAsync();
-        Assert.Contains("naam", nameBody, StringComparison.OrdinalIgnoreCase);
-
-        var ok = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
+        var ignored = await client.PutAsJsonAsync("api/pupil/progress/chips", new PupilChipsRequest(
             ["sport", "gamen"],
             ["sport", "lang-stilzitten"],
             "paardrijden",
-            null));
-        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+            "niet-opslaan"));
+        Assert.Equal(HttpStatusCode.OK, ignored.StatusCode);
 
-        await using var scope = _factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
-        var progress = await db.PupilProgresses.AsNoTracking().FirstAsync(p => p.PupilCodeId == seed.CodeId);
-        Assert.NotNull(progress.ChipsSavedAtUtc);
-        Assert.Contains("sport", progress.LikesJson, StringComparison.Ordinal);
-        Assert.DoesNotContain("\"sport\"", progress.DislikesJson, StringComparison.Ordinal);
-        Assert.Equal("paardrijden", progress.LikeOtherWord);
+        await using var readScope = _factory.Services.CreateAsyncScope();
+        var readDb = readScope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var saved = await readDb.PupilProgresses.AsNoTracking().FirstAsync(p => p.PupilCodeId == seed.CodeId);
+        Assert.NotNull(saved.ChipsSavedAtUtc);
+        Assert.Contains("sport", saved.LikesJson, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"sport\"", saved.DislikesJson, StringComparison.Ordinal);
+        Assert.Equal("bewaard", saved.LikeOtherWord);
+        Assert.Equal("ook-bewaard", saved.DislikeOtherWord);
     }
 
     private static void AssertSetCookieIsSessionOnly(HttpResponseMessage response)

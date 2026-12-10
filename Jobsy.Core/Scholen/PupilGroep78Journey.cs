@@ -55,13 +55,7 @@ public static class PupilGroep78Journey
         {
             PupilGroep78JourneyNodeKind.World or PupilGroep78JourneyNodeKind.Island or PupilGroep78JourneyNodeKind.Vakken
                 => PupilJourneyTheme.WorldTitleKey(themeKey, node.Key),
-            PupilGroep78JourneyNodeKind.Puzzle => node.Key.ToLowerInvariant() switch
-            {
-                "schelpenrij" => "Leerling.Puzzle.Schelpenrij.Short",
-                "schatkaart" => "Leerling.Puzzle.Schatkaart.Short",
-                "vuurtorenlampen" => "Leerling.Puzzle.Vuurtoren.Short",
-                _ => "Leerling.Puzzle.Title",
-            },
+            PupilGroep78JourneyNodeKind.Puzzle => PupilJourneyTheme.StripTitleKey(themeKey, node),
             PupilGroep78JourneyNodeKind.Result => "LeerlingStory.Title",
             _ => "Leerling.Reis.Journey",
         };

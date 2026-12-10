@@ -56,7 +56,7 @@ public static class PupilEilandSsrHtml
         sb.Append("<input type=\"hidden\" name=\"Dislikes\" value=\"").Append(PupilLeerlingSsrParts.E(string.Join(",", state.Dislikes))).Append("\" />");
         if (groep78)
         {
-            AppendGroep78IslandSteps(sb, state, culture, error);
+            AppendGroep78IslandSteps(sb, state, culture, error, themeKey);
         }
         else
         {
@@ -113,12 +113,13 @@ public static class PupilEilandSsrHtml
         return sb.ToString();
     }
 
-    private static void AppendGroep78IslandSteps(StringBuilder sb, PupilProgressStateDto state, CultureState culture, string? error)
+    private static void AppendGroep78IslandSteps(StringBuilder sb, PupilProgressStateDto state, CultureState culture, string? error, string? themeKey)
     {
+        var islandTitle = culture[PupilJourneyTheme.WorldTitleKey(themeKey, "pauze-eiland")];
         var likeSet = new HashSet<string>(state.Likes, StringComparer.OrdinalIgnoreCase);
         var dislikeSet = new HashSet<string>(state.Dislikes, StringComparer.OrdinalIgnoreCase);
         sb.Append("""<div class="ll-island-step" data-ll-island-step="1">""");
-        sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.World.Island.Title"]));
+        sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(islandTitle));
         sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.MetaProgress"])).Append("</span></div>");
         sb.Append("<span class=\"step-pill\">").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.G78.Island.Step"], 1))).Append("</span>");
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikesTitle"])).Append("</p>");
@@ -130,16 +131,19 @@ public static class PupilEilandSsrHtml
             sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, likeSet.Contains(chip.Key), dislike: false));
         }
 
-        sb.Append("""<button type="button" class="pchip other" data-ll-other-toggle="like"><span class="ico">""").Append(PupilGroep78ChipIcons.Svg("__other__"));
-        sb.Append("</span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Other"])).Append("</button>");
         sb.Append("</div>");
-        sb.Append("""<div class="qfoot"><button type="button" class="btn btn-ghost" disabled>""").Append(PupilGroep78SsrParts.BackSvg);
+        if (!string.IsNullOrEmpty(error))
+        {
+            sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
+        }
+
+        sb.Append("""<div class="qfoot"><button type="button" class="btn btn-ghost" disabled aria-disabled="true">""").Append(PupilGroep78SsrParts.BackSvg);
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Prev"])).Append("</button>");
         sb.Append("""<button type="button" class="btn btn-main" data-ll-island-next="1">""").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Done"]));
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</button></div></div>");
 
         sb.Append("""<div class="ll-island-step" data-ll-island-step="2" hidden>""");
-        sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.World.Island.Title"]));
+        sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(islandTitle));
         sb.Append("</span><span aria-hidden=\"true\">·</span><span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.MetaProgress"])).Append("</span></div>");
         sb.Append("<span class=\"step-pill\">").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.G78.Island.Step"], 2))).Append("</span>");
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.DislikesTitle"])).Append("</p>");
@@ -151,14 +155,7 @@ public static class PupilEilandSsrHtml
             sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, dislikeSet.Contains(chip.Key), dislike: true));
         }
 
-        sb.Append("""<button type="button" class="pchip other" data-ll-other-toggle="dislike"><span class="ico">""").Append(PupilGroep78ChipIcons.Svg("__other__"));
-        sb.Append("</span>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Other"])).Append("</button></div>");
-        sb.Append("<label class=\"field ll-other\" data-ll-other-panel=\"dislike\"><span class=\"island-sub\">");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherLabel"])).Append("</span><input maxlength=\"24\" name=\"DislikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.DislikeOtherWord)).Append("\" placeholder=\"");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherPlaceholder"])).Append("\" /></label>");
-        sb.Append("<p class=\"warn\"><b>").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarn"])).Append("</b> ");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.OtherWarnBody"])).Append("</p>");
+        sb.Append("</div>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
@@ -179,10 +176,6 @@ public static class PupilEilandSsrHtml
         sb.Append(PupilLeerlingSsrParts.CoachCue(culture["Leerling.Coach.Island"]));
         AppendChipFieldset(sb, culture, culture["Leerling.Island.Likes"], PupilInterestChipCatalog.LikeChips, like: true);
         AppendChipFieldset(sb, culture, culture["Leerling.Island.Dislikes"], PupilInterestChipCatalog.DislikeChips, like: false);
-        sb.Append("<label class=\"ll-other\" data-ll-other-panel=\"like\"><input maxlength=\"24\" name=\"LikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.LikeOtherWord)).Append("\" /></label>");
-        sb.Append("<label class=\"ll-other\" data-ll-other-panel=\"dislike\"><input maxlength=\"24\" name=\"DislikeOther\" value=\"");
-        sb.Append(PupilLeerlingSsrParts.E(state.DislikeOtherWord)).Append("\" /></label>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
