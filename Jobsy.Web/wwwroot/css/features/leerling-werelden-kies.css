@@ -4152,3 +4152,86 @@
     padding: 16px 18px;
   }
 }
+
+/* G78 coach dock: same bottom-right on all leerlingreis pages */
+.ll-g78-shell .ll-g78-coach.d-only {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  top: auto;
+  z-index: 40;
+  width: min(260px, 36vw);
+  margin: 0;
+  pointer-events: none;
+}
+
+.ll-g78-shell .ll-g78-coach.d-only .bubble,
+.ll-g78-shell .ll-g78-coach.d-only .bt {
+  pointer-events: auto;
+}
+
+.ll-g78-shell .q-layout > .ll-g78-coach.d-only {
+  position: fixed;
+  grid-column: auto;
+}
+
+.ll-g78-shell .ll-g78-coach-mobile {
+  position: fixed;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: auto;
+  z-index: 35;
+  max-width: min(280px, calc(100vw - 20px));
+  pointer-events: none;
+}
+
+.ll-g78-shell .ll-g78-coach-mobile .guide,
+.ll-g78-shell .ll-g78-coach-mobile .bt {
+  pointer-events: auto;
+}
+
+.ll-g78-shell .ll-g78-vakken-wrap,
+.ll-g78-shell .wrap.rk-overlap,
+.ll-g78-shell .wrap.kz-overlap {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .chip-code {
+    white-space: nowrap;
+    max-width: min(52vw, 220px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ll-g78-shell .ll-g78-coach-mobile {
+    bottom: max(72px, calc(56px + env(safe-area-inset-bottom)));
+  }
+}
+
+.ll-g78-shell .ll-vakken-g78-grid--page2 {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-rows: none;
+  align-items: stretch;
+}
+
+@media (max-width: 420px) {
+  .ll-g78-shell .ll-vakken-g78-grid--page2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card {
+  min-width: 0;
+}
+
+.ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-scale-btns {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ll-g78-shell [data-testid="leerling-dit-ben-jij-pending"] .ll-result-story {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}

@@ -38,7 +38,7 @@ public static class PupilQuestionStoryParaphrase
             return null;
         }
 
-        if (!PupilQuestionBankJeFormsG78V2.TryGet(q.Id, towardB, out var je))
+        if (!TryContrastJeForm(q.Id, towardB, out var je))
         {
             return null;
         }
@@ -82,6 +82,16 @@ public static class PupilQuestionStoryParaphrase
         return PupilVerhaalLocalized.IsEnglish(language)
             ? null
             : DisagreeClauseNl(itemId, reverse, answer);
+    }
+
+    private static bool TryContrastJeForm(int itemId, bool towardB, out string je)
+    {
+        if (PupilQuestionBankJeFormsG78V3.TryGet(itemId, towardB, out je!))
+        {
+            return true;
+        }
+
+        return PupilQuestionBankJeFormsG78V2.TryGet(itemId, towardB, out je!);
     }
 
     private static string? ClauseNl(int itemId, bool reverse, int answer)

@@ -22,11 +22,7 @@ public static class PupilWereldSsrHtml
         sb.Append("""<section class="band kz" aria-hidden="true"></section><div class="wrap kz-overlap"><div class="card kz-card">""");
         sb.Append("<div class=\"kz-head\"><div><p class=\"kicker\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Kicker"]));
         sb.Append("</p><h1 class=\"kz-h serif\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Heading"]));
-        sb.Append("</h1><p class=\"kz-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Lead"])).Append("</p></div>");
-        sb.Append("""<div class="d-only kz-lob"><div class="ring" role="img" aria-label="Lobsy"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(coachSpoken));
-        sb.Append("""<div class="bt">""").Append(PupilGroep78SsrParts.Groep78SpeakButton(coachSpoken, "ll-wereld-coach", culture));
-        sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
+        sb.Append("</h1><p class=\"kz-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Lead"])).Append("</p></div></div>");
         sb.Append("<div class=\"worlds\" role=\"group\" aria-label=\"").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Heading"])).Append("\">");
         foreach (var card in Cards)
         {
@@ -54,10 +50,7 @@ public static class PupilWereldSsrHtml
         sb.Append("</div><div class=\"same\">").Append(PupilGroep78SsrParts.CheckSvg);
         sb.Append("<div><b>").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.SameBold"])).Append("</b> ");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.SameRest"])).Append("</div></div></div>");
-        sb.Append("""<div class="m-only wrap"><div class="guide"><div class="ring" aria-hidden="true"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(coachSpoken));
-        sb.Append("""<div class="bt">""").Append(PupilGroep78SsrParts.Groep78SpeakButton(coachSpoken, "ll-wereld-coach-m", culture));
-        sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
+        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, coachSpoken, coachSpoken, "ll-wereld-coach"));
         return sb.ToString();
     }
 }

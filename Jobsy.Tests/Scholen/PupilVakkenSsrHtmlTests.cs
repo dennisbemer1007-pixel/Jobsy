@@ -36,6 +36,30 @@ public class PupilVakkenSsrHtmlTests
         Assert.Contains("disabled", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Groep78_page2_shows_localized_subject_labels_not_raw_keys()
+    {
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var keys = PupilVakScores.KeysForPage(2);
+        var scores = keys.ToDictionary(k => k, _ => (4, 4), StringComparer.OrdinalIgnoreCase);
+        var html = PupilVakkenSsrHtml.BuildBody(
+            null!,
+            culture,
+            page: 2,
+            scores: scores,
+            antiforgery: "",
+            savePath: "/leerling/vakken/save",
+            error: null,
+            groep78: true,
+            themeKey: PupilJourneyTheme.ZeeExpeditie,
+            registry: registry);
+
+        Assert.Contains("Handvaardigheid", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Leerling.Vakken.Subject.", html, StringComparison.Ordinal);
+        Assert.Contains("ll-vakken-g78-grid--page2", html, StringComparison.Ordinal);
+    }
+
     private static CultureState NlCulture()
     {
         var services = new ServiceCollection();

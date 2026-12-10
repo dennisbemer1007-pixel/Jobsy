@@ -687,9 +687,14 @@ public static class PupilLeerlingJourneyEndpoints
             return Results.Redirect("/leerling/vakken?page=2");
         }
 
-        if (result.JourneyCompleted || string.Equals(result.NextStep, "done", StringComparison.OrdinalIgnoreCase))
+        if (result.JourneyCompleted)
         {
             return Results.Redirect("/leerling/dit-ben-jij");
+        }
+
+        if (result.ResultPending)
+        {
+            return Results.Redirect("/leerling/reis?pending=1");
         }
 
         return Results.Redirect("/leerling/reis");
@@ -789,25 +794,53 @@ public static class PupilLeerlingJourneyEndpoints
             return Results.Redirect("/leerling?error=expired");
         }
 
+        var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
+        PupilProgressStateDto? progress;
+        try
+        {
+            progress = await LoadProgressAsync(http, api, progressCache, ct);
+        }
+        catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
+        {
+            return await PupilSessionRecovery.RedirectToCodeLoginAsync(http);
+        }
+
         if (!response.IsSuccessStatusCode)
         {
-            var pending = """<section class="ll-card"><p class="ll-error" role="alert">""" + culture["Leerling.Reis.ResultPending"] + """</p><a class="btn-primary" href="/leerling/dit-ben-jij">Opnieuw</a></section>""";
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            return Html(http, culture["LeerlingStory.Title"], pending, "/leerling/dit-ben-jij", false, null, pendingAf);
+            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
+                culture,
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey);
+            return Html(
+                http,
+                culture["LeerlingStory.Title"],
+                pendingBody,
+                "/leerling/dit-ben-jij",
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey,
+                pendingAf,
+                progress: progress);
         }
 
         var result = await response.Content.ReadFromJsonAsync<PupilResultPageDto>(JobsyApiClient.ApiJson, ct);
         if (result is null)
         {
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            var pendingBody = """<section class="ll-card"><p class="ll-error" role="alert">"""
-                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])
-                + """</p><a class="btn-primary" href="/leerling/dit-ben-jij">Opnieuw</a></section>""";
-            return Html(http, culture["LeerlingStory.Title"], pendingBody, "/leerling/dit-ben-jij", false, null, pendingAf);
+            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
+                culture,
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey);
+            return Html(
+                http,
+                culture["LeerlingStory.Title"],
+                pendingBody,
+                "/leerling/dit-ben-jij",
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey,
+                pendingAf,
+                progress: progress);
         }
-
-        var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
-        var progress = await LoadProgressAsync(http, api, progressCache, ct);
         var groep78 = progress?.QuestionSet == PupilQuestionSet.Groep78 && progress is not null && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
         var flag = await features.GetAsync(ct);
         var passportV2 = flag.PupilPassportV2Enabled && result.QuestionSet == PupilQuestionSet.Groep78;
@@ -1413,6 +1446,11 @@ public static class PupilLeerlingJourneyEndpoints
 
         return dict;
     }
+
+    private static bool Groep78ShellFor(PupilProgressStateDto? progress)
+        => progress?.QuestionSet == PupilQuestionSet.Groep78
+           && progress is not null
+           && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
 
     private static IResult Html(
         HttpContext http,

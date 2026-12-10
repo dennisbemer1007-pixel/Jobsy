@@ -852,6 +852,7 @@ public static class UiStringsScholen
         nl["Leerling.Vakken.Subject.geschiedenis"] = "Geschiedenis";
         nl["Leerling.Vakken.Subject.natuur-techniek"] = "Natuur & techniek";
         nl["Leerling.Vakken.Subject.tekenen"] = "Tekenen/handvaardigheid";
+        nl["Leerling.Vakken.Subject.handvaardigheid"] = "Handvaardigheid";
         nl["Leerling.Vakken.Subject.muziek"] = "Muziek";
         nl["Leerling.Vakken.Subject.gym"] = "Gym";
 

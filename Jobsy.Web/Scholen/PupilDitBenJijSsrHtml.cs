@@ -10,6 +10,32 @@ namespace Jobsy.Web.Scholen;
 
 public static class PupilDitBenJijSsrHtml
 {
+    public static string BuildPending(CultureState culture, bool groep78, string? themeKey)
+    {
+        if (!groep78)
+        {
+            return "<section class=\"ll-card\"><p class=\"ll-error\" role=\"alert\">"
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])
+                + "</p><a class=\"btn-primary\" href=\"/leerling/dit-ben-jij\">Opnieuw</a></section>";
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-result--g78" data-testid="leerling-dit-ben-jij-pending" data-ll-theme=""");
+        sb.Append(PupilLeerlingSsrParts.E(themeKey ?? ""));
+        sb.Append("""><div class="q-layout">""");
+        sb.Append("""<div class="card ll-result-story"><header class="ll-result-head">""");
+        sb.Append("<h1 class=\"island-lead rs-h serif\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Result.Title"])).Append("</h1></header>");
+        sb.Append("<p class=\"ll-vt-error\" role=\"status\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])).Append("</p>");
+        sb.Append("""<div class="qfoot res-foot"><a class="btn btn-ghost" href="/leerling/reis">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.BackReis"])).Append("</a>");
+        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Retry"])).Append("</a></div></div>");
+        var coach = culture["Leerling.G78.Result.Coach"];
+        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, coach, coach, "ll-g78-result-pending-coach"));
+        sb.Append("</div></div>");
+        return sb.ToString();
+    }
+
     public static string BuildBody(
         PupilResultPageDto result,
         CultureState culture,
