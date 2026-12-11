@@ -914,6 +914,7 @@ public static class UiStringsAdmin
         Add("AdminAudit.Period.All", "Alles", "All time", "Całość", "Tot", "الكل");
         Add("AdminAudit.Empty", "Geen gebeurtenissen gevonden.", "No events found.", "Brak zdarzeń.", "Niciun eveniment.", "لا أحداث.");
         Add("AdminAudit.Col.Time", "Tijd", "Time", "Czas", "Oră", "الوقت");
+        Add("AdminAudit.Col.When", "Wanneer", "When", "Kiedy", "Când", "متى");
         Add("AdminAudit.Col.Actor", "Door", "By", "Przez", "De", "بواسطة");
         Add("AdminAudit.Col.Action", "Actie", "Action", "Akcja", "Acțiune", "الإجراء");
         Add("AdminAudit.Col.Object", "Object · reden", "Object · reason", "Obiekt · powód", "Obiect · motiv", "الكائن · السبب");
