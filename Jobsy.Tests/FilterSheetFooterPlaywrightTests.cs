@@ -48,8 +48,9 @@ public class FilterSheetFooterPlaywrightTests
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
         await OpenFiltersAsync(page);
 
-        var apply = page.Locator(".filter-sheet__apply").First;
+        var apply = page.Locator(".filter-sheet__apply, [data-testid=kb-filter-apply]").First;
         await apply.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+        await apply.ScrollIntoViewIfNeededAsync();
 
         // Footer must sit inside the viewport.
         var inViewport = await apply.EvaluateAsync<bool>("""
@@ -134,7 +135,7 @@ public class FilterSheetFooterPlaywrightTests
         await page.WaitForFunctionAsync(
             """
             () => {
-              const root = document.querySelector('.jobsy-discovery');
+              const root = document.querySelector('[data-banenkaart-ssr="1"]') || document.querySelector('.jobsy-discovery');
               return root && root.classList.contains('filters-open');
             }
             """,

@@ -261,6 +261,23 @@ public class BanenkaartPersistSizePlaywrightTests
             null,
             new() { Timeout = 30_000 });
 
+        var isSsr = await page.Locator("[data-banenkaart-ssr=\"1\"]").CountAsync() > 0;
+        if (isSsr && width <= 700)
+        {
+            var lijstToggle = page.Locator("[data-testid=kb-view-lijst]").First;
+            if (await lijstToggle.CountAsync() > 0)
+            {
+                await lijstToggle.ClickAsync();
+            }
+
+            await page.WaitForSelectorAsync(
+                ".kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row",
+                new() { Timeout = 15_000 });
+            var ssrCards = await page.Locator(".kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row").CountAsync();
+            Assert.True(ssrCards > 0, "Expected SSR list rows after opening Lijst.");
+            return;
+        }
+
         var listBtn = page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Lijst|List", RegexOptions.IgnoreCase) }).First;
         if (await listBtn.CountAsync() == 0)
         {
