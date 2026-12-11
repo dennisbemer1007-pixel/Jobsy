@@ -84,6 +84,10 @@ public interface ITeacherPortalService
         bool exportConfirmed,
         CancellationToken cancellationToken = default);
 
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default);
+
     Task<(byte[]? Bytes, string? FileName, string? Error)> BuildPupilReportPdfAsync(
         ClaimsPrincipal user,
         Guid classId,
@@ -934,6 +938,11 @@ public sealed class TeacherPortalService : ITeacherPortalService
         bool exportConfirmed,
         CancellationToken cancellationToken = default)
         => _schoolPortal.BuildCodeListCsvAsync(user, classId, exportConfirmed, cancellationToken);
+
+    public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default)
+        => _schoolPortal.BuildTeacherHandleidingPdfAsync(user, cancellationToken);
 
     public Task<(byte[]? Bytes, string? FileName, string? Error)> BuildOuderstrookjesPdfAsync(
         ClaimsPrincipal user,

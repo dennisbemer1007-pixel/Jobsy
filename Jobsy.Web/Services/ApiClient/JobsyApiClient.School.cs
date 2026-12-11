@@ -142,6 +142,9 @@ public sealed partial class JobsyApiClient
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
+    public Task<HttpResponseMessage> GetSchoolHandleidingPdfAsync(CancellationToken ct = default)
+        => _http.GetAsync("api/school/handleiding.pdf", HttpCompletionOption.ResponseHeadersRead, ct);
+
     public Task<HttpResponseMessage> GetSchoolClassTotalsExportAsync(
         PupilQuestionSet? set,
         CancellationToken ct = default)

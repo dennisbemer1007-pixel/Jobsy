@@ -24,6 +24,8 @@ public static class SchoolDownloadLogLabels
         [("school.codelist", "csv")] = "Codelijst (CSV) gedownload",
         [("school.parent-code.reset", "reset")] = ParentCodeResetNl,
         [("school.pupil-code", "pdf")] = SinglePassportNl,
+        [("school.docs.handleiding-leraar-pdf", "download")] = "Handleiding leraar (PDF) gedownload",
+        [("school.docs.handleiding-beheerder-pdf", "download")] = "Handleiding schoolbeheerder (PDF) gedownload",
     };
 
     public static string Describe(string resource, string action)

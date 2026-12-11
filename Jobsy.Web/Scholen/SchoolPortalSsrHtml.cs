@@ -1303,9 +1303,11 @@ public static class SchoolPortalSsrHtml
         sb.Append(E(culture["School.Material.Lesbrief"]));
         sb.Append("</h2><p>");
         sb.Append(E(culture["School.Material.LesbriefBody"]));
-        sb.Append("</p><a class=\"btn-primary\" href=\"/docs/scholen/lesbrief-lobsy.html\" target=\"_blank\" rel=\"noopener\">");
+        sb.Append("</p><div class=\"sch-admin-toolbar\"><a class=\"btn-primary\" href=\"/docs/scholen/lesbrief-lobsy.html\" target=\"_blank\" rel=\"noopener\">");
         sb.Append(E(culture["School.Material.OpenLesbrief"]));
-        sb.Append("</a></section><section class=\"sch-card\"><h2>");
+        sb.Append("</a><a class=\"btn-compact\" data-testid=\"handleiding-pdf\" href=\"/school/handleiding.pdf\">");
+        sb.Append(E(culture["School.Material.Handleiding"]));
+        sb.Append("</a></div></section><section class=\"sch-card\"><h2>");
         sb.Append(E(culture["School.Material.LoginSteps"]));
         sb.Append("</h2><ol class=\"sch-steps\">");
         for (var i = 1; i <= 4; i++)

@@ -94,7 +94,7 @@ public static class UiStringsScholen
         nl["School.Class.Kind.MboHbo"] = "MBO / HBO";
         nl["School.Class.Kind.MboHboHint"] = "Vijf testen · paspoort na afloop";
         nl["School.Class.SetNote.MboHbo.Title"] = "Vragenlijst: MBO/HBO";
-        nl["School.Class.SetNote.MboHbo.Body"] = "5 testen (vakken, interesse, competentie, beroepen, werkwaarden) · ca. 50 minuten totaal.";
+        nl["School.Class.SetNote.MboHbo.Body"] = "5 testen (vakken, interesse, competentie, beroepen, werkwaarden) · ongeveer 45 tot 60 minuten totaal.";
         nl["School.Class.Field.Group"] = "Groep";
         nl["School.Class.Group.7"] = "Groep 7";
         nl["School.Class.Group.8"] = "Groep 8";
@@ -231,6 +231,7 @@ public static class UiStringsScholen
         nl["School.Material.Lesbrief"] = "Lesbrief";
         nl["School.Material.LesbriefBody"] = "Korte handleiding voor in de les: codes uitdelen, testvenster, pauze en afronden.";
         nl["School.Material.OpenLesbrief"] = "Lesbrief openen";
+        nl["School.Material.Handleiding"] = "Handleiding (PDF)";
         nl["School.Material.LoginSteps"] = "Zo loggen leerlingen in";
         nl["School.Material.Step1"] = "Ga naar lobsy.nl/leerling";
         nl["School.Material.Step2"] = "Kies school en klas";

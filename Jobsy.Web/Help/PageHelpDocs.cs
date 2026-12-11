@@ -671,7 +671,7 @@ public static class PageHelpDocs
         ["/school/leraren"] = new(
             "School · Leraren",
             "Leraren uitnodigen met verplichte 2FA.",
-            "Nodig leraren uit, koppel eigen klassen en volg 2FA-status. Geen rolkeuze: altijd leraar.",
+            "Nodig leraren uit, koppel eigen klassen en volg 2FA-status. Bij het uitnodigen kies je de rol: Leraar of Schoolbeheerder.",
             "Team toegang geven tot alleen hun klassen."),
 
         ["/school/gegevens"] = new(

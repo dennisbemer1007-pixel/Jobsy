@@ -487,7 +487,7 @@ public static class TeacherCodeDetailSsrHtml
             <button type="button" class="btn-compact" data-sch-parent-reset-cancel>Annuleren</button>
             </div></dialog>
             <div data-sch-export-confirm><label class="sch-export-confirm"><input type="checkbox" data-sch-export-checkbox />
-            Ik bewaar dit bestand veilig en verwijder het als ik klaar bent.</label>
+            Ik bewaar dit bestand veilig en verwijder het als ik klaar ben.</label>
             <a class="btn-secondary is-disabled" data-sch-export-link data-href="
             """);
         sb.Append(E(stripHref));

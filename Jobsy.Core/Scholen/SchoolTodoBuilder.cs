@@ -76,7 +76,7 @@ public static class SchoolTodoBuilder
             {
                 items.Add(new SchoolTodoItem(
                     SchoolTodoKind.PupilLoginPaused,
-                    $"Veel foute codes bij klas {c.ClassName}. Inloggen staat 30 minuten op pauze.",
+                    $"Veel foute codes bij klas {c.ClassName}. Inloggen staat een kwartier op pauze.",
                     $"/school/klassen/{c.ClassId}",
                     ClassId: c.ClassId));
             }

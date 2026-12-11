@@ -161,6 +161,14 @@ public interface ISchoolPortalService
 
     Task<SchoolPrivacyDto?> GetPrivacyAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default);
 
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolAdminHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default);
+
+    Task<(byte[]? Bytes, string? FileName, string? Error)> BuildTeacherHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default);
+
     Task<(SchoolEarlyDeleteResult? Result, string? Error)> DeleteCurrentSchoolYearDataAsync(
         ClaimsPrincipal user,
         string confirmPhrase,
@@ -204,6 +212,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
     private readonly ISchoolRetentionService _retention;
     private readonly IPupilQuestionSetRegistry _registry;
     private readonly IAdminAuditLog _audit;
+    private readonly ISchoolHandleidingPdfStore _handleiding;
 
     public SchoolPortalService(
         JobsyDbContext db,
@@ -217,7 +226,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
         ISchoolAggregateSnapshotter snapshotter,
         ISchoolRetentionService retention,
         IPupilQuestionSetRegistry registry,
-        IAdminAuditLog audit)
+        IAdminAuditLog audit,
+        ISchoolHandleidingPdfStore handleiding)
     {
         _db = db;
         _scope = scope;
@@ -231,6 +241,7 @@ public sealed class SchoolPortalService : ISchoolPortalService
         _retention = retention;
         _registry = registry;
         _audit = audit;
+        _handleiding = handleiding;
     }
 
     public async Task EnsureTestWindowsClosedAsync(Guid schoolId, CancellationToken cancellationToken = default)
@@ -1448,6 +1459,48 @@ public sealed class SchoolPortalService : ISchoolPortalService
             school.ProcessorAgreementSignedOn,
             school.ProcessorAgreementVersion,
             school.IsActive);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildSchoolAdminHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default)
+    {
+        if (!RoleClaimMatching.HasRole(user, JobsyRoles.SchoolAdmin))
+        {
+            return (null, null, "forbidden");
+        }
+
+        var schoolId = _scope.GetSchoolIdOrThrow(user);
+        var bytes = _handleiding.BeheerderBytes;
+        await LogSchoolExportAsync(
+            user,
+            schoolId,
+            classId: null,
+            SchoolHandleidingFiles.BeheerderLogResource,
+            "download",
+            cancellationToken);
+        return (bytes, SchoolHandleidingFiles.BeheerderDownloadFileName, null);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, string? Error)> BuildTeacherHandleidingPdfAsync(
+        ClaimsPrincipal user,
+        CancellationToken cancellationToken = default)
+    {
+        if (!RoleClaimMatching.HasRole(user, JobsyRoles.Teacher))
+        {
+            return (null, null, "forbidden");
+        }
+
+        var schoolId = _scope.GetSchoolIdOrThrow(user);
+        var bytes = _handleiding.LeraarBytes;
+        await LogSchoolExportAsync(
+            user,
+            schoolId,
+            classId: null,
+            SchoolHandleidingFiles.LeraarLogResource,
+            "download",
+            cancellationToken);
+        return (bytes, SchoolHandleidingFiles.LeraarDownloadFileName, null);
     }
 
     public async Task<SchoolPrivacyDto?> GetPrivacyAsync(

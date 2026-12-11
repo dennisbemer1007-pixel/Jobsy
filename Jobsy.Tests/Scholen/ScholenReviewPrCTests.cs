@@ -99,6 +99,8 @@ public class ScholenReviewPrCTests
             "school.export.klassentotalen-csv",
             "school.export.ouderstrookjes-pdf",
             "school.export.ouderstrookje-pdf",
+            SchoolHandleidingFiles.LeraarLogResource,
+            SchoolHandleidingFiles.BeheerderLogResource,
         ];
         foreach (var key in keys)
         {
