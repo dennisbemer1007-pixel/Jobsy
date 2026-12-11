@@ -87,7 +87,7 @@ public sealed class TestAccountsPostgresSeedTests
             await using (var scope = sp.CreateAsyncScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
-                Assert.Equal(10, await db.PupilCodes.CountAsync());
+                Assert.Equal(15, await db.PupilCodes.CountAsync());
             }
 
             var third = await RunAsync(["seed"], withKey);
@@ -99,7 +99,7 @@ public sealed class TestAccountsPostgresSeedTests
             await using (var scope = sp.CreateAsyncScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
-                Assert.Equal(10, await db.PupilCodes.CountAsync());
+                Assert.Equal(15, await db.PupilCodes.CountAsync());
                 Assert.Equal(10, await db.Users.CountAsync(u => u.IsTestAccount));
             }
 

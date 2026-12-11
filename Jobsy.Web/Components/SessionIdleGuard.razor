@@ -67,6 +67,11 @@
         try
         {
             await JobsyJs.EnsureExtrasAsync(Js);
+            if (!await Js.InvokeAsync<bool>("jobsyPageVisible"))
+            {
+                return;
+            }
+
             await Js.InvokeVoidAsync("lobsySessionIdle.start", new
             {
                 timeoutMinutes = minutes,

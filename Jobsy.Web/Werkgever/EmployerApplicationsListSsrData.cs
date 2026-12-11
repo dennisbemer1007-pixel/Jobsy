@@ -1,5 +1,6 @@
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
+using Jobsy.Web.Localization;
 using Jobsy.Web.Models;
 using Jobsy.Web.Navigation;
 using Jobsy.Web.Services;
@@ -25,6 +26,7 @@ internal static class EmployerApplicationsListSsrData
         EmployerScopeBootstrap scopeBootstrap,
         EmployerScopeState scope,
         AuthenticationStateProvider authState,
+        CultureState culture,
         EmployerApplicationsListSsrQuery.Parsed query,
         CancellationToken ct = default)
     {
@@ -80,7 +82,7 @@ internal static class EmployerApplicationsListSsrData
                 0,
                 1,
                 [],
-                ex.Message);
+                UserFacingError.TextFor(ex, culture));
         }
     }
 

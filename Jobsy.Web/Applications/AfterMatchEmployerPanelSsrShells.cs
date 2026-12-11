@@ -82,7 +82,7 @@ internal static class AfterMatchEmployerPanelSsrShells
                 sb.Append(" hidden");
             }
 
-            sb.Append("><p style=\"margin-bottom:12px\"><button type=\"button\" class=\"lk\" data-ndm-close-panel>");
+            sb.Append("><p class=\"ndm-ssr-mb-12\"><button type=\"button\" class=\"lk\" data-ndm-close-panel>");
             sb.Append(WebUtility.HtmlEncode(culture["WgApp.Back"]));
             sb.Append("</button></p>");
             sb.Append(AfterMatchEmployerMessagesSsrShells.BuildBody(

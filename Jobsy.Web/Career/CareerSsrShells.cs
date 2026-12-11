@@ -60,7 +60,9 @@ internal static class CareerSsrShells
         sb.Append(WebUtility.HtmlEncode(data.HeroTitle));
         sb.Append("</h1><p class=\"carriere-ssr-intro__lead cand-hero__lead\">");
         sb.Append(WebUtility.HtmlEncode(data.HeroLead));
-        sb.Append("</p></header>");
+        sb.Append("</p><div class=\"career-scene career-scene--desktop\" aria-hidden=\"true\"><img class=\"career-opleiding-band__img\" src=\"");
+        sb.Append(CandidateIllustratedImages.DroombaanProfessionWide);
+        sb.Append("\" alt=\"\" loading=\"lazy\" decoding=\"async\" /></div></header>");
     }
 
     private static void AppendEmptyProfile(StringBuilder sb, CultureState culture)

@@ -8,6 +8,7 @@
 @using Jobsy.Web.Components.Ui.Enterprise
 @inject JobsyApiClient Api
 @inject CultureState Culture
+@inject UserFacingError UserFacing
 @inject NavigationManager Nav
 
 <PageTitle>@Culture["AdminScholen.ListTitle"] · Lobsy</PageTitle>
@@ -173,7 +174,7 @@
         }
         catch (Exception ex)
         {
-            _error = ex.Message;
+            _error = UserFacing.Describe(ex);
         }
         finally
         {
@@ -211,7 +212,7 @@
         }
         catch (Exception ex)
         {
-            _drawerError = ex.Message;
+            _drawerError = UserFacing.Describe(ex);
         }
         finally
         {
@@ -240,7 +241,7 @@
         }
         catch (Exception ex)
         {
-            _drawerError = ex.Message;
+            _drawerError = UserFacing.Describe(ex);
         }
         finally
         {
@@ -277,7 +278,7 @@
         }
         catch (Exception ex)
         {
-            _drawerError = ex.Message;
+            _drawerError = UserFacing.Describe(ex);
         }
         finally
         {

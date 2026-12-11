@@ -343,7 +343,7 @@ internal static class OnboardingKompasSsrShells
             sb.Append(WebUtility.HtmlEncode(card.ImageUrl));
             sb.Append("\" alt=\"\" width=\"320\" height=\"240\" loading=\"lazy\" decoding=\"async\" style=\"width:100%;max-width:100%;aspect-ratio:4/3;max-height:180px;object-fit:cover;border-radius:6px;display:block\" /><div style=\"min-width:0\"><h3 style=\"margin:0 0 0.25rem;font-size:0.95rem;line-height:1.25;color:var(--brand)\">");
             sb.Append(WebUtility.HtmlEncode(culture[card.TitleKey]));
-            sb.Append("</h3><p style=\"margin:0;font-size:0.8125rem;line-height:1.35;color:var(--muted)\">");
+            sb.Append("</h3><p>");
             sb.Append(WebUtility.HtmlEncode(culture[card.BodyKey]));
             sb.Append("</p></div></article>");
         }

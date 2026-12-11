@@ -1,6 +1,7 @@
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts;
 using Jobsy.Web.KandidaatBanen;
+using Jobsy.Web.Localization;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 
@@ -22,6 +23,7 @@ public static class KbExtClientEndpoints
     private static async Task<IResult> ImportAsync(
         ImportBody body,
         JobsyApiClient api,
+        CultureState culture,
         CancellationToken cancellationToken)
     {
         var url = body.Url?.Trim();
@@ -40,9 +42,13 @@ public static class KbExtClientEndpoints
 
             return Results.Json(new { redirect = KbRoutes.ExternalVacancyDetail(dto.Id) });
         }
+        catch (ApiErrorException ex)
+        {
+            return Results.Json(new { error = ex.Code, message = UserFacingError.TextFor(ex, culture) });
+        }
         catch (Exception ex)
         {
-            return Results.Json(new { error = ex.Message });
+            return Results.Json(new { error = "import_failed", message = UserFacingError.TextFor(ex, culture) });
         }
     }
 }

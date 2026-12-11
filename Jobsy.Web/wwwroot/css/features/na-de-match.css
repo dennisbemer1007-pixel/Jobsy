@@ -192,6 +192,10 @@ html[data-ndm-screenshot] .app-shell:has(.ndm-page) .app-main{padding-bottom:0!i
 .ndm.ndm-ssr-error-page .intro{margin:2px 0 20px}
 .ndm.ndm-ssr-error-page .intro .bc{font-size:.85rem;color:var(--muted);margin-bottom:8px}
 .ndm.ndm-ssr-error-page .intro h1{font-size:2rem}
+.ndm p.ndm-ssr-mt-14{margin-top:14px}
+.ndm p.ndm-ssr-mt-16{margin-top:16px}
+.ndm p.ndm-ssr-mb-12{margin-bottom:12px}
+.ndm p.ndm-outcome-quote{margin-top:6px;font-style:italic}
 .ndm.ndm-messages-page .ndm-messages-thr .ti p{font-size:.82rem;color:var(--muted);margin:0}
 .ndm.ndm-messages-page .ndm-messages-thr .ti b{font-size:.92rem;color:var(--brand)}
 .ndm.ndm-messages-page .ndm-messages-tmain{padding:18px 20px}

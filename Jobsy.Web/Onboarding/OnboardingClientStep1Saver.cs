@@ -67,7 +67,7 @@ public static class OnboardingClientStep1Saver
         }
         catch (ApiErrorException ex)
         {
-            return (StatusCodes.Status502BadGateway, new { message = ex.Message });
+            return (StatusCodes.Status502BadGateway, new { message = UserFacingError.TextFor(ex, culture) });
         }
         catch (Exception)
         {

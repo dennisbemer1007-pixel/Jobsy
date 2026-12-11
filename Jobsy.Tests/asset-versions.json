@@ -16,7 +16,7 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "d281ea1f2552762a1f5ec7c50c102cb94e5a9c884e770bf3817dc7f35eb830a6",
+    "sha256": "d35d2479a0556fc9a1aee55a4f2a8a9aa62661e5ce4a60f4ed51d8e597a1fb21",
     "v": "20261130-01"
   },
   "css/critical.css": {
@@ -48,8 +48,8 @@
     "v": "20261025-59"
   },
   "css/features/banenkaart-lagen.css": {
-    "sha256": "45dd5b201e5aa6bdf39cf599d2a0ef58147c09c3a4e9aff4293347ad201eca48",
-    "v": "20261026-26"
+    "sha256": "9f1d11a6dadbfd0fadafc787ad60681506a20f30a09abfca910e1d4479f9a48b",
+    "v": "20261026-31"
   },
   "css/features/banenkaart-page.css": {
     "sha256": "23115257d55c12a337e85c80436aab5b76654def55f9aede1aee8544f343488f",
@@ -96,11 +96,15 @@
     "v": "20261117-03"
   },
   "css/features/candidate-no-blazor-chrome.css": {
-    "sha256": "6e720c658fd80ef4db052aca73e644bc7dc514135b9d0d3a769a145d2a3a306a",
+    "sha256": "771ada391edc0d6e3ce318aaa3afad8e9f215ecc53abbadd382ef60917a2e38c",
     "v": "20261025-68"
   },
+  "css/features/carriere-illustration-supplement.css": {
+    "sha256": "382b351f33bca3036a6c11dd61a2bf24d469aeb723418aba980b3864f250be90",
+    "v": "20261211-01"
+  },
   "css/features/carriere.css": {
-    "sha256": "0fcf50008f62c405ae6b81e5bf591e2ef66ab64535b21fe4b1e7d622dce0addb",
+    "sha256": "c19d9532181823c60f3b7e058a62d5dad05738079a781582a867c30fb1cd860c",
     "v": "20261018-03"
   },
   "css/features/choice-tiles.css": {
@@ -212,7 +216,7 @@
     "v": "20261015-09"
   },
   "css/features/na-de-match.css": {
-    "sha256": "130f02316dc0c4530d2a4af58d57c74a77a5d7caf96bf62cc89f3b542c17ff6d",
+    "sha256": "cba5230e3905ed0816d93c42332e89f7d8459c5cda316eaff0c02f602d7b9f6d",
     "v": "20261024-19"
   },
   "css/features/nav-feedback.css": {
@@ -312,7 +316,7 @@
     "v": "20261016-01"
   },
   "css/features/public-theme.css": {
-    "sha256": "8113a740fd5eb3c9a1731f082ab49ed972ff05d94eced60985a3896dfe6da730",
+    "sha256": "377587b7f7c06ae9152ee76517013e179867c9a59435aa406b57a2f0c4126c33",
     "v": "20261018-09"
   },
   "css/features/questionnaire.css": {
@@ -408,7 +412,7 @@
     "v": "20261025-87"
   },
   "js/app-core.js": {
-    "sha256": "805fa854694d9ee83db69b6671c4e6004362ed15913b97f1d7af64609c8c78f4",
+    "sha256": "93c08b6603462144bcf02ba939ce9ba1e642181753c4e1e06b91f27667efc8f7",
     "v": "20261130-03"
   },
   "js/app-extras.js": {
@@ -432,8 +436,8 @@
     "v": "20261025-87"
   },
   "js/banenkaart-maps-boot.js": {
-    "sha256": "12d3722ceb0e2801f570f542bac1b5b713f5743b182bec9768291a470883324a",
-    "v": "20261130-02"
+    "sha256": "8234c582ff7ac6018c828bb6c35bda33e8fc941a9ac969eff785b85d191b828b",
+    "v": "20261130-03"
   },
   "js/banenkaart-ov-travel.js": {
     "sha256": "38b6f01aec8c8b2ebc464e2c062ae0ae3f2a087b8fc2c120120afb35c8274c64",
@@ -500,8 +504,8 @@
     "v": "20261004-13"
   },
   "js/jobMap.min.js": {
-    "sha256": "db8a35f5a8073ee07433f8e0d783fe280083963f3589f39baf166cd66aff2f9c",
-    "v": "20261130-02"
+    "sha256": "cd34575cfceb683fc1dc441481c4a8c2fa24f02b25648ee1127695c79d26934f",
+    "v": "20261130-03"
   },
   "js/jobsy-basemap-warm.js": {
     "sha256": "48aa6e4ea0948e5a40499bb9204614cc03c7b91a2e0da5755a197115fac83677",
@@ -548,7 +552,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "d987845b099f22cb6f604baedba658b94b4793b504c3a9b6bb0d323aae79a61e",
+    "sha256": "89944ae3713c66b3a87d409146055fdbe330acf17508343189ce828fa316d20d",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {

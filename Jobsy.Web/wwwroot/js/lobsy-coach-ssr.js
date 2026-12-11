@@ -397,10 +397,45 @@
   function startChat() {
     state.busy = true;
     renderMessages();
+    var pagePath = window.location.pathname + window.location.search;
+    if (warmBootEnabled()) {
+      return postChat({
+        messages: [],
+        pagePath: pagePath,
+        warm: true
+      })
+      .then(function (data) {
+        var ctx = document.querySelector("[data-ssr-assistant-context]");
+        if (ctx) {
+          if (data.pageContextLine) {
+            ctx.textContent = data.pageContextLine;
+            ctx.hidden = false;
+          } else {
+            ctx.hidden = true;
+          }
+        }
+        if (state.messages.length === 0) {
+          state.messages.push({ role: "assistant", content: data.reply || "" });
+        }
+        renderChips(data.chips || []);
+        renderActionLinks(data.actions || []);
+      })
+      .catch(function () {
+        if (state.messages.length === 0) {
+          state.messages.push({ role: "assistant", content: cfg("data-greeting", cfg("data-subtitle", "")) });
+        }
+      })
+      .finally(function () {
+        state.busy = false;
+        state.started = true;
+        renderMessages();
+      });
+    }
+
     return postChat({
       messages: [],
-      pagePath: window.location.pathname + window.location.search,
-      warm: warmBootEnabled()
+      pagePath: pagePath,
+      warm: false
     })
       .then(function (data) {
         var ctx = document.querySelector("[data-ssr-assistant-context]");

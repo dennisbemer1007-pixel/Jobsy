@@ -76,6 +76,12 @@ public class EmailLayoutGuardTests
                 continue;
             }
 
+            // SSR page shells are HTML documents by design; transactional mail must stay in EmailRenderer.
+            if (IsSsrDocumentBuilder(file))
+            {
+                continue;
+            }
+
             var source = File.ReadAllText(file);
             if (source.Contains("EmailLayout.Wrap(", StringComparison.Ordinal)
                 || source.Contains("<html", StringComparison.OrdinalIgnoreCase)
@@ -186,6 +192,15 @@ public class EmailLayoutGuardTests
         public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
         public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; }
             = new Microsoft.Extensions.FileProviders.NullFileProvider();
+    }
+
+    private static bool IsSsrDocumentBuilder(string filePath)
+    {
+        var name = Path.GetFileName(filePath);
+        return name.EndsWith("SsrShells.cs", StringComparison.Ordinal)
+               || name.EndsWith("SsrHtml.cs", StringComparison.Ordinal)
+               || name.EndsWith("SsrFrame.cs", StringComparison.Ordinal)
+               || name.EndsWith("SsrHelpers.cs", StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

@@ -9,7 +9,7 @@ window.jobsyMaps = (function () {
         "/lib/maplibre/maplibre-gl-csp.js?v=20260820-r180",
         "/js/jobsyMapLibre.min.js?v=20261027-54"
     ];
-    var discoveryScripts = ["/js/jobMap.min.js?v=20261130-02"];
+    var discoveryScripts = ["/js/jobMap.min.js?v=20261130-03"];
 
     function pathOnly(url) {
         var q = url.indexOf("?");

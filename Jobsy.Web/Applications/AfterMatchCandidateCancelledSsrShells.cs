@@ -25,7 +25,7 @@ internal static class AfterMatchCandidateCancelledSsrShells
             data.CancelledByEmployer
                 ? string.Format(culture["AfterMatch.InterviewCancelled.CandidateNoteEmployerFmt"], data.Reason)
                 : string.Format(culture["AfterMatch.InterviewCancelled.CandidateNoteSelfFmt"], data.Reason)));
-        sb.Append("</p><p style=\"margin-top:14px\"><a class=\"btn btn-primary\" href=\"");
+        sb.Append("</p><p class=\"ndm-ssr-mt-14\"><a class=\"btn btn-primary\" href=\"");
         sb.Append(WebUtility.HtmlEncode(data.BackHref));
         sb.Append("\" data-enhance-nav=\"false\">");
         sb.Append(WebUtility.HtmlEncode(culture["Apps.Ndm.BackAllApplications"]));

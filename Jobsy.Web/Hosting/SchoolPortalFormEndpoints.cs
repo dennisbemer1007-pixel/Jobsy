@@ -71,7 +71,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect("/school/klassen/nieuw?error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+            return Redirect("/school/klassen/nieuw?error=" + Uri.EscapeDataString(PortalActionError.From(ex, culture)));
         }
     }
 
@@ -120,19 +120,20 @@ public static class SchoolPortalFormEndpoints
                 model.SelectedTeacherIds.ToList()), ct);
             return Redirect(ClassPath(classId));
         }
+        catch (ApiErrorException ex) when (ex.Code == "level_locked")
+        {
+            return Redirect(ClassPath(classId, error: culture["School.Class.LevelLocked"], edit: true));
+        }
         catch (Exception ex)
         {
-            var apiText = PortalActionError.From(ex.Message);
-            var msg = apiText.Contains("ligt vast", StringComparison.Ordinal)
-                ? culture["School.Class.LevelLocked"]
-                : apiText;
-            return Redirect(ClassPath(classId, error: msg, edit: true));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture), edit: true));
         }
     }
 
     private static async Task<IResult> AddCodesAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         CancellationToken ct)
@@ -149,13 +150,14 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, error: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> ReplaceCodeAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         Guid codeId,
@@ -173,13 +175,14 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, error: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> DeleteCodeAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         Guid codeId,
@@ -197,13 +200,14 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, error: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> ParentalAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         CancellationToken ct)
@@ -227,13 +231,14 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, error: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> TestWindowAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         CancellationToken ct)
@@ -260,13 +265,14 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, windowError: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, windowError: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> DeleteClassAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         CancellationToken ct)
@@ -285,7 +291,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect(ClassPath(classId, error: PortalActionError.From(ex.Message)));
+            return Redirect(ClassPath(classId, error: PortalActionError.From(ex, culture)));
         }
     }
 
@@ -324,7 +330,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect("/school/leraren?invite=1&error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+            return Redirect("/school/leraren?invite=1&error=" + Uri.EscapeDataString(PortalActionError.From(ex, culture)));
         }
     }
 
@@ -350,7 +356,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect($"/school/leraren?assign={teacherUserId:D}&error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+            return Redirect($"/school/leraren?assign={teacherUserId:D}&error=" + Uri.EscapeDataString(PortalActionError.From(ex, culture)));
         }
     }
 
@@ -422,7 +428,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect("/school/privacy?error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+            return Redirect("/school/privacy?error=" + Uri.EscapeDataString(PortalActionError.From(ex, culture)));
         }
     }
 
@@ -448,7 +454,7 @@ public static class SchoolPortalFormEndpoints
         }
         catch (Exception ex)
         {
-            return Redirect($"/school/leraren?error=" + Uri.EscapeDataString(PortalActionError.From(ex.Message)));
+            return Redirect($"/school/leraren?error=" + Uri.EscapeDataString(PortalActionError.From(ex, culture)));
         }
     }
 

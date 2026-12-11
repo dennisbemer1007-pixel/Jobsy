@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Jobsy.Web.Auth;
+using Jobsy.Web.Localization;
 using Jobsy.Web.Security;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -65,7 +66,8 @@ public static class MeCandidateProxyEndpoints
 
     private static async Task<IResult> ProxyRoleFitPostAsync(
         HttpContext http,
-        JobsyApiClient api)
+        JobsyApiClient api,
+        CultureState culture)
     {
         RoleFitPostBody? body;
         try
@@ -87,9 +89,9 @@ public static class MeCandidateProxyEndpoints
             var state = await api.EvaluateRoleFitAsync(body.JobTitle.Trim(), body.VacancyId, http.RequestAborted);
             return Results.Json(state);
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
-            return Results.BadRequest(new { message = ex.Message });
+            return Results.BadRequest(new { message = UserFacingError.TextFor(ex, culture) });
         }
     }
 
