@@ -1,3 +1,7 @@
+using System.Globalization;
+using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen.QuestionSets;
+
 namespace Jobsy.Core.Scholen;
 
 /// <summary>Version-aware groep 7/8 copy (counts, durations, UI keys) for pinned sessions.</summary>
@@ -35,6 +39,38 @@ public static class PupilG78SessionCopy
 
     public static string ResultJourneyMetaKey(string? scoringVersion)
         => IsV3(scoringVersion) ? "Leerling.G78.Result.JourneyMeta.G78V3" : "Leerling.G78.Result.JourneyMeta";
+
+    public static string FormatResultJourneyMeta(string template, string? scoringVersion)
+        => string.Format(CultureInfo.InvariantCulture, template, TotalQuestions(scoringVersion));
+
+    public static string ResolveScoringVersion(
+        string? progressVersion,
+        PupilQuestionSet questionSet,
+        IPupilQuestionSetRegistry registry,
+        int totalItemsHint = 0)
+    {
+        if (!string.IsNullOrWhiteSpace(progressVersion))
+        {
+            return PupilG78ScoringVersions.NormalizeOrDefault(progressVersion, contrastEnabledForNewSessions: true);
+        }
+
+        if (questionSet == PupilQuestionSet.Groep78)
+        {
+            var v2Total = registry.GetGroep78(PupilG78ScoringVersions.V2).Bank.AllItems.Count;
+            var v3Total = registry.GetGroep78(PupilG78ScoringVersions.V3).Bank.AllItems.Count;
+            if (totalItemsHint > 0 && totalItemsHint == v3Total)
+            {
+                return PupilG78ScoringVersions.V3;
+            }
+
+            if (totalItemsHint > 0 && totalItemsHint == v2Total)
+            {
+                return PupilG78ScoringVersions.V2;
+            }
+        }
+
+        return PupilG78ScoringVersions.V2;
+    }
 
     public static string LagoonSubtitleKey(string? scoringVersion)
         => IsV3(scoringVersion) ? "Leerling.World.Lagoon.Sub.G78V3" : "Leerling.World.Lagoon.Sub";

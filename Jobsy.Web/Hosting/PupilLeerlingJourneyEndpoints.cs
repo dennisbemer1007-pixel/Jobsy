@@ -108,7 +108,7 @@ public static class PupilLeerlingJourneyEndpoints
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         var body = PupilStartSsrHtml.BuildBody(def, culture, groep78, progress.JourneyThemeKey, registry);
         var title = groep78 ? culture["Leerling.G78.Route.Title"] : culture["Leerling.Start.Title"];
-        return Html(http, title, body, "/leerling/start", groep78, progress.JourneyThemeKey, afHtml, progress: progress);
+        return Html(http, title, body, "/leerling/start", groep78, progress.JourneyThemeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> GetStopAsync(
@@ -660,7 +660,7 @@ public static class PupilLeerlingJourneyEndpoints
         var themeKey = groep78 ? PupilJourneyTheme.NormalizeOrDefault(progress.JourneyThemeKey) : null;
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         var body = PupilVakkenSsrHtml.BuildBody(progress, culture, page, scores, afHtml, VakkenSavePath, null, groep78, themeKey, registry);
-        return Html(http, culture["Leerling.Vakken.Title"], body, "/leerling/vakken", groep78, themeKey, afHtml, progress: progress);
+        return Html(http, culture["Leerling.Vakken.Title"], body, "/leerling/vakken", groep78, themeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> PostVakkenAsync(
@@ -681,7 +681,17 @@ public static class PupilLeerlingJourneyEndpoints
         var inputs = new List<PupilVakScoreInput>();
         foreach (var key in keys)
         {
-            if (!int.TryParse(form[$"Leuk.{key}"].ToString(), out var leuk) || !int.TryParse(form[$"Goed.{key}"].ToString(), out var goed))
+            var leukField = form[$"Leuk.{key}"].ToString();
+            var goedField = form[$"Goed.{key}"].ToString();
+            if (page == 2
+                && key.Equals("handvaardigheid", StringComparison.OrdinalIgnoreCase)
+                && (string.IsNullOrEmpty(leukField) || string.IsNullOrEmpty(goedField)))
+            {
+                leukField = form["Leuk.tekenen"].ToString();
+                goedField = form["Goed.tekenen"].ToString();
+            }
+
+            if (!int.TryParse(leukField, out var leuk) || !int.TryParse(goedField, out var goed))
             {
                 return Results.Redirect($"/leerling/vakken?page={page}&error=save");
             }
@@ -807,25 +817,58 @@ public static class PupilLeerlingJourneyEndpoints
             return Results.Redirect("/leerling?error=expired");
         }
 
+        var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
+        PupilProgressStateDto? progress;
+        try
+        {
+            progress = await LoadProgressAsync(http, api, progressCache, ct);
+        }
+        catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
+        {
+            return await PupilSessionRecovery.RedirectToCodeLoginAsync(http);
+        }
+
         if (!response.IsSuccessStatusCode)
         {
-            var pending = """<section class="ll-card"><p class="ll-error" role="alert">""" + culture["Leerling.Reis.ResultPending"] + """</p><a class="btn-primary" href="/leerling/dit-ben-jij">Opnieuw</a></section>""";
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            return Html(http, culture["LeerlingStory.Title"], pending, "/leerling/dit-ben-jij", false, null, pendingAf);
+            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
+                culture,
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey);
+            var pendingG78 = Groep78ShellFor(progress);
+            return Html(
+                http,
+                culture["LeerlingStory.Title"],
+                pendingBody,
+                "/leerling/dit-ben-jij",
+                pendingG78,
+                progress?.JourneyThemeKey,
+                pendingAf,
+                progress: progress,
+                hasLobsterCoach: pendingG78);
         }
 
         var result = await response.Content.ReadFromJsonAsync<PupilResultPageDto>(JobsyApiClient.ApiJson, ct);
         if (result is null)
         {
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            var pendingBody = """<section class="ll-card"><p class="ll-error" role="alert">"""
-                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])
-                + """</p><a class="btn-primary" href="/leerling/dit-ben-jij">Opnieuw</a></section>""";
-            return Html(http, culture["LeerlingStory.Title"], pendingBody, "/leerling/dit-ben-jij", false, null, pendingAf);
+            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
+                culture,
+                Groep78ShellFor(progress),
+                progress?.JourneyThemeKey);
+            var pendingG78 = Groep78ShellFor(progress);
+            return Html(
+                http,
+                culture["LeerlingStory.Title"],
+                pendingBody,
+                "/leerling/dit-ben-jij",
+                pendingG78,
+                progress?.JourneyThemeKey,
+                pendingAf,
+                progress: progress,
+                hasLobsterCoach: pendingG78);
         }
 
-        var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
-        var progress = await LoadProgressAsync(http, api, progressCache, ct);
         var groep78 = progress?.QuestionSet == PupilQuestionSet.Groep78 && progress is not null && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
         var flag = await features.GetAsync(ct);
         var passportV2 = flag.PupilPassportV2Enabled && result.QuestionSet == PupilQuestionSet.Groep78;
@@ -833,7 +876,7 @@ public static class PupilLeerlingJourneyEndpoints
         var body = PupilDitBenJijSsrHtml.BuildBody(
             result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref, progress);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress);
+        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> GetLeerlingOccupationDayAsync(
@@ -1431,6 +1474,11 @@ public static class PupilLeerlingJourneyEndpoints
 
         return dict;
     }
+
+    private static bool Groep78ShellFor(PupilProgressStateDto? progress)
+        => progress?.QuestionSet == PupilQuestionSet.Groep78
+           && progress is not null
+           && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
 
     private static IResult Html(
         HttpContext http,

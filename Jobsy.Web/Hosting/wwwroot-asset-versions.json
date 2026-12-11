@@ -176,7 +176,7 @@
     "v": "20261028-59"
   },
   "css/features/leerling-werelden-kies.css": {
-    "sha256": "58d6ff67f29ca291fc1cdbee1f059380bb9ef320c182bc1ed553ffa8db5cf0ea",
+    "sha256": "e99266c5e12c1104f057142fbfe2771631dcc5a35a5b9c083aec9632344743b2",
     "v": "20261210-02"
   },
   "css/features/lobsy-assistant-panel.css": {
@@ -528,7 +528,7 @@
     "v": "20261018-02"
   },
   "js/leerling-g78-lobster.js": {
-    "sha256": "05a2b148b3827de390b1d96e12aa378453547416be57fa1db41148ae4573d124",
+    "sha256": "27af66d7502e5af619d2460040f22e36903f58431ece5cb526b5d544b7e21d3c",
     "v": "20261210-04"
   },
   "js/leerling-g78-nickname.js": {

@@ -80,7 +80,8 @@ public static class PupilG78FactStory
         var g78V3 = IsG78V3(result);
         var clauses = CollectClauses(answers, language, BankFor(result), contrast || g78V3);
         var vak = PupilVakScores.Parse(progress?.VakScoresJson);
-        var growthCategories = PupilG78GrowthCompetencies.SelectGrowthCategories(answers, maxCount: 4, contrast).ToList();
+        var contrastScoring = contrast || g78V3;
+        var growthCategories = PupilG78GrowthCompetencies.SelectGrowthCategories(answers, maxCount: 4, contrastScoring).ToList();
         var growthCategorySet = growthCategories.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var storyStrongCategories = PupilG78ContentAllocation.StoryStrongCategories(
             answers,
@@ -167,7 +168,7 @@ public static class PupilG78FactStory
         body = PupilG78StoryComposer.SyncStrengthIntroAfterTileDedupe(body);
         var pageItemIds = storyReserved.Union(tileIdSet).ToHashSet();
         var growthList = growthCategories;
-        if (contrast && !PupilG78StoryComposer.HasSubstantiveStrengthParagraph(body))
+        if (contrastScoring && !PupilG78StoryComposer.HasSubstantiveStrengthParagraph(body))
         {
             if (growthList.Count == 0)
             {
@@ -181,12 +182,12 @@ public static class PupilG78FactStory
         }
 
         growthList = PupilG78GrowthCompetencies
-            .FilterGrowthWithoutStrongPageEvidence(growthList, clauses, pageItemIds, contrast)
+            .FilterGrowthWithoutStrongPageEvidence(growthList, clauses, pageItemIds, contrastScoring)
             .Where(cat => !PupilG78StrengthGuard.PagePublishesCategoryAsStrength(pageItemIds, cat, answers))
             .Take(4)
             .ToList();
 
-        if (contrast && growthList.Count == 0)
+        if (contrastScoring && growthList.Count == 0)
         {
             growthList = PupilG78GrowthCompetencies.SelectGrowthCategoriesWithFallback(
                     answers,
@@ -208,7 +209,7 @@ public static class PupilG78FactStory
             growthList,
             pageItemIds,
             language,
-            contrast);
+            contrastScoring);
         var allUsed = pageItemIds.ToList();
         var preferences = BuildPreferences(clauses, answers, allUsed, progress, vak, language);
         var sheet = BuildFactSheet(clauses, progress, vak, language);

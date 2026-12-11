@@ -10,6 +10,32 @@ namespace Jobsy.Web.Scholen;
 
 public static class PupilDitBenJijSsrHtml
 {
+    public static string BuildPending(CultureState culture, bool groep78, string? themeKey)
+    {
+        if (!groep78)
+        {
+            return "<section class=\"ll-card\"><p class=\"ll-error\" role=\"alert\">"
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])
+                + "</p><a class=\"btn-primary\" href=\"/leerling/dit-ben-jij\">Opnieuw</a></section>";
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-result--g78" data-testid="leerling-dit-ben-jij-pending" data-ll-theme=""");
+        sb.Append(PupilLeerlingSsrParts.E(themeKey ?? ""));
+        sb.Append("""><div class="q-layout">""");
+        sb.Append("""<div class="card ll-result-story"><header class="ll-result-head">""");
+        sb.Append("<h1 class=\"island-lead rs-h serif\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Result.Title"])).Append("</h1></header>");
+        sb.Append("<p class=\"ll-vt-error\" role=\"status\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])).Append("</p>");
+        sb.Append("""<div class="qfoot res-foot"><a class="btn btn-ghost" href="/leerling/reis">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.BackReis"])).Append("</a>");
+        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Retry"])).Append("</a></div></div>");
+        var coach = culture["Leerling.G78.Result.Coach"];
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coach);
+        sb.Append("</div></div>");
+        return sb.ToString();
+    }
+
     public static string BuildBody(
         PupilResultPageDto result,
         CultureState culture,
@@ -32,14 +58,20 @@ public static class PupilDitBenJijSsrHtml
         PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
         sb.Append("\" aria-hidden=\"true\"></section>");
         sb.Append("""<div class="ll-g78-scene__journey ll-g78-result-band__journey">""");
-        var scoringVersion = progress?.QuestionScoringVersion
-            ?? (result.TotalItems > 60 ? PupilG78ScoringVersions.V3 : PupilG78ScoringVersions.V2);
+        var scoringVersion = PupilG78SessionCopy.ResolveScoringVersion(
+            progress?.QuestionScoringVersion,
+            result.QuestionSet,
+            registry,
+            progress?.TotalItems ?? result.TotalItems);
+        var journeyMeta = PupilG78SessionCopy.FormatResultJourneyMeta(
+            culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+            scoringVersion);
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture,
             registry,
             themeKey,
             "dit-ben-jij",
-            culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+            journeyMeta,
             0,
             0,
             sceneMetaIsHtml: true));
@@ -114,13 +146,7 @@ public static class PupilDitBenJijSsrHtml
         sb.Append("""<a class="btn btn-main" href="/leerling/droombaan">""").Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.CheckDream"]));
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a></div></div>");
         var coachAside = culture[PupilG78DitBenJijCoach.CoachCultureKey(result, progress)];
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
-            culture,
-            coachAside,
-            coachAside,
-            "ll-result-coach",
-            "kreeft-kijker.png",
-            mobileGuideFirst: false));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coachAside);
         sb.Append("</div></div>");
         return sb.ToString();
     }

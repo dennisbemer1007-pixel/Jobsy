@@ -15,6 +15,7 @@
   var dots = coach.querySelectorAll("[data-lob-dots] i");
   var progressEl = coach.querySelector("[data-lob-progress]");
   var nick = window.lobsyLeerlingNick || null;
+  var journeyMode = coach.getAttribute("data-lob-mode") === "journey";
 
   var lines = JSON.parse(coach.getAttribute("data-lob-lines")); // [2,3,4] zijn vast, [0] is de naam-variant
   var line1Named = coach.getAttribute("data-lob-line1-named");
@@ -22,7 +23,7 @@
   var savedTpl = coach.getAttribute("data-lob-saved");
   var clearedText = coach.getAttribute("data-lob-cleared");
   var progressTpl = coach.getAttribute("data-lob-progress-tpl");
-  var total = 4;
+  var total = journeyMode ? 1 : 4;
   var index = 0;
   var dockQuery = window.matchMedia("(max-width: 1279.98px)");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,6 +34,9 @@
   }
 
   function lineAt(i) {
+    if (journeyMode) {
+      return lines[0] || "";
+    }
     if (i === 0) {
       var current = nick ? nick.get() : null;
       return current ? fill(line1Named, current) : line1Anon;
@@ -47,8 +51,12 @@
   function showLine(i) {
     index = ((i % total) + total) % total;
     setText(lineAt(index));
-    for (var d = 0; d < dots.length; d++) dots[d].classList.toggle("is-on", d === index);
-    progressEl.textContent = progressTpl.replace("{0}", String(index + 1)).replace("{1}", String(total));
+    if (!journeyMode) {
+      for (var d = 0; d < dots.length; d++) dots[d].classList.toggle("is-on", d === index);
+      if (progressEl && progressTpl) {
+        progressEl.textContent = progressTpl.replace("{0}", String(index + 1)).replace("{1}", String(total));
+      }
+    }
   }
 
   function open() {
@@ -85,15 +93,19 @@
     if (!isOpen()) {
       showLine(0);
       open();
-    } else {
+    } else if (!journeyMode) {
       showLine(index + 1);
+    } else {
+      shut();
     }
     happy();
   });
-  nextBtn.addEventListener("click", function () {
-    showLine(index + 1);
-    happy();
-  });
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      showLine(index + 1);
+      happy();
+    });
+  }
   closeBtn.addEventListener("click", function () {
     shut();
     btn.focus();
@@ -105,11 +117,12 @@
     }
   });
 
-  // Bijnaam opgeslagen of gewist: de kreeft reageert met een vaste zin.
-  document.addEventListener("ll:nick-changed", function (e) {
-    if (e.detail.reason === "saved") say(fill(savedTpl, e.detail.nick));
-    else if (e.detail.reason === "cleared") say(clearedText);
-  });
+  if (!journeyMode) {
+    document.addEventListener("ll:nick-changed", function (e) {
+      if (e.detail.reason === "saved") say(fill(savedTpl, e.detail.nick));
+      else if (e.detail.reason === "cleared") say(clearedText);
+    });
+  }
 
   // Kleine schermen (balk onderaan): de balk wordt kleiner zodra je scrolt en de ballon sluit.
   function onScroll() {
@@ -137,9 +150,26 @@
     return false;
   }
   function greet() {
+    showLine(0);
+    if (journeyMode) {
+      var journeyKey = "ll.lob.journeyGreeted." + (location.pathname || "");
+      var journeyDone = false;
+      try { journeyDone = window.sessionStorage.getItem(journeyKey) === "1"; } catch (e) { journeyDone = false; }
+      if (journeyDone) return;
+      open();
+      if (overlapsInteractive()) {
+        shut();
+        return;
+      }
+      try { window.sessionStorage.setItem(journeyKey, "1"); } catch (e) { /* niet erg */ }
+      if (!dockQuery.matches) happy();
+      window.setTimeout(function () {
+        if (dockQuery.matches && isOpen()) shut();
+      }, dockQuery.matches ? 3200 : 0);
+      return;
+    }
     var already = false;
     try { already = window.sessionStorage.getItem(GREETED) === "1"; } catch (e) { already = false; }
-    showLine(0);
     if (already) return;
     open();
     if (overlapsInteractive()) {
@@ -150,5 +180,5 @@
     happy();
   }
 
-  window.setTimeout(greet, reduceMotion.matches ? 0 : 500);
+  window.setTimeout(greet, reduceMotion.matches ? 0 : journeyMode ? 400 : 500);
 })();

@@ -941,34 +941,89 @@ public sealed partial class PupilPortalService : IPupilPortalService
 
         if (PupilVakScores.IsComplete(progress.VakScoresJson))
         {
-            try
+            if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
             {
-                await _results.BuildAsync(code.Id, cancellationToken);
-                await _db.Entry(code).ReloadAsync(cancellationToken);
-                await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
-                completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
-                if (!completed)
+                var (offerPending, _) = await TryG78V3CompletionAsync(
+                    code,
+                    def,
+                    progress,
+                    answers,
+                    cancellationToken);
+                if (offerPending)
                 {
-                    resultPending = true;
+                    await _db.Entry(code).ReloadAsync(cancellationToken);
+                    if (code.Progress is not null)
+                    {
+                        await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                        progress = code.Progress;
+                    }
+                }
+                else
+                {
+                    await _db.Entry(code).ReloadAsync(cancellationToken);
+                    if (code.Progress is not null)
+                    {
+                        await _db.Entry(code.Progress).ReloadAsync(cancellationToken);
+                        progress = code.Progress;
+                    }
+
+                    await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
+                    completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
+                    if (!completed)
+                    {
+                        resultPending = true;
+                    }
                 }
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogWarning(ex, "Pupil result builder failed after vakken for {CodeId}", code.Id);
-                resultPending = true;
+                try
+                {
+                    await _results.BuildAsync(code.Id, cancellationToken);
+                    await _db.Entry(code).ReloadAsync(cancellationToken);
+                    await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
+                    completed = code.Status == PupilCodeStatus.Completed && code.Result is not null;
+                    if (!completed)
+                    {
+                        resultPending = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Pupil result builder failed after vakken for {CodeId}", code.Id);
+                    resultPending = true;
+                }
             }
         }
 
         var vakkenDone = VakkenComplete(def, progress);
+        var g78Ui = ResolveG78V3ProgressUi(def, progress, completed);
         var step = completed
             ? new PupilFlowStep(PupilFlowStepKind.Done, total, null, null, null)
             : PupilFlow.Next(def, answers, progress.ChipsSavedAtUtc is not null, ParsePuzzles(progress.PuzzlesJson), vakkenDone);
+        if (g78Ui.LobsterChoiceOpen || g78Ui.FlaggedReviewMode)
+        {
+            step = new PupilFlowStep(
+                PupilFlowStepKind.Question,
+                progress.CurrentIndex,
+                null,
+                null,
+                null);
+        }
+
+        var nextStep = g78Ui.LobsterChoiceOpen || g78Ui.FlaggedReviewMode
+            ? g78Ui.NextStep
+            : PupilFlow.ToNextStepToken(step.Kind);
+        if (resultPending && string.Equals(nextStep, "done", StringComparison.OrdinalIgnoreCase))
+        {
+            nextStep = PupilFlow.ToNextStepToken(PupilFlowStepKind.Question);
+        }
 
         return (new PupilVakScoresResponse(
             PupilVakScores.IsComplete(progress.VakScoresJson),
             completed,
             resultPending,
-            PupilFlow.ToNextStepToken(step.Kind)), null, 200);
+            nextStep), null, 200);
     }
 
     public async Task<(PupilChipsResponse? Ok, PupilErrorDto? Error, int StatusCode)> SaveChipsAsync(

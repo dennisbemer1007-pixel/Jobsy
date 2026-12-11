@@ -33,7 +33,9 @@ public sealed record PupilGroep78JourneySnapshot(
         {
             return new PupilGroep78JourneySnapshot(
                 "dit-ben-jij",
-                culture[PupilG78SessionCopy.ResultJourneyMetaKey(progress.QuestionScoringVersion)],
+                PupilG78SessionCopy.FormatResultJourneyMeta(
+                    culture[PupilG78SessionCopy.ResultJourneyMetaKey(progress.QuestionScoringVersion)],
+                    progress.QuestionScoringVersion),
                 SceneMetaIsHtml: true,
                 ShowStrip: true,
                 UseResultSceneBand: true);
@@ -75,7 +77,9 @@ public sealed record PupilGroep78JourneySnapshot(
 
             return new PupilGroep78JourneySnapshot(
                 "dit-ben-jij",
-                culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+                PupilG78SessionCopy.FormatResultJourneyMeta(
+                    culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+                    scoringVersion),
                 SceneMetaIsHtml: true,
                 ShowStrip: true,
                 UseResultSceneBand: true);

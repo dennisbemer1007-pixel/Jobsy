@@ -52,11 +52,13 @@ public static partial class PageAssetCatalog
         }
 
         var path = PageSeoCatalog.Normalize(rawPath);
-        var list = new List<string> { WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath) };
-        // Add routes as pages adopt the lobster.
+        var list = new List<string>
+        {
+            WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath),
+            WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-lobster.css"),
+        };
         if (path.Equals("/leerling/wereld", StringComparison.OrdinalIgnoreCase))
         {
-            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-lobster.css"));
             list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-welkom.css"));
         }
 

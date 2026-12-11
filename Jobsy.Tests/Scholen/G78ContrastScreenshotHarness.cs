@@ -11,7 +11,9 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Microsoft.Playwright;
+using System.Net;
 using System.Security.Claims;
+using Jobsy.Tests;
 
 namespace Jobsy.Tests.Scholen;
 
@@ -283,6 +285,82 @@ internal static class G78ContrastScreenshotHarness
 
             await route.FallbackAsync();
         });
+    }
+
+    internal static PupilProgressStateDto CompletedGroep78Progress(PupilQuestionSetDef def, string scoringVersion)
+    {
+        var total = def.Bank.AllItems.Count;
+        return new PupilProgressStateDto(
+            Guid.NewGuid(),
+            "7a Demo",
+            "G78-TST",
+            PupilCodeStatus.Completed,
+            total,
+            total,
+            total,
+            def.PlatesShed(total),
+            false,
+            null,
+            def.Worlds.Count > 0 ? def.Worlds[0].WorldKey : "koraalrif",
+            new Dictionary<string, int>(),
+            true,
+            true,
+            false,
+            false,
+            true,
+            ["sport"],
+            [],
+            null,
+            null,
+            PupilQuestionSet.Groep78,
+            "done",
+            null,
+            PupilJourneyTheme.ZeeExpeditie,
+            DateTime.UtcNow,
+            scoringVersion);
+    }
+
+    internal static string G78EvidenceTopbarHtml(CultureState culture, string? themeKey)
+    {
+        themeKey = PupilJourneyTheme.NormalizeOrDefault(themeKey);
+        var small = PupilGroep78SsrParts.ThemeHeaderSmall(culture, themeKey);
+        return """
+            <header class="top"><a class="brand" href="/leerling/wereld"><img src="/leerling/werelden/img/embleem.png" width="40" height="40" alt="" />Lobsy<small>
+            """
+            + WebUtility.HtmlEncode(small)
+            + """
+            </small></a><div class="sp"></div><span class="chip-code">G78-TST</span></header>
+            """;
+    }
+
+    internal static async Task PrepareG78EvidenceScreenshotAsync(
+        IPage page,
+        string repoRoot,
+        string bodyHtml,
+        string pupilSsrRoute,
+        CultureState culture,
+        string? themeKey = null)
+    {
+        themeKey = PupilJourneyTheme.NormalizeOrDefault(themeKey);
+        var themeClass = PupilJourneyTheme.Groep78ShellClass(themeKey);
+        var html = $"""
+            <!DOCTYPE html><html lang="nl"><head><meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <base href="http://127.0.0.1/" />
+            <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;600&display=swap" rel="stylesheet" />
+            </head><body><div class="ll-g78-shell {themeClass} has-lobster" data-testid="leerling-g78-shell">{G78EvidenceTopbarHtml(culture, themeKey)}{bodyHtml}</div></body></html>
+            """;
+        var styles = PageAssetCatalog.StylesheetsForPupilSsr(pupilSsrRoute)
+            .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets(pupilSsrRoute))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var cssPaths = PassportDayLinkScreenshotHarness.StylesheetPaths(repoRoot, styles);
+        await InstallWwwrootRoutingAsync(page, repoRoot);
+        await page.SetContentAsync(html, new PageSetContentOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+        foreach (var css in cssPaths)
+        {
+            await page.AddStyleTagAsync(new PageAddStyleTagOptions { Path = css });
+        }
     }
 
     internal static async Task AddPupilReisStylesAsync(IPage page, string repoRoot)

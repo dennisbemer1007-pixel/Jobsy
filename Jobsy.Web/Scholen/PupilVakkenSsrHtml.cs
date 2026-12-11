@@ -21,7 +21,7 @@ public static class PupilVakkenSsrHtml
         string? themeKey = null,
         IPupilQuestionSetRegistry? registry = null)
     {
-        var pageKeys = PupilVakScores.KeysForPage(page);
+        var pageKeys = PupilVakScores.KeysForUiPage(page);
         var sb = new StringBuilder();
         if (groep78)
         {
@@ -95,12 +95,15 @@ public static class PupilVakkenSsrHtml
         sb.Append("</span><span aria-hidden=\"true\">·</span><span class=\"ll-vakken-g78-stars\" aria-hidden=\"true\">");
         sb.Append(PupilLeerlingSsrParts.E(TopStarsLine(culture, page))).Append("</span></div>");
         sb.Append("<h1 class=\"qtitle\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.Heading"])).Append("</h1>");
-        sb.Append("<p class=\"ll-vakken-g78-intro\">").Append(PupilLeerlingSsrParts.E(culture[page == 1 ? "Leerling.Vakken.Intro1" : "Leerling.Vakken.Intro2"])).Append("</p>");
+        var intro = page == 1
+            ? culture["Leerling.Vakken.Intro1"]
+            : string.Format(culture["Leerling.Vakken.Intro2"], totalOnPage.ToString(CultureInfo.InvariantCulture));
+        sb.Append("<p class=\"ll-vakken-g78-intro\">").Append(PupilLeerlingSsrParts.E(intro)).Append("</p>");
         sb.Append("""<div class="ll-vt-prog" aria-live="polite" data-ll-vt-prog>""");
         sb.Append("""<div class="ll-vt-prog__labels">""");
         sb.Append("<span data-ll-vt-remaining data-ll-vt-remaining-template=\"");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.PageRemaining"])).Append("\">");
-        sb.Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.Vakken.PageRemaining"], remainingOnPage))).Append("</span>");
+        sb.Append(PupilLeerlingSsrParts.E(PageRemainingLabel(culture, remainingOnPage))).Append("</span>");
         sb.Append("<span data-ll-vt-count>").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.Vakken.PageProgressCount"], doneOnPage, totalOnPage))).Append("</span>");
         sb.Append("</div>");
         sb.Append("<div class=\"ll-vt-prog__bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"");
@@ -113,7 +116,13 @@ public static class PupilVakkenSsrHtml
         sb.Append("<form method=\"post\" action=\"").Append(PupilLeerlingSsrParts.E(savePath)).Append("\" data-ll-vakken-form=\"1\">");
         sb.Append(antiforgery);
         sb.Append("<input type=\"hidden\" name=\"Page\" value=\"").Append(page).Append("\" />");
-        sb.Append("""<div class="ll-vt-grid ll-vakken-g78-grid">""");
+        sb.Append("""<div class="ll-vt-grid ll-vakken-g78-grid""");
+        if (page == 2)
+        {
+            sb.Append(" ll-vakken-g78-grid--page2");
+        }
+
+        sb.Append("\">");
         foreach (var key in pageKeys)
         {
             scores.TryGetValue(key, out var p);
@@ -160,15 +169,10 @@ public static class PupilVakkenSsrHtml
         }
 
         sb.Append('>').Append(PupilLeerlingSsrParts.E(culture[page == 1 ? "Leerling.Vakken.Next" : "Leerling.Vakken.Finish"])).Append("</button>");
-        sb.Append("</div></form>");
-        sb.Append("""<aside class="ll-vakken-corner ll-vt-lob guide" aria-label="Lobsy">""");
-        sb.Append("<div class=\"bubble tail-r ll-vt-bub\" data-ll-vt-bubble data-ll-vt-bubble-progress=\"");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.Bubble.Progress"]));
-        sb.Append("\" data-ll-vt-bubble-done=\"");
-        sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.Bubble.PageDone"])).Append("\">");
-        sb.Append("<span class=\"bt\">").Append(PupilLeerlingSsrParts.E(BubbleText(culture, remainingOnPage))).Append("</span></div>");
-        sb.Append("""<img class="ring" src="/leerling/werelden/img/kreeft-portret.png" width="60" height="60" alt="" />""");
-        sb.Append("</aside></section></div>");
+        sb.Append("</div></form></section>");
+        var coachBubble = BubbleText(culture, remainingOnPage);
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coachBubble);
+        sb.Append("</div>");
     }
 
     private static void AppendGroep78Scale(
@@ -258,6 +262,11 @@ public static class PupilVakkenSsrHtml
 
         return $"{string.Join(" ", parts)} {string.Format(culture["Leerling.Vakken.PageOf"], page, 2)}";
     }
+
+    private static string PageRemainingLabel(CultureState culture, int remainingOnPage)
+        => remainingOnPage <= 0
+            ? culture["Leerling.Vakken.PageAllDone"]
+            : string.Format(culture["Leerling.Vakken.PageRemaining"], remainingOnPage);
 
     private static string BubbleText(CultureState culture, int remainingOnPage)
         => remainingOnPage <= 0

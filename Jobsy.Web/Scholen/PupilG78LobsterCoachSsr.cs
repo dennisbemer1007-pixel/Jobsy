@@ -95,4 +95,51 @@ public static class PupilG78LobsterCoachSsr
         sb.Append("</span></button></aside>");
         return sb.ToString();
     }
+
+    /// <summary>Single-line coach copy on journey pages (vakken, resultaat, route).</summary>
+    public static string RenderJourney(CultureState culture, string line)
+        => RenderJourney(CopyFrom(culture), line);
+
+    public static string RenderJourney(LobsterCopy copy, string line)
+    {
+        var linesJson = JsonSerializer.Serialize(new[] { line });
+        var arm = WwwrootAssetCatalog.UrlLeadingSlash("images/kreeft/beweegt/arm.webp");
+        var body = WwwrootAssetCatalog.UrlLeadingSlash("images/kreeft/beweegt/body.webp");
+        var eyes = WwwrootAssetCatalog.UrlLeadingSlash("images/kreeft/beweegt/eyes-closed.webp");
+
+        var sb = new StringBuilder();
+        sb.Append("<aside class=\"lob-coach\" data-lob-coach data-lob-mode=\"journey\" aria-label=\"");
+        sb.Append(PupilLeerlingSsrParts.E(copy.LobsterName));
+        sb.Append("\" data-lob-lines=\"");
+        sb.Append(PupilLeerlingSsrParts.E(linesJson));
+        sb.Append("\">");
+        sb.Append("<div class=\"lob-talk\" id=\"lobTalk\" data-lob-talk role=\"group\" aria-label=\"");
+        sb.Append(PupilLeerlingSsrParts.E(copy.LobsterName));
+        sb.Append("\">");
+        sb.Append("<button type=\"button\" class=\"lob-x\" data-lob-close aria-label=\"");
+        sb.Append(PupilLeerlingSsrParts.E(copy.Close));
+        sb.Append("\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg></button>");
+        sb.Append("<span class=\"lob-who\">");
+        sb.Append(PupilLeerlingSsrParts.E(copy.LobsterName));
+        sb.Append("</span><p class=\"lob-text\" data-lob-text aria-live=\"polite\">");
+        sb.Append(PupilLeerlingSsrParts.E(line));
+        sb.Append("</p>");
+        sb.Append("""<div class="lob-foot" hidden aria-hidden="true"></div></div>""");
+        sb.Append("<button type=\"button\" class=\"lob-btn\" data-lob-btn aria-expanded=\"false\" aria-controls=\"lobTalk\" aria-label=\"");
+        sb.Append(PupilLeerlingSsrParts.E(copy.Aria));
+        sb.Append("\"><span class=\"lob-hint\" aria-hidden=\"true\">");
+        sb.Append(PupilLeerlingSsrParts.E(copy.Hint));
+        sb.Append("</span><span class=\"lob-shadow\" aria-hidden=\"true\"></span><span class=\"lob-stage\" aria-hidden=\"true\">");
+        sb.Append("<img class=\"lob-arm\" src=\"");
+        sb.Append(PupilLeerlingSsrParts.E(arm));
+        sb.Append("\" alt=\"\" loading=\"eager\" decoding=\"async\" width=\"360\" height=\"360\" />");
+        sb.Append("<img class=\"lob-body\" src=\"");
+        sb.Append(PupilLeerlingSsrParts.E(body));
+        sb.Append("\" alt=\"\" loading=\"eager\" decoding=\"async\" width=\"360\" height=\"360\" />");
+        sb.Append("<img class=\"lob-eyes\" src=\"");
+        sb.Append(PupilLeerlingSsrParts.E(eyes));
+        sb.Append("\" alt=\"\" loading=\"eager\" decoding=\"async\" width=\"360\" height=\"360\" />");
+        sb.Append("</span></button></aside>");
+        return sb.ToString();
+    }
 }

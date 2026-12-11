@@ -56,15 +56,7 @@ public static class PupilGroep78RouteSsrHtml
         sb.Append("""<div class="rk-grid"><div class="rk-map-wrap"><div class="rk-map">""");
         sb.Append("<img src=\"/leerling/werelden/img/").Append(mapImg).Append("\" alt=\"\" />");
         sb.Append(RouteOverlaySvg(themeKey));
-        sb.Append("</div>");
-        sb.Append("""<div class="d-only rk-lob"><div class="ring" aria-hidden="true"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(bubbleText));
-        sb.Append("""<div class="bt">""");
-        sb.Append(PupilGroep78SsrParts.Groep78SpeakButton(
-            bubbleText,
-            "ll-route-coach",
-            culture));
-        sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
+        sb.Append("</div></div>");
         sb.Append("<div class=\"rk-list\"><ol class=\"rk-stops\">");
         sb.Append(RouteListItems(def, culture, themeKey));
         sb.Append("</ol>");
@@ -72,14 +64,7 @@ public static class PupilGroep78RouteSsrHtml
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a>");
         sb.Append("""<a class="btn btn-quiet" href="/leerling/wereld">""").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Route.ChangeWorld"])).Append("</a>");
         sb.Append("</div></div></div>");
-        sb.Append("""<div class="m-only wrap rk-mobile-coach"><div class="guide"><div class="ring" aria-hidden="true"></div><div class="bubble tail-l"><span class="who">Lobsy</span>""");
-        sb.Append(PupilLeerlingSsrParts.E(bubbleText));
-        sb.Append("""<div class="bt">""");
-        sb.Append(PupilGroep78SsrParts.Groep78SpeakButton(
-            bubbleText,
-            "ll-route-coach",
-            culture));
-        sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div></div></div>");
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, bubbleText);
         return sb.ToString();
     }
 
