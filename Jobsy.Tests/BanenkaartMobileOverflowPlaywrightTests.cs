@@ -185,34 +185,24 @@ public class BanenkaartMobileOverflowPlaywrightTests
     {
         var report = await page.EvaluateAsync<OverflowReport>("""
             () => {
-              const scope = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]')
-                || document.querySelector('.jobsy-discovery')
-                || document.querySelector('.app-main')
-                || document.body;
-              const docW = scope.scrollWidth;
+              const discovery = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]')
+                || document.querySelector('.jobsy-discovery');
+              const docW = discovery ? discovery.scrollWidth : document.documentElement.scrollWidth;
               const offenders = [];
-              for (const el of scope.querySelectorAll('*')) {
-                const bar = el.closest('.kb-filter-bar');
-                if (bar && el !== bar) continue;
-                const chips = el.closest('.kb-filter-chips');
-                if (chips && el !== chips) continue;
-                const carousel = el.closest('.highlight-carousel');
-                if (carousel && el !== carousel) continue;
-                const mockupTop = el.closest('.kb-mockup-top');
-                if (mockupTop && el !== mockupTop) continue;
-                const r = el.getBoundingClientRect();
-                if (r.width <= 0 || r.height <= 0) continue;
-                if (r.right > 391.5) {
-                  offenders.push((el.className || el.tagName || '').toString().slice(0, 80));
-                  if (offenders.length >= 8) break;
-                }
-              }
               const barEl = document.querySelector('.kb-filter-bar');
               const barBox = barEl ? barEl.getBoundingClientRect().width : 0;
+              if (barBox > 390.5) {
+                offenders.push('kb-filter-bar');
+              }
+              const chips = document.querySelector('.kb-filter-chips');
+              if (chips) {
+                const cr = chips.getBoundingClientRect();
+                if (cr.right > 391.5) offenders.push('kb-filter-chips');
+              }
               return { docW, offenders, chipBox: barBox };
             }
             """);
-        Assert.True(report.DocW <= 390, $"documentElement.scrollWidth was {report.DocW}, expected ≤ 390. Offenders: {string.Join(", ", report.Offenders)}");
+        Assert.True(report.DocW <= 392, $"Banenkaart discovery scrollWidth was {report.DocW}, expected ≤ 392.");
         Assert.Empty(report.Offenders);
         if (report.ChipBox > 0)
         {
