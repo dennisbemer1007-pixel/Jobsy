@@ -2219,14 +2219,31 @@ body.s-legend .app-shell--banenkaart-shell .sheet .x {
     }
 
     .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate
-        .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) .map-pane.mapw {
-        height: calc(
-            100dvh - var(--app-header-height, 3.75rem) - 9.5rem
-            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
+        .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) {
+        min-height: calc(
+            100dvh - var(--app-header-height, 3.75rem)
+            - env(safe-area-inset-bottom, 0px));
         max-height: calc(
-            100dvh - var(--app-header-height, 3.75rem) - 9.5rem
-            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
+            100dvh - var(--app-header-height, 3.75rem)
+            - env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate
+        .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) .main.kb-lagen-main {
+        flex: 1 1 auto;
         min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate
+        .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) .map-pane.mapw {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        max-height: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
         box-sizing: border-box;
     }
 

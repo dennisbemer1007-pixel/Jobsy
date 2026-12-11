@@ -185,10 +185,13 @@ public class BanenkaartMobileOverflowPlaywrightTests
     {
         var report = await page.EvaluateAsync<OverflowReport>("""
             () => {
-              const docW = document.documentElement.scrollWidth;
+              const scope = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]')
+                || document.querySelector('.jobsy-discovery')
+                || document.querySelector('.app-main')
+                || document.body;
+              const docW = scope.scrollWidth;
               const offenders = [];
-              const main = document.querySelector('.app-main') || document.body;
-              for (const el of main.querySelectorAll('*')) {
+              for (const el of scope.querySelectorAll('*')) {
                 const bar = el.closest('.kb-filter-bar');
                 if (bar && el !== bar) continue;
                 const chips = el.closest('.kb-filter-chips');

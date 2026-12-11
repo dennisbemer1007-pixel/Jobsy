@@ -354,18 +354,17 @@ public class AdminRun4PlaywrightTests
             """);
         Assert.True(fits, "Gegevensinzage table is wider than the admin content at 1280px.");
 
-        await GotoInteractiveAsync(page, root + "/admin/beveiliging/referent-misbruik");
+        await page.GotoAsync(root + "/admin/beveiliging/referent-misbruik", new()
+        {
+            WaitUntil = WaitUntilState.NetworkIdle,
+            Timeout = 60_000
+        });
+        await page.WaitForFunctionAsync(
+            "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'",
+            null,
+            new() { Timeout = 30_000 });
         var active = page.Locator(".admin-tabs__tab.is-active");
         await Assertions.Expect(active).ToContainTextAsync("Meldingen referent");
-        await page.WaitForFunctionAsync(
-            """
-            () => {
-              const crumbs = document.querySelector('.admin-breadcrumbs');
-              return !!(crumbs && crumbs.textContent && crumbs.textContent.includes('Meldingen referent'));
-            }
-            """,
-            null,
-            new() { Timeout = 15_000 });
         await Assertions.Expect(page.Locator(".admin-breadcrumbs")).ToContainTextAsync("Beveiliging & systeem");
         await Assertions.Expect(page.Locator(".admin-breadcrumbs")).ToContainTextAsync("Meldingen referent");
 

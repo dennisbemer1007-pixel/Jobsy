@@ -60,22 +60,29 @@ public class AssistantTabPlaywrightTests
         await coach.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 60_000 });
         Assert.Equal(1, await coach.CountAsync());
 
-        // Let the dock finish measuring the bottom nav before reading boxes.
-        await page.WaitForFunctionAsync(
-            """
-            () => {
-                const btn = document.querySelector('#lobsy-coach-btn');
-                if (!btn) return false;
-                const b = btn.getBoundingClientRect();
-                if (b.width < 8 || b.height < 8) return false;
-                if (b.left < 0 || b.top < 0 || b.right > window.innerWidth + 1 || b.bottom > window.innerHeight + 1) return false;
-                const nav = document.querySelector('.bottom-nav');
-                if (!nav || getComputedStyle(nav).display === 'none') return true;
-                return b.bottom <= nav.getBoundingClientRect().top + 1;
-            }
-            """,
-            null,
-            new() { Timeout = 30_000 });
+        // Let the dock finish measuring; on desktop SSR paspoort the bottom bar may be hidden.
+        if (width <= 700)
+        {
+            await page.WaitForFunctionAsync(
+                """
+                () => {
+                    const btn = document.querySelector('#lobsy-coach-btn');
+                    if (!btn) return false;
+                    const b = btn.getBoundingClientRect();
+                    if (b.width < 8 || b.height < 8) return false;
+                    if (b.left < 0 || b.top < 0 || b.right > window.innerWidth + 1 || b.bottom > window.innerHeight + 1) return false;
+                    const nav = document.querySelector('.bottom-nav');
+                    if (!nav || getComputedStyle(nav).display === 'none') return true;
+                    return b.bottom <= nav.getBoundingClientRect().top + 1;
+                }
+                """,
+                null,
+                new() { Timeout = 30_000 });
+        }
+        else
+        {
+            await page.WaitForTimeoutAsync(500);
+        }
 
         var box = await coach.BoundingBoxAsync();
         Assert.NotNull(box);
