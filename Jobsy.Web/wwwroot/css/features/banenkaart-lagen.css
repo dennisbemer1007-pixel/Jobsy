@@ -2225,6 +2225,9 @@ body.s-legend .app-shell--banenkaart-shell .sheet .x {
 
     .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate
         .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) {
+        height: calc(
+            100dvh - var(--app-header-height, 3.75rem)
+            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
         min-height: calc(
             100dvh - var(--app-header-height, 3.75rem)
             - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
@@ -2247,11 +2250,18 @@ body.s-legend .app-shell--banenkaart-shell .sheet .x {
         .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) .map-pane.mapw {
         flex: 1 1 auto;
         min-height: 0;
-        height: auto;
-        max-height: none;
+        height: 100%;
+        max-height: 100%;
+        position: relative;
         margin-bottom: 0;
         padding-bottom: 0;
         box-sizing: border-box;
+    }
+
+    .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate
+        .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) .map-pane.mapw .map-stage {
+        position: absolute;
+        inset: 0;
     }
 
     .app-shell--banenkaart-shell.has-bottom-nav.app-shell--candidate

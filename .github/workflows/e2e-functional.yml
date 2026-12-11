@@ -18,7 +18,7 @@ jobs:
   e2e-functional:
     name: e2e-functional
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     env:
       JOBSY_E2E_FUNCTIONAL_GATE: "1"
     services:
@@ -127,8 +127,12 @@ jobs:
           JOBSY_E2E_CAPTURE: "1"
           JOBSY_E2E_ARTIFACTS_ROOT: artifacts/functional-sweep
         run: |
-          chmod +x .github/scripts/run-functional-e2e-tests.sh
-          .github/scripts/run-functional-e2e-tests.sh
+          mkdir -p artifacts/functional-sweep test-results
+          dotnet test --project Jobsy.Tests/Jobsy.Tests.csproj -c Release --no-build \
+            --results-directory test-results \
+            --report-trx \
+            --timeout 18m \
+            --filter "Suite=FunctionalE2e"
 
       - name: Upload functional sweep artifacts
         if: always()
