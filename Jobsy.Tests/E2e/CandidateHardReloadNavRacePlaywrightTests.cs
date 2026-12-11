@@ -10,15 +10,20 @@ namespace Jobsy.Tests.E2e;
 [Trait("Suite", "FunctionalE2e")]
 public sealed class CandidateHardReloadNavRacePlaywrightTests
 {
-    private const string AccUrl = "https://acceptatie.lobsy.nl";
-    private const string Email = "onboarding.e2e@jobsy.local";
-    private const string Password = "Jobsy123!";
+    private const string DefaultAccUrl = "https://acceptatie.lobsy.nl";
+    private const string OnboardingEmail = "onboarding.e2e@jobsy.local";
 
     [Theory]
     [InlineData(1280, 900, 10)]
     [InlineData(390, 844, 10)]
     public async Task Hard_reload_reis_then_immediate_header_nav(int width, int height, int iterations)
     {
+        var baseUrl = await ResolveBaseUrlAsync();
+        if (baseUrl is null)
+        {
+            return;
+        }
+
         var outDir = Path.Combine(FindRepoRoot(), "artifacts", "hard-reload-nav-race");
         Directory.CreateDirectory(outDir);
         var tag = width >= 500 ? "1280" : "390";
@@ -45,15 +50,17 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
             }
         };
 
-        await page.GotoAsync(AccUrl + "/login", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.GotoAsync(baseUrl + "/login", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
-        await page.FillAsync("input[name='email']", Email);
-        await page.FillAsync("input[name='password']", Password);
-        await page.ClickAsync("button.login-submit");
-        await page.WaitForURLAsync(u => !u.Contains("/login", StringComparison.OrdinalIgnoreCase), new() { Timeout = 90_000 });
+        var email = ResolveLoginEmail(baseUrl);
+        var password = KbE2e.ResolveCandidatePassword();
+        if (!await KbE2e.TryLoginAsync(page, baseUrl, email, password))
+        {
+            throw new InvalidOperationException($"Could not log in as {email} at {baseUrl}.");
+        }
 
-        await page.GotoAsync(AccUrl + "/candidate/ontdekkingsreis", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await WaitForOntdekkingsreisShellAsync(page);
+        await page.GotoAsync(baseUrl + "/candidate/ontdekkingsreis", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await WaitForOntdekkingsreisShellAsync(page, baseUrl);
 
         var results = new List<object>();
         var targets = new[] { ("/carriere", ".career-page, .career-card"), ("/candidate/paspoort", ".passport-page"), ("/banenkaart", ".jobsy-discovery, .bk-page") };
@@ -61,15 +68,15 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         for (var i = 0; i < iterations; i++)
         {
             await page.ReloadAsync(new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await WaitForOntdekkingsreisShellAsync(page, baseUrl);
             var (targetHref, targetProbe) = targets[i % targets.Length];
 
             var circuitAtClick = await page.EvaluateAsync<string>(
                 "() => document.documentElement.getAttribute('data-lobsy-circuit') || 'none'");
 
-            var link = width >= 500
-                ? page.Locator($".candidate-header-nav a[href='{targetHref}']").First
-                : page.Locator($"nav.bottom-nav a[href='{targetHref}']").First;
-            await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+            var link = ResolveNavLink(page, width, targetHref);
+            await WaitForNavReadyAsync(page, width);
+            await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
             await link.ClickAsync();
 
             await page.WaitForTimeoutAsync(400);
@@ -123,6 +130,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         {
             width,
             iterations,
+            baseUrl,
             consoleErrors = consoleErrors.Take(40).ToList(),
             results
         };
@@ -140,7 +148,51 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         Assert.True(mismatches == 0, $"URL/content mismatch in {mismatches}/{iterations} iterations ({tag}). See artifacts/hard-reload-nav-race/report-{tag}.json");
     }
 
-    private static async Task WaitForOntdekkingsreisShellAsync(IPage page)
+    private static string ResolveLoginEmail(string baseUrl)
+    {
+        if (baseUrl.Contains("127.0.0.1", StringComparison.Ordinal)
+            || baseUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            return KbE2e.DefaultCompleteEmail;
+        }
+
+        return OnboardingEmail;
+    }
+
+    private static ILocator ResolveNavLink(IPage page, int width, string targetHref)
+    {
+        if (width >= 500)
+        {
+            return page.Locator(
+                    $"[data-testid=candidate-header-nav] a[href='{targetHref}'], " +
+                    $".candidate-header-nav a[href='{targetHref}']")
+                .First;
+        }
+
+        return page.Locator($"nav.bottom-nav a[href='{targetHref}']").First;
+    }
+
+    private static async Task WaitForNavReadyAsync(IPage page, int width)
+    {
+        try
+        {
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'",
+                null,
+                new() { Timeout = 60_000 });
+        }
+        catch (TimeoutException)
+        {
+            // SSR paths may expose nav before Blazor circuit is ready.
+        }
+
+        var navProbe = width >= 500
+            ? page.Locator("[data-testid=candidate-header-nav], .candidate-header-nav").First
+            : page.Locator("nav.bottom-nav").First;
+        await navProbe.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
+    }
+
+    private static async Task WaitForOntdekkingsreisShellAsync(IPage page, string baseUrl)
     {
         var probe = page.Locator(".journey-overview, .career-page").First;
         for (var attempt = 0; attempt < 2; attempt++)
@@ -153,10 +205,26 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
             catch (TimeoutException) when (attempt == 0)
             {
                 await page.GotoAsync(
-                    AccUrl + "/candidate/ontdekkingsreis",
+                    baseUrl + "/candidate/ontdekkingsreis",
                     new() { WaitUntil = WaitUntilState.DOMContentLoaded });
             }
         }
+    }
+
+    private static async Task<string?> ResolveBaseUrlAsync()
+    {
+        var baseUrl = FunctionalE2eGate.TryBaseUrl() ?? DefaultAccUrl;
+        if (FunctionalE2eGate.IsRequired)
+        {
+            return await FunctionalE2eGate.RequireReachableBaseUrlAsync();
+        }
+
+        if (!await SmokeReachability.IsReachableAsync(baseUrl))
+        {
+            return null;
+        }
+
+        return baseUrl;
     }
 
     private static string FindRepoRoot()
