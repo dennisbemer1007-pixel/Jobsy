@@ -13,6 +13,8 @@ public sealed class CandidateBottomNavPolicyTests
     {
         var bottomNav = Read("Jobsy.Web/Components/Layout/BottomNav.razor");
         Assert.Contains("jobsyViewport.isKompasWide", bottomNav, StringComparison.Ordinal);
+        Assert.Contains("_isCandidate", bottomNav, StringComparison.Ordinal);
+        Assert.Contains("_hideForDesktopViewport = _isCandidate", bottomNav, StringComparison.Ordinal);
 
         var noBlazor = Read("Jobsy.Web/wwwroot/css/features/candidate-no-blazor-chrome.css");
         Assert.Contains(".bottom-nav[data-testid=\"candidate-bottom-nav-ssr\"]", noBlazor, StringComparison.Ordinal);

@@ -105,7 +105,9 @@
     {
         try
         {
-            _hideForDesktopViewport = await Js.InvokeAsync<bool>("jobsyViewport.isKompasWide");
+            _hideForDesktopViewport = _isCandidate
+                ? false
+                : await Js.InvokeAsync<bool>("jobsyViewport.isKompasWide");
             _dotNetRef ??= DotNetObjectReference.Create(this);
             _viewportWatch ??= await Js.InvokeAsync<IJSObjectReference>(
                 "jobsyViewport.watchKompasWide", _dotNetRef, nameof(SetDesktopViewportHidden));

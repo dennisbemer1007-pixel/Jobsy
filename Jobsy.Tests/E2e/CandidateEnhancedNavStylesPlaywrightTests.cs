@@ -68,9 +68,7 @@ public sealed class CandidateEnhancedNavStylesPlaywrightTests
 
         foreach (var (href, requiredCss, probe, label) in NavTargets)
         {
-            var link = mobile
-                ? page.Locator($"nav.bottom-nav a[href='{href}']").First
-                : page.Locator($"a[href='{href}']").First;
+            var link = page.Locator($"nav.bottom-nav a[href='{href}']").First;
 
             await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
             await link.ClickAsync();
