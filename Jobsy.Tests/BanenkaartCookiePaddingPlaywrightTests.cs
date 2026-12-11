@@ -109,15 +109,19 @@ public class BanenkaartCookiePaddingPlaywrightTests
             () => {
               const nav = document.querySelector('.bottom-nav');
               if (!nav) return 999;
-              const nodes = document.querySelectorAll(
-                '[data-banenkaart-ssr="1"] .map-pane.mapw, .map-pane.mapw, #job-map, .map-pane');
+              const nr = nav.getBoundingClientRect();
+              const discovery = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]');
+              if (discovery) {
+                const dr = discovery.getBoundingClientRect();
+                return Math.abs(nr.top - dr.bottom);
+              }
+              const nodes = document.querySelectorAll('#job-map, .map-pane.mapw, .map-pane');
               let bottom = 0;
               nodes.forEach((el) => {
                 const r = el.getBoundingClientRect();
                 if (r.height > 0) bottom = Math.max(bottom, r.bottom);
               });
               if (bottom <= 0) return 999;
-              const nr = nav.getBoundingClientRect();
               return Math.abs(nr.top - bottom);
             }
             """);

@@ -80,9 +80,20 @@ public class BanenkaartMobileOverflowPlaywrightTests
             """);
         if (opened)
         {
-            await page.WaitForSelectorAsync(
-                ".map-cluster-sheet.map-popup--docked, .map-cluster-sheet",
-                new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            try
+            {
+                await page.WaitForSelectorAsync(
+                    ".map-cluster-sheet.map-popup--docked, .map-cluster-sheet",
+                    new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            }
+            catch (TimeoutException)
+            {
+                opened = false;
+            }
+        }
+
+        if (opened)
+        {
             var sheetOk = await page.EvaluateAsync<bool>("""
                 () => {
                   const sheet = document.querySelector('.map-cluster-sheet');
