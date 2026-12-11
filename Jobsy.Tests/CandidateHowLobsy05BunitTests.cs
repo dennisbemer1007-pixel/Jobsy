@@ -100,11 +100,11 @@ public class CandidateHowLobsy05BunitTests : BunitContext
 
         Assert.DoesNotContain("style=", panel, StringComparison.Ordinal);
         Assert.Contains("how-lobsy-cta", panel, StringComparison.Ordinal);
-        Assert.Contains(
-            ".how-lobsy-cta",
-            File.ReadAllText(Path.Combine(
-                RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere.css")),
-            StringComparison.Ordinal);
+        var carriereStyles = File.ReadAllText(Path.Combine(
+                RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere.css"))
+            + File.ReadAllText(Path.Combine(
+                RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere-illustration-supplement.css"));
+        Assert.Contains(".how-lobsy-cta", carriereStyles, StringComparison.Ordinal);
     }
 
     // ---------- flag combinations ----------
