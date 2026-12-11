@@ -19,6 +19,9 @@ namespace Jobsy.Web.Hosting;
 /// <summary>SSR GET/POST for pupil journey pages (no Blazor under /leerling/* except login).</summary>
 public static class PupilLeerlingJourneyEndpoints
 {
+    /// <summary>Localization key for expired pupil session copy on <c>/leerling?error=expired</c>.</summary>
+    public const string SessionLostLocalizationKey = "Leerling.Session.Lost";
+
     public const string WereldSavePath = "/leerling/wereld/save";
     public const string ReisAnswerPath = "/leerling/reis/answer";
     public const string G78V3ReviewOfferPath = "/leerling/reis/g78v3-review";
