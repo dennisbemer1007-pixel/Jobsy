@@ -30,7 +30,7 @@ public sealed class ScholenSsrPhase7Tests
             Assert.False(File.Exists(Path.Combine(root, rel)), rel);
         }
 
-        var endpoints = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/PupilLeerlingJourneyEndpoints.cs"));
+        var endpoints = PupilLeerlingJourneyEndpointsTestSource.ReadAll(root);
         Assert.Contains("MapGet(\"/leerling/start\"", endpoints, StringComparison.Ordinal);
         Assert.Contains("MapGet(\"/leerling/wereld\"", endpoints, StringComparison.Ordinal);
         Assert.Contains("MapGet(\"/leerling/reis\"", endpoints, StringComparison.Ordinal);
