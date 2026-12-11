@@ -20,10 +20,10 @@ public sealed class CandidateBottomNavPolicyTests
     }
 
     [Fact]
-    public void App_header_renders_candidate_primary_nav()
+    public void App_header_renders_candidate_primary_nav_for_no_blazor_or_guest_ouder_only()
     {
         var header = Read("Jobsy.Web/Components/Layout/AppShellHeader.razor");
-        Assert.Contains("CandidateHeaderNav", header, StringComparison.Ordinal);
+        Assert.DoesNotContain("CandidateHeaderNav", header, StringComparison.Ordinal);
         Assert.Contains("NoBlazorCandidateNav", header, StringComparison.Ordinal);
         Assert.Contains("candidate-header-nav-slot", header, StringComparison.Ordinal);
     }
