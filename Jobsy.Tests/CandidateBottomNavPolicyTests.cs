@@ -9,7 +9,7 @@ public sealed class CandidateBottomNavPolicyTests
         File.ReadAllText(Path.Combine(RepoRoot, relativePath));
 
     [Fact]
-    public void Candidate_desktop_uses_header_nav_ssr_bottom_nav_mobile_only()
+    public void Candidate_desktop_keeps_bottom_nav_for_blazor_and_noblazor_ssr()
     {
         var bottomNav = Read("Jobsy.Web/Components/Layout/BottomNav.razor");
         Assert.Contains("jobsyViewport.isKompasWide", bottomNav, StringComparison.Ordinal);
@@ -18,7 +18,11 @@ public sealed class CandidateBottomNavPolicyTests
 
         var noBlazor = Read("Jobsy.Web/wwwroot/css/features/candidate-no-blazor-chrome.css");
         Assert.Contains(".bottom-nav[data-testid=\"candidate-bottom-nav-ssr\"]", noBlazor, StringComparison.Ordinal);
-        Assert.Contains("display: none !important", noBlazor, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "bottom-nav-ssr\"]\n    {\n        display: none !important;",
+            noBlazor.Replace("\r\n", "\n", StringComparison.Ordinal),
+            StringComparison.Ordinal);
+        Assert.Contains("padding-bottom: calc(var(--bottom-nav-clearance)", noBlazor, StringComparison.Ordinal);
     }
 
     [Fact]
