@@ -12,6 +12,9 @@ public static class PupilG78SessionCopy
     public static int TotalQuestions(string? scoringVersion)
         => IsV3(scoringVersion) ? 80 : 60;
 
+    public static int QuestionsPerPart(string? scoringVersion)
+        => TotalQuestions(scoringVersion) / 4;
+
     public static int IslandCheckpointAnswered(string? scoringVersion)
         => IsV3(scoringVersion) ? 40 : 30;
 

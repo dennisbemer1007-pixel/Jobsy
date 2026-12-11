@@ -19,6 +19,9 @@ namespace Jobsy.Web.Hosting;
 /// <summary>SSR GET/POST for pupil journey pages (no Blazor under /leerling/* except login).</summary>
 public static class PupilLeerlingJourneyEndpoints
 {
+    /// <summary>Localization key for expired pupil session copy on <c>/leerling?error=expired</c>.</summary>
+    public const string SessionLostLocalizationKey = "Leerling.Session.Lost";
+
     public const string WereldSavePath = "/leerling/wereld/save";
     public const string ReisAnswerPath = "/leerling/reis/answer";
     public const string G78V3ReviewOfferPath = "/leerling/reis/g78v3-review";
@@ -155,7 +158,13 @@ public static class PupilLeerlingJourneyEndpoints
         return Results.Content(doc, "text/html; charset=utf-8");
     }
 
-    private static async Task<IResult> GetWereldAsync(HttpContext http, JobsyApiClient api, CultureState culture, IAntiforgery af, CancellationToken ct)
+    private static async Task<IResult> GetWereldAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        CultureState culture,
+        IPupilQuestionSetRegistry registry,
+        IAntiforgery af,
+        CancellationToken ct)
     {
         http.Response.Headers.CacheControl = "no-store";
         culture.InitializeFromRequest(http);
@@ -175,8 +184,17 @@ public static class PupilLeerlingJourneyEndpoints
         var savedTheme = PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress)
             ? progress.JourneyThemeKey
             : null;
-        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath);
-        return Html(http, culture["Leerling.Wereld.Title"], body, "/leerling/wereld", useG78: true, savedTheme, afHtml, showPause: false);
+        var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath, registry, progress);
+        return Html(
+            http,
+            culture["Leerling.Welkom.DocumentTitle"],
+            body,
+            "/leerling/wereld",
+            useG78: true,
+            savedTheme,
+            afHtml,
+            showPause: false,
+            hasLobsterCoach: true);
     }
 
     private static async Task<IResult> PostWereldAsync(
@@ -1423,7 +1441,8 @@ public static class PupilLeerlingJourneyEndpoints
         string? themeKey,
         string pauseAntiforgeryHtml,
         bool showPause = true,
-        PupilProgressStateDto? progress = null)
+        PupilProgressStateDto? progress = null,
+        bool hasLobsterCoach = false)
     {
         string pauseHtml = "";
         if (showPause)
@@ -1450,6 +1469,7 @@ public static class PupilLeerlingJourneyEndpoints
             JourneyThemeKey = themeKey,
             ShowPause = showPause,
             PauseFormHtml = pauseHtml,
+            HasLobsterCoach = hasLobsterCoach,
         });
         return Results.Content(doc, "text/html; charset=utf-8");
     }

@@ -40,6 +40,24 @@ window.lobsyLeerlingCoach = window.lobsyLeerlingCoach || {
 
     window.__lobsyLeerlingSchool = true;
 
+    try {
+        var prefix = "ll.nick.";
+        var storage = window.localStorage;
+        var drop = [];
+        for (var i = 0; i < storage.length; i++) {
+            var k = storage.key(i);
+            if (k && k.indexOf(prefix) === 0) {
+                drop.push(k);
+            }
+        }
+
+        drop.forEach(function (key) {
+            storage.removeItem(key);
+        });
+    } catch (e) {
+        /* shared device: ignore */
+    }
+
     // Interactive Server replaces the prerendered <select>. Bind on document so the
     // listener survives that swap. The "Kies" button still submits when JS is off.
     document.addEventListener("change", function (event) {

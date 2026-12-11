@@ -1,0 +1,80 @@
+using System.Globalization;
+using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
+using Jobsy.Web.Localization;
+
+namespace Jobsy.Web.Scholen;
+
+/// <summary>Welcome-screen counts and duration from the pinned groep 7/8 question set (not hard-coded).</summary>
+internal static class PupilG78WelcomeCopy
+{
+    public static PupilQuestionSetDef ResolveQuestionSet(IPupilQuestionSetRegistry registry, PupilProgressStateDto progress)
+    {
+        if (progress.QuestionSet != PupilQuestionSet.Groep78)
+        {
+            throw new InvalidOperationException("Welcome copy applies only to groep 7/8 sessions.");
+        }
+
+        if (!string.IsNullOrEmpty(progress.QuestionScoringVersion))
+        {
+            return registry.GetGroep78(progress.QuestionScoringVersion);
+        }
+
+        if (progress.TotalItems == 80)
+        {
+            return registry.GetGroep78(PupilG78ScoringVersions.V3);
+        }
+
+        if (progress.TotalItems == 60)
+        {
+            return registry.GetGroep78(PupilG78ScoringVersions.V2);
+        }
+
+        return registry.GetGroep78(PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions: false));
+    }
+
+    public static (int TotalQuestions, int QuestionsPerPart, string DurationTimeKey) Metrics(
+        IPupilQuestionSetRegistry registry,
+        PupilProgressStateDto progress)
+    {
+        var def = ResolveQuestionSet(registry, progress);
+        var perPart = def.Worlds.Count > 0 ? def.Worlds[0].ItemCount : def.PuzzleInterval;
+        return (def.Bank.AllItems.Count, perPart, def.StartTimeKey);
+    }
+
+    public static (int TotalQuestions, int QuestionsPerPart, string DurationTimeKey) Metrics(
+        IPupilQuestionSetRegistry registry,
+        string? questionScoringVersion)
+    {
+        var version = string.IsNullOrEmpty(questionScoringVersion)
+            ? PupilG78ScoringVersions.V2
+            : PupilG78ScoringVersions.NormalizeOrDefault(questionScoringVersion, contrastEnabledForNewSessions: true);
+        var def = registry.GetGroep78(version);
+        var perPart = def.Worlds.Count > 0 ? def.Worlds[0].ItemCount : def.PuzzleInterval;
+        return (def.Bank.AllItems.Count, perPart, def.StartTimeKey);
+    }
+
+    public static string WelcomeDurationPhrase(CultureState culture, string startTimeKey)
+    {
+        var note = culture[startTimeKey];
+        const string prefix = "Duurt ";
+        if (note.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            note = note[prefix.Length..];
+        }
+
+        if (note.EndsWith('.'))
+        {
+            note = note[..^1];
+        }
+
+        if (string.IsNullOrEmpty(note))
+        {
+            return note;
+        }
+
+        return char.ToUpper(note[0], CultureInfo.GetCultureInfo("nl-NL")) + note[1..];
+    }
+}
