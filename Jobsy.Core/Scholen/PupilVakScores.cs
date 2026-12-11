@@ -46,6 +46,20 @@ public static class PupilVakScores
             _ => []
         };
 
+    /// <summary>Keys shown on the vakken UI (page 2 hides <c>handvaardigheid</c> when combined with <c>tekenen</c>).</summary>
+    public static IReadOnlyList<string> KeysForUiPage(int page)
+    {
+        var keys = KeysForPage(page);
+        if (page != 2)
+        {
+            return keys;
+        }
+
+        return keys
+            .Where(k => !k.Equals("handvaardigheid", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
     public static IReadOnlyList<PupilVakScoreEntry> Parse(string? json)
     {
         if (string.IsNullOrWhiteSpace(json) || json.Trim() is "{}" or "[]")

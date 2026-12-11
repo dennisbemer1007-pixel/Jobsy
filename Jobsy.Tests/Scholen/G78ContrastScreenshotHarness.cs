@@ -348,11 +348,13 @@ internal static class G78ContrastScreenshotHarness
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <base href="http://127.0.0.1/" />
             <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;600&display=swap" rel="stylesheet" />
-            </head><body class="ll-g78-shell {themeClass}">{G78EvidenceTopbarHtml(culture, themeKey)}{bodyHtml}</body></html>
+            </head><body><div class="ll-g78-shell {themeClass} has-lobster" data-testid="leerling-g78-shell">{G78EvidenceTopbarHtml(culture, themeKey)}{bodyHtml}</div></body></html>
             """;
-        var cssPaths = PassportDayLinkScreenshotHarness.StylesheetPaths(
-            repoRoot,
-            PageAssetCatalog.StylesheetsForPupilSsr(pupilSsrRoute));
+        var styles = PageAssetCatalog.StylesheetsForPupilSsr(pupilSsrRoute)
+            .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets(pupilSsrRoute))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var cssPaths = PassportDayLinkScreenshotHarness.StylesheetPaths(repoRoot, styles);
         await InstallWwwrootRoutingAsync(page, repoRoot);
         await page.SetContentAsync(html, new PageSetContentOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
         foreach (var css in cssPaths)

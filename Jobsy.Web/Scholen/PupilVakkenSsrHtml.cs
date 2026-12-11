@@ -21,7 +21,7 @@ public static class PupilVakkenSsrHtml
         string? themeKey = null,
         IPupilQuestionSetRegistry? registry = null)
     {
-        var pageKeys = PupilVakScores.KeysForPage(page);
+        var pageKeys = PupilVakScores.KeysForUiPage(page);
         var sb = new StringBuilder();
         if (groep78)
         {
@@ -95,7 +95,10 @@ public static class PupilVakkenSsrHtml
         sb.Append("</span><span aria-hidden=\"true\">·</span><span class=\"ll-vakken-g78-stars\" aria-hidden=\"true\">");
         sb.Append(PupilLeerlingSsrParts.E(TopStarsLine(culture, page))).Append("</span></div>");
         sb.Append("<h1 class=\"qtitle\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.Heading"])).Append("</h1>");
-        sb.Append("<p class=\"ll-vakken-g78-intro\">").Append(PupilLeerlingSsrParts.E(culture[page == 1 ? "Leerling.Vakken.Intro1" : "Leerling.Vakken.Intro2"])).Append("</p>");
+        var intro = page == 1
+            ? culture["Leerling.Vakken.Intro1"]
+            : string.Format(culture["Leerling.Vakken.Intro2"], totalOnPage.ToString(CultureInfo.InvariantCulture));
+        sb.Append("<p class=\"ll-vakken-g78-intro\">").Append(PupilLeerlingSsrParts.E(intro)).Append("</p>");
         sb.Append("""<div class="ll-vt-prog" aria-live="polite" data-ll-vt-prog>""");
         sb.Append("""<div class="ll-vt-prog__labels">""");
         sb.Append("<span data-ll-vt-remaining data-ll-vt-remaining-template=\"");
@@ -168,7 +171,7 @@ public static class PupilVakkenSsrHtml
         sb.Append('>').Append(PupilLeerlingSsrParts.E(culture[page == 1 ? "Leerling.Vakken.Next" : "Leerling.Vakken.Finish"])).Append("</button>");
         sb.Append("</div></form></section>");
         var coachBubble = BubbleText(culture, remainingOnPage);
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, coachBubble, coachBubble, "ll-vakken-coach"));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coachBubble);
         sb.Append("</div>");
     }
 

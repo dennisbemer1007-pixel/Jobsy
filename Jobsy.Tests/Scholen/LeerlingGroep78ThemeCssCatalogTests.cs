@@ -29,6 +29,9 @@ public class LeerlingGroep78ThemeCssCatalogTests
         Assert.Contains(
             sheets,
             s => s.Contains("leerling-werelden-kies.css", StringComparison.Ordinal));
+        Assert.Contains(
+            sheets,
+            s => s.Contains("leerling-g78-lobster.css", StringComparison.Ordinal));
     }
 
     [Fact]

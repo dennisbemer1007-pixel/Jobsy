@@ -31,7 +31,7 @@ public static class PupilDitBenJijSsrHtml
         sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij">""")
             .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Retry"])).Append("</a></div></div>");
         var coach = culture["Leerling.G78.Result.Coach"];
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, coach, coach, "ll-g78-result-pending-coach"));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coach);
         sb.Append("</div></div>");
         return sb.ToString();
     }
@@ -146,13 +146,7 @@ public static class PupilDitBenJijSsrHtml
         sb.Append("""<a class="btn btn-main" href="/leerling/droombaan">""").Append(PupilLeerlingSsrParts.E(culture["LeerlingStory.CheckDream"]));
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a></div></div>");
         var coachAside = culture[PupilG78DitBenJijCoach.CoachCultureKey(result, progress)];
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
-            culture,
-            coachAside,
-            coachAside,
-            "ll-result-coach",
-            "kreeft-kijker.png",
-            mobileGuideFirst: false));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coachAside);
         sb.Append("</div></div>");
         return sb.ToString();
     }

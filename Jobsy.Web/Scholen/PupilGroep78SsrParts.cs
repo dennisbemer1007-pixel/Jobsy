@@ -50,6 +50,9 @@ public static class PupilGroep78SsrParts
             <div class="qrow" data-testid="ll-g78-speak-row">{Groep78SpeakButton(text, speechKey, culture)}<span class="speak-label">{PupilLeerlingSsrParts.E(culture[labelKey])}</span></div>
             """;
 
+    public static void AppendG78LobsterCoach(StringBuilder sb, CultureState culture, string line)
+        => sb.Append(PupilG78LobsterCoachSsr.RenderJourney(culture, line));
+
     public static string Groep78CoachAside(
         CultureState culture,
         string bubbleText,

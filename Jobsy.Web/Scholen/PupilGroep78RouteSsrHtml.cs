@@ -64,7 +64,7 @@ public static class PupilGroep78RouteSsrHtml
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</a>");
         sb.Append("""<a class="btn btn-quiet" href="/leerling/wereld">""").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Route.ChangeWorld"])).Append("</a>");
         sb.Append("</div></div></div>");
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, bubbleText, bubbleText, "ll-route-coach"));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, bubbleText);
         return sb.ToString();
     }
 

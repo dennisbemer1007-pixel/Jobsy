@@ -105,7 +105,7 @@ public static class PupilLeerlingJourneyEndpoints
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         var body = PupilStartSsrHtml.BuildBody(def, culture, groep78, progress.JourneyThemeKey, registry);
         var title = groep78 ? culture["Leerling.G78.Route.Title"] : culture["Leerling.Start.Title"];
-        return Html(http, title, body, "/leerling/start", groep78, progress.JourneyThemeKey, afHtml, progress: progress);
+        return Html(http, title, body, "/leerling/start", groep78, progress.JourneyThemeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> GetStopAsync(
@@ -176,7 +176,7 @@ public static class PupilLeerlingJourneyEndpoints
             ? progress.JourneyThemeKey
             : null;
         var body = PupilWereldSsrHtml.BuildBody(culture, afHtml, savedTheme, WereldSavePath);
-        return Html(http, culture["Leerling.Wereld.Title"], body, "/leerling/wereld", useG78: true, savedTheme, afHtml, showPause: false);
+        return Html(http, culture["Leerling.Wereld.Title"], body, "/leerling/wereld", useG78: true, savedTheme, afHtml, showPause: false, hasLobsterCoach: true);
     }
 
     private static async Task<IResult> PostWereldAsync(
@@ -642,7 +642,7 @@ public static class PupilLeerlingJourneyEndpoints
         var themeKey = groep78 ? PupilJourneyTheme.NormalizeOrDefault(progress.JourneyThemeKey) : null;
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
         var body = PupilVakkenSsrHtml.BuildBody(progress, culture, page, scores, afHtml, VakkenSavePath, null, groep78, themeKey, registry);
-        return Html(http, culture["Leerling.Vakken.Title"], body, "/leerling/vakken", groep78, themeKey, afHtml, progress: progress);
+        return Html(http, culture["Leerling.Vakken.Title"], body, "/leerling/vakken", groep78, themeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> PostVakkenAsync(
@@ -663,7 +663,17 @@ public static class PupilLeerlingJourneyEndpoints
         var inputs = new List<PupilVakScoreInput>();
         foreach (var key in keys)
         {
-            if (!int.TryParse(form[$"Leuk.{key}"].ToString(), out var leuk) || !int.TryParse(form[$"Goed.{key}"].ToString(), out var goed))
+            var leukField = form[$"Leuk.{key}"].ToString();
+            var goedField = form[$"Goed.{key}"].ToString();
+            if (page == 2
+                && key.Equals("handvaardigheid", StringComparison.OrdinalIgnoreCase)
+                && (string.IsNullOrEmpty(leukField) || string.IsNullOrEmpty(goedField)))
+            {
+                leukField = form["Leuk.tekenen"].ToString();
+                goedField = form["Goed.tekenen"].ToString();
+            }
+
+            if (!int.TryParse(leukField, out var leuk) || !int.TryParse(goedField, out var goed))
             {
                 return Results.Redirect($"/leerling/vakken?page={page}&error=save");
             }
@@ -812,15 +822,17 @@ public static class PupilLeerlingJourneyEndpoints
                 culture,
                 Groep78ShellFor(progress),
                 progress?.JourneyThemeKey);
+            var pendingG78 = Groep78ShellFor(progress);
             return Html(
                 http,
                 culture["LeerlingStory.Title"],
                 pendingBody,
                 "/leerling/dit-ben-jij",
-                Groep78ShellFor(progress),
+                pendingG78,
                 progress?.JourneyThemeKey,
                 pendingAf,
-                progress: progress);
+                progress: progress,
+                hasLobsterCoach: pendingG78);
         }
 
         var result = await response.Content.ReadFromJsonAsync<PupilResultPageDto>(JobsyApiClient.ApiJson, ct);
@@ -831,15 +843,17 @@ public static class PupilLeerlingJourneyEndpoints
                 culture,
                 Groep78ShellFor(progress),
                 progress?.JourneyThemeKey);
+            var pendingG78 = Groep78ShellFor(progress);
             return Html(
                 http,
                 culture["LeerlingStory.Title"],
                 pendingBody,
                 "/leerling/dit-ben-jij",
-                Groep78ShellFor(progress),
+                pendingG78,
                 progress?.JourneyThemeKey,
                 pendingAf,
-                progress: progress);
+                progress: progress,
+                hasLobsterCoach: pendingG78);
         }
         var groep78 = progress?.QuestionSet == PupilQuestionSet.Groep78 && progress is not null && PupilGroep78EntryPaths.HasExplicitJourneyThemeChoice(progress);
         var flag = await features.GetAsync(ct);
@@ -848,7 +862,7 @@ public static class PupilLeerlingJourneyEndpoints
         var body = PupilDitBenJijSsrHtml.BuildBody(
             result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref, progress);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress);
+        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
     }
 
     private static async Task<IResult> GetLeerlingOccupationDayAsync(
@@ -1461,7 +1475,8 @@ public static class PupilLeerlingJourneyEndpoints
         string? themeKey,
         string pauseAntiforgeryHtml,
         bool showPause = true,
-        PupilProgressStateDto? progress = null)
+        PupilProgressStateDto? progress = null,
+        bool hasLobsterCoach = false)
     {
         string pauseHtml = "";
         if (showPause)
@@ -1488,6 +1503,7 @@ public static class PupilLeerlingJourneyEndpoints
             JourneyThemeKey = themeKey,
             ShowPause = showPause,
             PauseFormHtml = pauseHtml,
+            HasLobsterCoach = hasLobsterCoach,
         });
         return Results.Content(doc, "text/html; charset=utf-8");
     }

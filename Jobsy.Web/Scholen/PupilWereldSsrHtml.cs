@@ -50,7 +50,7 @@ public static class PupilWereldSsrHtml
         sb.Append("</div><div class=\"same\">").Append(PupilGroep78SsrParts.CheckSvg);
         sb.Append("<div><b>").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.SameBold"])).Append("</b> ");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.SameRest"])).Append("</div></div></div>");
-        sb.Append(PupilGroep78SsrParts.Groep78CoachAside(culture, coachSpoken, coachSpoken, "ll-wereld-coach"));
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coachSpoken);
         return sb.ToString();
     }
 }

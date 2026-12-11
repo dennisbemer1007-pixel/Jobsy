@@ -34,6 +34,7 @@ public class PupilVakkenSsrHtmlTests
         Assert.Contains("ll-vt-scale-btns", html, StringComparison.Ordinal);
         Assert.Contains("Sterrenkust", html, StringComparison.Ordinal);
         Assert.Contains("disabled", html, StringComparison.Ordinal);
+        Assert.Contains("data-lob-coach", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -55,7 +56,9 @@ public class PupilVakkenSsrHtmlTests
             themeKey: PupilJourneyTheme.ZeeExpeditie,
             registry: registry);
 
-        Assert.Contains("Handvaardigheid", html, StringComparison.Ordinal);
+        Assert.Contains("Tekenen/handvaardigheid", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Handvaardigheid</", html, StringComparison.Ordinal);
+        Assert.Contains("Nog 6 vakken", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Leerling.Vakken.Subject.", html, StringComparison.Ordinal);
         Assert.Contains("ll-vakken-g78-grid--page2", html, StringComparison.Ordinal);
         Assert.Contains("Alles ingevuld", html, StringComparison.Ordinal);

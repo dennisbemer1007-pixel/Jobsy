@@ -45,7 +45,16 @@ public static partial class PageAssetCatalog
     }
 
     public static IReadOnlyList<string> LeerlingGroep78ThemeStylesheets(string? rawPath)
-        => IncludesLeerlingGroep78ThemeStyles(rawPath)
-            ? [WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath)]
-            : [];
+    {
+        if (!IncludesLeerlingGroep78ThemeStyles(rawPath))
+        {
+            return [];
+        }
+
+        return
+        [
+            WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath),
+            WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-lobster.css"),
+        ];
+    }
 }
