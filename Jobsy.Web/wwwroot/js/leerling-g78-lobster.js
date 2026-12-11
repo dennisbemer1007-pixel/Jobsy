@@ -25,7 +25,7 @@
   var progressTpl = coach.getAttribute("data-lob-progress-tpl");
   var total = journeyMode ? 1 : 4;
   var index = 0;
-  var dockQuery = window.matchMedia("(max-width: 1279.98px)");
+  var compactDock = window.matchMedia("(max-width: 1279.98px)");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var happyTimer = null;
 
@@ -124,15 +124,15 @@
     });
   }
 
-  // Kleine schermen (balk onderaan): de balk wordt kleiner zodra je scrolt en de ballon sluit.
+  // Kleine schermen: de kreeft wordt iets kleiner zodra je scrolt; open ballon sluit om overlap te vermijden.
   function onScroll() {
-    var small = dockQuery.matches && window.scrollY > 60;
+    var small = compactDock.matches && window.scrollY > 60;
     coach.classList.toggle("is-small", small);
-    if (dockQuery.matches && isOpen() && window.scrollY > 60) shut();
+    if (compactDock.matches && isOpen() && window.scrollY > 60) shut();
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("focusin", function (e) {
-    if (dockQuery.matches && isOpen() && !coach.contains(e.target)) shut();
+    if (compactDock.matches && isOpen() && !coach.contains(e.target)) shut();
   });
   onScroll();
 
@@ -162,10 +162,10 @@
         return;
       }
       try { window.sessionStorage.setItem(journeyKey, "1"); } catch (e) { /* niet erg */ }
-      if (!dockQuery.matches) happy();
+      if (!compactDock.matches) happy();
       window.setTimeout(function () {
-        if (dockQuery.matches && isOpen()) shut();
-      }, dockQuery.matches ? 3200 : 0);
+        if (compactDock.matches && isOpen()) shut();
+      }, compactDock.matches ? 3200 : 0);
       return;
     }
     var already = false;

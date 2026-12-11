@@ -3886,6 +3886,7 @@ public static class UiStrings
         UiStringsEnterprise.MergeAll(nl, en, pl, ro, ar);
         // D12: Scholen strings are nl-only; other languages fall back via UiStrings.Get.
         UiStringsScholen.MergeNl(nl);
+        UiStringsScholen.MergeEn(en);
         UiStringsOuder.MergeAll(nl, en, pl, ro, ar);
         UiStringsScholen.MergeDimensions(nl, en, pl, ro, ar);
         UiStringsLeerlingVragen.MergeNl(nl);

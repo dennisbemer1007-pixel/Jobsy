@@ -1,4 +1,5 @@
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
 
 namespace Jobsy.Web.Localization;
 
@@ -1032,6 +1033,39 @@ public static class UiStringsScholen
         nl["AdminScholen.Delete.Help"] = "Maakt anonieme totalen, verwijdert alle klassen/codes/resultaten en staff-accounts, en deactiveert de school. Typ de schoolnaam ter bevestiging.";
         nl["AdminScholen.Delete.Confirm"] = "Schoolnaam";
         nl["AdminScholen.Delete.Action"] = "School verwijderen";
+    }
+
+    /// <summary>English pupil/school copy where NL scholen strings would otherwise leak through fallback.</summary>
+    public static void MergeEn(Dictionary<string, string> en)
+    {
+        var registry = new PupilQuestionSetRegistry();
+        var g78V2Total = PupilG78SessionCopy.TotalQuestions(registry, PupilG78ScoringVersions.V2);
+        var g78V3Total = PupilG78SessionCopy.TotalQuestions(registry, PupilG78ScoringVersions.V3);
+        var g78V2Island = PupilG78SessionCopy.IslandCheckpointAnswered(PupilG78ScoringVersions.V2);
+        var g78V3Island = PupilG78SessionCopy.IslandCheckpointAnswered(PupilG78ScoringVersions.V3);
+
+        en["Leerling.Start.NoteTime"] = "Takes " + PupilSessionDuration.Groep78En + ".";
+        en["Leerling.Start.NoteTime.G78V3"] = "Takes " + PupilSessionDuration.Groep78V3En + ".";
+        en["Leerling.MboHbo.Start.NoteTime"] = "Takes " + PupilSessionDuration.MboHboEn + ".";
+
+        en["School.Class.SetNote.G78.Body"] =
+            $"{g78V3Total} questions (No … Yes!) · 1 pause island · {PupilSessionDuration.Groep78V3En}.";
+        en["School.Class.SetNote.G78.Body.V2"] =
+            $"{g78V2Total} questions (No … Yes!) · 1 pause island · {PupilSessionDuration.Groep78En}.";
+        en["School.Class.SetNote.MboHbo.Body"] =
+            "5 tests (subjects, interest, skills, jobs, values) · " + PupilSessionDuration.MboHboEn + ".";
+        en["School.Class.SetNote.Shared"] =
+            "Every pupil code in this class gets this questionnaire. Pupils do not choose it themselves.";
+
+        en["Leerling.Login.Error.Cooldown"] =
+            "Short break. Try again in a quarter of an hour or ask your teacher.";
+        en["Leerling.Login.Error.Cooldown.Vo"] =
+            "Short break. Try again in a quarter of an hour or ask your teacher.";
+
+        en["Leerling.G78.Island.MetaProgress"] = $"{g78V2Island} of {g78V2Total} done";
+        en["Leerling.G78.Island.MetaProgress.G78V3"] = $"{g78V3Island} of {g78V3Total} done";
+        en["Leerling.G78.Island.JourneyMeta.G78V3"] =
+            $"<b>Pause island</b> · {g78V3Island} of {g78V3Total} done · short rest · step {{0}} of 2";
     }
 
     /// <summary>Pupil-tile words for value and culture codes, in every language.</summary>

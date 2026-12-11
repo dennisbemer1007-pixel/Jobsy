@@ -8,6 +8,8 @@ using Jobsy.Web.Scholen;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Jobsy.Web.Hosting;
 
@@ -132,6 +134,9 @@ public static class SchoolPortalEndpoints
             {
                 var model = SchoolClassFormSsrHtml.FromQuery(http.Request.Query);
                 model.ShowPupilCount = true;
+                var contrast = http.RequestServices.GetRequiredService<IConfiguration>()
+                    .GetValue("G78ContrastQuestionsEnabled", false);
+                model.Groep78ScoringVersion = PupilG78ScoringVersions.NormalizeOrDefault(null, contrast);
                 var teachers = await LoadTeacherOptionsAsync(api, ct);
                 if (teachers.Count == 1)
                 {
@@ -200,6 +205,7 @@ public static class SchoolPortalEndpoints
                         Year = detail.Year,
                         LevelLocked = detail.LevelLocked,
                         ShowPupilCount = false,
+                        Groep78ScoringVersion = detail.Groep78ScoringVersion,
                     };
                     foreach (var t in detail.Teachers)
                     {

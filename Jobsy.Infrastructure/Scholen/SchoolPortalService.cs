@@ -1674,6 +1674,10 @@ public sealed class SchoolPortalService : ISchoolPortalService
             .ToList();
 
         var levelLocked = await ClassHasStartedCodesAsync(classId, cancellationToken);
+        var snap = await _features.GetAsync(cancellationToken);
+        string? g78ScoringVersion = entity.QuestionSet == PupilQuestionSet.Groep78
+            ? PupilG78ClassDisplayVersion.ResolveForClass(entity.PupilCodes, snap.G78ContrastQuestionsEnabled)
+            : null;
 
         return new SchoolPortalClassDetailDto(
             entity.Id,
@@ -1693,7 +1697,8 @@ public sealed class SchoolPortalService : ISchoolPortalService
             entity.School?.ProcessorAgreementSignedOn != null,
             codes,
             entity.QuestionSet,
-            levelLocked);
+            levelLocked,
+            g78ScoringVersion);
     }
 
     /// <summary>

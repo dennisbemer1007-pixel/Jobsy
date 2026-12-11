@@ -1,5 +1,6 @@
 using Bunit;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -51,6 +52,34 @@ public class SchoolClassFormBunitTests : BunitContext
         Assert.Contains("45 tot 60 minuten", primaryMarkup, StringComparison.Ordinal);
         Assert.Contains("1 pauze-eiland", primaryMarkup, StringComparison.Ordinal);
         Assert.Contains("role=\"radiogroup\"", primaryMarkup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task G78_set_note_follows_scoring_version_in_nl_and_en()
+    {
+        var culture = Services.GetRequiredService<CultureState>();
+
+        await culture.SetLanguageAsync("nl");
+        var v2Nl = RenderFormHtml(new SchoolClassFormSsrHtml.FormModel
+        {
+            Kind = SchoolClassFormSsrHtml.KindPrimary,
+            Level = SchoolLevel.Groep78,
+            Year = 7,
+            Groep78ScoringVersion = PupilG78ScoringVersions.V2,
+        }, culture);
+        Assert.Contains("60 vragen", v2Nl, StringComparison.Ordinal);
+        Assert.Contains("30 minuten", v2Nl, StringComparison.Ordinal);
+
+        await culture.SetLanguageAsync("en");
+        var v3En = RenderFormHtml(new SchoolClassFormSsrHtml.FormModel
+        {
+            Kind = SchoolClassFormSsrHtml.KindPrimary,
+            Level = SchoolLevel.Groep78,
+            Year = 8,
+            Groep78ScoringVersion = PupilG78ScoringVersions.V3,
+        }, culture);
+        Assert.Contains("80 questions", v3En, StringComparison.Ordinal);
+        Assert.Contains("45 to 60 minutes", v3En, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -7,6 +7,7 @@ namespace Jobsy.Core.Scholen;
 /// <summary>Version-aware groep 7/8 copy (counts, durations, UI keys) for pinned sessions.</summary>
 public static class PupilG78SessionCopy
 {
+    private static readonly IPupilQuestionSetRegistry BankRegistry = new PupilQuestionSetRegistry();
     public static bool IsV3(string? scoringVersion)
         => string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
 
@@ -14,7 +15,15 @@ public static class PupilG78SessionCopy
         => string.Equals(scoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal);
 
     public static int TotalQuestions(string? scoringVersion)
-        => IsV3(scoringVersion) ? 80 : 60;
+        => TotalQuestions(BankRegistry, scoringVersion);
+
+    public static int TotalQuestions(IPupilQuestionSetRegistry registry, string? scoringVersion)
+    {
+        var version = string.IsNullOrEmpty(scoringVersion)
+            ? PupilG78ScoringVersions.V2
+            : PupilG78ScoringVersions.NormalizeOrDefault(scoringVersion, contrastEnabledForNewSessions: true);
+        return registry.GetGroep78(version).Bank.AllItems.Count;
+    }
 
     public static int QuestionsPerPart(string? scoringVersion)
         => TotalQuestions(scoringVersion) / 4;

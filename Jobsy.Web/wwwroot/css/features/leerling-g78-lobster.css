@@ -1,7 +1,7 @@
 /* De bewegende kreeft: de enige coach op groep 7/8-pagina's. Herbruikbaar: één plek, één component. */
-.ll-g78-shell{--lob-lane:190px;--lob-dock-h:84px;--lob-dock-h-small:52px}
+.ll-g78-shell{--lob-lane:190px;--lob-pad-bottom:172px;--lob-pad-bottom-small:120px}
 
-/* ---- Brede schermen (>= 1280px): kreeft staat rechtsonder in een vrije strook ---- */
+/* ---- Kreeft rechtsonder in de viewport (alle breedtes) ---- */
 .lob-coach{position:fixed;z-index:60;right:24px;bottom:22px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Nunito Sans","Lexend",system-ui,sans-serif;pointer-events:none}
 .lob-coach > *{pointer-events:auto}
 .lob-talk{position:relative;width:290px;max-width:calc(100vw - 32px);margin-right:6px;background:linear-gradient(180deg,#fffdf8,#fbf3dc);border:1.5px solid #e3cf94;border-radius:18px;padding:14px 40px 12px 16px;box-shadow:0 10px 28px rgba(16,40,74,.16);color:#2b2a26;font-size:17px;line-height:1.45;transform-origin:85% 100%;opacity:0;transform:translateY(8px) scale(.92);visibility:hidden;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.9,.3,1.3),visibility 0s linear .28s}
@@ -29,28 +29,26 @@
 .lob-body{z-index:2}
 .lob-eyes{z-index:3;opacity:0}
 
-/* Ruimte: de pagina laat rechts een strook vrij, zodat de kreeft niets afdekt */
+/* Ruimte onderaan zodat voetknoppen niet onder de kreeft verdwijnen */
+.ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom) + env(safe-area-inset-bottom))}
+.ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom) + 20px + env(safe-area-inset-bottom))}
+
+/* Brede schermen: content smal genoeg dat de ballon niets bedekt */
 @media(min-width:1280px){
  .ll-g78-shell.has-lobster > .wrap,.ll-g78-shell.has-lobster > footer{max-width:min(1180px,calc(100vw - 2 * var(--lob-lane)));box-sizing:border-box}
  .ll-g78-shell.has-lobster > footer{margin-left:auto;margin-right:auto}
 }
 
-/* ---- Kleinere schermen (< 1280px): vaste balk onderaan, kreeft staat in de balk ---- */
+/* Kleine schermen: kleinere kreeft,zelfde hoek */
 @media(max-width:1279.98px){
- .ll-g78-shell.has-lobster{padding-bottom:var(--lob-dock-h)}
- .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-dock-h) + 16px)}
- .lob-coach{left:0;right:0;bottom:0;align-items:stretch;gap:0;padding-bottom:env(safe-area-inset-bottom)}
- .lob-coach::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--lob-dock-h) + env(safe-area-inset-bottom));background:#fffaf0;border-top:1px solid #e3cf94;box-shadow:0 -6px 18px rgba(16,40,74,.08);transition:height .2s ease;pointer-events:auto}
- .lob-coach.is-small::before{height:calc(var(--lob-dock-h-small) + env(safe-area-inset-bottom))}
- .lob-talk{position:relative;z-index:1;width:auto;max-width:none;margin:0 12px 8px 12px;border-radius:16px;font-size:16px;padding:12px 40px 10px 14px}
- .lob-talk::after{right:44px;bottom:-9px}
- .lob-btn{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%;height:var(--lob-dock-h);padding:0 14px 0 16px;transition:height .2s ease}
- .lob-coach.is-small .lob-btn{height:var(--lob-dock-h-small)}
- .lob-hint{display:block;margin-right:auto;font-weight:700;font-size:16px;color:#0a2044;transition:opacity .2s ease}
- .lob-coach.is-small .lob-hint{opacity:0}
- .lob-stage{position:relative;inset:auto;flex:none;width:80px;height:80px;transition:width .2s ease,height .2s ease}
- .lob-coach.is-small .lob-stage{width:48px;height:48px}
- .lob-shadow{display:none}
+ .ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom-small) + env(safe-area-inset-bottom))}
+ .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom-small) + 16px + env(safe-area-inset-bottom))}
+ .lob-coach{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
+ .lob-btn{width:96px;height:104px}
+ .lob-talk{width:min(260px,calc(100vw - 24px));margin-right:4px;font-size:16px;padding:12px 38px 10px 14px}
+ .lob-talk::after{right:40px}
+ .lob-coach.is-small .lob-btn{width:72px;height:78px}
+ .lob-coach.is-small .lob-talk{font-size:15px}
 }
 
 /* ---- Rustige animaties (uit bij prefers-reduced-motion) ---- */
@@ -68,5 +66,5 @@
 .lob-coach.is-happy .lob-arm{animation:lob-happywave 1.3s ease-in-out 1}
 @media(prefers-reduced-motion:reduce){
  .lob-stage,.lob-shadow,.lob-eyes,.lob-arm{animation:none!important}
- .lob-talk,.lob-coach::before,.lob-btn,.lob-stage,.lob-hint{transition:none!important}
+ .lob-talk,.lob-btn,.lob-stage{transition:none!important}
 }

@@ -27,6 +27,8 @@ public static class SchoolClassFormSsrHtml
         public bool LevelLocked { get; set; }
         public bool ShowPupilCount { get; set; }
         public HashSet<Guid> SelectedTeacherIds { get; set; } = [];
+        /// <summary>Pinned groep 7/8 bank for set-note copy (defaults to new-class version).</summary>
+        public string? Groep78ScoringVersion { get; set; }
     }
 
     public static FormModel FromQuery(IQueryCollection query)
@@ -97,6 +99,7 @@ public static class SchoolClassFormSsrHtml
             LevelLocked = seed.LevelLocked,
             ShowPupilCount = seed.ShowPupilCount,
             SelectedTeacherIds = new HashSet<Guid>(seed.SelectedTeacherIds),
+            Groep78ScoringVersion = seed.Groep78ScoringVersion,
         };
 
         model.ClassName = form["className"].ToString().Trim();
@@ -248,7 +251,7 @@ public static class SchoolClassFormSsrHtml
             AppendYearSegment(sb, model, culture, years, culture["School.Class.Field.Year"]);
         }
 
-        AppendSetNote(sb, model.Kind, culture);
+        AppendSetNote(sb, model.Kind, model.Groep78ScoringVersion, culture);
 
         if (model.ShowPupilCount)
         {
@@ -373,11 +376,18 @@ public static class SchoolClassFormSsrHtml
         sb.Append("</div></fieldset>");
     }
 
-    private static void AppendSetNote(StringBuilder sb, string kind, CultureState culture)
+    private static void AppendSetNote(StringBuilder sb, string kind, string? groep78ScoringVersion, CultureState culture)
     {
+        var g78Version = kind == KindPrimary
+            ? PupilG78ScoringVersions.NormalizeOrDefault(
+                groep78ScoringVersion,
+                contrastEnabledForNewSessions: true)
+            : groep78ScoringVersion;
         var (titleKey, bodyKey) = kind switch
         {
-            KindPrimary => ("School.Class.SetNote.G78.Title", "School.Class.SetNote.G78.Body"),
+            KindPrimary => (
+                "School.Class.SetNote.G78.Title",
+                PupilG78SessionCopy.ClassSetNoteBodyKey(g78Version)),
             KindMboHbo => ("School.Class.SetNote.MboHbo.Title", "School.Class.SetNote.MboHbo.Body"),
             _ => ("School.Class.SetNote.Vo.Title", "School.Class.SetNote.Vo.Body")
         };
