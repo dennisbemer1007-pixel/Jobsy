@@ -47,6 +47,24 @@ public sealed class SchoolPortalController : ControllerBase
         return privacy is null ? NotFound() : Ok(privacy);
     }
 
+    [HttpGet("handleiding.pdf")]
+    public async Task<IActionResult> HandleidingPdf(CancellationToken cancellationToken)
+    {
+        var (bytes, fileName, error) = await _portal.BuildSchoolAdminHandleidingPdfAsync(User, cancellationToken);
+        if (error == "forbidden")
+        {
+            return Forbid();
+        }
+
+        if (bytes is null || error is not null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        return File(bytes, "application/pdf", fileName);
+    }
+
     [HttpGet("exports/class-totals.csv")]
     public async Task<IActionResult> ClassTotalsCsv(
         [FromQuery] PupilQuestionSet? set,

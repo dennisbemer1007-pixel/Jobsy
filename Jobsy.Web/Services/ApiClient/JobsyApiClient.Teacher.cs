@@ -113,6 +113,9 @@ public sealed partial class JobsyApiClient
             HttpCompletionOption.ResponseHeadersRead,
             ct);
 
+    public Task<HttpResponseMessage> GetTeacherHandleidingPdfAsync(CancellationToken ct = default)
+        => _http.GetAsync("api/teacher/handleiding.pdf", HttpCompletionOption.ResponseHeadersRead, ct);
+
     public Task<HttpResponseMessage> GetTeacherOuderstrookjeFileAsync(
         Guid classId,
         Guid? codeId,

@@ -37,7 +37,7 @@ public sealed class PupilLoginProtection : IPupilLoginProtection
 
     public const int ClassHourFailLimit = 50;
     public static readonly TimeSpan ClassHourWindow = TimeSpan.FromHours(1);
-    public static readonly TimeSpan ClassPauseDuration = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan ClassPauseDuration = TimeSpan.FromMinutes(15);
 
     public const int CodeSuccessLimit = 20;
     public static readonly TimeSpan CodeSuccessWindow = TimeSpan.FromHours(1);

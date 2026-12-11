@@ -141,9 +141,11 @@ public static class TeacherPortalReadOnlySsrHtml
         sb.Append(WebUtility.HtmlEncode(culture["School.Material.Lesbrief"]));
         sb.Append("</h2><p>");
         sb.Append(WebUtility.HtmlEncode(culture["School.Material.LesbriefBody"]));
-        sb.Append("</p><a class=\"btn-compact\" href=\"/docs/scholen/lesbrief-lobsy.html\" target=\"_blank\" rel=\"noopener\">");
+        sb.Append("</p><div class=\"sch-admin-toolbar\"><a class=\"btn-compact\" href=\"/docs/scholen/lesbrief-lobsy.html\" target=\"_blank\" rel=\"noopener\">");
         sb.Append(WebUtility.HtmlEncode(culture["School.Material.OpenLesbrief"]));
-        sb.Append("</a></section>");
+        sb.Append("</a><a class=\"btn-compact\" data-testid=\"handleiding-pdf\" href=\"/leraar/handleiding.pdf\">");
+        sb.Append(WebUtility.HtmlEncode(culture["School.Material.Handleiding"]));
+        sb.Append("</a></div></section>");
 
         sb.Append("<section class=\"sch-card\"><h2>");
         sb.Append(WebUtility.HtmlEncode(culture["Leraar.Material.HowItWorks"]));

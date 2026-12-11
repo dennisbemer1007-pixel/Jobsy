@@ -513,6 +513,7 @@ public static class DependencyInjection
         services.AddScoped<IPupilCodeService, PupilCodeService>();
         services.AddScoped<ISchoolScopeService, SchoolScopeService>();
         services.AddScoped<ISchoolCodeListPdfService, SchoolCodeListPdfService>();
+        services.AddSingleton<ISchoolHandleidingPdfStore, SchoolHandleidingPdfStore>();
         services.AddScoped<IParentOuderstrookjesPdfService, ParentOuderstrookjesPdfService>();
         services.AddScoped<ISchoolPortalService, SchoolPortalService>();
         services.AddScoped<ITeacherPortalService, TeacherPortalService>();
