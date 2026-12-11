@@ -1,0 +1,968 @@
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(185, 143, 62, 0.5);
+}
+
+.ll-g78-shell .ans.sel .lvl {
+  border-color: var(--brass2);
+}
+
+.ll-g78-shell .ans.sel .lvl i {
+  background: var(--brass2);
+}
+
+.ll-g78-shell .ll-puzzle-schelp-choices .ans {
+  min-height: 112px;
+  padding: 12px 8px;
+}
+
+.ll-g78-shell .ll-puzzle-schelp-choices .ans img {
+  display: block;
+  max-width: 56px;
+  max-height: 56px;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.ll-g78-shell .ll-puzzle-play-inner .prev-row-box {
+  display: flex;
+  justify-content: center;
+}
+
+.ll-g78-shell .ll-puzzle-play-inner .prev-row-box .prev-row {
+  justify-content: center;
+}
+
+.ll-g78-shell .prev-row--cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 10px);
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .slot--card {
+  width: 100%;
+  max-width: 62px;
+  height: auto;
+  aspect-ratio: 62 / 74;
+  padding: 4px;
+  justify-self: center;
+}
+
+.ll-g78-shell .slot--card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ll-g78-shell .prev-row--lamps {
+  display: flex;
+  gap: clamp(8px, 2.5vw, 18px);
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .slot--lamp {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: visible;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.ll-g78-shell .ll-puzzle__cards--g78 {
+  max-width: min(100%, 420px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ll-g78-shell .ll-puzzle__lamps--g78 {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(12px, 4vw, 22px);
+  max-width: 100%;
+  margin: var(--space-4) auto;
+  padding: 10px 6px 14px;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .ll-puzzle__beacon,
+.ll-g78-shell .slot--beacon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #10284a;
+  background: linear-gradient(180deg, #243b5c 0%, #0f1c33 100%);
+  box-shadow: inset 0 -4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.ll-g78-shell .ll-puzzle__beacon {
+  padding: 0;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.ll-g78-shell .ll-puzzle__beacon-glass {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25);
+}
+
+.ll-g78-shell .ll-puzzle__beacon[data-ll-lamp-tone="1"] .ll-puzzle__beacon-glass,
+.ll-g78-shell .slot--beacon[data-ll-lamp-tone="1"] .ll-puzzle__beacon-glass {
+  background: radial-gradient(circle at 38% 32%, #fff6d6 0%, #f0b429 55%, #c47d12 100%);
+}
+
+.ll-g78-shell .ll-puzzle__beacon[data-ll-lamp-tone="2"] .ll-puzzle__beacon-glass,
+.ll-g78-shell .slot--beacon[data-ll-lamp-tone="2"] .ll-puzzle__beacon-glass {
+  background: radial-gradient(circle at 38% 32%, #e8f4ff 0%, #5eb3ff 52%, #1f6fbf 100%);
+}
+
+.ll-g78-shell .ll-puzzle__beacon[data-ll-lamp-tone="3"] .ll-puzzle__beacon-glass,
+.ll-g78-shell .slot--beacon[data-ll-lamp-tone="3"] .ll-puzzle__beacon-glass {
+  background: radial-gradient(circle at 38% 32%, #ffe8ef 0%, #ff7a9e 52%, #d63d6a 100%);
+}
+
+.ll-g78-shell .ll-puzzle__beacon .ll-puzzle__lamp-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ll-g78-shell .ll-puzzle__beacon.is-lit {
+  border-color: #fff;
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 3px #10284a,
+    0 0 0 6px #fff,
+    0 0 22px 8px #ffd966,
+    0 0 44px 14px rgba(255, 217, 102, 0.85);
+}
+
+.ll-g78-shell .ll-puzzle__beacon.is-lit .ll-puzzle__beacon-glass {
+  filter: brightness(1.45) saturate(1.15);
+}
+
+.ll-g78-shell .ll-puzzle__beacon.is-lit .ll-puzzle__lamp-glow {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(255, 250, 210, 0.95) 0%, rgba(255, 217, 102, 0.55) 45%, transparent 72%);
+}
+
+.ll-g78-shell .ll-puzzle-play-inner .ll-puzzle__hint {
+  font-size: 18px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.ll-g78-shell .ll-puzzle-play-inner .ll-puzzle__status {
+  margin-top: 14px;
+  font-size: 18px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.ll-g78-shell .ll-puzzle__replay {
+  margin-top: 8px;
+}
+
+.ll-g78-shell .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 17px;
+  padding: 14px 18px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ll-g78-shell .btn svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.ll-g78-shell .btn-main {
+  background: var(--coral2);
+  color: #fff;
+  box-shadow: 0 4px 0 #8a3418;
+  border-color: var(--coral2);
+}
+
+.ll-g78-shell .btn-ghost {
+  background: var(--paper);
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.ll-g78-shell .btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.ll-g78-shell .btn[disabled]:hover {
+  filter: none;
+}
+
+.ll-g78-shell .btn-quiet {
+  background: transparent;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 500;
+  padding: 16px 8px;
+  border: none;
+}
+
+.ll-g78-shell .read-aloud.speak {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  background: var(--paper);
+  color: var(--navy);
+  padding: 0;
+  box-shadow: none;
+}
+
+.ll-g78-shell .read-aloud.speak.on,
+.ll-g78-shell .read-aloud.speak.is-speaking {
+  background: var(--navy);
+  color: var(--brass2);
+  box-shadow: 0 0 0 6px rgba(185, 143, 62, 0.35);
+}
+
+.ll-g78-shell .read-aloud.speak svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ll-g78-shell .bubble .read-aloud.speak {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+}
+
+.ll-g78-shell .wcard .wimg .pick {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  box-shadow: 0 2px 8px rgba(16, 40, 74, 0.25);
+}
+
+.ll-g78-shell .rk-h {
+  font-size: 46px;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+  margin: 0 0 8px;
+}
+
+.ll-g78-shell .rk-sub {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  font-size: 20px;
+  margin: 0;
+}
+
+.ll-g78-shell .band.kb {
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.ll-g78-shell .band.kb .wrap.kb-hero {
+  padding-top: 44px;
+  position: relative;
+  z-index: 2;
+}
+
+.ll-g78-shell .rk-overlap {
+  margin-top: -20px;
+  position: relative;
+  z-index: 3;
+}
+
+.ll-g78-shell .card.rk {
+  padding: 26px;
+}
+
+.ll-g78-shell .rk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 30px;
+}
+
+.ll-g78-shell .rk-map {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.ll-g78-shell .rk-map img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ll-g78-shell .rk-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ll-g78-shell .rk-lob {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.ll-g78-shell .rk-stops {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  padding: 0;
+  margin: 0;
+}
+
+.ll-g78-shell .rk-stops li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ll-g78-shell .rk-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ll-g78-shell .rk-dot--p {
+  border-radius: 7px;
+  transform: rotate(45deg) scale(0.82);
+  background: var(--brass);
+}
+
+.ll-g78-shell .rk-dot--i {
+  background: var(--teal);
+}
+
+.ll-g78-shell .rk-dot--s {
+  background: var(--ok);
+}
+
+.ll-g78-shell .rk-dot--f {
+  background: var(--coral);
+}
+
+.ll-g78-shell .rk-subline {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.ll-g78-shell .rk-here {
+  background: #8f5d1d;
+  color: #fff;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 1px 7px;
+  margin-left: 6px;
+}
+
+.ll-g78-shell .rk-go {
+  width: 100%;
+  margin-top: 22px;
+}
+
+.ll-g78-shell .btn-quiet.rk-change {
+  width: 100%;
+  margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .rk-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ll-g78-shell .rk-h {
+    font-size: 34px !important;
+  }
+
+  .ll-g78-shell .band.kb .wrap.kb-hero {
+    padding-top: 24px;
+  }
+
+  .ll-g78-shell .card.rk {
+    padding: 12px;
+  }
+}
+
+.ll-g78-shell .q-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 28px;
+  align-items: start;
+  max-width: 100%;
+}
+
+.ll-g78-shell .ll-reis--g78 .q-layout {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+}
+
+.ll-g78-shell .ll-reis--g78 .q-layout > .card {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ll-g78-shell .ll-reis--g78 .ll-g78-coach {
+  margin-top: 10px;
+}
+
+.ll-g78-shell .q-layout > .ll-g78-coach:not(.d-only) {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+
+.ll-g78-shell .ll-g78-coach .lob {
+  width: 220px;
+  height: auto;
+  margin-top: 18px;
+}
+
+.ll-g78-shell .ll-reis--g78 {
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+.ll-g78-shell .ll-reis--g78 .ll-rail {
+  display: none !important;
+}
+
+.ll-g78-shell .ll-g78-vakken,
+.ll-g78-shell .ll-g78-island,
+.ll-g78-shell .ll-reis.ll-vakken,
+.ll-g78-shell .ll-reis.ll-island {
+  display: block !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .ll-g78-vakken > .ll-vakken-card,
+.ll-g78-shell .ll-g78-island > .ll-island-card,
+.ll-g78-shell .ll-reis.ll-vakken > .ll-vakken-card,
+.ll-g78-shell .ll-reis.ll-island > .ll-island-card {
+  width: 100%;
+  max-width: 100%;
+  grid-column: auto;
+}
+
+.ll-g78-shell .ll-reis.ll-vakken > .ll-lob-zone,
+.ll-g78-shell .ll-reis.ll-vakken > .ll-lob-zone--mobile {
+  display: none !important;
+}
+
+.ll-g78-shell .ll-vakken-card {
+  position: relative;
+}
+
+.ll-g78-shell .ll-vakken__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (min-width: 720px) {
+  .ll-g78-shell .ll-vakken__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ll-g78-shell .ll-vakken-corner {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: min(320px, 42%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ll-g78-shell .ll-vakken-corner .bubble {
+  font-size: 15px;
+  padding: 12px 14px;
+  pointer-events: none;
+}
+
+.ll-g78-shell .ll-vakken-card .ll-question__nav {
+  position: relative;
+  z-index: 4;
+}
+
+.ll-g78-shell .ll-vakken-corner .ring {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+
+.ll-g78-shell .ll-start--g78 .ll-worlds {
+  margin: 18px 0;
+}
+
+.lp-g78__meta,
+.lp-g78__meta b,
+.lp-g78__classline {
+  text-decoration: none;
+}
+
+.lp-g78__classline {
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .ll-g78-shell .ll-g78-vakken,
+  .ll-g78-shell .ll-reis.ll-vakken {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-content: stretch;
+    max-width: none;
+  }
+
+  .ll-g78-shell .ll-g78-vakken > .ll-vakken-card,
+  .ll-g78-shell .ll-reis.ll-vakken > .ll-vakken-card {
+    grid-column: auto !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .ll-g78-scene__journey {
+    margin-top: -32px;
+    padding: 0 14px;
+  }
+
+  .ll-g78-shell .g78-journey {
+    border-radius: 14px;
+    padding: 12px 10px 10px;
+  }
+
+  .ll-g78-shell .g78-jn {
+    width: 34px;
+    font-size: 0;
+  }
+
+  .ll-g78-shell .g78-jn b {
+    display: none;
+  }
+
+  .ll-g78-shell .g78-jn .g78-dot {
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+  }
+
+  .ll-g78-shell .g78-jn.is-puzzle .g78-dot {
+    width: 20px;
+    height: 20px;
+    margin: 5px 0;
+    border-radius: 5px;
+  }
+
+  .ll-g78-shell .g78-jrow::before {
+    left: 14px;
+    right: 14px;
+    top: 15px;
+    border-top-width: 2px;
+  }
+
+  .ll-g78-shell .g78-jdone {
+    left: 14px;
+    top: 14px;
+    height: 4px;
+  }
+
+  .ll-g78-shell .g78-jmeta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .ll-g78-shell .g78-seg {
+    margin-left: 0;
+    max-width: none;
+  }
+
+  .ll-g78-shell {
+    font-size: 18px;
+  }
+
+  .ll-g78-shell .ll-g78-scene + .wrap,
+  .ll-g78-shell .wrap.ll-g78-overlap--below-journey,
+  .ll-g78-shell .wrap.ll-g78-overlap {
+    margin-top: 14px !important;
+  }
+
+  .ll-g78-shell .wrap.kz-overlap {
+    margin-top: -30px !important;
+  }
+
+  .ll-g78-shell h1.qtitle,
+  .ll-g78-shell .qtitle {
+    font-size: 25px;
+  }
+
+  .ll-g78-shell .ll-question__head .ll-info-btn {
+    margin-top: 2px;
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+
+  .ll-g78-shell .card.ll-question .ll-info {
+    padding: 16px 16px 14px;
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+
+  .ll-g78-shell .card.ll-question .ll-info__text {
+    padding-inline-end: 20px;
+  }
+
+  .ll-g78-shell .answers {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ll-g78-shell .ans {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 62px;
+    padding: 0 20px;
+    gap: 16px;
+    font-size: 20px;
+  }
+
+  .ll-g78-shell .answers--contrast .ans {
+    white-space: normal;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.25;
+    padding: 10px 14px;
+    min-height: 52px;
+  }
+
+  .ll-g78-shell .ans .lvl {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+
+  .ll-g78-shell .qrow {
+    margin-bottom: 24px;
+  }
+
+  .ll-g78-shell .qfoot {
+    flex-wrap: wrap;
+  }
+
+  .ll-g78-shell .qfoot .btn-main {
+    width: 100%;
+    margin-left: 0 !important;
+    order: -1;
+  }
+
+  .ll-g78-shell .qfoot .btn-quiet {
+    width: 100%;
+  }
+
+  .ll-g78-shell .ll-g78-island-wrap .qfoot .btn-main,
+  .ll-g78-shell .ll-g78-island-wrap .qfoot .btn-ghost {
+    width: auto;
+    order: 0;
+  }
+
+  .ll-g78-shell .ll-g78-island-wrap .qfoot .btn-main {
+    margin-left: auto !important;
+  }
+
+  .ll-g78-shell .ll-puzzle-intro-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ll-g78-shell .ll-puzzle-intro-foot .qrow {
+    order: 1;
+    width: 100%;
+  }
+
+  .ll-g78-shell .ll-puzzle-intro-foot .btn-main {
+    order: 2;
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .ll-g78-shell .ll-g78-coach-mobile .guide,
+  .ll-g78-shell .wrap.rk-mobile-coach .guide {
+    margin-bottom: 8px;
+  }
+
+  .ll-g78-shell footer {
+    padding: 24px 0 20px;
+  }
+
+  .ll-g78-shell h1.island-lead,
+  .ll-g78-shell .island-lead {
+    font-family: "Lexend", sans-serif;
+    font-size: 24px;
+  }
+
+  .ll-g78-shell .same {
+    font-size: 15px;
+  }
+
+  .ll-g78-shell .same svg {
+    width: 30px;
+    height: 30px;
+    color: var(--ok);
+    flex: none;
+  }
+
+  .ll-g78-shell .g78-jn:first-child .g78-here {
+    left: -6px;
+  }
+
+  .ll-g78-shell .g78-jn.is-puzzle.is-done::after {
+    right: 0;
+  }
+
+  .ll-g78-shell .ll-g78-coach-mobile,
+  .ll-g78-shell .wrap.rk-mobile-coach,
+  .ll-g78-shell .m-only.wrap {
+    margin-top: 18px;
+  }
+
+  .ll-g78-shell .wrap.ll-result--g78:not(.ll-g78-overlap--below-journey) {
+    margin-top: -20px !important;
+  }
+
+  .ll-g78-shell .wrap.ll-result--g78.ll-g78-overlap--below-journey {
+    margin-top: 16px !important;
+  }
+
+  .ll-g78-shell .ll-g78-result-scene .ll-g78-result-band {
+    min-height: clamp(120px, 32vw, 200px) !important;
+  }
+
+  .ll-g78-shell .ll-g78-result-scene .ll-g78-scene__journey,
+  .ll-g78-shell .ll-g78-result-scene .ll-g78-result-band__journey {
+    margin-top: -32px;
+    padding-top: 44px;
+    overflow: visible;
+  }
+
+  .ll-g78-shell .ll-g78-result-scene .g78-journey {
+    overflow: visible;
+  }
+
+  .ll-g78-shell .ll-g78-result-scene .g78-jn.is-cur .g78-here {
+    top: -24px;
+  }
+
+  .ll-g78-shell .rs-hdr {
+    margin-top: 16px;
+  }
+
+  .ll-g78-shell .ll-result--g78 .q-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 0;
+  }
+
+  .ll-g78-shell .ll-result--g78 .ll-g78-coach-mobile {
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 18px;
+    order: -1;
+  }
+
+  .ll-g78-shell .ll-result--g78 .ll-g78-coach-mobile .guide {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ll-g78-shell .ll-result--g78 .ll-result-main {
+    width: 100%;
+    max-width: 100%;
+    order: 0;
+  }
+
+  .ll-g78-shell .ll-result--g78 .ll-g78-coach.d-only {
+    display: none !important;
+  }
+
+  .ll-g78-shell .res-foot .btn-ghost {
+    flex: 1 1 calc(50% - 8px);
+    width: auto !important;
+    max-width: calc(50% - 8px);
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .ll-g78-shell .res-foot .btn-main {
+    flex: 1 1 100%;
+  }
+
+  .ll-g78-shell .ll-g78-dream-wrap {
+    padding-bottom: 28px;
+  }
+
+  .ll-g78-shell .card.rk {
+    padding: 12px;
+  }
+
+  .ll-g78-shell .rk-grid {
+    gap: 18px;
+  }
+
+  .ll-g78-shell .prev-row-box {
+    padding: 12px 10px;
+  }
+
+  .ll-g78-shell .prev-row-box:not(.prev-row-box--cards):not(.prev-row-box--lamps) .prev-row {
+    gap: clamp(3px, 0.9vw, 7px);
+  }
+
+  .ll-g78-shell .prev-row-box .prev-row.prev-row--cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .ll-g78-shell .prev-row-box .prev-row.prev-row--cards .slot--card {
+    max-width: 56px;
+  }
+
+  .ll-g78-shell .prev-row-box .slot:not(.slot--card):not(.slot--lamp):not(.slot--beacon) {
+    max-width: min(52px, 100%);
+    border-radius: 10px;
+  }
+
+  .ll-g78-shell .prev-row-box .slot.q {
+    font-size: clamp(26px, 7vw, 40px);
+  }
+
+  .ll-g78-shell .prev-row-box .slot--lamp,
+  .ll-g78-shell .prev-row-box .slot--beacon {
+    width: min(64px, 28vw);
+    height: min(64px, 28vw);
+  }
+
+  .ll-g78-shell .ll-puzzle-schelp-choices {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1.2vw, 8px);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ll-g78-shell .ll-puzzle-schelp-choices .ans {
+    min-height: 0;
+    padding: clamp(6px, 2vw, 12px) clamp(4px, 1vw, 8px);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ll-g78-shell .ll-puzzle-schelp-choices .ans img {
+    max-width: min(48px, 90%);
+    max-height: min(48px, 90%);
+    margin: 0 auto;
+  }
+
+  .ll-g78-shell .pchip {
+    font-size: 15px;
+    padding: 8px 13px 8px 10px;
+  }
+
+  .ll-g78-shell .pchip .ico {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ll-g78-shell .pchip .ico svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ll-g78-shell .q-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ll-g78-shell .ll-vakken-corner {
+    position: static;
+    max-width: none;
+    margin-top: 16px;
+    pointer-events: none;
+  }
+}
+
