@@ -91,10 +91,7 @@
     {
         <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/errors.css")" />
     }
-    @if (LoadBlazorRuntime)
-    {
-        <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/reconnect.css")" data-reconnect-css />
-    }
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/reconnect.css")" data-reconnect-css />
     @if (!LoadBlazorRuntime)
     {
         @* After public-theme so compact cookie bar matches app.min (acceptatie) on auth shells. *@
@@ -375,28 +372,25 @@
     <CascadingAuthenticationState>
         <Routes @rendermode="PageRenderMode" />
     </CascadingAuthenticationState>
-    @if (LoadBlazorRuntime)
-    {
-        <div id="components-reconnect-modal" class="reconnect-toast">
-            <div class="reconnect-toast__panel" role="status" aria-live="polite">
-                <p class="reconnect-toast__msg reconnect-toast__msg--show">@Text("Status.Reconnect.Trying")</p>
-                <p class="reconnect-toast__msg reconnect-toast__msg--failed">
-                    @Text("Status.Reconnect.Failed")
-                    <button type="button" class="reconnect-toast__action" data-reconnect-try>@Text("Status.Reconnect.ReconnectButton")</button>
-                    <button type="button" class="reconnect-toast__action" data-reconnect-reload>@Text("Status.Reconnect.Reload")</button>
-                </p>
-                <p class="reconnect-toast__msg reconnect-toast__msg--rejected">
-                    @Text("Status.Reconnect.Rejected")
-                    <button type="button" class="reconnect-toast__action" data-reconnect-try>@Text("Status.Reconnect.ReconnectButton")</button>
-                    <button type="button" class="reconnect-toast__action" data-reconnect-reload>@Text("Status.Reconnect.Reload")</button>
-                </p>
-                <p class="reconnect-toast__msg reconnect-toast__msg--session-expired">
-                    @Text("Status.Reconnect.SessionExpired")
-                    <button type="button" class="reconnect-toast__action" data-reconnect-login>@Text("Status.Reconnect.SignInAgain")</button>
-                </p>
-            </div>
+    <div id="components-reconnect-modal" class="reconnect-toast">
+        <div class="reconnect-toast__panel" role="status" aria-live="polite">
+            <p class="reconnect-toast__msg reconnect-toast__msg--show">@Text("Status.Reconnect.Trying")</p>
+            <p class="reconnect-toast__msg reconnect-toast__msg--failed">
+                @Text("Status.Reconnect.Failed")
+                <button type="button" class="reconnect-toast__action" data-reconnect-try>@Text("Status.Reconnect.ReconnectButton")</button>
+                <button type="button" class="reconnect-toast__action" data-reconnect-reload>@Text("Status.Reconnect.Reload")</button>
+            </p>
+            <p class="reconnect-toast__msg reconnect-toast__msg--rejected">
+                @Text("Status.Reconnect.Rejected")
+                <button type="button" class="reconnect-toast__action" data-reconnect-try>@Text("Status.Reconnect.ReconnectButton")</button>
+                <button type="button" class="reconnect-toast__action" data-reconnect-reload>@Text("Status.Reconnect.Reload")</button>
+            </p>
+            <p class="reconnect-toast__msg reconnect-toast__msg--session-expired">
+                @Text("Status.Reconnect.SessionExpired")
+                <button type="button" class="reconnect-toast__action" data-reconnect-login>@Text("Status.Reconnect.SignInAgain")</button>
+            </p>
         </div>
-    }
+    </div>
         @if (LoadBlazorRuntime)
         {
             <script src="@($"/{WwwrootAssetCatalog.Url("js/app-core.js")}")" crossorigin="@("anonymous")" nonce="@Nonce" defer></script>

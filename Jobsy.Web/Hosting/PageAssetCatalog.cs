@@ -80,6 +80,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/ontdekkingsreis.css"),
         WwwrootAssetCatalog.Url("css/features/tests.css"),
         WwwrootAssetCatalog.Url("css/features/carriere.css"),
+        WwwrootAssetCatalog.Url("css/features/carriere-illustration-supplement.css"),
         WwwrootAssetCatalog.Url("css/features/opleidingen.css"),
         WwwrootAssetCatalog.Url("css/features/occupation-day.css"),
         WwwrootAssetCatalog.Url("css/features/honest-advice.css"),

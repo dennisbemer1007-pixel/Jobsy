@@ -5,6 +5,7 @@ using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
 
+/// <summary>SSR stop/pause for leerling (POST <c>/leerling/pauze</c> via <see cref="PupilLeerlingSsrFrame.PauseForm"/>).</summary>
 public static class PupilStopSsrHtml
 {
     public static string BuildBody(
