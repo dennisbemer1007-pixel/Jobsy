@@ -1,4 +1,5 @@
 using Jobsy.Core.Hosting;
+using Jobsy.Web.Services;
 
 namespace Jobsy.Web.Security;
 
@@ -46,22 +47,5 @@ public static class AcceptatieDiagnosticHeaders
     internal static bool IsAcceptatie(DeploymentEnvironmentLabel deployment)
         => string.Equals(deployment.Value, DeploymentEnvironment.Acceptatie, StringComparison.OrdinalIgnoreCase);
 
-    private static string Format(Exception ex)
-    {
-        var message = ex.Message;
-        if (ex.InnerException is { } inner)
-        {
-            message += " | " + inner.GetType().Name + ": " + inner.Message;
-        }
-
-        message = message.Replace("\r", " ", StringComparison.Ordinal)
-            .Replace("\n", " ", StringComparison.Ordinal)
-            .Trim();
-        if (message.Length > 480)
-        {
-            message = message[..480];
-        }
-
-        return ex.GetType().Name + ": " + message;
-    }
+    private static string Format(Exception ex) => UserFacingError.AcceptatieDiagnostic(ex);
 }

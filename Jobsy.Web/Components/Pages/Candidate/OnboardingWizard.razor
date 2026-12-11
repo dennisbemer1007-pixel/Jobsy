@@ -2386,7 +2386,7 @@
         }
         catch (JSException ex)
         {
-            _error = ex.Message;
+            _error = UserFacing.Describe(ex);
             return false;
         }
     }

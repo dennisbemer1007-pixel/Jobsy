@@ -1,3 +1,6 @@
+using Jobsy.Web.Localization;
+using Jobsy.Web.Services;
+
 namespace Jobsy.Web.Scholen;
 
 /// <summary>
@@ -6,6 +9,17 @@ namespace Jobsy.Web.Scholen;
 public static class PortalActionError
 {
     public const string Fallback = "Dat lukte niet. Probeer het opnieuw.";
+
+    public static string From(Exception ex, CultureState culture)
+    {
+        var userMessage = ex is ApiErrorException { UserMessage: { Length: > 0 } msg } ? msg : null;
+        if (!string.IsNullOrWhiteSpace(userMessage))
+        {
+            return From(userMessage);
+        }
+
+        return culture[UserFacingError.MessageKeyFor(ex)];
+    }
 
     public static string From(string? message)
     {

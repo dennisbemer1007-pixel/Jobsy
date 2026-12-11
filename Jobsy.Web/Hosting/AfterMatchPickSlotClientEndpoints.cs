@@ -101,7 +101,7 @@ public static class AfterMatchPickSlotClientEndpoints
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             return Results.Json(
-                new { errorKey = "validation", message = ex.Message },
+                new { errorKey = "validation", message = culture[UserFacingError.MessageKeyFor(ex)] },
                 statusCode: StatusCodes.Status400BadRequest);
         }
 

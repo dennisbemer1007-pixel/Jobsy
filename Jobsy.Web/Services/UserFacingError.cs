@@ -106,6 +106,42 @@ public sealed class UserFacingError
     private static string? UserMessageFor(Exception ex)
         => ex is ApiErrorException { UserMessage: { Length: > 0 } message } ? message : null;
 
+    /// <summary>Localized visitor text without logging (BFF JSON, SSR redirects).</summary>
+    public static string TextFor(Exception ex, CultureState culture)
+    {
+        var userMessage = UserMessageFor(ex);
+        if (!string.IsNullOrWhiteSpace(userMessage))
+        {
+            return userMessage;
+        }
+
+        return culture[MessageKeyFor(ex)];
+    }
+
+    /// <summary>Acceptatie-only response header; never shown to production visitors.</summary>
+    public static string AcceptatieDiagnostic(Exception ex)
+    {
+        var message = ex.Message;
+        if (ex.InnerException is { } inner)
+        {
+            message += " | " + inner.GetType().Name + ": " + inner.Message;
+        }
+
+        message = message.Replace("\r", " ", StringComparison.Ordinal)
+            .Replace("\n", " ", StringComparison.Ordinal)
+            .Trim();
+        if (message.Length > 480)
+        {
+            message = message[..480];
+        }
+
+        return ex.GetType().Name + ": " + message;
+    }
+
+    /// <summary>Pupil API conflict bodies are carried on <see cref="HttpRequestException"/> for routing.</summary>
+    public static bool PupilHttpBodyContains(HttpRequestException ex, string token)
+        => ex.Message.Contains(token, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The code the API already minted, else one code per request so support can match.</summary>
     private string SupportCodeFor(Exception ex)
         => ex is ApiErrorException { SupportCode: { Length: > 0 } fromApi }

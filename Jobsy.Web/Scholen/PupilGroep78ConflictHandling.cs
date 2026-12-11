@@ -1,6 +1,7 @@
 using System.Net;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Scholen;
+using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Components;
 
 namespace Jobsy.Web.Scholen;
@@ -12,7 +13,7 @@ public static class PupilGroep78ConflictHandling
 
     public static bool IsWindowClosed(HttpRequestException ex)
         => ex.StatusCode == HttpStatusCode.Conflict
-           && ex.Message.Contains(WindowClosedCode, StringComparison.OrdinalIgnoreCase);
+           && UserFacingError.PupilHttpBodyContains(ex, WindowClosedCode);
 
     public static bool TryHandleProgressConflict(
         NavigationManager nav,
@@ -30,7 +31,7 @@ public static class PupilGroep78ConflictHandling
         }
 
         if (progress is not null
-            && ex.Message.Contains("theme_required", StringComparison.OrdinalIgnoreCase)
+            && UserFacingError.PupilHttpBodyContains(ex, "theme_required")
             && PupilGroep78EntryPaths.RequiresThemeChoice(progress))
         {
             nav.NavigateTo(PupilGroep78EntryPaths.Wereld);
