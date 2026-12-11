@@ -59,15 +59,16 @@ public sealed class CandidateEnhancedNavStylesPlaywrightTests
             throw new InvalidOperationException($"Could not log in as {email} at {baseUrl}.");
         }
 
-        await page.GotoAsync(baseUrl + "/banenkaart", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
-        await KbE2e.WaitForStyledAppAsync(page, "banenkaart.css");
-
         var tag = mobile ? "390" : "1440";
         var artifactDir = Path.Combine(FindRepoRoot(), "artifacts", "enhanced-nav-css");
         Directory.CreateDirectory(artifactDir);
 
         foreach (var (href, requiredCss, probe, label) in NavTargets)
         {
+            await page.GotoAsync(baseUrl + "/banenkaart", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
+            await KbE2e.WaitForStyledAppAsync(page, "banenkaart.css");
+            await WaitForInteractiveBottomNavAsync(page);
+
             var link = page.Locator($"nav.bottom-nav a[href='{href}']").First;
 
             await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
@@ -124,6 +125,23 @@ public sealed class CandidateEnhancedNavStylesPlaywrightTests
                 Assert.Fail($"{label}: journey sun fill is unstyled black ({audit.Fill}).");
             }
         }
+    }
+
+    private static async Task WaitForInteractiveBottomNavAsync(IPage page)
+    {
+        try
+        {
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'",
+                null,
+                new() { Timeout = 60_000 });
+        }
+        catch (TimeoutException)
+        {
+            // NoBlazor / SSR banenkaart still exposes bottom-nav links without Blazor circuit.
+        }
+
+        await page.Locator("nav.bottom-nav").WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
     }
 
     private static async Task<string?> ResolveBaseUrlAsync()
