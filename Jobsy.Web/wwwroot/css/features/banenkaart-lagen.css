@@ -284,12 +284,14 @@
     }
 }
 
-/* Lagen uses in-page mockup top bar (AppShellHeader hidden); do not shrink discovery for header + nav twice. */
-.app-shell--banenkaart-shell.has-bottom-nav .jobsy-discovery--lagen[data-banenkaart-ssr="1"] {
-    max-height: none !important;
-    height: 100% !important;
-    flex: 1 1 auto;
-    min-height: 0;
+/* Lagen uses in-page mockup top bar (AppShellHeader hidden); flex-fill on desktop only — mobile map mode sets explicit height above bottom nav. */
+@media (min-width: 701px) {
+    .app-shell--banenkaart-shell.has-bottom-nav .jobsy-discovery--lagen[data-banenkaart-ssr="1"] {
+        max-height: none !important;
+        height: 100% !important;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
 }
 
 .app-shell--banenkaart-shell.has-bottom-nav:has(.jobsy-discovery--lagen) .app-main__content {
@@ -2227,13 +2229,13 @@ body.s-legend .app-shell--banenkaart-shell .sheet .x {
         .jobsy-discovery--lagen[data-banenkaart-ssr="1"].show-map:not(.show-list) {
         height: calc(
             100dvh - var(--app-header-height, 3.75rem)
-            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
+            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px)) !important;
         min-height: calc(
             100dvh - var(--app-header-height, 3.75rem)
-            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
+            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px)) !important;
         max-height: calc(
             100dvh - var(--app-header-height, 3.75rem)
-            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px));
+            - var(--bottom-nav-h, 4.75rem) - env(safe-area-inset-bottom, 0px)) !important;
         padding-bottom: 0;
         box-sizing: border-box;
     }
