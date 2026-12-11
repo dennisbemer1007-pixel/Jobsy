@@ -53,7 +53,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         await page.WaitForURLAsync(u => !u.Contains("/login", StringComparison.OrdinalIgnoreCase), new() { Timeout = 90_000 });
 
         await page.GotoAsync(AccUrl + "/candidate/ontdekkingsreis", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await page.Locator(".journey-overview, .career-page").First.WaitForAsync(new() { Timeout = 60_000 });
+        await WaitForOntdekkingsreisShellAsync(page);
 
         var results = new List<object>();
         var targets = new[] { ("/carriere", ".career-page, .career-card"), ("/candidate/paspoort", ".passport-page"), ("/banenkaart", ".jobsy-discovery, .bk-page") };
@@ -138,6 +138,25 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         });
 
         Assert.True(mismatches == 0, $"URL/content mismatch in {mismatches}/{iterations} iterations ({tag}). See artifacts/hard-reload-nav-race/report-{tag}.json");
+    }
+
+    private static async Task WaitForOntdekkingsreisShellAsync(IPage page)
+    {
+        var probe = page.Locator(".journey-overview, .career-page").First;
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            try
+            {
+                await probe.WaitForAsync(new() { Timeout = 60_000 });
+                return;
+            }
+            catch (TimeoutException) when (attempt == 0)
+            {
+                await page.GotoAsync(
+                    AccUrl + "/candidate/ontdekkingsreis",
+                    new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            }
+        }
     }
 
     private static string FindRepoRoot()

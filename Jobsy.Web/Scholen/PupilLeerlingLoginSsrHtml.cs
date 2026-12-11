@@ -224,7 +224,7 @@ public static class PupilLeerlingLoginSsrHtml
             "window" => culture[PupilCopy.Key(set, "Leerling.Login.Error.Window")],
             "staff" => culture["Leerling.Login.Error.Staff"],
             "retry" => culture["Leerling.Login.Error.Retry"],
-            "expired" => culture["Leerling.Login.Error.Expired"],
+            "expired" => culture[PupilLeerlingJourneyEndpoints.SessionLostLocalizationKey],
             _ => null
         };
     }

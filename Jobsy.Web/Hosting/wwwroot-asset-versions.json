@@ -176,7 +176,7 @@
     "v": "20261028-59"
   },
   "css/features/leerling-werelden-kies.css": {
-    "sha256": "db800680665750f168ad40f6b6eb3ae0ef941f610b514f19a3eb46b5076270bf",
+    "sha256": "58d6ff67f29ca291fc1cdbee1f059380bb9ef320c182bc1ed553ffa8db5cf0ea",
     "v": "20261210-02"
   },
   "css/features/lobsy-assistant-panel.css": {
@@ -527,12 +527,24 @@
     "sha256": "cd942514333ce9c3dbb100475127d528220b67555a53ce2c6d1d28f44c1a043f",
     "v": "20261018-02"
   },
+  "js/leerling-g78-lobster.js": {
+    "sha256": "05a2b148b3827de390b1d96e12aa378453547416be57fa1db41148ae4573d124",
+    "v": "20261210-04"
+  },
+  "js/leerling-g78-nickname.js": {
+    "sha256": "f34f550f53e9ed9633953dd0edfb4ddc65a59fe292a603771fdf71a2d1bdb96c",
+    "v": "20261210-01"
+  },
+  "js/leerling-g78-welkom.js": {
+    "sha256": "94db4ada1400ca6506ae7cded0036c0c69c29747f7d2623d325f9fd9f8190627",
+    "v": "20261210-03"
+  },
   "js/leerling-journey-ssr.js": {
     "sha256": "ddcc2b0ed8d3cdec6b141e8452c6a731bee769dac0971b67bcf32862644241db",
     "v": "20261103-01"
   },
   "js/leerling-login.js": {
-    "sha256": "25521f1a69b2f38a757d8670e8d3f28befe0458b7a2ce2761f3a5d969eaec2d8",
+    "sha256": "737ea94beb43dafbe9b33f540376da96917ceec653db49072afb6ff2b3a06f8e",
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
