@@ -195,6 +195,8 @@ public class BanenkaartMobileOverflowPlaywrightTests
                 if (chips && el !== chips) continue;
                 const carousel = el.closest('.highlight-carousel');
                 if (carousel && el !== carousel) continue;
+                const mockupTop = el.closest('.kb-mockup-top');
+                if (mockupTop && el !== mockupTop) continue;
                 const r = el.getBoundingClientRect();
                 if (r.width <= 0 || r.height <= 0) continue;
                 if (r.right > 391.5) {

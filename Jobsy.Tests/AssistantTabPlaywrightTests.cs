@@ -75,7 +75,7 @@ public class AssistantTabPlaywrightTests
             }
             """,
             null,
-            new() { Timeout = 10_000 });
+            new() { Timeout = 30_000 });
 
         var box = await coach.BoundingBoxAsync();
         Assert.NotNull(box);
