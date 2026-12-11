@@ -133,6 +133,7 @@ public sealed class DeepAnalysisSkeletonBunitTests : BunitContext
                 return Task.FromResult(Json(new MeProfile
                 {
                     FullName = "Test K",
+                    HasDateOfBirth = true,
                     DateOfBirth = new DateOnly(1990, 1, 1),
                     TestAiConsentAt = DateTime.UtcNow,
                     TestAiConsentVersion = PrivacyConstants.CandidateProfilingConsentVersion
