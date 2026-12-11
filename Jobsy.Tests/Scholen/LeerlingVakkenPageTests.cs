@@ -7,7 +7,7 @@ public class LeerlingVakkenPageTests
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         var src = File.ReadAllText(Path.Combine(root, "Jobsy.Web", "Scholen", "PupilVakkenSsrHtml.cs"));
-        Assert.Contains("MapGet(\"/leerling/vakken\"", File.ReadAllText(Path.Combine(root, "Jobsy.Web", "Hosting", "PupilLeerlingJourneyEndpoints.cs")), StringComparison.Ordinal);
+        Assert.Contains("MapGet(\"/leerling/vakken\"", PupilLeerlingJourneyEndpointsTestSource.ReadAll(root), StringComparison.Ordinal);
         Assert.Contains("ll-reis ll-vakken", src, StringComparison.Ordinal);
         Assert.Contains("data-ll-vakken-form", src, StringComparison.Ordinal);
     }

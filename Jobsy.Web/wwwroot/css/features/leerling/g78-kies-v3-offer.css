@@ -1,0 +1,114 @@
+/* g78-3 end offer: compact card + normal-sized Ja/Nee (not full-width mobile blocks) */
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-card {
+  padding: 22px 26px 24px;
+  border-width: 1px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .qmeta {
+  margin-bottom: 4px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap h1 {
+  margin: 0 0 8px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(24px, 3.4vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-size: 16px;
+  order: 0;
+  margin-left: 0 !important;
+  flex: 0 0 auto;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-main {
+  box-shadow: 0 3px 0 #8a3418;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach .bubble {
+  border: 1px solid color-mix(in srgb, var(--brass2) 45%, #eadfcb);
+  background: #fffdf8;
+}
+
+.ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach .lob {
+  width: 180px;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-result-scene .ll-g78-result-band {
+    display: none;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-result-scene .ll-g78-scene__journey,
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-result-scene .ll-g78-result-band__journey {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap {
+    padding-bottom: 96px;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-reis-done-card {
+    padding: 18px 18px 16px;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-main,
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78v3-offer-actions .btn-ghost {
+    width: auto !important;
+    max-width: none;
+    flex: 0 1 auto;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .ll-g78-coach-mobile {
+    display: none !important;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach.d-only {
+    display: block !important;
+    position: fixed;
+    right: 4px;
+    bottom: 12px;
+    z-index: 4;
+    pointer-events: none;
+    margin: 0;
+    width: auto;
+    top: auto;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach.d-only .bubble,
+  .ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach.d-only .bt {
+    display: none;
+  }
+
+  .ll-g78-shell .ll-g78v3-offer-wrap .q-layout > .ll-g78-coach.d-only .lob {
+    width: 104px;
+    height: auto;
+    margin: 0;
+  }
+}
+
