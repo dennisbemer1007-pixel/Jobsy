@@ -98,31 +98,7 @@ public class BanenkaartPersistSizePlaywrightTests
         await AssertHtmlUnderLimitAsync(baseUrl, cookieHeader: null);
 
         var page = await context.NewPageAsync();
-        var wsClosedEarly = false;
-        // Capture the hub socket during navigation — desktop can race past a
-        // late page.WebSocket handler even when Blazor._internal is already up.
-        var blazorWs = await page.RunAndWaitForWebSocketAsync(
-            async () =>
-            {
-                await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
-            },
-            new()
-            {
-                Timeout = 30_000,
-                Predicate = socket => (socket.Url ?? "").Contains("_blazor", StringComparison.OrdinalIgnoreCase)
-            });
-        Assert.NotNull(blazorWs);
-        blazorWs.Close += (_, _) => wsClosedEarly = true;
-
-        await page.WaitForFunctionAsync(
-            "() => !!(window.Blazor && window.Blazor._internal)",
-            null,
-            new() { Timeout = 30_000 });
-
-        await page.WaitForTimeoutAsync(10_000);
-        Assert.False(wsClosedEarly, "_blazor WebSocket closed within 10 s (anonymous).");
-        Assert.False(blazorWs.IsClosed, "_blazor WebSocket should stay open ≥10 s (anonymous).");
-
+        await NavigateBanenkaartAndAssertCircuitAsync(page, baseUrl);
         await AssertLijstShowsCardsWithin2sAsync(page, width);
     }
 
@@ -148,23 +124,7 @@ public class BanenkaartPersistSizePlaywrightTests
         var cookieHeader = string.Join("; ", cookies.Select(c => $"{c.Name}={c.Value}"));
         await AssertHtmlUnderLimitAsync(baseUrl, cookieHeader);
 
-        var closedDuringHold = false;
-        var blazorWs = await page.RunAndWaitForWebSocketAsync(
-            async () =>
-            {
-                await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
-            },
-            new()
-            {
-                Timeout = 30_000,
-                Predicate = socket => (socket.Url ?? "").Contains("_blazor", StringComparison.OrdinalIgnoreCase)
-            });
-        Assert.NotNull(blazorWs);
-        blazorWs.Close += (_, _) => closedDuringHold = true;
-        await page.WaitForTimeoutAsync(10_000);
-        Assert.False(closedDuringHold, "_blazor WebSocket closed within 10 s (candidate).");
-        Assert.False(blazorWs.IsClosed, "_blazor WebSocket should stay open ≥10 s (candidate).");
-
+        await NavigateBanenkaartAndAssertCircuitAsync(page, baseUrl);
         await AssertLijstShowsCardsWithin2sAsync(page, width);
 
         // Match button → deck → swipe advances. On desktop the chrome Match
@@ -224,6 +184,46 @@ public class BanenkaartPersistSizePlaywrightTests
         }
     }
 
+    /// <summary>
+    /// /banenkaart is <c>[NoBlazorRuntime]</c> SSR — prove map/list readiness instead of a Blazor hub socket.
+    /// </summary>
+    private static async Task NavigateBanenkaartAndAssertCircuitAsync(IPage page, string baseUrl)
+    {
+        await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
+        var isSsr = await page.Locator("[data-banenkaart-ssr=\"1\"]").CountAsync() > 0;
+        if (isSsr)
+        {
+            await page.WaitForSelectorAsync(
+                "[data-testid=banenkaart-ssr-root], .jobsy-discovery--lagen",
+                new() { Timeout = 60_000 });
+            await page.WaitForSelectorAsync(
+                "#job-map canvas, .kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row, .vacancy-list .job-card",
+                new() { Timeout = 60_000 });
+            return;
+        }
+
+        var wsClosedEarly = false;
+        var blazorWs = await page.RunAndWaitForWebSocketAsync(
+            async () =>
+            {
+                await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
+            },
+            new()
+            {
+                Timeout = 30_000,
+                Predicate = socket => (socket.Url ?? "").Contains("_blazor", StringComparison.OrdinalIgnoreCase)
+            });
+        Assert.NotNull(blazorWs);
+        blazorWs.Close += (_, _) => wsClosedEarly = true;
+        await page.WaitForFunctionAsync(
+            "() => !!(window.Blazor && window.Blazor._internal)",
+            null,
+            new() { Timeout = 30_000 });
+        await page.WaitForTimeoutAsync(10_000);
+        Assert.False(wsClosedEarly, "_blazor WebSocket closed within 10 s.");
+        Assert.False(blazorWs.IsClosed, "_blazor WebSocket should stay open ≥10 s.");
+    }
+
     private static async Task AssertHtmlUnderLimitAsync(string baseUrl, string? cookieHeader)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
@@ -252,7 +252,12 @@ public class BanenkaartPersistSizePlaywrightTests
     {
         // Circuit must be interactive before Lijst is meaningful (dead circuit = tap does nothing).
         await page.WaitForFunctionAsync(
-            "() => !!(window.Blazor && (window.Blazor._internal || document.querySelector('[data-blazor-id], .vacancy-pane')))",
+            """
+            () => {
+              if (document.querySelector('[data-banenkaart-ssr="1"]')) return true;
+              return !!(window.Blazor && (window.Blazor._internal || document.querySelector('[data-blazor-id], .vacancy-pane')));
+            }
+            """,
             null,
             new() { Timeout = 30_000 });
 
