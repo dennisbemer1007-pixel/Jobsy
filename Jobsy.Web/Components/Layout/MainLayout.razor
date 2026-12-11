@@ -765,8 +765,18 @@
 
         if (path.Equals("candidate/ontdekkingsreis", StringComparison.OrdinalIgnoreCase))
         {
-            // Static SSR keeps normal nav on all discovery screens (no focus trap).
-            return false;
+            if (!HasJourneyStepQuery(relativeUri))
+            {
+                return false;
+            }
+
+            if (TryGetJourneyStap(relativeUri, out var stap)
+                && stap.Equals("start", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            return true;
         }
 
         return false;
