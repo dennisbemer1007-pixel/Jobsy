@@ -19,7 +19,7 @@
             }
         </a>
     </div>
-    @if (_showCandidatePrimaryNav && (_noBlazorRuntime || _showGuestCandidateNav || _authenticatedCandidateHeaderNav))
+    @if (_showCandidatePrimaryNav && (_noBlazorRuntime || _showGuestCandidateNav || _showAuthHeaderNav))
     {
         <div class="candidate-header-nav-slot">
             <NoBlazorCandidateNav RenderPart="NoBlazorCandidateNav.Part.Header" />
@@ -49,7 +49,7 @@
     private bool _hideCandidateBrandTagline;
     private bool _showCandidatePrimaryNav;
     private bool _showGuestCandidateNav;
-    private bool _authenticatedCandidateHeaderNav;
+    private bool _showAuthHeaderNav;
     private bool _noBlazorRuntime;
 
     protected override void OnInitialized()
@@ -66,7 +66,7 @@
             || (user?.Identity?.IsAuthenticated == true
                 && RoleClaimMatching.HasRole(user, JobsyRoles.Candidate));
         _showGuestCandidateNav = ouderGuest && !_noBlazorRuntime;
-        _authenticatedCandidateHeaderNav = _showCandidatePrimaryNav
+        _showAuthHeaderNav = _showCandidatePrimaryNav
             && !_noBlazorRuntime
             && !ouderGuest
             && user?.Identity?.IsAuthenticated == true
