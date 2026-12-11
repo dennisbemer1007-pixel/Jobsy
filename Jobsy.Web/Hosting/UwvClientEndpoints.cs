@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Jobsy.Core.Authorization;
+using Jobsy.Web.Localization;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 
@@ -20,7 +21,11 @@ public static class UwvClientEndpoints
         return app;
     }
 
-    private static async Task<IResult> SaveOndernemerAsync(HttpRequest request, JobsyApiClient api, CancellationToken cancellationToken)
+    private static async Task<IResult> SaveOndernemerAsync(
+        HttpRequest request,
+        JobsyApiClient api,
+        CultureState culture,
+        CancellationToken cancellationToken)
     {
         SaveOndernemerBody? body;
         try
@@ -42,13 +47,17 @@ public static class UwvClientEndpoints
             var saved = await api.SaveUwvOndernemerAsync(body.Answers, cancellationToken);
             return saved is null ? Results.Problem(statusCode: StatusCodes.Status502BadGateway) : Results.Json(saved);
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
-            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem(UserFacingError.TextFor(ex, culture), statusCode: StatusCodes.Status400BadRequest);
         }
     }
 
-    private static async Task<IResult> CreateAdviseurShareAsync(HttpRequest request, JobsyApiClient api, CancellationToken cancellationToken)
+    private static async Task<IResult> CreateAdviseurShareAsync(
+        HttpRequest request,
+        JobsyApiClient api,
+        CultureState culture,
+        CancellationToken cancellationToken)
     {
         CreateShareBody? body;
         try
@@ -71,9 +80,9 @@ public static class UwvClientEndpoints
             var created = await api.CreateUwvAdviseurShareAsync(body.Sections, lang, cancellationToken);
             return created is null ? Results.Problem(statusCode: StatusCodes.Status502BadGateway) : Results.Json(created);
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
-            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem(UserFacingError.TextFor(ex, culture), statusCode: StatusCodes.Status400BadRequest);
         }
     }
 

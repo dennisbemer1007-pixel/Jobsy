@@ -386,7 +386,7 @@ public static class UiStringsGratisDna
         ro["GratisDna.Likert.AriaHigh"] = en["GratisDna.Likert.AriaHigh"];
         ar["GratisDna.Likert.AriaHigh"] = en["GratisDna.Likert.AriaHigh"];
 
-        nl["GratisDna.Result.Badge"] = "Eerste indruk · 20 vragen";
+        nl["GratisDna.Result.Badge"] = "Eerste indruk · op basis van 20 vragen";
         en["GratisDna.Result.Badge"] = "First impression · 20 questions";
         pl["GratisDna.Result.Badge"] = en["GratisDna.Result.Badge"];
         ro["GratisDna.Result.Badge"] = en["GratisDna.Result.Badge"];
@@ -542,19 +542,19 @@ public static class UiStringsGratisDna
         ro["GratisDna.Tile.Title.Strength"] = en["GratisDna.Tile.Title.Strength"];
         ar["GratisDna.Tile.Title.Strength"] = en["GratisDna.Tile.Title.Strength"];
 
-        nl["GratisDna.Tile.Title.Riasec"] = "Wat je leuk vindt";
+        nl["GratisDna.Tile.Title.Riasec"] = "Dit vind je leuk";
         en["GratisDna.Tile.Title.Riasec"] = "What you enjoy";
         pl["GratisDna.Tile.Title.Riasec"] = en["GratisDna.Tile.Title.Riasec"];
         ro["GratisDna.Tile.Title.Riasec"] = en["GratisDna.Tile.Title.Riasec"];
         ar["GratisDna.Tile.Title.Riasec"] = en["GratisDna.Tile.Title.Riasec"];
 
-        nl["GratisDna.Tile.Title.Culture"] = "Waar je je thuis voelt";
+        nl["GratisDna.Tile.Title.Culture"] = "Hier voel je je thuis";
         en["GratisDna.Tile.Title.Culture"] = "Where you feel at home";
         pl["GratisDna.Tile.Title.Culture"] = en["GratisDna.Tile.Title.Culture"];
         ro["GratisDna.Tile.Title.Culture"] = en["GratisDna.Tile.Title.Culture"];
         ar["GratisDna.Tile.Title.Culture"] = en["GratisDna.Tile.Title.Culture"];
 
-        nl["GratisDna.Tile.Title.Value"] = "Wat jij belangrijk vindt";
+        nl["GratisDna.Tile.Title.Value"] = "Dit vind je belangrijk";
         en["GratisDna.Tile.Title.Value"] = "What matters to you";
         pl["GratisDna.Tile.Title.Value"] = en["GratisDna.Tile.Title.Value"];
         ro["GratisDna.Tile.Title.Value"] = en["GratisDna.Tile.Title.Value"];

@@ -107,11 +107,12 @@ public class BanenkaartCookiePaddingPlaywrightTests
     {
         var gap = await page.EvaluateAsync<double>("""
             () => {
-              const map = document.querySelector('#job-map') || document.querySelector('.map-pane');
               const nav = document.querySelector('.bottom-nav');
-              if (!map || !nav) return 999;
-              const mr = map.getBoundingClientRect();
+              if (!nav) return 999;
               const nr = nav.getBoundingClientRect();
+              const map = document.querySelector('#job-map') || document.querySelector('.map-pane.mapw, .map-pane');
+              if (!map) return 999;
+              const mr = map.getBoundingClientRect();
               return Math.abs(nr.top - mr.bottom);
             }
             """);

@@ -46,10 +46,11 @@ public class GratisDnaBunitTests : BunitContext
         Assert.Contains("Hier voel je je thuis", markup, StringComparison.Ordinal);
         Assert.Contains("Dit vind je belangrijk", markup, StringComparison.Ordinal);
         Assert.Contains("Dit ben jij", markup, StringComparison.Ordinal);
-        Assert.Contains("Meld je aan om te zien welke banen bij je passen", markup, StringComparison.Ordinal);
+        Assert.Contains("Banen die bij je passen", markup, StringComparison.Ordinal);
+        Assert.Contains("Bewaar je DNA", markup, StringComparison.Ordinal);
         Assert.Contains("WhatsApp", markup, StringComparison.Ordinal);
         Assert.Contains("Instagram", markup, StringComparison.Ordinal);
-        Assert.Contains("Wis mijn antwoorden", markup, StringComparison.Ordinal);
+        Assert.Contains("Wis antwoorden", markup, StringComparison.Ordinal);
         Assert.Contains("Bewaar je DNA · Maak gratis account", markup, StringComparison.Ordinal);
         Assert.Contains("/account-maken?van=ontdek", markup, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"gd-passport-teaser\"", markup, StringComparison.Ordinal);

@@ -23,12 +23,12 @@ public static class TeacherPortalCodesEndpoints
             => RenderGetAsync(http, api, culture, features, antiforgery, classId, ct))
             .RequireAuthorization(auth);
 
-        app.MapPost("/leraar/klas/{classId:guid}/codes/add", (Guid classId, HttpContext http, JobsyApiClient api, IAntiforgery antiforgery, CancellationToken ct)
-            => PostAddAsync(http, api, antiforgery, classId, ct))
+        app.MapPost("/leraar/klas/{classId:guid}/codes/add", (Guid classId, HttpContext http, JobsyApiClient api, CultureState culture, IAntiforgery antiforgery, CancellationToken ct)
+            => PostAddAsync(http, api, culture, antiforgery, classId, ct))
             .RequireAuthorization(auth);
 
-        app.MapPost("/leraar/klas/{classId:guid}/codes/{codeId:guid}/replace", (Guid classId, Guid codeId, HttpContext http, JobsyApiClient api, IAntiforgery antiforgery, CancellationToken ct)
-            => PostReplaceAsync(http, api, antiforgery, classId, codeId, ct))
+        app.MapPost("/leraar/klas/{classId:guid}/codes/{codeId:guid}/replace", (Guid classId, Guid codeId, HttpContext http, JobsyApiClient api, CultureState culture, IAntiforgery antiforgery, CancellationToken ct)
+            => PostReplaceAsync(http, api, culture, antiforgery, classId, codeId, ct))
             .RequireAuthorization(auth);
 
         return app;
@@ -92,6 +92,7 @@ public static class TeacherPortalCodesEndpoints
     private static async Task<IResult> PostAddAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         CancellationToken ct)
@@ -131,13 +132,14 @@ public static class TeacherPortalCodesEndpoints
                 status,
                 sort,
                 sortDesc,
-                error: PortalActionError.From(ex.Message)));
+                error: PortalActionError.From(ex, culture)));
         }
     }
 
     private static async Task<IResult> PostReplaceAsync(
         HttpContext http,
         JobsyApiClient api,
+        CultureState culture,
         IAntiforgery antiforgery,
         Guid classId,
         Guid codeId,
@@ -162,7 +164,7 @@ public static class TeacherPortalCodesEndpoints
                 status,
                 sort,
                 sortDesc,
-                error: PortalActionError.From(ex.Message)));
+                error: PortalActionError.From(ex, culture)));
         }
     }
 

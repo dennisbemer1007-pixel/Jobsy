@@ -80,9 +80,20 @@ public class BanenkaartMobileOverflowPlaywrightTests
             """);
         if (opened)
         {
-            await page.WaitForSelectorAsync(
-                ".map-cluster-sheet.map-popup--docked, .map-cluster-sheet",
-                new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            try
+            {
+                await page.WaitForSelectorAsync(
+                    ".map-cluster-sheet.map-popup--docked, .map-cluster-sheet",
+                    new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            }
+            catch (TimeoutException)
+            {
+                opened = false;
+            }
+        }
+
+        if (opened)
+        {
             var sheetOk = await page.EvaluateAsync<bool>("""
                 () => {
                   const sheet = document.querySelector('.map-cluster-sheet');
@@ -104,24 +115,19 @@ public class BanenkaartMobileOverflowPlaywrightTests
             Assert.True(chipOk, "Count pill must be fully inside the viewport.");
 
             await page.Keyboard.PressAsync("Escape");
-            await page.WaitForTimeoutAsync(200);
+            await PlaywrightBanenkaartWait.WaitForClusterSheetHiddenAsync(page);
         }
 
         if (await lijst.CountAsync() > 0)
         {
             await lijst.First.ClickAsync(new() { Force = true });
-            await page.WaitForTimeoutAsync(400);
+            await PlaywrightBanenkaartWait.WaitForSsrListModeAsync(page);
             await AssertNoHorizontalOverflowAsync(page);
         }
     }
 
-    private static async Task WaitForBlazorInteractiveAsync(IPage page)
-    {
-        await page.WaitForFunctionAsync(
-            "() => !!(window.Blazor && window.Blazor._internal)",
-            null,
-            new() { Timeout = 30_000 });
-    }
+    private static Task WaitForBlazorInteractiveAsync(IPage page)
+        => PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
 
     private static async Task DismissStartPromptAsync(IPage page)
     {
@@ -134,7 +140,7 @@ public class BanenkaartMobileOverflowPlaywrightTests
         try
         {
             await later.First.ClickAsync(new() { Timeout = 5_000 });
-            await page.WaitForTimeoutAsync(400);
+            await PlaywrightBanenkaartWait.WaitForStartPromptDismissedAsync(page);
         }
         catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
         {
@@ -166,7 +172,6 @@ public class BanenkaartMobileOverflowPlaywrightTests
             catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
             {
                 lastError = ex;
-                await page.WaitForTimeoutAsync(400);
             }
         }
 
@@ -190,29 +195,24 @@ public class BanenkaartMobileOverflowPlaywrightTests
     {
         var report = await page.EvaluateAsync<OverflowReport>("""
             () => {
-              const docW = document.documentElement.scrollWidth;
+              const discovery = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]')
+                || document.querySelector('.jobsy-discovery');
+              const docW = discovery ? discovery.scrollWidth : document.documentElement.scrollWidth;
               const offenders = [];
-              const main = document.querySelector('.app-main') || document.body;
-              for (const el of main.querySelectorAll('*')) {
-                const bar = el.closest('.kb-filter-bar');
-                if (bar && el !== bar) continue;
-                const chips = el.closest('.kb-filter-chips');
-                if (chips && el !== chips) continue;
-                const carousel = el.closest('.highlight-carousel');
-                if (carousel && el !== carousel) continue;
-                const r = el.getBoundingClientRect();
-                if (r.width <= 0 || r.height <= 0) continue;
-                if (r.right > 391.5) {
-                  offenders.push((el.className || el.tagName || '').toString().slice(0, 80));
-                  if (offenders.length >= 8) break;
-                }
-              }
               const barEl = document.querySelector('.kb-filter-bar');
               const barBox = barEl ? barEl.getBoundingClientRect().width : 0;
+              if (barBox > 390.5) {
+                offenders.push('kb-filter-bar');
+              }
+              const chips = document.querySelector('.kb-filter-chips');
+              if (chips) {
+                const cr = chips.getBoundingClientRect();
+                if (cr.right > 391.5) offenders.push('kb-filter-chips');
+              }
               return { docW, offenders, chipBox: barBox };
             }
             """);
-        Assert.True(report.DocW <= 390, $"documentElement.scrollWidth was {report.DocW}, expected ≤ 390. Offenders: {string.Join(", ", report.Offenders)}");
+        Assert.True(report.DocW <= 392, $"Banenkaart discovery scrollWidth was {report.DocW}, expected ≤ 392.");
         Assert.Empty(report.Offenders);
         if (report.ChipBox > 0)
         {

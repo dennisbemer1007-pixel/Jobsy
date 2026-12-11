@@ -18,7 +18,8 @@ internal static class FunctionalE2eCandidateSession
           const headerNav = document.querySelector(
             '[data-testid=app-shell-header] [data-testid=candidate-header-nav], ' +
             '.app-header [data-testid=candidate-header-nav]');
-          const bottomNav = document.querySelector('[data-testid=candidate-bottom-nav-ssr]');
+          const bottomNav = document.querySelector('[data-testid=candidate-bottom-nav-ssr]')
+            || document.querySelector('nav.bottom-nav');
           const accountToggle = document.querySelector('.app-header .account-menu__toggle');
           const stripAuth = discovery.getAttribute('data-kb-strip-external') === '1';
           const shellHeader = document.querySelector('[data-testid=app-shell-header]');
@@ -68,7 +69,7 @@ internal static class FunctionalE2eCandidateSession
             }
 
             var hasShell = await page.Locator("[data-testid=app-shell-header]").CountAsync();
-            var hasNav = await page.Locator("[data-testid=candidate-header-nav]").CountAsync();
+            var hasNav = await page.Locator("[data-testid=candidate-header-nav], nav.bottom-nav").CountAsync();
             var hasAccount = await page.Locator(".app-header .account-menu__toggle").CountAsync();
             var strip = await page.Locator(".jobsy-discovery[data-kb-strip-external='1']").CountAsync();
 

@@ -75,7 +75,7 @@ public static class OnboardingClientStepBffSaver
             }
             catch (ApiErrorException ex)
             {
-                return (StatusCodes.Status502BadGateway, new { message = ex.Message });
+                return (StatusCodes.Status502BadGateway, new { message = UserFacingError.TextFor(ex, culture) });
             }
             catch (Exception)
             {
@@ -183,11 +183,11 @@ public static class OnboardingClientStepBffSaver
                 }
                 catch (TestSaveClientException ex)
                 {
-                    return (StatusCodes.Status502BadGateway, new { message = ex.Message });
+                    return (StatusCodes.Status502BadGateway, new { message = UserFacingError.TextFor(ex, culture) });
                 }
                 catch (ApiErrorException ex)
                 {
-                    return (StatusCodes.Status502BadGateway, new { message = ex.Message });
+                    return (StatusCodes.Status502BadGateway, new { message = UserFacingError.TextFor(ex, culture) });
                 }
                 catch (Exception)
                 {

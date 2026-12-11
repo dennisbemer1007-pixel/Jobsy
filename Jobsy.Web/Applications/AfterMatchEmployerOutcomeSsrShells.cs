@@ -25,7 +25,7 @@ internal static class AfterMatchEmployerOutcomeSsrShells
 
         sb.Append(" data-ndm-employer-outcome-ssr=\"1\" data-application-id=\"");
         sb.Append(applicationId.ToString("D"));
-        sb.Append("\"><p style=\"margin-bottom:12px\"><button type=\"button\" class=\"lk\" data-ndm-close-panel>");
+        sb.Append("\"><p class=\"ndm-ssr-mb-12\"><button type=\"button\" class=\"lk\" data-ndm-close-panel>");
         sb.Append(WebUtility.HtmlEncode(culture["WgApp.Back"]));
         sb.Append("</button></p>");
         AppendOutcomeForm(sb, culture, data);

@@ -476,7 +476,9 @@ public class CareerPageBunitTests : BunitContext
         Assert.Contains("إلى أين تريد أن تنمو؟", cut.Markup, StringComparison.Ordinal);
 
         var css = File.ReadAllText(Path.Combine(
-            RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere.css"));
+                RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere.css"))
+            + File.ReadAllText(Path.Combine(
+                RepoRoot(), "Jobsy.Web", "wwwroot", "css", "features", "carriere-illustration-supplement.css"));
         Assert.Contains("[dir=\"rtl\"] .career-scene__svg", css, StringComparison.Ordinal);
         Assert.Contains("scaleX(-1)", css, StringComparison.Ordinal);
         Assert.Contains("inset-inline-start", css, StringComparison.Ordinal);

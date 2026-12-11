@@ -22,8 +22,9 @@ public class CandidateIllustratedAppMarkupTests
     public void Match_page_has_desktop_side_panel()
     {
         var match = File.ReadAllText(Path.Combine(Root, "Jobsy.Web/Match/MatchSsrShells.cs"));
+        var side = File.ReadAllText(Path.Combine(Root, "Jobsy.Web/Match/MatchSsrSideHtml.cs"));
         Assert.Contains("match-page--illustrated", match, StringComparison.Ordinal);
-        Assert.Contains("match-page__side", match, StringComparison.Ordinal);
+        Assert.Contains("match-page__side", side, StringComparison.Ordinal);
         Assert.Contains("match-page__grid", match, StringComparison.Ordinal);
     }
 

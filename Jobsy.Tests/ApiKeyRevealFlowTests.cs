@@ -11,6 +11,7 @@ using Jobsy.Core.Email;
 
 namespace Jobsy.Tests;
 
+[Collection(nameof(OtpHashPepperCollection))]
 public class ApiKeyRevealFlowTests
 {
     [Fact]

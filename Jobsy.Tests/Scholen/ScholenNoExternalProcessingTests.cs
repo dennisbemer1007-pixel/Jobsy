@@ -84,15 +84,27 @@ public class ScholenNoExternalProcessingTests
     public void Pupil_razor_pages_do_not_reference_forbidden_components()
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-        var dir = Path.Combine(root, "Jobsy.Web", "Components", "Pages", "Leerling");
-        Assert.True(Directory.Exists(dir), dir);
+        var scholenDir = Path.Combine(root, "Jobsy.Web", "Scholen");
+        Assert.True(Directory.Exists(scholenDir), scholenDir);
         string[] forbidden =
         [
             "BottomNav", "TrainingOffersBlock", "RoleFitCheck", "VacancyMap", "banenkaart", "Partner",
             "href=\"http"
         ];
-        foreach (var file in Directory.EnumerateFiles(dir, "*.razor"))
+        foreach (var file in Directory.EnumerateFiles(scholenDir, "*", SearchOption.AllDirectories))
         {
+            if (!file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var name = Path.GetFileName(file);
+            if (!name.Contains("Pupil", StringComparison.Ordinal)
+                && !name.Contains("Leerling", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var text = File.ReadAllText(file);
             foreach (var f in forbidden)
             {

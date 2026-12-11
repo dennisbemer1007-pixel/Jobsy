@@ -82,15 +82,16 @@ public sealed class AcceptatieBlockerSaveAndNavTests
         var layout = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/Layout/MainLayout.razor"));
         var shellHeader = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/Layout/AppShellHeader.razor"));
         var nav = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/Layout/CandidateHeaderNav.razor"));
+        var bottomNav = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/Layout/BottomNav.razor"));
         var program = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Program.cs"));
-        var css = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/wwwroot/css/app.css"));
 
         Assert.Contains("AppShellHeader", layout, StringComparison.Ordinal);
-        Assert.Contains("CandidateHeaderNav", shellHeader, StringComparison.Ordinal);
+        Assert.DoesNotContain("CandidateHeaderNav", shellHeader, StringComparison.Ordinal);
+        Assert.Contains("NoBlazorCandidateNav", shellHeader, StringComparison.Ordinal);
         Assert.Contains("RoleNavItemsState", nav, StringComparison.Ordinal);
         Assert.Contains("RoleNavCatalog.IsActive", nav, StringComparison.Ordinal);
         Assert.Contains("AddScoped<Jobsy.Web.Services.RoleNavItemsState>", program, StringComparison.Ordinal);
-        Assert.Contains(".app-header:has(.candidate-header-nav) .candidate-header-nav", css, StringComparison.Ordinal);
+        Assert.Contains("jobsyViewport.isKompasWide", bottomNav, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -109,6 +110,6 @@ public sealed class AcceptatieBlockerSaveAndNavTests
         var discovery = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/VacancyDiscovery.razor"));
         var header = File.ReadAllText(Path.Combine(RepoRoot, "Jobsy.Web/Components/Layout/AppShellHeader.razor"));
         Assert.DoesNotContain("jobsy-chrome__header", discovery, StringComparison.Ordinal);
-        Assert.Contains("CandidateHeaderNav", header, StringComparison.Ordinal);
+        Assert.Contains("NoBlazorCandidateNav", header, StringComparison.Ordinal);
     }
 }

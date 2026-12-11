@@ -115,7 +115,7 @@ else
             }
             else
             {
-                _dobMissing = !result.Value.HasDateOfBirth;
+                _dobMissing = !(result.Value.HasDateOfBirth || result.Value.DateOfBirth is not null);
                 _parentalMissing = !_dobMissing && !GratisDnaMergeProfileRules.CanUseCandidateFeatures(result.Value);
                 _testConsentMissing = !_dobMissing && !_parentalMissing
                     && !GratisDnaMergeProfileRules.HasCurrentTestAiConsent(result.Value);

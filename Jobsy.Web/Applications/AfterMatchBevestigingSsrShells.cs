@@ -23,7 +23,7 @@ internal static class AfterMatchBevestigingSsrShells
         AfterMatchMailConfirmationSsrMarkup.AppendGrid(sb, culture, data.Thread, data.MailFields, data);
         if (includeBackLink)
         {
-            sb.Append("<p style=\"margin-top:16px\"><a class=\"lk\" href=\"");
+            sb.Append("<p class=\"ndm-ssr-mt-16\"><a class=\"lk\" href=\"");
             sb.Append(WebUtility.HtmlEncode(data.SollicitatiesHref));
             sb.Append("\" data-enhance-nav=\"false\">");
             sb.Append(WebUtility.HtmlEncode(culture["AfterMatch.Link.BackApplications"]));

@@ -1932,12 +1932,6 @@ html[dir="rtl"] .account-menu__panel {
     position: relative;
 }
 
-@media (min-width: 1024px) {
-    .app-shell--candidate:has(.jobsy-discovery) .bottom-nav {
-        display: none !important;
-    }
-}
-
 /* Vestiging / ondernemer public page: list-first with a smaller map. */
 .jobsy-discovery--branch {
     grid-template-columns: minmax(320px, 58%) minmax(240px, 42%);
@@ -21747,21 +21741,21 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
     }
 }
 
-/* Desktop keeps the header nav. The fixed bottom bar is for narrow viewports. */
+/* Desktop: header nav for most roles; candidates keep the bottom bar (see ~8630). */
 @media (min-width: 1024px) {
-    .bottom-nav {
+    .app-shell:not(.app-shell--candidate) .bottom-nav {
         display: none !important;
     }
 
-    .app-shell.has-bottom-nav .app-main,
-    .app-shell:has(.bottom-nav) .app-main,
-    .app-shell.has-bottom-nav .app-footer,
-    .app-shell:has(.bottom-nav) .app-footer {
+    .app-shell:not(.app-shell--candidate).has-bottom-nav .app-main,
+    .app-shell:not(.app-shell--candidate):has(.bottom-nav) .app-main,
+    .app-shell:not(.app-shell--candidate).has-bottom-nav .app-footer,
+    .app-shell:not(.app-shell--candidate):has(.bottom-nav) .app-footer {
         padding-bottom: 0;
     }
 
-    .app-shell.has-bottom-nav .lobsy-coach-dock,
-    .app-shell:has(.bottom-nav) .lobsy-coach-dock {
+    .app-shell:not(.app-shell--candidate).has-bottom-nav .lobsy-coach-dock,
+    .app-shell:not(.app-shell--candidate):has(.bottom-nav) .lobsy-coach-dock {
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     }
 }

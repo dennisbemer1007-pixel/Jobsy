@@ -3,6 +3,7 @@
 @using Jobsy.Web.Components.Ui.Enterprise
 @inject JobsyApiClient Api
 @inject CultureState Culture
+@inject UserFacingError UserFacing
 
 <div class="admin-pijler-grid2">
     <section class="admin-pijler-card">
@@ -141,7 +142,7 @@
         }
         catch (Exception ex)
         {
-            _message = ex.Message;
+            _message = UserFacing.Describe(ex);
         }
         finally
         {

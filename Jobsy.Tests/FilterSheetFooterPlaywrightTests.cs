@@ -46,10 +46,13 @@ public class FilterSheetFooterPlaywrightTests
 
         await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+        await PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
+        await PlaywrightBanenkaartWait.WaitForFilterDelegationAsync(page);
         await OpenFiltersAsync(page);
 
-        var apply = page.Locator(".filter-sheet__apply").First;
+        var apply = page.Locator(".filter-sheet__apply, [data-testid=kb-filter-apply]").First;
         await apply.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+        await apply.ScrollIntoViewIfNeededAsync();
 
         // Footer must sit inside the viewport.
         var inViewport = await apply.EvaluateAsync<bool>("""
@@ -77,7 +80,7 @@ public class FilterSheetFooterPlaywrightTests
 
         var urlBefore = page.Url;
         await apply.ClickAsync();
-        await page.WaitForTimeoutAsync(500);
+        await PlaywrightBanenkaartWait.WaitForFilterSheetHiddenAsync(page);
 
         Assert.DoesNotContain("/carriere", page.Url, StringComparison.OrdinalIgnoreCase);
         Assert.True(
@@ -112,22 +115,46 @@ public class FilterSheetFooterPlaywrightTests
         var page = await context.NewPageAsync();
         await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
-        var search = page.Locator(".filter-bar__search").First;
+        var search = page.Locator(".kb-filter-search--bar, .filter-bar__search, [data-testid=kb-filters-button]").First;
         await search.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
         Assert.True(await search.IsVisibleAsync());
     }
 
     private static async Task OpenFiltersAsync(IPage page)
     {
-        var filter = page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Filter", RegexOptions.IgnoreCase) }).First;
+        var filter = page.Locator("[data-testid=kb-filters-button]").First;
+        if (await filter.CountAsync() == 0)
+        {
+            filter = page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Filter", RegexOptions.IgnoreCase) }).First;
+        }
+
         if (await filter.CountAsync() == 0)
         {
             filter = page.Locator("button:has-text('Filters'), .jobsy-action:has-text('Filters'), .discovery-filter-toggle").First;
         }
 
         await filter.ClickAsync();
-        await page.Locator("#discovery-filters.filter-sheet, .filter-sheet").First
-            .WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+        await page.WaitForFunctionAsync(
+            """
+            () => {
+              const root = document.querySelector('[data-banenkaart-ssr="1"]') || document.querySelector('.jobsy-discovery');
+              return root && root.classList.contains('filters-open');
+            }
+            """,
+            null,
+            new() { Timeout = 15_000 });
+        await page.WaitForFunctionAsync(
+            """
+            () => {
+              const sheet = document.querySelector('#discovery-filters, [data-testid=kb-filter-sheet]');
+              const root = document.querySelector('[data-banenkaart-ssr="1"]') || document.querySelector('.jobsy-discovery');
+              if (!sheet || !root) return false;
+              if (!root.classList.contains('filters-open')) return false;
+              return sheet.getAttribute('aria-hidden') !== 'true';
+            }
+            """,
+            null,
+            new() { Timeout = 15_000 });
     }
 
     private static async Task<bool> TryLoginAsync(IPage page, string baseUrl)
