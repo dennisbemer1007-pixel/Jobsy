@@ -771,7 +771,8 @@
             }
 
             if (TryGetJourneyStap(relativeUri, out var stap)
-                && stap.Equals("start", StringComparison.OrdinalIgnoreCase))
+                && (stap.Equals("start", StringComparison.OrdinalIgnoreCase)
+                    || stap.Equals("overview", StringComparison.OrdinalIgnoreCase)))
             {
                 return false;
             }

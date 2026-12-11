@@ -4,6 +4,7 @@ using Jobsy.Web.Services;
 
 namespace Jobsy.Tests;
 
+[Collection(nameof(PassportClientSaveIntegrationTests))]
 public sealed class PassportClientSaveIntegrationTests
 {
     [Fact]
