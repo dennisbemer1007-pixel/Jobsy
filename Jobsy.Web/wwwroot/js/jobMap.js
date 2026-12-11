@@ -4581,6 +4581,14 @@ window.jobMap = (function () {
         const lineId = sourceId + "-line";
         const beforeId = map.getLayer(PIN_LAYER_CLUSTERS) ? PIN_LAYER_CLUSTERS : undefined;
         const colors = ringBrandColors();
+        const ringLineDash = lagenLayout
+            ? travelRingLineDashPaint()
+            : [
+                "case",
+                [">=", ["coalesce", ["get", "minutes"], 0], 30],
+                ["literal", [2, 2]],
+                ["literal", [1, 0]]
+            ];
 
         const lagenFillOpacity = lagenLayout
             ? ["match", ["coalesce", ["get", "minutes"], 0], 10, 0.10, 20, 0.06, 30, 0.035, 0.06]
@@ -4641,7 +4649,7 @@ window.jobMap = (function () {
                     "line-color": colors.line,
                     "line-width": lagenLineWidth,
                     "line-opacity": 0.9,
-                    "line-dasharray": travelRingLineDashPaint()
+                    "line-dasharray": ringLineDash
                 },
                 layout: lagenLayout ? {
                     "line-cap": [
@@ -4655,7 +4663,7 @@ window.jobMap = (function () {
         } else {
             try {
                 map.setPaintProperty(lineId, "line-color", colors.line);
-                map.setPaintProperty(lineId, "line-dasharray", travelRingLineDashPaint());
+                map.setPaintProperty(lineId, "line-dasharray", ringLineDash);
                 map.setPaintProperty(fillId, "fill-color", colors.fill);
             } catch (e) { }
         }

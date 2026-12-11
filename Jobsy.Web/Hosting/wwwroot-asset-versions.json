@@ -99,8 +99,12 @@
     "sha256": "6e720c658fd80ef4db052aca73e644bc7dc514135b9d0d3a769a145d2a3a306a",
     "v": "20261025-68"
   },
+  "css/features/carriere-illustration-supplement.css": {
+    "sha256": "382b351f33bca3036a6c11dd61a2bf24d469aeb723418aba980b3864f250be90",
+    "v": "20261211-01"
+  },
   "css/features/carriere.css": {
-    "sha256": "0fcf50008f62c405ae6b81e5bf591e2ef66ab64535b21fe4b1e7d622dce0addb",
+    "sha256": "c19d9532181823c60f3b7e058a62d5dad05738079a781582a867c30fb1cd860c",
     "v": "20261018-03"
   },
   "css/features/choice-tiles.css": {
@@ -312,7 +316,7 @@
     "v": "20261016-01"
   },
   "css/features/public-theme.css": {
-    "sha256": "8113a740fd5eb3c9a1731f082ab49ed972ff05d94eced60985a3896dfe6da730",
+    "sha256": "377587b7f7c06ae9152ee76517013e179867c9a59435aa406b57a2f0c4126c33",
     "v": "20261018-09"
   },
   "css/features/questionnaire.css": {
@@ -500,8 +504,8 @@
     "v": "20261004-13"
   },
   "js/jobMap.min.js": {
-    "sha256": "db8a35f5a8073ee07433f8e0d783fe280083963f3589f39baf166cd66aff2f9c",
-    "v": "20261130-02"
+    "sha256": "cd34575cfceb683fc1dc441481c4a8c2fa24f02b25648ee1127695c79d26934f",
+    "v": "20261130-03"
   },
   "js/jobsy-basemap-warm.js": {
     "sha256": "48aa6e4ea0948e5a40499bb9204614cc03c7b91a2e0da5755a197115fac83677",
@@ -548,7 +552,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "d987845b099f22cb6f604baedba658b94b4793b504c3a9b6bb0d323aae79a61e",
+    "sha256": "89944ae3713c66b3a87d409146055fdbe330acf17508343189ce828fa316d20d",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {
