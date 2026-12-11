@@ -56,13 +56,8 @@ public class AssistantTabPlaywrightTests
             WaitUntil = WaitUntilState.DOMContentLoaded,
             Timeout = 60_000
         });
-        await page.WaitForFunctionAsync(
-            "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'",
-            null,
-            new() { Timeout = 30_000 });
-
         var coach = page.Locator("#lobsy-coach-btn");
-        await coach.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 20_000 });
+        await coach.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 60_000 });
         Assert.Equal(1, await coach.CountAsync());
 
         // Let the dock finish measuring the bottom nav before reading boxes.

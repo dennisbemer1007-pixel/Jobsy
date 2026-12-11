@@ -251,32 +251,26 @@ public class BanenkaartPersistSizePlaywrightTests
     private static async Task AssertLijstShowsCardsWithin2sAsync(IPage page, int width)
     {
         // Circuit must be interactive before Lijst is meaningful (dead circuit = tap does nothing).
-        await page.WaitForFunctionAsync(
-            """
-            () => {
-              if (document.querySelector('[data-banenkaart-ssr="1"]')) return true;
-              return !!(window.Blazor && (window.Blazor._internal || document.querySelector('[data-blazor-id], .vacancy-pane')));
-            }
-            """,
-            null,
-            new() { Timeout = 30_000 });
+        await PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
 
         var isSsr = await page.Locator("[data-banenkaart-ssr=\"1\"]").CountAsync() > 0;
-        if (isSsr && width <= 700)
+        if (isSsr)
         {
-            var lijstToggle = page.Locator("[data-testid=kb-view-lijst]").First;
-            if (await lijstToggle.CountAsync() > 0)
-            {
-                await lijstToggle.ClickAsync();
-            }
-
-            await page.WaitForSelectorAsync(
-                ".kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row",
-                new() { Timeout = 15_000 });
-            var ssrCards = await page.Locator(".kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row").CountAsync();
+            await PlaywrightBanenkaartWait.WaitForFilterDelegationAsync(page);
+            await PlaywrightBanenkaartWait.EnsureSsrListViewAsync(page);
+            await PlaywrightBanenkaartWait.WaitForListRowsOrEmptyAsync(page);
+            var emptyTravel = await page.Locator("[data-testid=kb-empty-travel]").CountAsync() > 0;
+            var ssrCards = await page.Locator(
+                "[data-testid=kb-list-row]:visible, article.kb-list-row:visible, .kb-list-rows .kb-list-row:visible").CountAsync();
+            Assert.False(emptyTravel && ssrCards == 0, "SSR banenkaart showed empty-travel with no list rows in CI seed.");
             Assert.True(ssrCards > 0, "Expected SSR list rows after opening Lijst.");
             return;
         }
+
+        await page.WaitForFunctionAsync(
+            "() => !!(window.Blazor && (window.Blazor._internal || document.querySelector('[data-blazor-id], .vacancy-pane')))",
+            null,
+            new() { Timeout = 30_000 });
 
         var listBtn = page.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Lijst|List", RegexOptions.IgnoreCase) }).First;
         if (await listBtn.CountAsync() == 0)

@@ -46,6 +46,8 @@ public class FilterSheetFooterPlaywrightTests
 
         await page.GotoAsync(baseUrl + E2eRoutes.Banenkaart, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+        await PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
+        await PlaywrightBanenkaartWait.WaitForFilterDelegationAsync(page);
         await OpenFiltersAsync(page);
 
         var apply = page.Locator(".filter-sheet__apply, [data-testid=kb-filter-apply]").First;
@@ -141,8 +143,18 @@ public class FilterSheetFooterPlaywrightTests
             """,
             null,
             new() { Timeout = 15_000 });
-        await page.Locator("#discovery-filters.filter-sheet, .filter-sheet").First
-            .WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+        await page.WaitForFunctionAsync(
+            """
+            () => {
+              const sheet = document.querySelector('#discovery-filters, [data-testid=kb-filter-sheet]');
+              const root = document.querySelector('[data-banenkaart-ssr="1"]') || document.querySelector('.jobsy-discovery');
+              if (!sheet || !root) return false;
+              if (!root.classList.contains('filters-open')) return false;
+              return sheet.getAttribute('aria-hidden') !== 'true';
+            }
+            """,
+            null,
+            new() { Timeout = 15_000 });
     }
 
     private static async Task<bool> TryLoginAsync(IPage page, string baseUrl)

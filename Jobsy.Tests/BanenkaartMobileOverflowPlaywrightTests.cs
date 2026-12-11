@@ -115,13 +115,8 @@ public class BanenkaartMobileOverflowPlaywrightTests
         }
     }
 
-    private static async Task WaitForBlazorInteractiveAsync(IPage page)
-    {
-        await page.WaitForFunctionAsync(
-            "() => !!(window.Blazor && window.Blazor._internal)",
-            null,
-            new() { Timeout = 30_000 });
-    }
+    private static Task WaitForBlazorInteractiveAsync(IPage page)
+        => PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
 
     private static async Task DismissStartPromptAsync(IPage page)
     {

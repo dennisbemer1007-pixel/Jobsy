@@ -357,7 +357,7 @@ public class AdminRun4PlaywrightTests
         await GotoInteractiveAsync(page, root + "/admin/beveiliging/referent-misbruik");
         var active = page.Locator(".admin-tabs__tab.is-active");
         await Assertions.Expect(active).ToContainTextAsync("Meldingen referent");
-        await Assertions.Expect(page.Locator(".admin-breadcrumbs")).ToContainTextAsync("Beveiliging & audit");
+        await Assertions.Expect(page.Locator(".admin-breadcrumbs")).ToContainTextAsync("Beveiliging & systeem");
         await Assertions.Expect(page.Locator(".admin-breadcrumbs")).ToContainTextAsync("Meldingen referent");
 
         await GotoInteractiveAsync(page, root + "/admin/vacatures");
