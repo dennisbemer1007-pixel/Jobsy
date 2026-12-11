@@ -104,6 +104,24 @@ public class LeerlingGroep78ThemeCssCatalogTests
     }
 
     [Fact]
+    public void Wereld_choice_css_bundle_matches_split_part_files_in_cascade_order()
+    {
+        var root = Path.Combine(FindRepoRoot(), "Jobsy.Web/wwwroot/css/features");
+        var parts = new[]
+        {
+            "leerling/g78-kies-shell.css",
+            "leerling/g78-kies-reis-wereld.css",
+            "leerling/g78-kies-vakken.css",
+            "leerling/g78-kies-v3-offer.css",
+            "leerling/g78-kies-mock-a.css",
+            "leerling/g78-kies-mock-b.css",
+        };
+        var expected = string.Concat(parts.Select(p => File.ReadAllText(Path.Combine(root, p))));
+        var bundle = File.ReadAllText(Path.Combine(root, "leerling-werelden-kies.css"));
+        Assert.Equal(expected, bundle);
+    }
+
+    [Fact]
     public void Wereld_choice_css_sizes_info_box_checkmark_outside_mobile_only()
     {
         var cssPath = Path.Combine(FindRepoRoot(), "Jobsy.Web/wwwroot/css/features/leerling-werelden-kies.css");

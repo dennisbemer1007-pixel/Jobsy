@@ -2,6 +2,7 @@ using Bunit;
 using Jobsy.Core.Careers;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
+using Jobsy.Tests.Scholen;
 using Jobsy.Tests.Uat;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Passport;
@@ -98,7 +99,7 @@ public sealed class PassportOccupationDayLinkTests : BunitContext
         Assert.Contains("[HttpGet(\"available\")]", controller, StringComparison.Ordinal);
         var pupil = File.ReadAllText(Path.Combine(root, "Jobsy.Api/Controllers/PupilController.cs"));
         Assert.Contains("occupation-day-in-life/{escoId:guid}", pupil, StringComparison.Ordinal);
-        var journey = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/PupilLeerlingJourneyEndpoints.cs"));
+        var journey = PupilLeerlingJourneyEndpointsTestSource.ReadAll(root);
         Assert.Contains("/leerling/beroep/{escoId:guid}/dag", journey, StringComparison.Ordinal);
     }
 

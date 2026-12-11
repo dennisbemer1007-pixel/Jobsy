@@ -25,7 +25,7 @@ public sealed class PupilMboHboSsrHtmlTests
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
         var html = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Scholen/PupilMboHboSsrHtml.cs"));
-        var endpoints = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/PupilLeerlingJourneyEndpoints.cs"));
+        var endpoints = PupilLeerlingJourneyEndpointsTestSource.ReadAll(root);
         var catalog = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/PageAssetCatalog.MboHbo.cs"));
         var client = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Services/ApiClient/JobsyApiClient.PupilMboHbo.cs"));
 

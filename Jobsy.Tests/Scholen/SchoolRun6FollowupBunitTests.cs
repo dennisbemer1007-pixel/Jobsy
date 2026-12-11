@@ -99,8 +99,7 @@ public class PupilFirstLoadBunitTests : BunitContext
     [Fact]
     public void Ssr_journey_endpoints_handle_session_loss_via_load_retry()
     {
-        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-        var endpoints = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/PupilLeerlingJourneyEndpoints.cs"));
+        var endpoints = PupilLeerlingJourneyEndpointsTestSource.ReadAllFromTestProject();
         Assert.Contains("PupilLoadRetry", endpoints, StringComparison.Ordinal);
         Assert.Contains("LoadProgressAsync", endpoints, StringComparison.Ordinal);
         Assert.Contains("Leerling.Session.Lost", endpoints, StringComparison.Ordinal);
