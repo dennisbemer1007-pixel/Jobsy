@@ -67,7 +67,7 @@ internal static class AfterMatchOutcomeSsrShells
         AppendTimeline(sb, culture, data);
         sb.Append("<div class=\"hr ndm-outcome-card-hr\"></div><b style=\"color:var(--brand)\">");
         sb.Append(WebUtility.HtmlEncode(string.Format(culture["AfterMatch.Screen13.FeedbackTitleFmt"], thread.CompanyName)));
-        sb.Append("</b><p style=\"margin-top:6px;font-style:italic\">\"");
+        sb.Append("</b><p class=\"ndm-outcome-quote\">\"");
         sb.Append(WebUtility.HtmlEncode(data.OutcomeReason));
         sb.Append("\"</p>");
 

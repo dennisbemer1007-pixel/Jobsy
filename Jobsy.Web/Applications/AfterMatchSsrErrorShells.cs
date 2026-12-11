@@ -30,7 +30,7 @@ internal static class AfterMatchSsrErrorShells
         sb.Append(WebUtility.HtmlEncode(culture[pageTitleKey]));
         sb.Append("</h1><p class=\"state-message\" role=\"alert\">");
         sb.Append(WebUtility.HtmlEncode(culture["Apps.Sollicitation.Gone"]));
-        sb.Append("</p><p style=\"margin-top:14px\"><a class=\"lk\" href=\"");
+        sb.Append("</p><p class=\"ndm-ssr-mt-14\"><a class=\"lk\" href=\"");
         sb.Append(WebUtility.HtmlEncode(backHref));
         sb.Append("\" data-enhance-nav=\"false\">");
         sb.Append(WebUtility.HtmlEncode(culture[backLabelKey]));
