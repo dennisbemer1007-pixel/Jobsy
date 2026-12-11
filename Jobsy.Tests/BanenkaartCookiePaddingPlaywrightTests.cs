@@ -108,17 +108,12 @@ public class BanenkaartCookiePaddingPlaywrightTests
         var gap = await page.EvaluateAsync<double>("""
             () => {
               const nav = document.querySelector('.bottom-nav');
-              const map = document.querySelector('#job-map') || document.querySelector('.map-pane');
-              if (!nav || !map) return 999;
+              if (!nav) return 999;
               const nr = nav.getBoundingClientRect();
+              const map = document.querySelector('#job-map') || document.querySelector('.map-pane.mapw, .map-pane');
+              if (!map) return 999;
               const mr = map.getBoundingClientRect();
-              const gap = nr.top - mr.bottom;
-              const discovery = document.querySelector('.jobsy-discovery[data-banenkaart-ssr="1"]');
-              if (discovery) {
-                const pad = parseFloat(getComputedStyle(discovery).paddingBottom) || 0;
-                if (pad > 40 && Math.abs(gap - pad) <= 3) return 0;
-              }
-              return Math.abs(gap);
+              return Math.abs(nr.top - mr.bottom);
             }
             """);
         Assert.True(gap <= 2, $"Map bottom must meet bottom-nav top (gap was {gap:F1}px).");
