@@ -100,7 +100,7 @@ public static class PupilVakkenSsrHtml
         sb.Append("""<div class="ll-vt-prog__labels">""");
         sb.Append("<span data-ll-vt-remaining data-ll-vt-remaining-template=\"");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Vakken.PageRemaining"])).Append("\">");
-        sb.Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.Vakken.PageRemaining"], remainingOnPage))).Append("</span>");
+        sb.Append(PupilLeerlingSsrParts.E(PageRemainingLabel(culture, remainingOnPage))).Append("</span>");
         sb.Append("<span data-ll-vt-count>").Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.Vakken.PageProgressCount"], doneOnPage, totalOnPage))).Append("</span>");
         sb.Append("</div>");
         sb.Append("<div class=\"ll-vt-prog__bar\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"");
@@ -259,6 +259,11 @@ public static class PupilVakkenSsrHtml
 
         return $"{string.Join(" ", parts)} {string.Format(culture["Leerling.Vakken.PageOf"], page, 2)}";
     }
+
+    private static string PageRemainingLabel(CultureState culture, int remainingOnPage)
+        => remainingOnPage <= 0
+            ? culture["Leerling.Vakken.PageAllDone"]
+            : string.Format(culture["Leerling.Vakken.PageRemaining"], remainingOnPage);
 
     private static string BubbleText(CultureState culture, int remainingOnPage)
         => remainingOnPage <= 0

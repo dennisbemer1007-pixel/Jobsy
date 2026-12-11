@@ -2,6 +2,8 @@ using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
+using Jobsy.Web.Hosting;
+using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
 using Microsoft.Playwright;
 
@@ -21,7 +23,20 @@ public sealed class G78FixEvidenceScreenshotTests
         Directory.CreateDirectory(ArtifactDir);
         var culture = G78ContrastScreenshotHarness.NlCulture();
         var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
+        var registry = new PupilQuestionSetRegistry();
+        var def = registry.GetGroep78(PupilG78ScoringVersions.V3);
         var dto = G78ContrastScreenshotHarness.BuildResultDto(PupilG78ContrastV2Fixtures.MixedToward());
+        dto = dto with { TotalItems = def.Bank.AllItems.Count, QuestionSet = PupilQuestionSet.Groep78 };
+        var progress = G78ContrastScreenshotHarness.CompletedGroep78Progress(def, PupilG78ScoringVersions.V3);
+        var body = PupilDitBenJijSsrHtml.BuildBody(
+            dto,
+            culture,
+            groep78: true,
+            PupilJourneyTheme.ZeeExpeditie,
+            registry,
+            passportV2: true,
+            pdfHref: "/leerling/pdf",
+            progress: progress);
 
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -31,7 +46,13 @@ public sealed class G78FixEvidenceScreenshotTests
             DeviceScaleFactor = width < 768 ? 2 : 1,
         });
         var page = await context.NewPageAsync();
-        await G78ContrastScreenshotHarness.PrepareDitBenJijPageAsync(page, repoRoot, dto, culture);
+        await G78ContrastScreenshotHarness.PrepareG78EvidenceScreenshotAsync(
+            page,
+            repoRoot,
+            body,
+            "/leerling/dit-ben-jij",
+            culture,
+            PupilJourneyTheme.ZeeExpeditie);
         await page.Locator("[data-testid=leerling-dit-ben-jij]").WaitForAsync();
         await page.ScreenshotAsync(new()
         {
@@ -63,7 +84,6 @@ public sealed class G78FixEvidenceScreenshotTests
             groep78: true,
             themeKey: PupilJourneyTheme.ZeeExpeditie,
             registry: registry);
-        var html = PassportDayLinkScreenshotHarness.PupilShellDocument(body);
 
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
@@ -73,16 +93,13 @@ public sealed class G78FixEvidenceScreenshotTests
             DeviceScaleFactor = width < 768 ? 2 : 1,
         });
         var page = await context.NewPageAsync();
-        await G78ContrastScreenshotHarness.InstallWwwrootRoutingAsync(page, repoRoot);
-        await page.SetContentAsync(html, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        foreach (var css in PassportDayLinkScreenshotHarness.StylesheetPaths(
-                     repoRoot,
-                     Jobsy.Web.Hosting.PageAssetCatalog.StylesheetsForPupilSsr("/leerling/vakken"),
-                     "css/features/leerling-werelden-kies.css"))
-        {
-            await page.AddStyleTagAsync(new() { Path = css });
-        }
-
+        await G78ContrastScreenshotHarness.PrepareG78EvidenceScreenshotAsync(
+            page,
+            repoRoot,
+            body,
+            "/leerling/vakken",
+            culture,
+            PupilJourneyTheme.ZeeExpeditie);
         await page.Locator("[data-testid=leerling-vakken]").WaitForAsync();
         await page.ScreenshotAsync(new()
         {
@@ -102,9 +119,29 @@ public sealed class G78FixEvidenceScreenshotTests
         var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
         var registry = new PupilQuestionSetRegistry();
         var def = registry.GetGroep78(PupilG78ScoringVersions.V3);
-        var body = PupilGroep78RouteSsrHtml.BuildBody(def, culture, PupilJourneyTheme.ZeeExpeditie);
-        var html = PassportDayLinkScreenshotHarness.PupilShellDocument(body);
-        await ScreenshotShellAsync(html, repoRoot, "/leerling/route", width, height, $"route-{width}.png");
+        var body = PupilGroep78RouteSsrHtml.BuildBody(def, culture, PupilJourneyTheme.Sterrenkust);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = width, Height = height },
+            DeviceScaleFactor = width < 768 ? 2 : 1,
+        });
+        var page = await context.NewPageAsync();
+        await G78ContrastScreenshotHarness.PrepareG78EvidenceScreenshotAsync(
+            page,
+            repoRoot,
+            body,
+            "/leerling/start",
+            culture,
+            PupilJourneyTheme.Sterrenkust);
+        await page.Locator(".rk-grid").WaitForAsync();
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactDir, $"route-{width}.png"),
+            FullPage = true,
+        });
     }
 
     [Theory]
@@ -117,18 +154,7 @@ public sealed class G78FixEvidenceScreenshotTests
         var culture = G78ContrastScreenshotHarness.NlCulture();
         var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
         var body = PupilWereldSsrHtml.BuildBody(culture, "", null, "/leerling/wereld");
-        var html = PassportDayLinkScreenshotHarness.PupilShellDocument(body);
-        await ScreenshotShellAsync(html, repoRoot, "/leerling/wereld", width, height, $"wereld-{width}.png");
-    }
 
-    private static async Task ScreenshotShellAsync(
-        string html,
-        string repoRoot,
-        string route,
-        int width,
-        int height,
-        string fileName)
-    {
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         await using var context = await browser.NewContextAsync(new()
@@ -137,18 +163,17 @@ public sealed class G78FixEvidenceScreenshotTests
             DeviceScaleFactor = width < 768 ? 2 : 1,
         });
         var page = await context.NewPageAsync();
-        await G78ContrastScreenshotHarness.InstallWwwrootRoutingAsync(page, repoRoot);
-        await page.SetContentAsync(html, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        foreach (var css in PassportDayLinkScreenshotHarness.StylesheetPaths(
-                     repoRoot,
-                     Jobsy.Web.Hosting.PageAssetCatalog.StylesheetsForPupilSsr(route)))
-        {
-            await page.AddStyleTagAsync(new() { Path = css });
-        }
-
+        await G78ContrastScreenshotHarness.PrepareG78EvidenceScreenshotAsync(
+            page,
+            repoRoot,
+            body,
+            "/leerling/wereld",
+            culture,
+            PupilJourneyTheme.ZeeExpeditie);
+        await page.Locator(".kz-card").WaitForAsync();
         await page.ScreenshotAsync(new()
         {
-            Path = Path.Combine(ArtifactDir, fileName),
+            Path = Path.Combine(ArtifactDir, $"wereld-{width}.png"),
             FullPage = true,
         });
     }

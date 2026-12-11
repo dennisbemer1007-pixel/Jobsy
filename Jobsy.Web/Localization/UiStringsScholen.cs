@@ -574,8 +574,8 @@ public static class UiStringsScholen
         nl["Leerling.G78.Island.MetaProgress.G78V3"] = "40 van 80 klaar";
         nl["Leerling.G78.Island.JourneyMeta"] = "<b>Pauze-eiland</b> · 30 van 60 klaar · even rust · stap {0} van 2";
         nl["Leerling.G78.Island.JourneyMeta.G78V3"] = "<b>Pauze-eiland</b> · 40 van 80 klaar · even rust · stap {0} van 2";
-        nl["Leerling.G78.Result.JourneyMeta"] = "<b>Klaar</b> · alle 60 vragen · jouw verhaal";
-        nl["Leerling.G78.Result.JourneyMeta.G78V3"] = "<b>Klaar</b> · alle 80 vragen · jouw verhaal";
+        nl["Leerling.G78.Result.JourneyMeta"] = "<b>Klaar</b> · alle {0} vragen · jouw verhaal";
+        nl["Leerling.G78.Result.JourneyMeta.G78V3"] = "<b>Klaar</b> · alle {0} vragen · jouw verhaal";
         nl["Leerling.G78.ReisDone.JourneyMeta"] = "<b>Klaar</b> · alle vragen beantwoord";
         nl["Leerling.G78.ReisDone.Kicker"] = "Alle vragen af";
         nl["Leerling.G78.ReisDone.Title"] = "Klaar!";
@@ -832,12 +832,13 @@ public static class UiStringsScholen
         nl["Leerling.Vakken.ScaleLow"] = "Niet zo";
         nl["Leerling.Vakken.ScaleHigh"] = "Heel erg";
         nl["Leerling.Vakken.PageRemaining"] = "Nog {0} vakken op deze pagina";
+        nl["Leerling.Vakken.PageAllDone"] = "Alles ingevuld";
         nl["Leerling.Vakken.PageOf"] = "Pagina {0} van {1}";
         nl["Leerling.Vakken.PageProgressCount"] = "{0}/{1}";
         nl["Leerling.Vakken.Progress"] = "Voortgang reis";
         nl["Leerling.Vakken.Bubble"] = "Nog 6 vakken… je bent bijna klaar!";
         nl["Leerling.Vakken.Bubble.Progress"] = "Nog {0} vakken op deze pagina…";
-        nl["Leerling.Vakken.Bubble.PageDone"] = "Alles ingevuld op deze pagina — ga door!";
+        nl["Leerling.Vakken.Bubble.PageDone"] = "Alles ingevuld op deze pagina. Ga maar door!";
         nl["Leerling.Vakken.Back"] = "← Terug";
         nl["Leerling.Vakken.Next"] = "Zwem verder →";
         nl["Leerling.Vakken.Finish"] = "Klaar!";

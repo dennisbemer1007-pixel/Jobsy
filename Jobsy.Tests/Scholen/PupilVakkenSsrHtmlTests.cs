@@ -58,6 +58,23 @@ public class PupilVakkenSsrHtmlTests
         Assert.Contains("Handvaardigheid", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Leerling.Vakken.Subject.", html, StringComparison.Ordinal);
         Assert.Contains("ll-vakken-g78-grid--page2", html, StringComparison.Ordinal);
+        Assert.Contains("Alles ingevuld", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nog 0 vakken", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Dit_ben_jij_journey_meta_uses_question_set_total_not_hardcoded_sixty()
+    {
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var v3 = registry.GetGroep78(PupilG78ScoringVersions.V3);
+        var v3Total = v3.Bank.AllItems.Count;
+        Assert.Equal(80, v3Total);
+        var meta = PupilG78SessionCopy.FormatResultJourneyMeta(
+            culture["Leerling.G78.Result.JourneyMeta.G78V3"],
+            PupilG78ScoringVersions.V3);
+        Assert.Contains($"alle {v3Total} vragen", meta, StringComparison.Ordinal);
+        Assert.DoesNotContain("alle 60 vragen", meta, StringComparison.Ordinal);
     }
 
     private static CultureState NlCulture()

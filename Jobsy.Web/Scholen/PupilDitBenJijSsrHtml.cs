@@ -58,14 +58,20 @@ public static class PupilDitBenJijSsrHtml
         PupilWereldPhotoCatalog.AppendCssBackground(sb, bandStem, bandPos);
         sb.Append("\" aria-hidden=\"true\"></section>");
         sb.Append("""<div class="ll-g78-scene__journey ll-g78-result-band__journey">""");
-        var scoringVersion = progress?.QuestionScoringVersion
-            ?? (result.TotalItems > 60 ? PupilG78ScoringVersions.V3 : PupilG78ScoringVersions.V2);
+        var scoringVersion = PupilG78SessionCopy.ResolveScoringVersion(
+            progress?.QuestionScoringVersion,
+            result.QuestionSet,
+            registry,
+            progress?.TotalItems ?? result.TotalItems);
+        var journeyMeta = PupilG78SessionCopy.FormatResultJourneyMeta(
+            culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+            scoringVersion);
         sb.Append(PupilLeerlingSsrParts.Groep78JourneyStrip(
             culture,
             registry,
             themeKey,
             "dit-ben-jij",
-            culture[PupilG78SessionCopy.ResultJourneyMetaKey(scoringVersion)],
+            journeyMeta,
             0,
             0,
             sceneMetaIsHtml: true));

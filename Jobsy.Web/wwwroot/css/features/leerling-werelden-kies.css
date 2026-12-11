@@ -577,8 +577,23 @@
   }
 
   .ll-g78-shell .ll-g78-coach-mobile {
-    max-width: 100%;
+    right: 10px;
+    left: auto;
+    width: auto;
+    max-width: min(260px, calc(100vw - 16px));
     overflow-x: clip;
+  }
+
+  .ll-g78-shell .ll-g78-coach-mobile .guide {
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: min(240px, calc(100vw - 20px));
+  }
+
+  .ll-g78-shell .ll-g78-coach-mobile .bubble {
+    max-width: 220px;
+    font-size: 14px;
+    line-height: 1.35;
   }
 
   .ll-g78-shell .band::after {
@@ -1483,7 +1498,7 @@
   margin-top: 10px;
 }
 
-.ll-g78-shell .q-layout > .ll-g78-coach {
+.ll-g78-shell .q-layout > .ll-g78-coach:not(.d-only) {
   position: sticky;
   top: 20px;
   align-self: start;
@@ -3072,24 +3087,13 @@
 
 @media (min-width: 601px) {
   .ll-g78-shell .ll-result--g78 .q-layout {
-    display: grid;
-    grid-template-areas: "main coach";
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 250px);
-    gap: 28px;
-    align-items: start;
+    display: block;
     width: 100%;
   }
 
   .ll-g78-shell .ll-result--g78 .ll-result-main {
-    grid-area: main;
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .ll-g78-shell .ll-result--g78 .ll-g78-coach.d-only {
-    grid-area: coach;
-    grid-column: auto;
-    grid-row: auto;
+    width: 100%;
+    max-width: 100%;
   }
 
   .ll-g78-shell .ll-result--g78 .ll-g78-coach-mobile {
@@ -4159,10 +4163,14 @@
   right: 12px;
   bottom: 12px;
   top: auto;
+  left: auto;
   z-index: 40;
-  width: min(260px, 36vw);
+  width: min(220px, 32vw);
   margin: 0;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .ll-g78-shell .ll-g78-coach.d-only .bubble,
@@ -4173,6 +4181,19 @@
 .ll-g78-shell .q-layout > .ll-g78-coach.d-only {
   position: fixed;
   grid-column: auto;
+  align-self: auto;
+}
+
+.ll-g78-shell .ll-g78-coach.d-only .bubble {
+  max-width: min(220px, 32vw);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.ll-g78-shell .ll-g78-coach.d-only .lob {
+  width: min(160px, 24vw);
+  height: auto;
+  margin-top: 8px;
 }
 
 .ll-g78-shell .ll-g78-coach-mobile {
@@ -4192,8 +4213,9 @@
 
 .ll-g78-shell .ll-g78-vakken-wrap,
 .ll-g78-shell .wrap.rk-overlap,
-.ll-g78-shell .wrap.kz-overlap {
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+.ll-g78-shell .wrap.kz-overlap,
+.ll-g78-shell .wrap.ll-result--g78 {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 600px) {
@@ -4210,9 +4232,28 @@
 }
 
 .ll-g78-shell .ll-vakken-g78-grid--page2 {
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
   grid-template-rows: none;
   align-items: stretch;
+}
+
+@media (min-width: 960px) {
+  .ll-g78-shell .ll-vakken-g78-grid--page2 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__head {
+  align-items: flex-start;
+}
+
+.ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  line-height: 1.25;
+  font-size: 18px;
 }
 
 @media (max-width: 420px) {
