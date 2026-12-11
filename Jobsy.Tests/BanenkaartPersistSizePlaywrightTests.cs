@@ -193,12 +193,7 @@ public class BanenkaartPersistSizePlaywrightTests
         var isSsr = await page.Locator("[data-banenkaart-ssr=\"1\"]").CountAsync() > 0;
         if (isSsr)
         {
-            await page.WaitForSelectorAsync(
-                "[data-testid=banenkaart-ssr-root], .jobsy-discovery--lagen",
-                new() { Timeout = 60_000 });
-            await page.WaitForSelectorAsync(
-                "#job-map canvas, .kb-list-rows .kb-list-row, [data-testid=kb-list-rows] .kb-list-row, .vacancy-list .job-card",
-                new() { Timeout = 60_000 });
+            await PlaywrightBanenkaartWait.WaitForInteractiveAsync(page);
             return;
         }
 

@@ -80,7 +80,7 @@ public class FilterSheetFooterPlaywrightTests
 
         var urlBefore = page.Url;
         await apply.ClickAsync();
-        await page.WaitForTimeoutAsync(500);
+        await PlaywrightBanenkaartWait.WaitForFilterSheetHiddenAsync(page);
 
         Assert.DoesNotContain("/carriere", page.Url, StringComparison.OrdinalIgnoreCase);
         Assert.True(

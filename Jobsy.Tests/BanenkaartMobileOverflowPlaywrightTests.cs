@@ -115,13 +115,13 @@ public class BanenkaartMobileOverflowPlaywrightTests
             Assert.True(chipOk, "Count pill must be fully inside the viewport.");
 
             await page.Keyboard.PressAsync("Escape");
-            await page.WaitForTimeoutAsync(200);
+            await PlaywrightBanenkaartWait.WaitForClusterSheetHiddenAsync(page);
         }
 
         if (await lijst.CountAsync() > 0)
         {
             await lijst.First.ClickAsync(new() { Force = true });
-            await page.WaitForTimeoutAsync(400);
+            await PlaywrightBanenkaartWait.WaitForSsrListModeAsync(page);
             await AssertNoHorizontalOverflowAsync(page);
         }
     }
@@ -140,7 +140,7 @@ public class BanenkaartMobileOverflowPlaywrightTests
         try
         {
             await later.First.ClickAsync(new() { Timeout = 5_000 });
-            await page.WaitForTimeoutAsync(400);
+            await PlaywrightBanenkaartWait.WaitForStartPromptDismissedAsync(page);
         }
         catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
         {
@@ -172,7 +172,6 @@ public class BanenkaartMobileOverflowPlaywrightTests
             catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
             {
                 lastError = ex;
-                await page.WaitForTimeoutAsync(400);
             }
         }
 
