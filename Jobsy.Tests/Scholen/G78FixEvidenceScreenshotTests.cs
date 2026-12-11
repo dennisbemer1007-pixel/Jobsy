@@ -153,7 +153,14 @@ public sealed class G78FixEvidenceScreenshotTests
         Directory.CreateDirectory(ArtifactDir);
         var culture = G78ContrastScreenshotHarness.NlCulture();
         var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
-        var body = PupilWereldSsrHtml.BuildBody(culture, "", null, "/leerling/wereld");
+        var registry = new PupilQuestionSetRegistry();
+        var body = PupilWereldSsrHtml.BuildBody(
+            culture,
+            "",
+            null,
+            "/leerling/wereld/save",
+            registry,
+            PupilG78ScoringVersions.V3);
 
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });

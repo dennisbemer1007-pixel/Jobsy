@@ -51,10 +51,17 @@ public static partial class PageAssetCatalog
             return [];
         }
 
-        return
-        [
+        var path = PageSeoCatalog.Normalize(rawPath);
+        var list = new List<string>
+        {
             WwwrootAssetCatalog.UrlLeadingSlash(LeerlingGroep78ThemeStylesheetPath),
             WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-lobster.css"),
-        ];
+        };
+        if (path.Equals("/leerling/wereld", StringComparison.OrdinalIgnoreCase))
+        {
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-welkom.css"));
+        }
+
+        return list;
     }
 }

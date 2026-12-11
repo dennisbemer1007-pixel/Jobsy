@@ -135,6 +135,8 @@ public static class PupilLeerlingSsrFrame
             if (options.HasLobsterCoach)
             {
                 sb.Append("<script src=\"");
+                sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-welkom.js"));
+                sb.Append("\" defer></script><script src=\"");
                 sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-lobster.js"));
                 sb.Append("\" defer></script>");
             }
@@ -287,8 +289,9 @@ public static class PupilLeerlingSsrFrame
             return "";
         }
 
+        var codeEnc = WebUtility.HtmlEncode(code);
         var label = WebUtility.HtmlEncode($"{cls} · {code}");
-        return $"""<span class="chip-code">{label}</span>""";
+        return $"""<span class="chip-code" data-ll-pupil-code="{codeEnc}">{label}</span>""";
     }
 }
 

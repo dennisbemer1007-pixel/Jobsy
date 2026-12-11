@@ -136,6 +136,48 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
     }
 
     [Fact]
+    public async Task Groep78_wereld_shows_g78_3_question_bank_counts_for_new_pupil()
+    {
+        await EnableSchoolsAsync();
+        var seed = await SeedOpenClassWithScoringVersionAsync(PupilG78ScoringVersions.V3);
+        var apiHandler = _api.Server.CreateHandler();
+        using var web = new PupilWebFactory(apiHandler);
+        using var client = HtmlClient(web);
+
+        var login = await PostLoginAsync(client, seed);
+        Assert.Contains("/leerling/wereld", login.Headers.Location?.ToString() ?? "", StringComparison.Ordinal);
+
+        var wereld = await client.GetAsync("/leerling/wereld");
+        var html = await wereld.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, wereld.StatusCode);
+        Assert.Contains("Samen zijn dat 80 vragen", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(4, CountOccurrences(html, "20 vragen"));
+        Assert.Contains("Ongeveer 45 tot 60 minuten", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Samen zijn dat 60 vragen", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Groep78_wereld_shows_g78_2_question_bank_counts_when_session_pinned()
+    {
+        await EnableSchoolsAsync();
+        var seed = await SeedOpenClassWithScoringVersionAsync(PupilG78ScoringVersions.V2);
+        var apiHandler = _api.Server.CreateHandler();
+        using var web = new PupilWebFactory(apiHandler);
+        using var client = HtmlClient(web);
+
+        var login = await PostLoginAsync(client, seed);
+        Assert.Contains("/leerling/wereld", login.Headers.Location?.ToString() ?? "", StringComparison.Ordinal);
+
+        var wereld = await client.GetAsync("/leerling/wereld");
+        var html = await wereld.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, wereld.StatusCode);
+        Assert.Contains("Samen zijn dat 60 vragen", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(4, CountOccurrences(html, "15 vragen"));
+        Assert.Contains("Ongeveer 30 minuten", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("80 vragen", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Groep78_wereld_hides_stray_theme_until_explicit_choice()
     {
         await EnableSchoolsAsync();
@@ -935,6 +977,19 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         await db.SaveChangesAsync();
     }
 
+    private static int CountOccurrences(string haystack, string needle)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = haystack.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += needle.Length;
+        }
+
+        return count;
+    }
+
     [Fact]
     public async Task Groep78_full_journey_alternating_two_web_instances_never_save_failed()
     {
@@ -1603,6 +1658,59 @@ public class PupilWebLoginTests : IClassFixture<RoleFunctionalWebAppFactory>
         await db.SaveChangesAsync();
         var generated = await codes.GenerateAsync(1, cls);
         return new Seed(school.Id, cls.Id, codes.Unprotect(generated[0].CodeProtected)!);
+    }
+
+    private async Task<Seed> SeedOpenClassWithScoringVersionAsync(string scoringVersion)
+    {
+        await using var scope = _api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var codes = scope.ServiceProvider.GetRequiredService<IPupilCodeService>();
+        var school = new School
+        {
+            Id = Guid.NewGuid(),
+            Name = "Web Login " + Guid.NewGuid().ToString("N")[..6],
+            City = "Naaldwijk",
+            AllowedEmailDomains = "[\"voorbeeldcollege.nl\"]",
+            IsActive = true,
+            ProcessorAgreementSignedOn = DateOnly.FromDateTime(DateTime.UtcNow),
+            ProcessorAgreementVersion = "1.0",
+            CreatedAtUtc = DateTime.UtcNow,
+            CreatedByUserId = _api.AdminId
+        };
+        var cls = new SchoolClass
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = school.Id,
+            Name = "7A",
+            Level = SchoolLevel.Groep78,
+            Year = 7,
+            QuestionSet = PupilQuestionSet.Groep78,
+            SchoolYearStart = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow)),
+            PupilCount = 1,
+            TestWindow = TestWindowState.Open,
+            ParentalInfoConfirmedAtUtc = DateTime.UtcNow,
+            ParentalInfoConfirmedByUserId = _api.AdminId,
+            ParentalInfoTextVersion = "1",
+            CreatedAtUtc = DateTime.UtcNow
+        };
+        db.Schools.Add(school);
+        db.SchoolClasses.Add(cls);
+        await db.SaveChangesAsync();
+        var generated = await codes.GenerateAsync(1, cls);
+        var now = DateTime.UtcNow;
+        db.PupilProgresses.Add(new PupilProgress
+        {
+            PupilCodeId = generated[0].Id,
+            QuestionScoringVersion = scoringVersion,
+            LikesJson = "[]",
+            DislikesJson = "[]",
+            StartedAtUtc = now,
+            UpdatedAtUtc = now
+        });
+        await db.SaveChangesAsync();
+        var plain = codes.Unprotect(generated[0].CodeProtected)!;
+        Assert.DoesNotContain("2V3-3RG", plain, StringComparison.OrdinalIgnoreCase);
+        return new Seed(school.Id, cls.Id, plain);
     }
 
     private async Task<Seed> SeedVoClassAsync()

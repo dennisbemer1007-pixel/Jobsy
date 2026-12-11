@@ -96,7 +96,7 @@ public static class PupilG78LobsterCoachSsr
         return sb.ToString();
     }
 
-    /// <summary>Single-line coach copy on journey pages (vakken, resultaat, route, wereld).</summary>
+    /// <summary>Single-line coach copy on journey pages (vakken, resultaat, route).</summary>
     public static string RenderJourney(CultureState culture, string line)
         => RenderJourney(CopyFrom(culture), line);
 
@@ -112,10 +112,6 @@ public static class PupilG78LobsterCoachSsr
         sb.Append(PupilLeerlingSsrParts.E(copy.LobsterName));
         sb.Append("\" data-lob-lines=\"");
         sb.Append(PupilLeerlingSsrParts.E(linesJson));
-        sb.Append("\" data-lob-close-label=\"");
-        sb.Append(PupilLeerlingSsrParts.E(copy.Close));
-        sb.Append("\" data-lob-hint=\"");
-        sb.Append(PupilLeerlingSsrParts.E(copy.Hint));
         sb.Append("\">");
         sb.Append("<div class=\"lob-talk\" id=\"lobTalk\" data-lob-talk role=\"group\" aria-label=\"");
         sb.Append(PupilLeerlingSsrParts.E(copy.LobsterName));

@@ -93,6 +93,17 @@ public class LeerlingGroep78ThemeCssCatalogTests
     }
 
     [Fact]
+    public void Wereld_route_includes_welcome_and_lobster_stylesheets()
+    {
+        var sheets = PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/wereld");
+        Assert.Contains(sheets, s => s.Contains("leerling-g78-lobster.css", StringComparison.Ordinal));
+        Assert.Contains(sheets, s => s.Contains("leerling-g78-welkom.css", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/reis"),
+            s => s.Contains("leerling-g78-welkom.css", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Wereld_choice_css_sizes_info_box_checkmark_outside_mobile_only()
     {
         var cssPath = Path.Combine(FindRepoRoot(), "Jobsy.Web/wwwroot/css/features/leerling-werelden-kies.css");

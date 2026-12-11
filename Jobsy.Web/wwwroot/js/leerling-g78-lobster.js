@@ -17,7 +17,7 @@
   var nick = window.lobsyLeerlingNick || null;
   var journeyMode = coach.getAttribute("data-lob-mode") === "journey";
 
-  var lines = JSON.parse(coach.getAttribute("data-lob-lines"));
+  var lines = JSON.parse(coach.getAttribute("data-lob-lines")); // [2,3,4] zijn vast, [0] is de naam-variant
   var line1Named = coach.getAttribute("data-lob-line1-named");
   var line1Anon = coach.getAttribute("data-lob-line1-anon");
   var savedTpl = coach.getAttribute("data-lob-saved");
@@ -88,6 +88,7 @@
     happy();
   }
 
+  // Tik op de kreeft: gesloten -> toon zin 1; open -> volgende zin.
   btn.addEventListener("click", function () {
     if (!isOpen()) {
       showLine(0);
@@ -152,9 +153,9 @@
     showLine(0);
     if (journeyMode) {
       var journeyKey = "ll.lob.journeyGreeted." + (location.pathname || "");
-      var already = false;
-      try { already = window.sessionStorage.getItem(journeyKey) === "1"; } catch (e) { already = false; }
-      if (already) return;
+      var journeyDone = false;
+      try { journeyDone = window.sessionStorage.getItem(journeyKey) === "1"; } catch (e) { journeyDone = false; }
+      if (journeyDone) return;
       open();
       if (overlapsInteractive()) {
         shut();
@@ -167,9 +168,9 @@
       }, dockQuery.matches ? 3200 : 0);
       return;
     }
-    var alreadyWelcome = false;
-    try { alreadyWelcome = window.sessionStorage.getItem(GREETED) === "1"; } catch (e) { alreadyWelcome = false; }
-    if (alreadyWelcome) return;
+    var already = false;
+    try { already = window.sessionStorage.getItem(GREETED) === "1"; } catch (e) { already = false; }
+    if (already) return;
     open();
     if (overlapsInteractive()) {
       shut();
