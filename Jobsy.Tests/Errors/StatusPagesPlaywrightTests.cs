@@ -94,8 +94,10 @@ public class StatusPagesPlaywrightTests
     {
         _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
         await using var factory = new StatusPagesPlaywrightKestrelWebFactory { EmployersEnabled = true };
-        _ = factory.CreateClient();
+        // Playwright hits Kestrel only; avoid TestServer CreateClient (flakes under CI mobile-smoke load).
+        _ = factory.Services;
         var baseUrl = factory.ServerAddress.TrimEnd('/');
+        Assert.False(string.IsNullOrEmpty(baseUrl));
 
         // CI flakes were nl/pl at 390px; repeat that slice five times on one Kestrel host.
         string[] flakyLanguages = ["nl", "pl"];
