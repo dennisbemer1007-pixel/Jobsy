@@ -4154,14 +4154,22 @@
   font-size: 17px;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 600px) {
+  .ll-g78-shell .ll-vakken-g78-grid--page2 {
+    grid-template-columns: 1fr;
+  }
+
   .ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name--slash {
     font-size: 16px;
     line-height: 1.2;
   }
 
-  .ll-g78-shell .ll-vakken-g78-grid--page2 {
-    grid-template-columns: 1fr;
+  .ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__head {
+    gap: 10px;
+  }
+
+  .ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name {
+    min-width: 0;
   }
 }
 
