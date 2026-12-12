@@ -132,16 +132,16 @@ public class BanenkaartPersistSizePlaywrightTests
         var match = page.Locator("a.jobsy-action--match:visible, a[href='/candidate/match']:visible").First;
         if (await match.CountAsync() > 0)
         {
-            await match.ClickAsync();
+            await Task.WhenAll(
+                page.WaitForURLAsync(
+                    url => url.Contains("/candidate/match", StringComparison.OrdinalIgnoreCase),
+                    new() { Timeout = 30_000 }),
+                match.ClickAsync());
         }
         else
         {
             await page.GotoAsync(baseUrl + "/candidate/match", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
         }
-
-        await page.WaitForURLAsync(
-            url => url.Contains("/candidate/match", StringComparison.OrdinalIgnoreCase),
-            new() { Timeout = 30_000 });
 
         // Unlock panel or empty deck: still prove navigation worked; swipe when deck exists.
         var interest = page.Locator("button.swipe-actions__btn--interest").First;
