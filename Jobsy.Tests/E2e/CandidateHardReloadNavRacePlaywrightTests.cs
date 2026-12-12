@@ -50,6 +50,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
             }
         };
 
+        await FunctionalE2eAuth.WarmupStackAsync(baseUrl);
         await SignInCandidateAsync(page, baseUrl);
         await GotoDiscoveryOverviewAsync(page, baseUrl);
 
@@ -147,17 +148,22 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
     private static async Task SignInCandidateAsync(IPage page, string baseUrl)
     {
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
-        if (KbE2e.SupportsTestSignIn(baseUrl))
+        if (FunctionalE2eGate.IsRequired
+            || baseUrl.Contains("127.0.0.1", StringComparison.Ordinal)
+            || baseUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase))
         {
-            await KbE2e.GotoTestSignInAsync(page, baseUrl, DiscoveryPath);
+            if (!await FunctionalE2eAuth.EnsureGateCandidatePageLoginAsync(page, baseUrl))
+            {
+                var seeded = KbE2e.ResolveCandidateEmail();
+                throw new InvalidOperationException($"Could not log in as {seeded} at {baseUrl}.");
+            }
+
             return;
         }
 
-        var email = OnboardingEmail;
-        var password = KbE2e.DefaultPassword;
-        if (!await KbE2e.TryLoginAsync(page, baseUrl, email, password))
+        if (!await KbE2e.TryLoginAsync(page, baseUrl, OnboardingEmail, KbE2e.DefaultPassword))
         {
-            throw new InvalidOperationException($"Could not log in as {email} at {baseUrl}.");
+            throw new InvalidOperationException($"Could not log in as {OnboardingEmail} at {baseUrl}.");
         }
     }
 
@@ -171,9 +177,12 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
 
     private static async Task WaitForDiscoveryOverviewAsync(IPage page, string baseUrl, string phase)
     {
-        var overview = page.Locator(".journey-overview").First;
+        var overview = page.Locator("[data-testid=\"discovery-overview-route\"], .journey-overview").First;
         try
         {
+            await page.WaitForURLAsync(
+                u => u.Contains("/candidate/ontdekkingsreis", StringComparison.OrdinalIgnoreCase),
+                new() { Timeout = OverviewTimeoutMs });
             await overview.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = OverviewTimeoutMs });
         }
         catch (TimeoutException)
@@ -184,10 +193,28 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
             await overview.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = OverviewTimeoutMs });
         }
 
+        try
+        {
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'",
+                null,
+                new() { Timeout = 60_000 });
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-candidate-nav-interactive') === 'true'",
+                null,
+                new() { Timeout = NavTimeoutMs });
+        }
+        catch (TimeoutException ex)
+        {
+            throw new TimeoutException(
+                $"Discovery overview shell not interactive during {phase} at {page.Url}.",
+                ex);
+        }
+
         if (!await overview.IsVisibleAsync())
         {
             throw new TimeoutException(
-                $"Discovery overview (.journey-overview) not visible during {phase} at {page.Url}.");
+                $"Discovery overview not visible during {phase} at {page.Url}.");
         }
     }
 
