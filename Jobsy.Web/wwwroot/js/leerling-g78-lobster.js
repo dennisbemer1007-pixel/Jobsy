@@ -139,13 +139,23 @@
   // Welkomstzin bij binnenkomst: één keer per sessie, en alleen als de ballon niets aanklikbaars afdekt.
   var GREETED = "ll.lob.greeted";
   function overlapsInteractive() {
-    var r = talk.getBoundingClientRect();
-    var els = document.querySelectorAll("main a[href], main button, main input, main select, main textarea, .ll-g78-shell a[href], .ll-g78-shell button, .ll-g78-shell input");
+    var rects = [];
+    if (isOpen()) rects.push(talk.getBoundingClientRect());
+    rects.push(btn.getBoundingClientRect());
+    var els = document.querySelectorAll(
+      "main a[href], main button, main input, main select, main textarea, " +
+        ".ll-g78-shell a[href], .ll-g78-shell button, .ll-g78-shell input, " +
+        ".ll-vt-ends span, .rk-stops li, .rk-stops .rk-subline"
+    );
     for (var i = 0; i < els.length; i++) {
       if (coach.contains(els[i])) continue;
       var b = els[i].getBoundingClientRect();
       if (b.width === 0 || b.height === 0) continue;
-      if (b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) return true;
+      for (var ri = 0; ri < rects.length; ri++) {
+        var r = rects[ri];
+        if (r.width === 0 && r.height === 0) continue;
+        if (b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) return true;
+      }
     }
     return false;
   }

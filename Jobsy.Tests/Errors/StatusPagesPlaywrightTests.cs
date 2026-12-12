@@ -85,13 +85,59 @@ public class StatusPagesPlaywrightTests
             return;
         }
 
+        await RunStatusPageMatrixAsync(baseUrl, language, width, saveScreenshots: true, variants: null);
+    }
+
+    /// <summary>Guards the 390px primary-button flake fix on a local Kestrel host (no Acc required).</summary>
+    [Fact]
+    public async Task Status_pages_render_matrix_five_times_on_local_kestrel()
+    {
+        _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        await using var factory = new StatusPagesPlaywrightKestrelWebFactory { EmployersEnabled = true };
+        _ = factory.CreateClient();
+        var baseUrl = factory.ServerAddress.TrimEnd('/');
+
+        // CI flakes were nl/pl at 390px; repeat that slice five times on one Kestrel host.
+        string[] flakyLanguages = ["nl", "pl"];
+        const int flakyWidth = 390;
+        for (var run = 0; run < 5; run++)
+        {
+            foreach (var language in flakyLanguages)
+            {
+                await RunStatusPageMatrixAsync(
+                    baseUrl,
+                    language,
+                    flakyWidth,
+                    saveScreenshots: false,
+                    variants: LocalStatusVariants());
+            }
+        }
+    }
+
+    private static IReadOnlyList<Variant> LocalStatusVariants()
+        =>
+        [
+            new("unknown-page", "/bestaat-niet", 404),
+            new("rate-limited", "/status/429", 429),
+            new("maintenance", "/status/503", 503),
+            new("server-error", Jobsy.Web.Hosting.ErrorPagesExtensions.TestThrowPath, 500),
+        ];
+
+    private static async Task RunStatusPageMatrixAsync(
+        string baseUrl,
+        string language,
+        int width,
+        bool saveScreenshots,
+        IReadOnlyList<Variant>? variants)
+    {
         var height = Viewports.First(v => v.Width == width).Height;
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         await using var context = await NewContextAsync(browser, baseUrl, language, width, height);
         var page = await context.NewPageAsync();
 
-        foreach (var variant in await ResolveVariantsAsync(baseUrl, context))
+        var rows = variants ?? await ResolveVariantsAsync(baseUrl, context);
+        foreach (var variant in rows)
         {
             var response = await page.GotoAsync(
                 baseUrl + variant.Path,
@@ -102,11 +148,14 @@ public class StatusPagesPlaywrightTests
 
             await AssertStatusPageAsync(page, language, width, variant);
 
-            await page.ScreenshotAsync(new()
+            if (saveScreenshots)
             {
-                Path = ScreenshotPath($"{variant.ExpectedStatus}-{variant.Name}-{language}-{width}.png"),
-                FullPage = true
-            });
+                await page.ScreenshotAsync(new()
+                {
+                    Path = ScreenshotPath($"{variant.ExpectedStatus}-{variant.Name}-{language}-{width}.png"),
+                    FullPage = true
+                });
+            }
         }
     }
 
@@ -646,10 +695,19 @@ public class StatusPagesPlaywrightTests
             "() => parseFloat(getComputedStyle(document.querySelector('.err-hero__lead') || document.body).fontSize)");
         Assert.True(bodyFontPx >= 16, $"Body text is {bodyFontPx}px, below the 16px floor.");
 
-        var primary = page.Locator(".pub-btn--primary");
+        // Scope to page body CTAs: on mobile the header keeps a hidden .pub-btn--primary in the DOM
+        // (pub-header__cta / pub-menu__cta) which has no layout box — .First was flaky at 390px.
+        var primary = page.Locator(".err-main .err-actions .pub-btn--primary");
+        if (await primary.CountAsync() == 0)
+        {
+            primary = page.Locator(".err-main .err-hero .pub-btn--primary");
+        }
+
         if (await primary.CountAsync() > 0)
         {
-            var box = await primary.First.BoundingBoxAsync();
+            var button = primary.First;
+            await Assertions.Expect(button).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            var box = await button.BoundingBoxAsync();
             Assert.NotNull(box);
             Assert.True(box!.Height >= 44, $"Primary button is {box.Height}px high, below the 44px tap target.");
         }
