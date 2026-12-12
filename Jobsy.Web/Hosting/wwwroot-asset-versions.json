@@ -171,6 +171,14 @@
     "sha256": "ded9a240e72c6957942276ba6b110e53c0cd6bcb481942285ea8fa5d6ea4cb1d",
     "v": "20261018-01"
   },
+  "css/features/leerling-g78-lobster.css": {
+    "sha256": "2b09c5d680ea242363ef96fda9057b8e3e252d3b665f57eb9748cb96a0a46528",
+    "v": "20261212-01"
+  },
+  "css/features/leerling-g78-welkom.css": {
+    "sha256": "e4ecdf929316704957ee5c99610881a3931d41874ce6f52f7f38c225a2a50c3a",
+    "v": "20261212-02"
+  },
   "css/features/leerling-mbo-hbo.css": {
     "sha256": "2d8daf937d3076c7b73e1b9ef1ea5f6c5775acde61855c12d25553f7adb08f8b",
     "v": "20261115-01"
@@ -180,7 +188,7 @@
     "v": "20261028-59"
   },
   "css/features/leerling-werelden-kies.css": {
-    "sha256": "2405314f425b85d4fa742301e5c9168d9015638ec2ad03f372bbf9b369286724",
+    "sha256": "9bd87b87efd2505ca5ebc5aa6bd9d391b8038040f9fb02e053858f9f931638f5",
     "v": "20261210-02"
   },
   "css/features/lobsy-assistant-panel.css": {
@@ -532,8 +540,8 @@
     "v": "20261018-02"
   },
   "js/leerling-g78-lobster.js": {
-    "sha256": "52dc5d7bb6d178ccbc0edd011459f1085a1656fdbc3fbe13ed352a3dad94c5b1",
-    "v": "20261210-04"
+    "sha256": "5ca48f9d7dd8911166e0d5732d1c22cf930e2eb6466fc412eaf823a13bb5ccd3",
+    "v": "20261212-03"
   },
   "js/leerling-g78-nickname.js": {
     "sha256": "f34f550f53e9ed9633953dd0edfb4ddc65a59fe292a603771fdf71a2d1bdb96c",

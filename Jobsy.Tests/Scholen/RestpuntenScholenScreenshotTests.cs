@@ -115,6 +115,14 @@ public sealed class RestpuntenScholenScreenshotTests : IClassFixture<RoleFunctio
                 Path = Path.Combine(artifactDir, $"leerling-vakken-p2-{tag}.png"),
                 FullPage = false,
             });
+
+            await page.GotoAsync($"{baseUrl}/leerling/start", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.Locator("h1.rk-h").WaitForAsync();
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(artifactDir, $"leerling-route-start-{tag}.png"),
+                FullPage = false,
+            });
         }
     }
 
