@@ -22,6 +22,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
     [InlineData(390, 844, 10)]
     public async Task Hard_reload_reis_then_immediate_header_nav(int width, int height, int iterations)
     {
+        _ = TestContext.Current.CancellationToken;
         var baseUrl = await ResolveBaseUrlAsync();
         if (baseUrl is null)
         {
