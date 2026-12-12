@@ -12,9 +12,12 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
 {
     private const string DefaultAccUrl = "https://acceptatie.lobsy.nl";
     private const string OnboardingEmail = "onboarding.e2e@jobsy.local";
-    private const string Password = "Jobsy123!";
+    private const string DiscoveryPath = "/candidate/ontdekkingsreis";
+    private const int NavTimeoutMs = 30_000;
+    private const int OverviewTimeoutMs = 45_000;
+    private const int CaseTimeoutMs = 480_000;
 
-    [Theory]
+    [Theory(Timeout = CaseTimeoutMs)]
     [InlineData(1280, 900, 10)]
     [InlineData(390, 844, 10)]
     public async Task Hard_reload_reis_then_immediate_header_nav(int width, int height, int iterations)
@@ -32,16 +35,11 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         Microsoft.Playwright.Program.Main(["install", "chromium"]);
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
-        await using var context = await browser.NewContextAsync(new()
-        {
-            ViewportSize = new() { Width = width, Height = height },
-            IsMobile = width < 500,
-            HasTouch = width < 500,
-            IgnoreHTTPSErrors = true,
-        });
+        await using var context = await browser.NewContextAsync(KbE2e.ContextFor(width, height));
 
         var page = await context.NewPageAsync();
-        page.SetDefaultTimeout(120_000);
+        page.SetDefaultTimeout(NavTimeoutMs);
+        page.SetDefaultNavigationTimeout(60_000);
         var consoleErrors = new List<string>();
         page.Console += (_, msg) =>
         {
@@ -51,24 +49,18 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
             }
         };
 
-        await page.GotoAsync(baseUrl + "/login", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await PlaywrightCookieConsent.AcceptOnPageAsync(page);
-        var email = ResolveLoginEmail(baseUrl);
-        if (!await KbE2e.TryLoginAsync(page, baseUrl, email, Password))
-        {
-            throw new InvalidOperationException($"Could not log in as {email} at {baseUrl}.");
-        }
-
-        await page.GotoAsync(baseUrl + "/candidate/ontdekkingsreis", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await WaitForOntdekkingsreisShellAsync(page, baseUrl);
+        await SignInCandidateAsync(page, baseUrl);
+        await GotoDiscoveryOverviewAsync(page, baseUrl);
 
         var results = new List<object>();
         var targets = new[] { ("/carriere", ".career-page, .career-card"), ("/candidate/paspoort", ".passport-page"), ("/banenkaart", ".jobsy-discovery, .bk-page") };
 
         for (var i = 0; i < iterations; i++)
         {
-            await page.ReloadAsync(new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-            await WaitForOntdekkingsreisShellAsync(page, baseUrl);
+            await GotoDiscoveryOverviewAsync(page, baseUrl);
+            await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
+            await WaitForDiscoveryOverviewAsync(page, baseUrl, $"{tag} iter {i} after reload");
+
             var (targetHref, targetProbe) = targets[i % targets.Length];
 
             var circuitAtClick = await page.EvaluateAsync<string>(
@@ -76,7 +68,11 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
 
             var link = ResolveNavLink(page, width, targetHref);
             await WaitForPrimaryNavLinkAsync(page, width, targetHref);
-            await link.ClickAsync();
+            await Task.WhenAll(
+                page.WaitForURLAsync(
+                    u => NormalizePath(u).Equals(NormalizePath(targetHref), StringComparison.OrdinalIgnoreCase),
+                    new() { Timeout = NavTimeoutMs }),
+                link.ClickAsync(new() { Timeout = NavTimeoutMs }));
 
             await page.WaitForTimeoutAsync(400);
 
@@ -147,15 +143,51 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         Assert.True(mismatches == 0, $"URL/content mismatch in {mismatches}/{iterations} iterations ({tag}). See artifacts/hard-reload-nav-race/report-{tag}.json");
     }
 
-    private static string ResolveLoginEmail(string baseUrl)
+    private static async Task SignInCandidateAsync(IPage page, string baseUrl)
     {
-        if (baseUrl.Contains("127.0.0.1", StringComparison.Ordinal)
-            || baseUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+        if (KbE2e.SupportsTestSignIn(baseUrl))
         {
-            return KbE2e.DefaultCompleteEmail;
+            await KbE2e.GotoTestSignInAsync(page, baseUrl, DiscoveryPath);
+            return;
         }
 
-        return OnboardingEmail;
+        var email = OnboardingEmail;
+        var password = KbE2e.DefaultPassword;
+        if (!await KbE2e.TryLoginAsync(page, baseUrl, email, password))
+        {
+            throw new InvalidOperationException($"Could not log in as {email} at {baseUrl}.");
+        }
+    }
+
+    private static async Task GotoDiscoveryOverviewAsync(IPage page, string baseUrl)
+    {
+        await page.GotoAsync(
+            baseUrl + DiscoveryPath,
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
+        await WaitForDiscoveryOverviewAsync(page, baseUrl, "initial discovery load");
+    }
+
+    private static async Task WaitForDiscoveryOverviewAsync(IPage page, string baseUrl, string phase)
+    {
+        var overview = page.Locator(".journey-overview").First;
+        try
+        {
+            await overview.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = OverviewTimeoutMs });
+        }
+        catch (TimeoutException)
+        {
+            await page.GotoAsync(
+                baseUrl + DiscoveryPath,
+                new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
+            await overview.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = OverviewTimeoutMs });
+        }
+
+        if (!await overview.IsVisibleAsync())
+        {
+            throw new TimeoutException(
+                $"Discovery overview (.journey-overview) not visible during {phase} at {page.Url}.");
+        }
     }
 
     private static ILocator ResolveNavLink(IPage page, int width, string targetHref)
@@ -177,26 +209,17 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
     private static async Task WaitForPrimaryNavLinkAsync(IPage page, int width, string targetHref)
     {
         var link = ResolveNavLink(page, width, targetHref);
-        await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
+        await link.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = NavTimeoutMs });
     }
 
-    private static async Task WaitForOntdekkingsreisShellAsync(IPage page, string baseUrl)
+    private static string NormalizePath(string url)
     {
-        var probe = page.Locator(".journey-overview, .career-page").First;
-        for (var attempt = 0; attempt < 2; attempt++)
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
-            try
-            {
-                await probe.WaitForAsync(new() { Timeout = 60_000 });
-                return;
-            }
-            catch (TimeoutException) when (attempt == 0)
-            {
-                await page.GotoAsync(
-                    baseUrl + "/candidate/ontdekkingsreis",
-                    new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-            }
+            return uri.AbsolutePath.TrimEnd('/');
         }
+
+        return url.TrimEnd('/');
     }
 
     private static async Task<string?> ResolveBaseUrlAsync()
