@@ -44,14 +44,13 @@
  .ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom-small) + env(safe-area-inset-bottom))}
  .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom-small) + 16px + env(safe-area-inset-bottom))}
  .lob-coach{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
- .lob-btn{width:96px;height:104px}
+ .lob-btn{width:80px;height:84px}
  .lob-talk{width:min(260px,calc(100vw - 24px));margin-right:4px;font-size:16px;padding:12px 38px 10px 14px}
  .lob-talk::after{right:40px}
- .lob-coach.is-small .lob-btn{width:72px;height:78px}
+ .lob-coach.is-small .lob-btn{width:52px;height:52px}
  .lob-coach.is-small .lob-talk{font-size:15px}
- /* Scale end-labels and route stop copy stay left of the dock + bubble stack */
- .ll-g78-shell.has-lobster .ll-vt-ends{padding-inline-end:96px;box-sizing:border-box}
- .ll-g78-shell.has-lobster .rk-list{padding-inline-end:92px;box-sizing:border-box}
+ .lob-coach .lob-stage{overflow:hidden}
+ .ll-g78-shell.has-lobster > .wrap{padding-inline-end:118px;box-sizing:border-box}
 }
 
 /* ---- Rustige animaties (uit bij prefers-reduced-motion) ---- */

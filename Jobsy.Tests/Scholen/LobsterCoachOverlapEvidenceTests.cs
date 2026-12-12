@@ -1,3 +1,4 @@
+using System.Text;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
@@ -13,6 +14,87 @@ namespace Jobsy.Tests.Scholen;
 /// <summary>SSR evidence for lobster dock clearance (390 + 1280). Set JOBSY_CAPTURE_LOBSTER_CLEAR=1.</summary>
 public sealed class LobsterCoachOverlapEvidenceTests
 {
+    [Fact]
+    public async Task Vakken_p2_scale_buttons_do_not_overlap_lobster_dock_at_390()
+    {
+        _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        var repoRoot = TestRepo.FindRoot();
+        var culture = PupilWelcomeG78Harness.CreateCulture();
+        var registry = PupilWelcomeG78Harness.QuestionSetRegistry;
+        var def = registry.GetGroep78(PupilG78ScoringVersions.V3);
+        var scores = new Dictionary<string, (int Leuk, int Goed)>(StringComparer.Ordinal);
+        foreach (var key in PupilVakScores.KeysForUiPage(2))
+        {
+            scores[key] = (3, 4);
+        }
+
+        var reisState = new PupilProgressStateDto(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            "2A",
+            "K4M-7XP",
+            PupilCodeStatus.InProgress,
+            0,
+            def.Bank.AllItems.Count,
+            0,
+            0,
+            false,
+            def.Bank.AllItems[0].Id,
+            def.Bank.AllItems[0].WorldKey,
+            new Dictionary<string, int>(),
+            true,
+            false,
+            false,
+            false,
+            false,
+            [],
+            [],
+            null,
+            null,
+            PupilQuestionSet.Groep78,
+            JourneyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+        var html = RenderPage(
+            culture,
+            PupilVakkenSsrHtml.BuildBody(
+                reisState,
+                culture,
+                2,
+                scores,
+                "",
+                "/leerling/vakken/save",
+                null,
+                groep78: true,
+                PupilJourneyTheme.ZeeExpeditie,
+                registry),
+            "/leerling/vakken?page=2",
+            PupilJourneyTheme.ZeeExpeditie);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 390, Height = 844 },
+            ReducedMotion = ReducedMotion.Reduce,
+        });
+        var page = await context.NewPageAsync();
+        await PrepareLoadedPageAsync(page, repoRoot, "/leerling/vakken", html);
+        Assert.False(await LobsterOverlapsScaleButtonsAsync(page));
+        var scaleRows = page.Locator(".ll-vt-q");
+        var rowCount = await scaleRows.CountAsync();
+        Assert.True(rowCount > 0);
+        for (var i = 0; i < rowCount; i++)
+        {
+            var row = scaleRows.Nth(i);
+            var btnBox = await row.Locator(".ll-vt-scale-btn").Last.BoundingBoxAsync();
+            var highLabel = row.Locator(".ll-vt-ends span").Last;
+            var highLabelBox = await highLabel.BoundingBoxAsync();
+            Assert.NotNull(btnBox);
+            Assert.NotNull(highLabelBox);
+            var labelCenter = highLabelBox!.X + highLabelBox.Width / 2;
+            var btnCenter = btnBox!.X + btnBox.Width / 2;
+            Assert.InRange(Math.Abs(labelCenter - btnCenter), 0, btnBox.Width * 0.6);
+        }
+    }
+
     [Fact]
     public async Task Capture_lobster_coach_overlap_evidence()
     {
@@ -60,7 +142,7 @@ public sealed class LobsterCoachOverlapEvidenceTests
             await CaptureAsync(
                 playwright,
                 repoRoot,
-                culture,
+                "/leerling/start",
                 RenderPage(
                     culture,
                     PupilGroep78RouteSsrHtml.BuildBody(def, culture, PupilJourneyTheme.ZeeExpeditie),
@@ -79,7 +161,7 @@ public sealed class LobsterCoachOverlapEvidenceTests
             await CaptureAsync(
                 playwright,
                 repoRoot,
-                culture,
+                "/leerling/vakken",
                 RenderPage(
                     culture,
                     PupilVakkenSsrHtml.BuildBody(
@@ -102,7 +184,7 @@ public sealed class LobsterCoachOverlapEvidenceTests
             await CaptureAsync(
                 playwright,
                 repoRoot,
-                culture,
+                "/leerling/reis",
                 RenderPage(
                     culture,
                     PupilReisSsrHtml.BuildBody(
@@ -137,65 +219,133 @@ public sealed class LobsterCoachOverlapEvidenceTests
             IncludeJourneyScripts = true,
         });
 
+    private static string PrepareHtmlForPlaywright(string html, string routePath)
+    {
+        const string baseTag = "<base href=\"http://127.0.0.1/\" />";
+        if (!html.Contains("<base ", StringComparison.OrdinalIgnoreCase))
+        {
+            html = html.Replace(
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />",
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />" + baseTag,
+                StringComparison.Ordinal);
+        }
+
+        var themeLinks = new StringBuilder();
+        foreach (var href in PageAssetCatalog.LeerlingGroep78ThemeStylesheets(routePath))
+        {
+            themeLinks.Append("<link rel=\"stylesheet\" href=\"");
+            themeLinks.Append(href);
+            themeLinks.Append("\" />");
+        }
+
+        return html.Replace("</head>", themeLinks + "</head>", StringComparison.Ordinal);
+    }
+
     private static async Task CaptureAsync(
         IPlaywright playwright,
         string repoRoot,
-        CultureState culture,
+        string routePath,
         string html,
         string path,
         int width,
         int height)
     {
-        _ = culture;
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         await using var context = await browser.NewContextAsync(new()
         {
             ViewportSize = new() { Width = width, Height = height },
+            ReducedMotion = ReducedMotion.Reduce,
         });
         var page = await context.NewPageAsync();
-        await PupilWelcomeG78Harness.SetupWwwrootRoutingAsync(page, repoRoot);
-        await page.SetContentAsync(html, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        foreach (var url in PageAssetCatalog.StylesheetsForPupilSsr("/leerling/reis")
-                     .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/reis")))
+        await PrepareLoadedPageAsync(page, repoRoot, routePath, html);
+        if (path.Contains("vakken-p2", StringComparison.Ordinal))
         {
-            var disk = Path.Combine(
-                repoRoot,
-                "Jobsy.Web",
-                "wwwroot",
-                url.Split('?')[0].TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-            if (File.Exists(disk))
-            {
-                await page.AddStyleTagAsync(new() { Path = disk });
+            Assert.False(await LobsterOverlapsScaleButtonsAsync(page));
+        }
+
+        await page.EvaluateAsync(
+            """
+            () => {
+              try {
+                for (const k of Object.keys(sessionStorage)) {
+                  if (k.startsWith('ll.lob.')) sessionStorage.removeItem(k);
+                }
+              } catch (e) { /* ok */ }
+              const talk = document.querySelector('[data-lob-talk]');
+              if (talk) talk.classList.remove('is-open');
             }
-        }
+            """);
+        await page.WaitForTimeoutAsync(300);
+        await page.ScreenshotAsync(new() { Path = path, FullPage = false });
+    }
 
-        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
-        foreach (var script in new[]
-                 {
-                     "js/jobsy-dom-safe.js",
-                     "js/read-aloud.js",
-                     "js/leerling-journey-ssr.js",
-                     "js/leerling-g78-lobster.js",
-                 })
-        {
-            await page.AddScriptTagAsync(new() { Path = Path.Combine(wwwroot, script) });
-        }
-
+    private static async Task PrepareLoadedPageAsync(IPage page, string repoRoot, string routePath, string html)
+    {
+        html = PrepareHtmlForPlaywright(html, routePath);
+        page.SetDefaultTimeout(90_000);
+        await G78ContrastScreenshotHarness.InstallWwwrootRoutingAsync(page, repoRoot);
+        var documentUrl = new Uri($"http://127.0.0.1{routePath}");
+        await page.RouteAsync(documentUrl.ToString(), async route =>
+            await route.FulfillAsync(new() { Body = html, ContentType = "text/html; charset=utf-8" }));
+        await page.GotoAsync(documentUrl.ToString(), new() { WaitUntil = WaitUntilState.Load });
+        await WaitForVisualAssetsAsync(page);
         await page.WaitForFunctionAsync(
             """
             () => {
               const visible = (el) => el && el.getClientRects().length > 0;
-              const lob = document.querySelector("[data-lob-coach]");
-              if (visible(lob)) return true;
-              const mob = document.querySelector("[data-testid=ll-g78-coach-mobile] .guide");
-              if (visible(mob)) return true;
-              const desk = document.querySelector("[data-testid=ll-g78-coach]");
-              return visible(desk);
+              if (visible(document.querySelector("[data-lob-coach] .lob-body"))) return true;
+              if (visible(document.querySelector("[data-testid=ll-g78-coach-mobile]"))) return true;
+              return visible(document.querySelector("[data-testid=ll-g78-coach]"));
             }
             """,
             null,
             new() { Timeout = 60_000 });
-        await page.WaitForTimeoutAsync(500);
-        await page.ScreenshotAsync(new() { Path = path, FullPage = false });
+    }
+
+    private static Task<bool> LobsterOverlapsScaleButtonsAsync(IPage page)
+        => page.EvaluateAsync<bool>(
+            """
+            () => {
+              const btn = document.querySelector("[data-lob-coach] .lob-btn");
+              if (!btn) return false;
+              const dr = btn.getBoundingClientRect();
+              const btns = document.querySelectorAll(".ll-vt-scale-btn");
+              for (const btn of btns) {
+                const br = btn.getBoundingClientRect();
+                if (br.width === 0 || br.height === 0) continue;
+                if (br.left < dr.right && br.right > dr.left && br.top < dr.bottom && br.bottom > dr.top) return true;
+              }
+              return false;
+            }
+            """);
+
+    private static async Task WaitForVisualAssetsAsync(IPage page)
+    {
+        await page.WaitForFunctionAsync(
+            """
+            async () => {
+              const imgs = Array.from(document.images).filter(
+                (img) => img.getAttribute('src') && !img.getAttribute('src').startsWith('data:')
+              );
+              await Promise.all(imgs.map((img) => {
+                if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                return new Promise((resolve, reject) => {
+                  img.addEventListener('load', () => resolve(), { once: true });
+                  img.addEventListener('error', () => reject(new Error('img failed: ' + img.src)), { once: true });
+                });
+              }));
+              return imgs.every((img) => img.complete && img.naturalWidth > 0);
+            }
+            """,
+            null,
+            new() { Timeout = 90_000 });
+        try
+        {
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle, new() { Timeout = 15_000 });
+        }
+        catch (TimeoutException)
+        {
+            // Fonts or long-poll are optional for static SSR evidence.
+        }
     }
 }

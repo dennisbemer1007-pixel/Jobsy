@@ -87,11 +87,11 @@ public sealed class PupilWelcomeG78PlaywrightTests
         await session.Page.EvaluateAsync("window.scrollTo(0, 400)");
         await session.Page.WaitForTimeoutAsync(120);
         var small = await dockBtn.EvaluateAsync<double>("el => el.getBoundingClientRect().height");
-        Assert.True(tall >= 100 && tall <= 108, $"expected ~104px dock at top, got {tall}");
+        Assert.True(tall >= 80 && tall <= 88, $"expected ~84px dock at top, got {tall}");
         Assert.True(
             await session.Page.Locator(".lob-coach.is-small").CountAsync() > 0,
             "dock should shrink after scroll");
-        Assert.InRange(small, 70, 80);
+        Assert.InRange(small, 48, 62);
     }
 
     [Fact]

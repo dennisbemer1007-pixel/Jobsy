@@ -145,7 +145,7 @@
     var els = document.querySelectorAll(
       "main a[href], main button, main input, main select, main textarea, " +
         ".ll-g78-shell a[href], .ll-g78-shell button, .ll-g78-shell input, " +
-        ".ll-vt-ends span, .rk-stops li, .rk-stops .rk-subline"
+        ".ll-vt-scale-btn, .ll-vt-ends span, .rk-stops li, .rk-stops .rk-subline"
     );
     for (var i = 0; i < els.length; i++) {
       if (coach.contains(els[i])) continue;
