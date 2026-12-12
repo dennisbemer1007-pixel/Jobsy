@@ -36,7 +36,8 @@ public sealed record SchoolPortalClassDetailDto(
     bool ProcessorAgreementPresent,
     IReadOnlyList<SchoolPortalCodeRowDto> Codes,
     PupilQuestionSet QuestionSet,
-    bool LevelLocked);
+    bool LevelLocked,
+    string? Groep78ScoringVersion = null);
 
 public sealed record SchoolPortalTeacherChipDto(Guid UserId, string DisplayName);
 

@@ -1103,6 +1103,28 @@ public sealed class TeacherPortalService : ITeacherPortalService
 
         var levelLocked = codes.Any(c =>
             c.Status != PupilCodeStatus.NotStarted || c.Progress is not null || c.Result is not null);
+        var codeRows = codes.Select(c =>
+        {
+            var display = _codes.Unprotect(c.CodeProtected) is { } raw
+                ? PupilCodeFormat.Display(raw)
+                : "******";
+            var totalQuestions = _registry.ForClass(entity).Bank.AllItems.Count;
+            var answered = CountAnswers(c.Progress?.AnswersJson);
+            var progressCurrent = c.Status switch
+            {
+                PupilCodeStatus.Completed => totalQuestions,
+                PupilCodeStatus.InProgress => Math.Clamp(answered, 0, totalQuestions),
+                _ => 0
+            };
+            return new SchoolPortalCodeRowDto(
+                c.Id, c.Number, display, c.Status, progressCurrent, totalQuestions, c.LastSeenAtUtc);
+        }).ToList();
+
+        var snap = await _features.GetAsync(cancellationToken);
+        string? g78ScoringVersion = entity.QuestionSet == PupilQuestionSet.Groep78
+            ? PupilG78ClassDisplayVersion.ResolveForClass(codes, snap.G78ContrastQuestionsEnabled)
+            : null;
+
         return new SchoolPortalClassDetailDto(
             entity.Id,
             entity.Name,
@@ -1119,24 +1141,10 @@ public sealed class TeacherPortalService : ITeacherPortalService
             entity.TestWindow,
             entity.TestWindowClosesOn,
             entity.School?.ProcessorAgreementSignedOn is not null,
-            codes.Select(c =>
-            {
-                var display = _codes.Unprotect(c.CodeProtected) is { } raw
-                    ? PupilCodeFormat.Display(raw)
-                    : "******";
-                var totalQuestions = _registry.ForClass(entity).Bank.AllItems.Count;
-                var answered = CountAnswers(c.Progress?.AnswersJson);
-                var progressCurrent = c.Status switch
-                {
-                    PupilCodeStatus.Completed => totalQuestions,
-                    PupilCodeStatus.InProgress => Math.Clamp(answered, 0, totalQuestions),
-                    _ => 0
-                };
-                return new SchoolPortalCodeRowDto(
-                    c.Id, c.Number, display, c.Status, progressCurrent, totalQuestions, c.LastSeenAtUtc);
-            }).ToList(),
+            codeRows,
             entity.QuestionSet,
-            levelLocked);
+            levelLocked,
+            g78ScoringVersion);
     }
 
     private TeacherGroupInsightsDto MapMboGroupInsights(

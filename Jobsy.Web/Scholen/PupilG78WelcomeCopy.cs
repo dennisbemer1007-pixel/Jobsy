@@ -59,10 +59,13 @@ internal static class PupilG78WelcomeCopy
     public static string WelcomeDurationPhrase(CultureState culture, string startTimeKey)
     {
         var note = culture[startTimeKey];
-        const string prefix = "Duurt ";
-        if (note.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        foreach (var prefix in new[] { "Duurt ", "Takes ", "Lasts " })
         {
-            note = note[prefix.Length..];
+            if (note.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                note = note[prefix.Length..];
+                break;
+            }
         }
 
         if (note.EndsWith('.'))
@@ -75,6 +78,9 @@ internal static class PupilG78WelcomeCopy
             return note;
         }
 
-        return char.ToUpper(note[0], CultureInfo.GetCultureInfo("nl-NL")) + note[1..];
+        var casing = string.Equals(culture.Language, "en", StringComparison.OrdinalIgnoreCase)
+            ? CultureInfo.GetCultureInfo("en-GB")
+            : CultureInfo.GetCultureInfo("nl-NL");
+        return char.ToUpper(note[0], casing) + note[1..];
     }
 }

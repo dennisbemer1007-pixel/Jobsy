@@ -4144,13 +4144,22 @@
 .ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name {
   flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: normal;
+  hyphens: manual;
   line-height: 1.25;
   font-size: 18px;
 }
 
+.ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name--slash {
+  font-size: 17px;
+}
+
 @media (max-width: 420px) {
+  .ll-g78-shell .ll-vakken-g78-grid--page2 .ll-vt-card__name--slash {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
   .ll-g78-shell .ll-vakken-g78-grid--page2 {
     grid-template-columns: 1fr;
   }

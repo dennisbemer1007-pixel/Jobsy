@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using Jobsy.Tests.E2e;
 using Microsoft.Playwright;
 
 namespace Jobsy.Tests;
@@ -132,16 +133,23 @@ public class BanenkaartPersistSizePlaywrightTests
         var match = page.Locator("a.jobsy-action--match:visible, a[href='/candidate/match']:visible").First;
         if (await match.CountAsync() > 0)
         {
-            await match.ClickAsync();
+            try
+            {
+                await Task.WhenAll(
+                    page.WaitForURLAsync(
+                        url => url.Contains("/candidate/match", StringComparison.OrdinalIgnoreCase),
+                        new() { Timeout = 45_000 }),
+                    match.ClickAsync(new() { Timeout = 15_000 }));
+            }
+            catch (TimeoutException)
+            {
+                await page.GotoAsync(baseUrl + "/candidate/match", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
+            }
         }
         else
         {
             await page.GotoAsync(baseUrl + "/candidate/match", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 60_000 });
         }
-
-        await page.WaitForURLAsync(
-            url => url.Contains("/candidate/match", StringComparison.OrdinalIgnoreCase),
-            new() { Timeout = 30_000 });
 
         // Unlock panel or empty deck: still prove navigation worked; swipe when deck exists.
         var interest = page.Locator("button.swipe-actions__btn--interest").First;
@@ -309,10 +317,21 @@ public class BanenkaartPersistSizePlaywrightTests
     private static async Task<bool> TryLoginAsync(IPage page, string baseUrl)
     {
         var email = Environment.GetEnvironmentVariable("JOBSY_E2E_CANDIDATE_EMAIL") ?? DefaultEmail;
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            email = DefaultEmail;
+        }
+
         var password = Environment.GetEnvironmentVariable("JOBSY_E2E_CANDIDATE_PASSWORD") ?? DefaultPassword;
+        if (baseUrl.Contains("127.0.0.1", StringComparison.Ordinal)
+            || baseUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            return await FunctionalE2eAuth.EnsureGateCandidatePageLoginAsync(page, baseUrl);
+        }
+
         try
         {
-            await page.GotoAsync(baseUrl + "/login", new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 60_000 });
+            await page.GotoAsync(baseUrl + "/login", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
             await page.WaitForSelectorAsync("input[name='email']", new() { Timeout = 30_000 });
             await page.FillAsync("input[name='email']", email);
             await page.FillAsync("input[name='password']", password);

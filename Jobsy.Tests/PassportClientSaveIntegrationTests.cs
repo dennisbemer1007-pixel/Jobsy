@@ -4,6 +4,7 @@ using Jobsy.Web.Services;
 
 namespace Jobsy.Tests;
 
+[Collection(nameof(PassportClientSaveIntegrationTests))]
 public sealed class PassportClientSaveIntegrationTests
 {
     [Fact]
@@ -28,6 +29,7 @@ public sealed class PassportClientSaveIntegrationTests
         factory.CandidatePassportEnabled = true;
         factory.StoredProfile.FirstName = "Paspoort";
         factory.StoredProfile.LastName = "Tester";
+        _ = factory.EnsureServerAddress();
         var client = factory.CreateClient(new() { AllowAutoRedirect = false, HandleCookies = true });
 
         _ = await client.GetAsync("/__test/sign-in?return=" + Uri.EscapeDataString("/candidate/paspoort?tab=data"));

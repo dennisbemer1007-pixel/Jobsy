@@ -57,6 +57,8 @@ public class PupilVakkenSsrHtmlTests
             registry: registry);
 
         Assert.Contains("Tekenen/handvaardigheid", html, StringComparison.Ordinal);
+        Assert.Contains("Tekenen/<wbr>handvaardigheid", html, StringComparison.Ordinal);
+        Assert.Contains("ll-vt-card__name--slash", html, StringComparison.Ordinal);
         Assert.DoesNotContain(">Handvaardigheid</", html, StringComparison.Ordinal);
         Assert.Contains("Nog 6 vakken", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Leerling.Vakken.Subject.", html, StringComparison.Ordinal);

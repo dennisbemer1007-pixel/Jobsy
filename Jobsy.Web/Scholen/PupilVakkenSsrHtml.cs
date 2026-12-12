@@ -135,8 +135,14 @@ public static class PupilVakkenSsrHtml
 
             sb.Append("\"><div class=\"ll-vt-card__head\"><span class=\"ll-vt-card__ic\" aria-hidden=\"true\">");
             sb.Append(SubjectEmoji(key));
-            sb.Append("</span><h2 class=\"ll-vt-card__name\">");
-            sb.Append(PupilLeerlingSsrParts.E(culture[PupilVakSubjectLabels.UiKey(key)]));
+            sb.Append("</span><h2 class=\"ll-vt-card__name");
+            if (key.Equals("tekenen", StringComparison.OrdinalIgnoreCase))
+            {
+                sb.Append(" ll-vt-card__name--slash");
+            }
+
+            sb.Append("\">");
+            sb.Append(FormatSubjectHeadingHtml(key, culture[PupilVakSubjectLabels.UiKey(key)]));
             sb.Append("</h2>");
             if (complete)
             {
@@ -288,6 +294,23 @@ public static class PupilVakkenSsrHtml
     }
 
     private static bool SubjectComplete(int leuk, int goed) => leuk is >= 1 and <= 5 && goed is >= 1 and <= 5;
+
+    /// <summary>Safe HTML for card titles; allows a line break after / for tekenen/handvaardigheid.</summary>
+    private static string FormatSubjectHeadingHtml(string subjectKey, string label)
+    {
+        if (!subjectKey.Equals("tekenen", StringComparison.OrdinalIgnoreCase))
+        {
+            return PupilLeerlingSsrParts.E(label);
+        }
+
+        var slash = label.IndexOf('/');
+        if (slash < 0)
+        {
+            return PupilLeerlingSsrParts.E(label);
+        }
+
+        return PupilLeerlingSsrParts.E(label[..(slash + 1)]) + "<wbr>" + PupilLeerlingSsrParts.E(label[(slash + 1)..]);
+    }
 
     internal static string SubjectEmoji(string key) => key switch
     {

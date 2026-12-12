@@ -271,7 +271,7 @@ internal static class OnboardingClientStepsPlaywrightSupport
                 {
                     try
                     {
-                        _ = CreateClient();
+                        EnsureTestServerStarted();
                         return ServerAddress;
                     }
                     catch (InvalidOperationException ex)
@@ -286,9 +286,15 @@ internal static class OnboardingClientStepsPlaywrightSupport
                     throw last;
                 }
 
-                _ = CreateClient();
+                EnsureTestServerStarted();
                 return ServerAddress;
             }
+        }
+
+        private void EnsureTestServerStarted()
+        {
+            _ = Services;
+            _ = CreateClient();
         }
 
         internal JobsyApiClient CreateStubApiClient()
