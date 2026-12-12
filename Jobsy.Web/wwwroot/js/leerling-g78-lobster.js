@@ -25,7 +25,7 @@
   var progressTpl = coach.getAttribute("data-lob-progress-tpl");
   var total = journeyMode ? 1 : 4;
   var index = 0;
-  var compactDock = window.matchMedia("(max-width: 1279.98px)");
+  var compactDock = window.matchMedia("(max-width: 600px)");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var happyTimer = null;
 

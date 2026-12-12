@@ -1,5 +1,5 @@
 /* De bewegende kreeft: de enige coach op groep 7/8-pagina's. Herbruikbaar: één plek, één component. */
-.ll-g78-shell{--lob-lane:190px;--lob-pad-bottom:172px;--lob-pad-bottom-small:120px}
+.ll-g78-shell{--lob-lane:190px;--lob-pad-bottom:172px;--lob-dock-h:84px;--lob-dock-h-small:52px;--lob-dock-gap:20px;--lob-pad-bottom-mobile:calc(var(--lob-dock-h) + var(--lob-dock-gap))}
 
 /* ---- Kreeft rechtsonder in de viewport (alle breedtes) ---- */
 .lob-coach{position:fixed;z-index:60;right:24px;bottom:22px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Nunito Sans","Lexend",system-ui,sans-serif;pointer-events:none}
@@ -39,18 +39,30 @@
  .ll-g78-shell.has-lobster > footer{margin-left:auto;margin-right:auto}
 }
 
-/* Kleine schermen: kleinere kreeft,zelfde hoek */
-@media(max-width:1279.98px){
- .ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom-small) + env(safe-area-inset-bottom))}
- .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom-small) + 16px + env(safe-area-inset-bottom))}
- .lob-coach{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
+/* Tablet: kleinere kreeft rechtsonder; content blijft volle breedte (geen rechter strook). */
+@media(max-width:1279.98px) and (min-width:601px){
+ .ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom-mobile) + env(safe-area-inset-bottom))}
+ .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom-mobile) + 12px + env(safe-area-inset-bottom))}
+ .lob-coach{right:16px;bottom:max(12px,env(safe-area-inset-bottom))}
  .lob-btn{width:80px;height:84px}
  .lob-talk{width:min(260px,calc(100vw - 24px));margin-right:4px;font-size:16px;padding:12px 38px 10px 14px}
  .lob-talk::after{right:40px}
- .lob-coach.is-small .lob-btn{width:52px;height:52px}
+ .lob-coach.is-small .lob-btn{width:var(--lob-dock-h-small);height:var(--lob-dock-h-small)}
  .lob-coach.is-small .lob-talk{font-size:15px}
  .lob-coach .lob-stage{overflow:hidden}
- .ll-g78-shell.has-lobster > .wrap{padding-inline-end:118px;box-sizing:border-box}
+}
+
+/* Mobiel (≤600px): compacte kreeft, alleen ruimte onderaan — geen padding-inline voor lane. */
+@media(max-width:600px){
+ .ll-g78-shell.has-lobster{padding-bottom:calc(var(--lob-pad-bottom-mobile) + env(safe-area-inset-bottom))}
+ .ll-g78-shell.has-lobster{scroll-padding-bottom:calc(var(--lob-pad-bottom-mobile) + 12px + env(safe-area-inset-bottom))}
+ .lob-coach{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
+ .lob-btn{width:72px;height:var(--lob-dock-h)}
+ .lob-talk{width:min(240px,calc(100vw - 20px));margin-right:2px;font-size:15px;padding:10px 36px 10px 12px}
+ .lob-talk::after{right:36px}
+ .lob-coach.is-small .lob-btn{width:var(--lob-dock-h-small);height:var(--lob-dock-h-small)}
+ .lob-coach.is-small .lob-talk{font-size:14px}
+ .lob-coach .lob-stage{overflow:hidden}
 }
 
 /* ---- Rustige animaties (uit bij prefers-reduced-motion) ---- */

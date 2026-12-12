@@ -172,7 +172,7 @@
     "v": "20261018-01"
   },
   "css/features/leerling-g78-lobster.css": {
-    "sha256": "2546b52eda4637f091e705371d49f527c7b06cb4ac727de7258fc71a91a827f3",
+    "sha256": "2b09c5d680ea242363ef96fda9057b8e3e252d3b665f57eb9748cb96a0a46528",
     "v": "20261212-01"
   },
   "css/features/leerling-g78-welkom.css": {
@@ -540,7 +540,7 @@
     "v": "20261018-02"
   },
   "js/leerling-g78-lobster.js": {
-    "sha256": "9ba85772a54de87ce79a87f44a75cd9daaa1ac2743a5380ea805c3cad477f7d8",
+    "sha256": "5ca48f9d7dd8911166e0d5732d1c22cf930e2eb6466fc412eaf823a13bb5ccd3",
     "v": "20261212-03"
   },
   "js/leerling-g78-nickname.js": {
