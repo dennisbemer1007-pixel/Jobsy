@@ -1,4 +1,7 @@
 using System.Text.Json;
+using Jobsy.Core.Rules;
+using Jobsy.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 
 namespace Jobsy.Tests.E2e;
@@ -13,6 +16,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
     private const string DefaultAccUrl = "https://acceptatie.lobsy.nl";
     private const string OnboardingEmail = "onboarding.e2e@jobsy.local";
     private const string DiscoveryPath = "/candidate/ontdekkingsreis";
+    private const string DiscoveryOverviewUrl = "/candidate/ontdekkingsreis?stap=overview";
     private const int NavTimeoutMs = 30_000;
     private const int OverviewTimeoutMs = 45_000;
     private const int CaseTimeoutMs = 480_000;
@@ -52,6 +56,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
 
         await FunctionalE2eAuth.WarmupStackAsync(baseUrl);
         await SignInCandidateAsync(page, baseUrl);
+        await EnsureDiscoveryOverviewSeedForCiStackAsync();
         await GotoDiscoveryOverviewAsync(page, baseUrl);
 
         var results = new List<object>();
@@ -61,7 +66,7 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         {
             await GotoDiscoveryOverviewAsync(page, baseUrl);
             await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
-            await WaitForDiscoveryOverviewAsync(page, baseUrl, $"{tag} iter {i} after reload");
+            await WaitForDiscoveryOverviewAsync(page, baseUrl, width, $"{tag} iter {i} after reload");
 
             var (targetHref, targetProbe) = targets[i % targets.Length];
 
@@ -167,15 +172,63 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         }
     }
 
+    private static async Task EnsureDiscoveryOverviewSeedForCiStackAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ConnectionStrings__JobsyDb")))
+        {
+            return;
+        }
+
+        var email = await ResolveOnboardingSeedEmailAsync();
+        await CandidateJourneyE2e.SetDiscoveryJourneyStepsForE2eAsync(
+            email,
+            completedThrough: OnboardingWizardCatalog.V3StepCount,
+            currentStep: OnboardingWizardCatalog.V3StepCount);
+        await CandidateJourneyE2e.MarkDiscoveryJourneyCompleteForOverviewE2eAsync(email);
+    }
+
+    /// <summary>
+    /// Demo login is <c>kandidaat@jobsy.local</c>; seed rows may sit on <c>Users.Email</c> (e.g. sanne@jobsy.local).
+    /// </summary>
+    private static async Task<string> ResolveOnboardingSeedEmailAsync()
+    {
+        var loginEmail = KbE2e.ResolveCandidateEmail().Trim().ToLowerInvariant();
+        var conn = Environment.GetEnvironmentVariable("ConnectionStrings__JobsyDb");
+        if (string.IsNullOrWhiteSpace(conn))
+        {
+            return loginEmail;
+        }
+
+        var options = new DbContextOptionsBuilder<JobsyDbContext>()
+            .UseNpgsql(conn, npgsql => npgsql.UseNetTopologySuite())
+            .Options;
+        await using var db = new JobsyDbContext(options);
+        var credential = await db.LocalAuthCredentials.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Email == loginEmail);
+        if (credential is not null)
+        {
+            var storageEmail = await db.Users.AsNoTracking()
+                .Where(u => u.Id == credential.UserId)
+                .Select(u => u.Email)
+                .FirstOrDefaultAsync();
+            if (!string.IsNullOrWhiteSpace(storageEmail))
+            {
+                return storageEmail.Trim().ToLowerInvariant();
+            }
+        }
+
+        return loginEmail;
+    }
+
     private static async Task GotoDiscoveryOverviewAsync(IPage page, string baseUrl)
     {
         await page.GotoAsync(
             baseUrl + DiscoveryPath,
             new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
-        await WaitForDiscoveryOverviewAsync(page, baseUrl, "initial discovery load");
+        await WaitForDiscoveryOverviewAsync(page, baseUrl, page.ViewportSize?.Width ?? 1280, "initial discovery load");
     }
 
-    private static async Task WaitForDiscoveryOverviewAsync(IPage page, string baseUrl, string phase)
+    private static async Task WaitForDiscoveryOverviewAsync(IPage page, string baseUrl, int width, string phase)
     {
         var overview = page.Locator("[data-testid=\"discovery-overview-route\"], .journey-overview").First;
         try
@@ -188,9 +241,43 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         catch (TimeoutException)
         {
             await page.GotoAsync(
-                baseUrl + DiscoveryPath,
+                baseUrl + DiscoveryOverviewUrl,
                 new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
             await overview.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = OverviewTimeoutMs });
+        }
+
+        await WaitForDiscoveryShellReadyForNavAsync(page, width, phase, page.Url);
+
+        if (!await overview.IsVisibleAsync())
+        {
+            throw new TimeoutException(
+                $"Discovery overview not visible during {phase} at {page.Url}.");
+        }
+    }
+
+    /// <summary>
+    /// Ontdekkingsreis is static SSR (<c>NoBlazorRuntime</c>) — no Blazor circuit or nav-interactive flag.
+    /// </summary>
+    private static async Task WaitForDiscoveryShellReadyForNavAsync(IPage page, int width, string phase, string url)
+    {
+        var isDiscoverySsr = await page.Locator("[data-discovery-ssr=\"1\"]").CountAsync() > 0;
+        if (isDiscoverySsr)
+        {
+            var nav = width >= 500
+                ? page.Locator("[data-testid=candidate-header-nav] a[href]").First
+                : page.Locator("nav[data-testid=candidate-bottom-nav-ssr] a[href], nav.bottom-nav a[href]").First;
+            try
+            {
+                await nav.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = NavTimeoutMs });
+            }
+            catch (TimeoutException ex)
+            {
+                throw new TimeoutException(
+                    $"Discovery SSR shell nav not visible during {phase} at {url}.",
+                    ex);
+            }
+
+            return;
         }
 
         try
@@ -207,14 +294,8 @@ public sealed class CandidateHardReloadNavRacePlaywrightTests
         catch (TimeoutException ex)
         {
             throw new TimeoutException(
-                $"Discovery overview shell not interactive during {phase} at {page.Url}.",
+                $"Discovery Blazor shell not interactive during {phase} at {url}.",
                 ex);
-        }
-
-        if (!await overview.IsVisibleAsync())
-        {
-            throw new TimeoutException(
-                $"Discovery overview not visible during {phase} at {page.Url}.");
         }
     }
 
