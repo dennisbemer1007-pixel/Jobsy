@@ -92,6 +92,14 @@ public class StatusPagesPlaywrightTests
     [Fact]
     public async Task Status_pages_render_matrix_five_times_on_local_kestrel()
     {
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("JOBSY_E2E_BASE_URL")))
+        {
+            Skip(
+                "CI Playwright smoke already runs status rows on the shared JOBSY_E2E_BASE_URL; " +
+                "a second local Kestrel host is redundant and stresses the runner.");
+            return;
+        }
+
         _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
         await using var factory = new StatusPagesPlaywrightKestrelWebFactory { EmployersEnabled = true };
         // Playwright hits Kestrel only; avoid TestServer CreateClient (flakes under CI mobile-smoke load).
