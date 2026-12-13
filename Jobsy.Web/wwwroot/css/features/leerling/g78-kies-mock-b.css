@@ -687,3 +687,24 @@
   border: 1px solid var(--border);
   background: var(--surface);
 }
+
+.ll-g78-shell .ll-result-build-error .ll-result-story,
+.ll-g78-shell .ll-result-build-error .ll-dream-check,
+.ll-g78-shell [data-testid="leerling-dit-ben-jij-error"] .ll-result-story,
+.ll-g78-shell [data-testid="leerling-droombaan-error"] .ll-dream-check {
+  border: 1px solid var(--gold-light);
+  background: var(--gold-soft);
+  box-shadow: var(--shadow);
+}
+
+.ll-g78-shell .ll-result-build-error__text {
+  color: var(--brand-deep);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0 0 0.75rem;
+  max-width: 36rem;
+}
+
+.ll-g78-shell .ll-result-build-error .res-foot {
+  padding-bottom: calc(var(--lobster-dock-clearance, 5.5rem) + env(safe-area-inset-bottom, 0px));
+}
