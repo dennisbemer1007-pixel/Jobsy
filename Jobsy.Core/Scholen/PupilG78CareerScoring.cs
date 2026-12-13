@@ -8,8 +8,6 @@ namespace Jobsy.Core.Scholen;
 
 public sealed record PupilG78BeroepssoortRank(string Key, double Score);
 
-public sealed record PupilG78SchoolDirectionRank(string Key, double Score);
-
 public sealed record PupilG78JobMatch(string JobKey, double MatchScore);
 
 public sealed record PupilG78JobScoreFactors(
@@ -144,37 +142,6 @@ public static class PupilG78CareerScoring
             .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
             .Take(take)
             .Select(x => new PupilG78BeroepssoortRank(x.Key, x.Value))
-            .ToList();
-    }
-
-    public static IReadOnlyList<PupilG78SchoolDirectionRank> TopSchoolDirections(
-        PupilResult result,
-        IReadOnlyList<PupilVakScoreEntry> vakScores,
-        int take = 3)
-    {
-        var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
-        var tech = SubjectClusterScore(vakScores, "natuur-techniek", "rekenen", "tekenen");
-        var care = SubjectClusterScore(vakScores, "gym", "taal", "geschiedenis");
-        var language = SubjectClusterScore(vakScores, "lezen", "taal", "engels", "schrijven");
-        var exact = SubjectClusterScore(vakScores, "rekenen", "natuur-techniek", "aardrijkskunde");
-
-        var map = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["vmbo-basis"] = 0.4 * care + 0.2,
-            ["vmbo-kader"] = 0.35 * care + 0.25 * tech,
-            ["vmbo-techniek"] = 0.55 * tech + 0.2 * (riasec?.Get(CareerTestCatalog.Realistic) ?? 0) / 100.0,
-            ["vmbo-zorg"] = 0.55 * care + 0.2 * (riasec?.Get(CareerTestCatalog.Social) ?? 0) / 100.0,
-            ["havo"] = 0.45 * language + 0.35 * exact,
-            ["vwo"] = 0.5 * exact + 0.3 * language,
-            ["praktijk-mbo"] = 0.5 * tech + 0.2 * care,
-            ["gemengd-profiel"] = CountStrongSubjects(vakScores) >= 3 ? 0.85 : 0.35,
-        };
-
-        return map
-            .OrderByDescending(x => x.Value)
-            .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
-            .Take(take)
-            .Select(x => new PupilG78SchoolDirectionRank(x.Key, x.Value))
             .ToList();
     }
 
@@ -315,29 +282,6 @@ public static class PupilG78CareerScoring
 
         return Math.Clamp(sum / letters.Length, 0, 1);
     }
-
-    private static double SubjectClusterScore(IReadOnlyList<PupilVakScoreEntry> vakScores, params string[] keys)
-    {
-        var sum = 0.0;
-        var n = 0;
-        foreach (var key in keys)
-        {
-            var entry = vakScores.FirstOrDefault(v =>
-                string.Equals(v.SubjectKey, key, StringComparison.OrdinalIgnoreCase));
-            if (entry is null)
-            {
-                continue;
-            }
-
-            n++;
-            sum += PupilVakScores.SubjectWeight(entry);
-        }
-
-        return n == 0 ? 0 : sum / n;
-    }
-
-    private static int CountStrongSubjects(IReadOnlyList<PupilVakScoreEntry> vakScores)
-        => vakScores.Count(PupilVakScores.IsStrong);
 
     private static HashSet<string> CandidateJobKeys(IReadOnlySet<string> likes)
     {

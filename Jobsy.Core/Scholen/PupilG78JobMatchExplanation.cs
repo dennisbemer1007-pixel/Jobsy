@@ -187,7 +187,8 @@ public static class PupilG78JobMatchExplanation
                 jobKey,
                 req.EvidenceItemIds,
                 progress?.AnswersJson,
-                progress);
+                progress,
+                usedItems);
             if (itemId is > 0)
             {
                 usedItems.Add(itemId.Value);

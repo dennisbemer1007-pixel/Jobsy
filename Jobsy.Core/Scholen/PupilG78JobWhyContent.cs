@@ -6,9 +6,14 @@ public sealed record PupilG78JobCompetencyLine(
     string JobAsksLabel,
     string? PupilReflection)
 {
-    public string FormattedBullet => string.IsNullOrWhiteSpace(PupilReflection)
+    public string FormattedBullet => string.IsNullOrWhiteSpace(PupilReflection) || !ShowsAnswerEvidence(PupilReflection)
         ? JobAsksLabel
         : $"{JobAsksLabel} — {PupilReflection}";
+
+    private static bool ShowsAnswerEvidence(string reflection)
+        => reflection.StartsWith("je gaf aan dat ", StringComparison.Ordinal)
+           || reflection.StartsWith("hierover koos je ", StringComparison.Ordinal)
+           || reflection.Contains("minder naar voren", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>Structured G78 job "why" panel (web + PDF).</summary>

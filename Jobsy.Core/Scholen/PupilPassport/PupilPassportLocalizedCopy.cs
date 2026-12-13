@@ -162,6 +162,8 @@ public static class PupilPassportLocalizedCopy
             "Use it to prepare for the group 8 advisory talk.",
         "LeerlingPassport.G78.Usage.Teacher.2" =>
             "Start with the mirror section: do you recognise this?",
+        "LeerlingPassport.G78.Footer.Page" => "page",
+        "LeerlingPassport.G78.Footer.PageOf" => "of",
         _ when key.StartsWith("LeerlingPassport.Tip.", StringComparison.Ordinal) && EnTips.TryGetValue(key, out var tip) => tip,
         _ => nl
     };

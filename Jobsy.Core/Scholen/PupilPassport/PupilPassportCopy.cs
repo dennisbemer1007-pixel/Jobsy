@@ -281,6 +281,7 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Sign.Parent"] = "Ouder/verzorger";
         d["LeerlingPassport.G78.Sign.Teacher"] = "Leerkracht";
         d["LeerlingPassport.G78.Footer.Page"] = "pagina";
+        d["LeerlingPassport.G78.Footer.PageOf"] = "van";
 
         d["LeerlingPassport.Strength.Samenwerken.Sub"] = "ik luister en denk mee";
         d["LeerlingPassport.Strength.Zorgvuldig.Sub"] = "ik doe dingen netjes";
