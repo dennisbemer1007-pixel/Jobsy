@@ -116,6 +116,17 @@ public sealed class PupilPassportG78FactsGuardTests
     }
 
     [Fact]
+    public void G78_passport_pdf_dream_route_text_is_not_ellipsis_clipped()
+    {
+        var pdf = new PupilPassportPdfService().Render(BuildSampleModel());
+        using var doc = PdfDocument.Open(pdf);
+        var text = string.Join('\n', doc.GetPages().Select(p => p.Text));
+        Assert.Contains("consumptief of economie", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("consumptief…", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("consumptief...", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void G78_passport_pdf_job_why_text_is_not_ellipsis_clipped()
     {
         var renderer = new PupilStoryRenderer();

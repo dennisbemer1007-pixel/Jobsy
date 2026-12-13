@@ -95,6 +95,8 @@ public static class UiStringsLeerlingPaspoort
         "LeerlingPassport.Tip.dierenarts.2" =>
             "Ask what they liked most. There is no right or wrong answer.",
         "LeerlingPassport.Tip.Generic.2" => "There is no right or wrong answer; it is about exploring.",
+        "LeerlingPassport.G78.Footer.Page" => "page",
+        "LeerlingPassport.G78.Footer.PageOf" => "of",
         _ when key.StartsWith("LeerlingPassport.Strength.", StringComparison.Ordinal) && key.EndsWith(".Sub", StringComparison.Ordinal)
             => EnStrengthSubtitle(nl),
         _ when key.StartsWith("LeerlingPassport.", StringComparison.Ordinal) && nl.Length < 160 => TranslateLite(nl, "en"),
@@ -119,17 +121,29 @@ public static class UiStringsLeerlingPaspoort
         _ => TranslateLite(nl, "en")
     };
 
-    private static string Pl(string key, string nl) => key.StartsWith("LeerlingPassport.", StringComparison.Ordinal)
-        ? TranslateLite(nl, "pl")
-        : nl;
+    private static string Pl(string key, string nl) => key switch
+    {
+        "LeerlingPassport.G78.Footer.Page" => "strona",
+        "LeerlingPassport.G78.Footer.PageOf" => "z",
+        _ when key.StartsWith("LeerlingPassport.", StringComparison.Ordinal) => TranslateLite(nl, "pl"),
+        _ => nl
+    };
 
-    private static string Ro(string key, string nl) => key.StartsWith("LeerlingPassport.", StringComparison.Ordinal)
-        ? TranslateLite(nl, "ro")
-        : nl;
+    private static string Ro(string key, string nl) => key switch
+    {
+        "LeerlingPassport.G78.Footer.Page" => "pagină",
+        "LeerlingPassport.G78.Footer.PageOf" => "din",
+        _ when key.StartsWith("LeerlingPassport.", StringComparison.Ordinal) => TranslateLite(nl, "ro"),
+        _ => nl
+    };
 
-    private static string Ar(string key, string nl) => key.StartsWith("LeerlingPassport.", StringComparison.Ordinal)
-        ? TranslateLite(nl, "ar")
-        : nl;
+    private static string Ar(string key, string nl) => key switch
+    {
+        "LeerlingPassport.G78.Footer.Page" => "صفحة",
+        "LeerlingPassport.G78.Footer.PageOf" => "من",
+        _ when key.StartsWith("LeerlingPassport.", StringComparison.Ordinal) => TranslateLite(nl, "ar"),
+        _ => nl
+    };
 
     /// <summary>Lightweight NL→target phrasing for passport strings (UI + PDF when locale switches later).</summary>
     private static string TranslateLite(string nl, string lang)

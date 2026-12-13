@@ -1077,11 +1077,11 @@ internal static class PupilPassportGroep78PdfRenderer
                                 .Svg(PupilPassportG78BijlagenVisuals.StepDashLine()).FitArea();
                         }
                     });
-                    col.Item().PaddingTop(2).AlignCenter().Text(TruncateLabel(NormalizePdfLine(step.Title), 20))
+                    col.Item().PaddingTop(2).AlignCenter().Text(NormalizePdfLine(step.Title))
                         .FontSize(7.5f).FontColor(Ink).LineHeight(1.1f);
                     if (!string.IsNullOrWhiteSpace(step.Detail))
                     {
-                        col.Item().AlignCenter().Text(TruncateLabel(NormalizePdfLine(step.Detail), 24))
+                        col.Item().AlignCenter().Text(NormalizePdfLine(step.Detail))
                             .FontSize(7f).FontColor(Muted).LineHeight(1.1f);
                     }
                 });
