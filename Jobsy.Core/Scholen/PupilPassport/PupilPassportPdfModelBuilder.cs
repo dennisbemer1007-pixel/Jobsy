@@ -141,7 +141,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         IReadOnlyList<PupilPassportCultureSlider>? cultureSliders = null;
         IReadOnlyList<PupilPassportSubjectGroup>? subjectGroups = null;
         IReadOnlyList<PupilG78BeroepssoortCard>? beroepen = null;
-        IReadOnlyList<PupilG78SchoolDirectionCard>? directions = null;
         IReadOnlyList<string>? topJobs = null;
         string? samen = null;
         IReadOnlyList<string>? parentTips = null;
@@ -193,21 +192,7 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
                     i + 1,
                     r.Key,
                     PupilG78BeroepssoortCatalog.Title(r.Key, english),
-                    PupilG78BeroepssoortCatalog.Omdat(r.Key, english)))
-                .ToList();
-            directions = PupilG78CareerScoring.TopSchoolDirections(result, vak, take: 3)
-                .Select(r =>
-                {
-                    var entry = PupilG78SchoolDirectionCatalog.TryGet(r.Key);
-                    return entry is null
-                        ? null
-                        : new PupilG78SchoolDirectionCard(
-                            r.Key,
-                            english ? entry.TitleEn : entry.TitleNl,
-                            english ? entry.IdeaEn : entry.IdeaNl);
-                })
-                .Where(c => c is not null)
-                .Cast<PupilG78SchoolDirectionCard>()
+                    Omdat: null))
                 .ToList();
             var jobMatches = PupilG78CareerScoring.TopJobMatches(result, progress, vak, maxCount: 5);
             topJobs = jobMatches.Select(m => m.JobKey).ToList();
@@ -284,7 +269,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             CultureSliders: cultureSliders,
             SubjectGroups: subjectGroups,
             BeroepssoortRanks: beroepen,
-            SchoolDirections: directions,
             TopJobKeys: topJobs,
             SamenAssignment: samen,
             UsageParentTips: parentTips,

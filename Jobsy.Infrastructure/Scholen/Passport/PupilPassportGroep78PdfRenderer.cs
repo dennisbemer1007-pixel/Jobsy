@@ -80,10 +80,10 @@ internal static class PupilPassportGroep78PdfRenderer
         => Document.Create(doc =>
         {
             doc.Page(p => CoverPage(p, m));
-            doc.Page(p => WhoAmIPage(p, m, 2));
-            doc.Page(p => SubjectsPage(p, m, 3));
-            doc.Page(p => DirectionsPage(p, m, 4));
-            doc.Page(p => UsagePage(p, m, 5));
+            doc.Page(p => WhoAmIPage(p, m));
+            doc.Page(p => SubjectsPage(p, m));
+            doc.Page(p => DirectionsPage(p, m));
+            doc.Page(p => UsagePage(p, m));
         });
 
     private static CultureInfo DateCulture(PupilPassportPdfModel m)
@@ -240,9 +240,9 @@ internal static class PupilPassportGroep78PdfRenderer
         });
     }
 
-    private static void WhoAmIPage(PageDescriptor page, PupilPassportPdfModel m, int pageNo)
+    private static void WhoAmIPage(PageDescriptor page, PupilPassportPdfModel m)
     {
-        InnerPage(page, m, pageNo,
+        InnerPage(page, m,
             T(m, "LeerlingPassport.G78.Header.Part1"),
             T(m, "LeerlingPassport.G78.Page.Who"),
             T(m, "LeerlingPassport.G78.Footer.Label.Part1"),
@@ -344,9 +344,9 @@ internal static class PupilPassportGroep78PdfRenderer
             });
     }
 
-    private static void SubjectsPage(PageDescriptor page, PupilPassportPdfModel m, int pageNo)
+    private static void SubjectsPage(PageDescriptor page, PupilPassportPdfModel m)
     {
-        InnerPage(page, m, pageNo,
+        InnerPage(page, m,
             T(m, "LeerlingPassport.G78.Header.Part2"),
             T(m, "LeerlingPassport.G78.Page.Subjects"),
             T(m, "LeerlingPassport.G78.Footer.Label.Part2"));
@@ -480,9 +480,9 @@ internal static class PupilPassportGroep78PdfRenderer
             .FontSize(7f).FontColor(Muted);
     }
 
-    private static void DirectionsPage(PageDescriptor page, PupilPassportPdfModel m, int pageNo)
+    private static void DirectionsPage(PageDescriptor page, PupilPassportPdfModel m)
     {
-        InnerPage(page, m, pageNo,
+        InnerPage(page, m,
             T(m, "LeerlingPassport.G78.Header.Where"),
             T(m, "LeerlingPassport.G78.Page.Where"),
             T(m, "LeerlingPassport.G78.Footer.Label.Where"));
@@ -492,38 +492,8 @@ internal static class PupilPassportGroep78PdfRenderer
             col.Item().PaddingTop(Mm(2)).BorderLeft(3).BorderColor(Gold).PaddingLeft(Mm(4))
                 .Text(T(m, "LeerlingPassport.G78.Where.Intro")).FontSize(10.5f).LineHeight(1.45f);
 
-            col.Item().PaddingTop(Mm(3)).Row(row =>
-            {
-                row.RelativeItem().MinWidth(0).Element(c => SectionBox(c, T(m, "LeerlingPassport.G78.Beroep.Title"), null,
-                    inner => BeroepList(inner, m)));
-                row.ConstantItem(8);
-                row.RelativeItem().MinWidth(0).Element(c => SectionBox(c, T(m, "LeerlingPassport.G78.School.Title"),
-                    T(m, "LeerlingPassport.G78.School.Sub"), inner =>
-                    {
-                        inner.Column(box =>
-                        {
-                            box.Item().Element(SchoolCards);
-                            box.Item().PaddingTop(4).Text(T(m, "LeerlingPassport.G78.School.Disclaimer"))
-                                .FontSize(7.5f).FontColor(Muted).Italic();
-                        });
-
-                        void SchoolCards(IContainer sc)
-                        {
-                            sc.Column(list =>
-                            {
-                                foreach (var d in m.SchoolDirections ?? [])
-                                {
-                                    list.Item().PaddingBottom(4).Background(CreamWarm).BorderTop(3).BorderColor(Gold)
-                                        .CornerRadius(Mm(1)).Padding(Mm(3)).Column(card =>
-                                        {
-                                            card.Item().Text(TruncateLabel(d.Title, 40)).Bold().FontSize(9f).FontColor(Navy);
-                                            card.Item().Text(NormalizePdfLine(d.Idea)).FontSize(8f).FontColor(Muted);
-                                        });
-                                }
-                            });
-                        }
-                    }));
-            });
+            col.Item().PaddingTop(Mm(3)).Element(c => SectionBox(c, T(m, "LeerlingPassport.G78.Beroep.Title"), null,
+                inner => BeroepList(inner, m)));
 
             col.Item().PaddingTop(Mm(3)).Element(c =>
             {
@@ -612,7 +582,7 @@ internal static class PupilPassportGroep78PdfRenderer
                                     if (!string.IsNullOrWhiteSpace(occ.WhyFit))
                                     {
                                         inner.Item().PaddingTop(3)
-                                            .Text(TruncateLabel(occ.WhyFit, spacious ? 280 : 200))
+                                            .Text(NormalizePdfLine(occ.WhyFit))
                                             .FontSize(6.5f).FontColor(Muted).LineHeight(1.25f);
                                     }
                                 });
@@ -623,9 +593,9 @@ internal static class PupilPassportGroep78PdfRenderer
         });
     }
 
-    private static void UsagePage(PageDescriptor page, PupilPassportPdfModel m, int pageNo)
+    private static void UsagePage(PageDescriptor page, PupilPassportPdfModel m)
     {
-        InnerPage(page, m, pageNo,
+        InnerPage(page, m,
             T(m, "LeerlingPassport.G78.Header.Usage"),
             T(m, "LeerlingPassport.G78.Page.Usage"),
             T(m, "LeerlingPassport.G78.Footer.Label.Usage"));
@@ -693,7 +663,6 @@ internal static class PupilPassportGroep78PdfRenderer
     private static void InnerPage(
         PageDescriptor page,
         PupilPassportPdfModel m,
-        int pageNo,
         string kicker,
         string title,
         string footerLabel,
@@ -701,7 +670,7 @@ internal static class PupilPassportGroep78PdfRenderer
     {
         ApplyPageShell(page, m);
         page.Header().Element(c => InnerHeader(c, m, kicker, title, compactHeader));
-        page.Footer().Element(c => PageFooter(c, m, footerLabel, pageNo));
+        page.Footer().Element(c => PageFooter(c, m, footerLabel));
     }
 
     private static void InnerHeader(
@@ -731,7 +700,7 @@ internal static class PupilPassportGroep78PdfRenderer
         });
     }
 
-    private static void PageFooter(IContainer c, PupilPassportPdfModel m, string label, int? pageNo = null)
+    private static void PageFooter(IContainer c, PupilPassportPdfModel m, string label)
     {
         c.BorderTop(1).BorderColor(Border).PaddingTop(4).Row(row =>
         {
@@ -739,11 +708,13 @@ internal static class PupilPassportGroep78PdfRenderer
             row.ConstantItem(90).AlignRight().Column(col =>
             {
                 col.Item().AlignRight().Text(label).FontSize(7.5f).FontColor(FooterMuted);
-                if (pageNo is > 0)
+                col.Item().AlignRight().Text(text =>
                 {
-                    col.Item().AlignRight().Text($"{T(m, "LeerlingPassport.G78.Footer.Page")} {pageNo}/5")
-                        .FontSize(7f).FontColor(FooterMuted);
-                }
+                    text.Span($"{T(m, "LeerlingPassport.G78.Footer.Page")} ").FontSize(7f).FontColor(FooterMuted);
+                    text.CurrentPageNumber().FontSize(7f).FontColor(FooterMuted);
+                    text.Span($" {T(m, "LeerlingPassport.G78.Footer.PageOf")} ").FontSize(7f).FontColor(FooterMuted);
+                    text.TotalPages().FontSize(7f).FontColor(FooterMuted);
+                });
             });
         });
     }
@@ -810,14 +781,14 @@ internal static class PupilPassportGroep78PdfRenderer
             });
     }
 
-    private static void PreferenceBullet(RowDescriptor line, string item, bool truncate = true)
+    private static void PreferenceBullet(RowDescriptor line, string item)
     {
         line.ConstantItem(8).Text("·").FontSize(10f).FontColor(Gold);
-        var text = truncate ? TruncateLabel(item) : NormalizePdfLine(item);
+        var text = NormalizePdfLine(item);
         line.RelativeItem().Text(text).FontSize(9.5f).FontColor(Ink).LineHeight(1.35f);
     }
 
-    private static void PreferencesColumnWrapped(IContainer c, string heading, IReadOnlyList<string> items, bool truncateItems = false)
+    private static void PreferencesColumnWrapped(IContainer c, string heading, IReadOnlyList<string> items)
     {
         c.Background(CreamWarm)
             .Border(1).BorderColor(Gold)
@@ -828,7 +799,7 @@ internal static class PupilPassportGroep78PdfRenderer
                 col.Item().Text(heading).Bold().FontSize(10.5f).FontColor(Navy);
                 foreach (var item in items.Take(6))
                 {
-                    col.Item().PaddingTop(3).Row(line => PreferenceBullet(line, item, truncate: truncateItems));
+                    col.Item().PaddingTop(3).Row(line => PreferenceBullet(line, item));
                 }
             });
     }
@@ -1106,11 +1077,11 @@ internal static class PupilPassportGroep78PdfRenderer
                                 .Svg(PupilPassportG78BijlagenVisuals.StepDashLine()).FitArea();
                         }
                     });
-                    col.Item().PaddingTop(2).AlignCenter().Text(TruncateLabel(NormalizePdfLine(step.Title), 20))
+                    col.Item().PaddingTop(2).AlignCenter().Text(NormalizePdfLine(step.Title))
                         .FontSize(7.5f).FontColor(Ink).LineHeight(1.1f);
                     if (!string.IsNullOrWhiteSpace(step.Detail))
                     {
-                        col.Item().AlignCenter().Text(TruncateLabel(NormalizePdfLine(step.Detail), 24))
+                        col.Item().AlignCenter().Text(NormalizePdfLine(step.Detail))
                             .FontSize(7f).FontColor(Muted).LineHeight(1.1f);
                     }
                 });

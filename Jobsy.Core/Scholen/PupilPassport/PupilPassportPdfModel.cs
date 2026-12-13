@@ -49,9 +49,7 @@ public sealed record PupilPassportRiasecBar(string Letter, string Label, int Sco
 
 public sealed record PupilPassportCultureSlider(string Label, int Position);
 
-public sealed record PupilG78BeroepssoortCard(int Rank, string Key, string Title, string Omdat);
-
-public sealed record PupilG78SchoolDirectionCard(string Key, string Title, string Idea);
+public sealed record PupilG78BeroepssoortCard(int Rank, string Key, string Title, string? Omdat = null);
 
 public sealed record PupilPassportPdfModel(
     PupilPassportVariant Variant,
@@ -106,7 +104,6 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<PupilPassportCultureSlider>? CultureSliders = null,
     IReadOnlyList<PupilPassportSubjectGroup>? SubjectGroups = null,
     IReadOnlyList<PupilG78BeroepssoortCard>? BeroepssoortRanks = null,
-    IReadOnlyList<PupilG78SchoolDirectionCard>? SchoolDirections = null,
     IReadOnlyList<string>? TopJobKeys = null,
     string? SamenAssignment = null,
     IReadOnlyList<string>? UsageParentTips = null,
