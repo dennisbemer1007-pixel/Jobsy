@@ -280,6 +280,8 @@ public sealed partial class PupilPortalService
         var islandDone = code.Progress?.ChipsSavedAtUtc is not null;
         var puzzles = ParsePuzzles(code.Progress?.PuzzlesJson);
         var vakkenDone = VakkenComplete(def, code.Progress);
+        var resultBuildFailed = PupilG78V3FlowState.IsG78V3(def.ScoringVersion)
+                                && IsG78V3ResultBuildFailed(code.Progress);
         var g78Ui = ResolveG78V3ProgressUi(def, code.Progress, code.Status == PupilCodeStatus.Completed
                         || code.Progress?.CompletedAtUtc is not null
                         || code.Result is not null);
@@ -336,7 +338,8 @@ public sealed partial class PupilPortalService
             def.ScoringVersion,
             g78Ui.LobsterChoiceOpen,
             g78Ui.FlaggedReviewMode,
-            g78Ui.Flagged), null, 200);
+            g78Ui.Flagged,
+            resultBuildFailed), null, 200);
     }
 
     public async Task<(PupilJourneyThemeResponse? Ok, PupilErrorDto? Error, int StatusCode)> SaveJourneyThemeAsync(

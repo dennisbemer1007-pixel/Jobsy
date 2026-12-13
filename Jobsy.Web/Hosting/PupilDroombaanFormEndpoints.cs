@@ -45,10 +45,10 @@ public static class PupilDroombaanFormEndpoints
             return Results.Redirect("/leerling");
         }
 
-        PupilResultPageDto? result;
+        PupilProgressStateDto? progress = null;
         try
         {
-            result = await api.GetPupilResultAsync(cancellationToken);
+            progress = await api.GetPupilProgressAsync(cancellationToken);
         }
         catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
         {
@@ -56,9 +56,51 @@ public static class PupilDroombaanFormEndpoints
         }
         catch
         {
-            return Results.Content("Kon droombaan niet laden.", "text/plain; charset=utf-8", statusCode: 503);
+            // Optional; result handling still applies.
         }
 
+        using var resultResponse = await api.GetPupilResultResponseAsync(cancellationToken);
+        if (PupilLoadRetry.IsSessionLost(resultResponse.StatusCode))
+        {
+            return Results.Redirect("/leerling?error=expired");
+        }
+
+        PupilResultPageDto? result;
+        if (!resultResponse.IsSuccessStatusCode)
+        {
+            var buildFailed = progress?.ResultBuildFailed == true
+                              || await IsResultBuildFailedResponseAsync(resultResponse, cancellationToken);
+            if (buildFailed)
+            {
+                var tokensEarly = antiforgery.GetAndStoreTokens(http);
+                var afEarly = tokensEarly.RequestToken is { } t0
+                    ? $"""<input type="hidden" name="{tokensEarly.FormFieldName}" value="{WebUtility.HtmlEncode(t0)}" />"""
+                    : "";
+                var useG78 = progress?.QuestionSet == PupilQuestionSet.Groep78;
+                var theme = PupilJourneyTheme.NormalizeOrDefault(progress?.JourneyThemeKey);
+                var errBody = PupilDroombaanSsrHtml.BuildResultLoadError(
+                    culture,
+                    useG78,
+                    theme,
+                    afEarly);
+                var docErr = PupilLeerlingSsrFrame.RenderDocument(new PupilLeerlingSsrDocumentOptions
+                {
+                    PageTitle = culture["LeerlingDroom.Title"],
+                    BodyHtml = errBody,
+                    Pupil = pupil,
+                    RoutePath = PagePath,
+                    UseGroep78Shell = useG78,
+                    JourneyThemeKey = theme,
+                    HasLobsterCoach = useG78,
+                    PauseFormHtml = PupilLeerlingSsrFrame.PauseForm(afEarly, culture["Leerling.Pause"]),
+                });
+                return Results.Content(docErr, "text/html; charset=utf-8");
+            }
+
+            return Results.Content("Nog geen resultaat.", "text/plain; charset=utf-8", statusCode: 503);
+        }
+
+        result = await resultResponse.Content.ReadFromJsonAsync<PupilResultPageDto>(JobsyApiClient.ApiJson, cancellationToken);
         if (result is null)
         {
             return Results.Content("Nog geen resultaat.", "text/plain; charset=utf-8", statusCode: 503);
@@ -81,20 +123,6 @@ public static class PupilDroombaanFormEndpoints
         var antiforgeryHtml = tokens.RequestToken is { } token
             ? $"""<input type="hidden" name="{tokens.FormFieldName}" value="{WebUtility.HtmlEncode(token)}" />"""
             : "";
-
-        PupilProgressStateDto? progress = null;
-        try
-        {
-            progress = await api.GetPupilProgressAsync(cancellationToken);
-        }
-        catch (HttpRequestException ex) when (PupilLoadRetry.IsSessionLost(ex.StatusCode))
-        {
-            return Results.Redirect("/leerling?error=expired");
-        }
-        catch
-        {
-            // Theme shell is optional; page still works without progress.
-        }
 
         var useGroep78Shell = result.QuestionSet == PupilQuestionSet.Groep78;
         var journeyThemeKey = PupilJourneyTheme.NormalizeOrDefault(progress?.JourneyThemeKey);
@@ -183,5 +211,23 @@ public static class PupilDroombaanFormEndpoints
         }
 
         return Results.Redirect($"{PagePath}?dream={Uri.EscapeDataString(displayForRedirect)}");
+    }
+
+    private static async Task<bool> IsResultBuildFailedResponseAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        if (response.StatusCode is not HttpStatusCode.ServiceUnavailable and not HttpStatusCode.Conflict)
+        {
+            return false;
+        }
+
+        try
+        {
+            var err = await response.Content.ReadFromJsonAsync<PupilErrorDto>(JobsyApiClient.ApiJson, ct);
+            return string.Equals(err?.Error, "result_build_failed", StringComparison.Ordinal);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

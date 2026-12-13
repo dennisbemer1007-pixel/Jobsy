@@ -42,11 +42,18 @@ public static partial class PupilLeerlingJourneyEndpoints
         if (!response.IsSuccessStatusCode)
         {
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
-                culture,
-                Groep78ShellFor(progress),
-                progress?.JourneyThemeKey);
             var pendingG78 = Groep78ShellFor(progress);
+            var buildFailed = progress?.ResultBuildFailed == true
+                              || await IsResultBuildFailedResponseAsync(response, ct);
+            var pendingBody = buildFailed
+                ? PupilDitBenJijSsrHtml.BuildResultLoadError(
+                    culture,
+                    pendingG78,
+                    progress?.JourneyThemeKey)
+                : PupilDitBenJijSsrHtml.BuildPending(
+                    culture,
+                    pendingG78,
+                    progress?.JourneyThemeKey);
             return Html(
                 http,
                 culture["LeerlingStory.Title"],
@@ -63,11 +70,16 @@ public static partial class PupilLeerlingJourneyEndpoints
         if (result is null)
         {
             var pendingAf = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-            var pendingBody = PupilDitBenJijSsrHtml.BuildPending(
-                culture,
-                Groep78ShellFor(progress),
-                progress?.JourneyThemeKey);
             var pendingG78 = Groep78ShellFor(progress);
+            var pendingBody = progress?.ResultBuildFailed == true
+                ? PupilDitBenJijSsrHtml.BuildResultLoadError(
+                    culture,
+                    pendingG78,
+                    progress?.JourneyThemeKey)
+                : PupilDitBenJijSsrHtml.BuildPending(
+                    culture,
+                    pendingG78,
+                    progress?.JourneyThemeKey);
             return Html(
                 http,
                 culture["LeerlingStory.Title"],
@@ -245,5 +257,23 @@ public static partial class PupilLeerlingJourneyEndpoints
             SplitLines(form["LearningGoals"].ToString()));
         var ok = await api.SavePupilVoPassportAsync(req, ct);
         return Results.Redirect(ok is null ? "/leerling/vo-paspoort?error=save" : "/leerling/droombaan");
+    }
+
+    private static async Task<bool> IsResultBuildFailedResponseAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        if (response.StatusCode is not HttpStatusCode.ServiceUnavailable and not HttpStatusCode.Conflict)
+        {
+            return false;
+        }
+
+        try
+        {
+            var err = await response.Content.ReadFromJsonAsync<PupilErrorDto>(JobsyApiClient.ApiJson, ct);
+            return string.Equals(err?.Error, "result_build_failed", StringComparison.Ordinal);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

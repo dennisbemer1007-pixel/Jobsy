@@ -43,18 +43,23 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
             return;
         }
 
+        var progress = code.Progress;
         var contrastOn = await _g78Contrast.IsEnabledAsync(cancellationToken);
         var g78Version = code.SchoolClass.QuestionSet == PupilQuestionSet.Groep78
             ? PupilG78SessionVersions.Resolve(code, contrastOn)
             : null;
         var def = _registry.ForClass(code.SchoolClass, g78Version);
+        if (code.SchoolClass.QuestionSet == PupilQuestionSet.Groep78)
+        {
+            PupilG78SessionVersions.PinIfEmpty(progress, def.ScoringVersion);
+        }
         if (def.Set == PupilQuestionSet.MboHbo)
         {
             return;
         }
 
         if (def.Set == PupilQuestionSet.Groep78
-            && !PupilVakScores.IsComplete(code.Progress.VakScoresJson))
+            && !PupilVakScores.IsComplete(progress.VakScoresJson))
         {
             return;
         }
@@ -65,7 +70,7 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
                 $"Question set '{def.Key}' bank type is not supported by the result builder.");
         }
 
-        var answersByString = ParseAnswers(code.Progress.AnswersJson);
+        var answersByString = ParseAnswers(progress.AnswersJson);
         // Only this code's answers of this test — no lookup of earlier answers, other codes or the other test.
         var answers = new Dictionary<int, int>();
         foreach (var item in bank.AllItems)
@@ -129,16 +134,18 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         });
 
         var now = _clock.GetUtcNow().UtcDateTime;
-        var result = code.Result;
+        var result = code.Result
+                     ?? await _db.PupilResults.FirstOrDefaultAsync(r => r.PupilCodeId == code.Id, cancellationToken);
         if (result is null)
         {
             result = new PupilResult { PupilCodeId = code.Id };
             _db.PupilResults.Add(result);
-            code.Result = result;
         }
 
+        code.Result = result;
+
         result.SchoolClassId = code.SchoolClassId;
-        result.CompletedAtUtc = code.Progress.CompletedAtUtc ?? now;
+        result.CompletedAtUtc = progress.CompletedAtUtc ?? now;
         result.CompetenceScoresJson = SerializeScores(competence);
         result.RiasecScoresJson = SerializeScores(riasec);
         result.HollandCode = string.IsNullOrEmpty(holland) ? null : holland;
@@ -148,8 +155,8 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         {
             result.CultureScoresJson = null;
             result.TopCulture = null;
-            var flow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
-            var flags = PupilG78V3SessionFlow.ComputeFlags(def, answersByString, code.Progress.AnswerMetaJson, flow);
+            var flow = PupilG78V3FlowState.Parse(progress.G78V3FlowJson);
+            var flags = PupilG78V3SessionFlow.ComputeFlags(def, answersByString, progress.AnswerMetaJson, flow);
             if (flow.ReviewDone)
             {
                 flags = flags with { ReviewDone = true };
@@ -165,20 +172,30 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         }
         // Per-test scoring version (G78 → "g78-1"; VO → "vo-1").
         result.ScoringVersion = def.ScoringVersion;
-        result.DreamJobKey = code.Progress.DreamJobKey;
+        result.DreamJobKey = progress.DreamJobKey;
 
-        var likeKeys = ParseChipKeys(code.Progress.LikesJson);
-        var storyKeys = PupilStoryTemplates.SelectKeys(result, likeKeys, def.Set, code.Progress);
+        var likeKeys = ParseChipKeys(progress.LikesJson);
+        var storyKeys = PupilStoryTemplates.SelectKeys(result, likeKeys, def.Set, progress);
         result.StoryTemplateVersion = PupilStoryTemplates.Version.ToString(System.Globalization.CultureInfo.InvariantCulture);
         result.StoryKeysJson = PupilStoryTemplates.Serialize(storyKeys);
 
-        var fit = PupilDreamJobFit.Evaluate(result, code.Progress, code.Progress.DreamJobKey);
+        var fit = PupilDreamJobFit.Evaluate(result, progress, progress.DreamJobKey);
         result.FitSnapshotJson = fit is null ? null : PupilDreamJobFit.SerializeSnapshot(fit.Snapshot);
 
         code.Status = PupilCodeStatus.Completed;
-        if (code.Progress.CompletedAtUtc is null)
+        if (progress.CompletedAtUtc is null)
         {
-            code.Progress.CompletedAtUtc = now;
+            progress.CompletedAtUtc = now;
+        }
+
+        if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+        {
+            var flow = PupilG78V3FlowState.Parse(progress.G78V3FlowJson);
+            if (flow.ResultBuildFailed)
+            {
+                flow = flow with { ResultBuildFailed = false };
+                progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
+            }
         }
 
         await _db.SaveChangesAsync(cancellationToken);

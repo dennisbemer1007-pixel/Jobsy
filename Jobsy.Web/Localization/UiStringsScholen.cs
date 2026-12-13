@@ -759,6 +759,8 @@ public static class UiStringsScholen
         nl["Leerling.Reis.Saved"] = "Bewaard";
         nl["Leerling.Reis.SaveFailed"] = "Niet bewaard — probeer opnieuw";
         nl["Leerling.Reis.ResultPending"] = "Je antwoorden zijn bewaard. We maken je verhaal klaar. Probeer het zo nog eens.";
+        nl["Leerling.Reis.ResultBuildFailed"] = "Er ging iets mis bij het maken van je verhaal. Je antwoorden zijn bewaard. Vraag je juf of meester om hulp of probeer het later nog eens.";
+        nl["Leerling.Reis.RetryResult"] = "Probeer opnieuw";
         nl["Leerling.Reis.Retry"] = "Opnieuw proberen";
         nl["Leerling.Reis.Offline"] = "Even geen verbinding. Probeer opnieuw.";
         nl["Leerling.Reis.RateLimited"] = "Even geduld — probeer het zo opnieuw.";
@@ -1086,6 +1088,14 @@ public static class UiStringsScholen
         }
 
         Add("Leerling.Reis.Retry", "Opnieuw proberen", "Try again", "Spróbuj ponownie", "Încearcă din nou", "حاول مرة أخرى");
+        Add(
+            "Leerling.Reis.ResultBuildFailed",
+            "Er ging iets mis bij het maken van je verhaal. Je antwoorden zijn bewaard. Vraag je juf of meester om hulp of probeer het later nog eens.",
+            "Something went wrong making your story. Your answers are saved. Ask your teacher for help or try again later.",
+            "Coś poszło nie tak przy tworzeniu twojej historii. Twoje odpowiedzi są zapisane. Poproś nauczyciela o pomoc lub spróbuj później.",
+            "Ceva nu a mers la construirea poveștii tale. Răspunsurile tale sunt salvate. Cere ajutorul profesorului sau încearcă mai târziu.",
+            "حدث خطأ أثناء إعداد قصتك. إجاباتك محفوظة. اطلب المساعدة من معلمك أو حاول لاحقًا.");
+        Add("Leerling.Reis.RetryResult", "Probeer opnieuw", "Try again", "Spróbuj ponownie", "Încearcă din nou", "حاول مرة أخرى");
         Add("Leerling.Reis.More", "Meer uitleg", "More help", "Więcej pomocy", "Mai mult ajutor", "مزيد من الشرح");
         Add("Leerling.Login.AlreadyTitle", "Je bent al ingelogd", "You are already logged in", "Jesteś już zalogowany", "Ești deja conectat", "أنت مسجّل الدخول بالفعل");
         Add("Leerling.Vo.PartBreak.DocumentTitle", "Deel 1 is klaar", "Part 1 is done", "Część 1 gotowa", "Partea 1 e gata", "انتهى الجزء 1");

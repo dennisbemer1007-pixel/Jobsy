@@ -130,7 +130,16 @@ public sealed partial class PupilPortalService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Pupil result builder failed for {CodeId}", code.Id);
+            _logger.LogWarning(
+                ex,
+                "Pupil result builder failed for {CodeId} session {SessionVersion}",
+                code.Id,
+                code.SessionVersion);
+            if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+            {
+                await MarkG78V3ResultBuildFailedAsync(code, cancellationToken);
+            }
+
             try
             {
                 await _db.Entry(code).ReloadAsync(cancellationToken);

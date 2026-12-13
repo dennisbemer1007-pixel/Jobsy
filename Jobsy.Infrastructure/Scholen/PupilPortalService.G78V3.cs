@@ -49,7 +49,7 @@ public sealed partial class PupilPortalService
 
         if (!accept)
         {
-            await TryFinalizeG78V3Async(code, cancellationToken);
+            _ = await TryFinalizeG78V3Async(code, cancellationToken);
             await _db.Entry(code).ReloadAsync(cancellationToken);
             if (code.Progress is not null)
             {
@@ -60,19 +60,72 @@ public sealed partial class PupilPortalService
         return await GetProgressAsync(pupil, cancellationToken);
     }
 
-    private async Task TryFinalizeG78V3Async(
+    private async Task<bool> TryFinalizeG78V3Async(
         PupilCode code,
         CancellationToken cancellationToken)
     {
         try
         {
             await _results.BuildAsync(code.Id, cancellationToken);
+            await _db.Entry(code).Reference(c => c.Result).LoadAsync(cancellationToken);
+            if (code.Result is not null)
+            {
+                await ClearG78V3ResultBuildFailedAsync(code, cancellationToken);
+                return true;
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Pupil g78-3 result builder failed for {CodeId}", code.Id);
+            _logger.LogWarning(
+                ex,
+                "Pupil g78-3 result builder failed for {CodeId} session {SessionVersion}",
+                code.Id,
+                code.SessionVersion);
+            await MarkG78V3ResultBuildFailedAsync(code, cancellationToken);
         }
+
+        return false;
     }
+
+    private async Task MarkG78V3ResultBuildFailedAsync(PupilCode code, CancellationToken cancellationToken)
+    {
+        if (code.Progress is null)
+        {
+            return;
+        }
+
+        var flow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+        if (flow.ResultBuildFailed)
+        {
+            return;
+        }
+
+        flow = flow with { ResultBuildFailed = true };
+        code.Progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
+        code.Progress.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task ClearG78V3ResultBuildFailedAsync(PupilCode code, CancellationToken cancellationToken)
+    {
+        if (code.Progress is null)
+        {
+            return;
+        }
+
+        var flow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+        if (!flow.ResultBuildFailed)
+        {
+            return;
+        }
+
+        flow = flow with { ResultBuildFailed = false };
+        code.Progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    internal static bool IsG78V3ResultBuildFailed(PupilProgress? progress)
+        => PupilG78V3FlowState.Parse(progress?.G78V3FlowJson).ResultBuildFailed;
 
     private async Task<(bool OfferPending, bool Finalized)> TryG78V3CompletionAsync(
         PupilCode code,
@@ -106,16 +159,16 @@ public sealed partial class PupilPortalService
             flow = flow with { ReviewDone = true, ReviewActive = false };
             progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
             await _db.SaveChangesAsync(cancellationToken);
-            await TryFinalizeG78V3Async(code, cancellationToken);
+            var built = await TryFinalizeG78V3Async(code, cancellationToken);
             await _db.Entry(code).ReloadAsync(cancellationToken);
-            return (false, true);
+            return (false, built);
         }
 
         if (!flow.ReviewActive)
         {
-            await TryFinalizeG78V3Async(code, cancellationToken);
+            var built = await TryFinalizeG78V3Async(code, cancellationToken);
             await _db.Entry(code).ReloadAsync(cancellationToken);
-            return (false, true);
+            return (false, built);
         }
 
         return (false, false);

@@ -35,6 +35,11 @@ public sealed partial class PupilPortalService
         var schoolClass = ctx.Class!;
         var def = await ResolveDefAsync(schoolClass, code, cancellationToken);
         await EnsureResultAsync(code, def, cancellationToken);
+        if (code.Result is null && IsG78V3ResultBuildFailed(code.Progress))
+        {
+            return (null, new PupilErrorDto("result_build_failed", "Je verhaal kon nu niet worden gemaakt."), 503);
+        }
+
         if (code.Status != PupilCodeStatus.Completed || code.Result is null)
         {
             return (null, new PupilErrorDto("not_completed", "Je reis is nog niet klaar."), 409);

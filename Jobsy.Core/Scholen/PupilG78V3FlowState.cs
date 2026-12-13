@@ -15,9 +15,10 @@ public static class PupilG78V3FlowState
         bool ReviewSkipped,
         IReadOnlyList<int> FlaggedGlobalIndices,
         IReadOnlyList<int> ReviewVisitedIndices,
-        string? FlagsJson);
+        string? FlagsJson,
+        bool ResultBuildFailed = false);
 
-    public static Model Empty { get; } = new(false, false, false, false, false, [], [], null);
+    public static Model Empty { get; } = new(false, false, false, false, false, [], [], null, false);
 
     public static Model Parse(string? json)
     {
