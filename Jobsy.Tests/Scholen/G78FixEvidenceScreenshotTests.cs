@@ -184,4 +184,41 @@ public sealed class G78FixEvidenceScreenshotTests
             FullPage = true,
         });
     }
+
+    [Theory]
+    [InlineData(1280, 900)]
+    [InlineData(390, 844)]
+    public async Task Dit_ben_jij_result_build_error_screenshot(int width, int height)
+    {
+        _ = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Directory.CreateDirectory(ArtifactDir);
+        var culture = G78ContrastScreenshotHarness.NlCulture();
+        var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
+        var body = PupilDitBenJijSsrHtml.BuildResultLoadError(
+            culture,
+            groep78: true,
+            PupilJourneyTheme.ZeeExpeditie);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = width, Height = height },
+            DeviceScaleFactor = width < 768 ? 2 : 1,
+        });
+        var page = await context.NewPageAsync();
+        await G78ContrastScreenshotHarness.PrepareG78EvidenceScreenshotAsync(
+            page,
+            repoRoot,
+            body,
+            "/leerling/dit-ben-jij",
+            culture,
+            PupilJourneyTheme.ZeeExpeditie);
+        await page.Locator("[data-testid=leerling-dit-ben-jij-error]").WaitForAsync();
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactDir, $"dit-ben-jij-error-{width}.png"),
+            FullPage = true,
+        });
+    }
 }

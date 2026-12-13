@@ -58,7 +58,8 @@ public sealed record PupilProgressStateDto(
     string? QuestionScoringVersion = null,
     bool G78V3PendingOffer = false,
     bool G78V3ReviewActive = false,
-    IReadOnlyList<int>? G78V3FlaggedGlobalIndices = null);
+    IReadOnlyList<int>? G78V3FlaggedGlobalIndices = null,
+    bool ResultBuildFailed = false);
 
 public sealed record PupilG78V3ReviewChoiceRequest(bool Accept);
 

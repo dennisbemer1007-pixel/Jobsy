@@ -10,6 +10,36 @@ namespace Jobsy.Web.Scholen;
 
 public static class PupilDitBenJijSsrHtml
 {
+    public static string BuildResultLoadError(CultureState culture, bool groep78, string? themeKey)
+    {
+        if (!groep78)
+        {
+            return "<section class=\"ll-card\"><p class=\"ll-error\" role=\"alert\">"
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultBuildFailed"])
+                + "</p><a class=\"btn-primary\" href=\"/leerling/dit-ben-jij\">"
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.RetryResult"])
+                + "</a></section>";
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-result--g78 ll-result-build-error" data-testid="leerling-dit-ben-jij-error" data-ll-theme=""");
+        sb.Append(PupilLeerlingSsrParts.E(themeKey ?? ""));
+        sb.Append("""><div class="q-layout">""");
+        sb.Append("""<div class="card ll-result-story"><header class="ll-result-head">""");
+        sb.Append("<h1 class=\"island-lead rs-h serif\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Result.Title"])).Append("</h1></header>");
+        sb.Append("<p class=\"ll-vt-error ll-result-build-error__text\" role=\"alert\">")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultBuildFailed"]))
+            .Append("</p>");
+        sb.Append("""<div class="qfoot res-foot"><a class="btn btn-ghost" href="/leerling/reis">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.BackReis"])).Append("</a>");
+        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij" data-testid="leerling-result-retry">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.RetryResult"])).Append("</a></div></div>");
+        var coach = culture["Leerling.G78.Result.Coach"];
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coach);
+        sb.Append("</div></div>");
+        return sb.ToString();
+    }
+
     public static string BuildPending(CultureState culture, bool groep78, string? themeKey)
     {
         if (!groep78)

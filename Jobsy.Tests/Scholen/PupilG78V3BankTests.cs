@@ -45,6 +45,14 @@ public sealed class PupilG78V3BankTests
     }
 
     [Fact]
+    public void Infer_scoring_version_detects_g78v3_from_eighty_answers()
+    {
+        var bank = new PupilQuestionBankG78V3();
+        var answers = bank.AllItems.ToDictionary(i => i.Id, _ => 4);
+        Assert.Equal(PupilG78ScoringVersions.V3, PupilG78SessionVersions.InferScoringVersionFromAnswers(answers));
+    }
+
+    [Fact]
     public void All_threes_scores_fifty_on_every_scale()
     {
         var bank = new PupilQuestionBankG78V3();

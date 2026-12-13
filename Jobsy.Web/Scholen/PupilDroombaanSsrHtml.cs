@@ -493,6 +493,41 @@ public static class PupilDroombaanSsrHtml
         }
     }
 
+    public static string BuildResultLoadError(
+        CultureState culture,
+        bool groep78,
+        string? themeKey,
+        string antiforgeryFieldHtml)
+    {
+        if (!groep78)
+        {
+            return """<div class="ll-reis" data-testid="leerling-droombaan-error"><section class="ll-card"><p class="ll-error" role="alert">"""
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultBuildFailed"])
+                + """</p><a class="btn-primary" href="/leerling/dit-ben-jij" data-testid="leerling-droombaan-retry">"""
+                + PupilLeerlingSsrParts.E(culture["Leerling.Reis.RetryResult"])
+                + "</a></section></div>";
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-g78-dream-wrap ll-result-build-error" data-testid="leerling-droombaan-error" data-ll-theme=""");
+        sb.Append(PupilLeerlingSsrParts.E(themeKey ?? ""));
+        sb.Append("""><div class="q-layout"><div class="card ll-dream-check">""");
+        sb.Append("<h1 class=\"island-lead rs-h serif\">").Append(PupilLeerlingSsrParts.E(culture["LeerlingDroom.Title"])).Append("</h1>");
+        sb.Append("<p class=\"ll-vt-error ll-result-build-error__text\" role=\"alert\">")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultBuildFailed"]))
+            .Append("</p>");
+        sb.Append("""<div class="qfoot res-foot"><a class="btn btn-ghost" href="/leerling/reis">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.BackReis"])).Append("</a>");
+        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij" data-testid="leerling-droombaan-retry">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.RetryResult"])).Append("</a></div>");
+        sb.Append(antiforgeryFieldHtml);
+        sb.Append("</div></div>");
+        var coach = culture["Leerling.G78.Result.Coach"];
+        PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coach);
+        sb.Append("</div>");
+        return sb.ToString();
+    }
+
     public static string ResolveFieldValue(PupilDroombaanPageModel? fromApi, string? queryDream)
     {
         if (!string.IsNullOrWhiteSpace(queryDream))
