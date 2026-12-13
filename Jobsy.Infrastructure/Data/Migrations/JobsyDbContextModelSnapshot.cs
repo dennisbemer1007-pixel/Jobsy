@@ -7727,9 +7727,6 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("AnswerMetaJson")
                         .HasColumnType("text");
 
-                    b.Property<string>("G78V3FlowJson")
-                        .HasColumnType("text");
-
                     b.Property<string>("AnswersJson")
                         .IsRequired()
                         .HasColumnType("text");
@@ -7757,6 +7754,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("DreamJobKey")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<string>("G78V3FlowJson")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("JourneyThemeChosenAtUtc")
                         .HasColumnType("timestamp with time zone");
