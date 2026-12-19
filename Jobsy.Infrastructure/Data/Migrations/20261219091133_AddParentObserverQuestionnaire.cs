@@ -11,12 +11,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<bool>(
-                name: "ParentQuestionnaireEnabled",
-                table: "PlatformFeatureSettings",
-                type: "boolean",
-                nullable: false,
-                defaultValue: false);
+            // Seeder runs EnsureFeatureFlagAdminOverrides before MigrateAsync; use IF NOT EXISTS.
+            migrationBuilder.Sql(
+                PlatformFeatureSchemaIdempotentSql.EnsureParentQuestionnaireEnabled);
 
             migrationBuilder.CreateTable(
                 name: "PupilParentObserverAnswers",
@@ -46,9 +43,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
             migrationBuilder.DropTable(
                 name: "PupilParentObserverAnswers");
 
-            migrationBuilder.DropColumn(
-                name: "ParentQuestionnaireEnabled",
-                table: "PlatformFeatureSettings");
+            migrationBuilder.Sql(
+                """
+                ALTER TABLE "PlatformFeatureSettings" DROP COLUMN IF EXISTS "ParentQuestionnaireEnabled";
+                """);
         }
     }
 }

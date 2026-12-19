@@ -23,4 +23,8 @@ internal static class PlatformFeatureSchemaIdempotentSql
         ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "ParentQuestionnaireEnabled" boolean NOT NULL DEFAULT false;
         ALTER TABLE "PupilProgresses" ADD COLUMN IF NOT EXISTS "QuestionScoringVersion" text;
         """;
+
+    internal const string EnsureParentQuestionnaireEnabled = """
+        ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "ParentQuestionnaireEnabled" boolean NOT NULL DEFAULT false;
+        """;
 }
