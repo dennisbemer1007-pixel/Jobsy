@@ -58,7 +58,15 @@ public static class ParentPortalEndpoints
             var passport = await api.GetParentG78PassportAsync(languageQuery, cancellationToken);
             if (passport is not null && passport.Enabled)
             {
-                var passportBody = OuderSsrHtml.RenderPassport(culture, passport, languageQuery);
+                string? invite = null;
+                var childName = http.Request.Query["naam"].ToString();
+                var pqStatus = await api.GetParentQuestionnaireStatusAsync(cancellationToken);
+                if (pqStatus is { Enabled: true, ChildEligible: true })
+                {
+                    invite = OuderParentQuestionnaireSsrHtml.RenderInviteCard(culture, childName);
+                }
+
+                var passportBody = OuderSsrHtml.RenderPassport(culture, passport, languageQuery, invite);
                 var passportDoc = OuderSsrHtml.RenderDocument(culture, pageTitle, passportBody);
                 return Results.Content(passportDoc, "text/html; charset=utf-8");
             }

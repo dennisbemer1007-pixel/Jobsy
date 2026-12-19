@@ -1,0 +1,254 @@
+namespace Jobsy.Core.Scholen.ParentQuestionnaire;
+
+/// <summary>Localized UI strings for parent questionnaire (nl + en).</summary>
+public static class ParentQuestionnaireUi
+{
+    private static readonly Dictionary<string, string> Nl = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal);
+    static ParentQuestionnaireUi()
+    {
+        void Add(string key, string nl, string en) { Nl[key] = nl; En[key] = en; }
+        Add("Ouder.PQ.Invite.Kicker", "Nieuw · Voor ouders", "New · For parents");
+        Add("Ouder.PQ.Invite.Title", "Hoe goed ken je {0}? Vul zelf 20 vragen in", "How well do you know {0}? Answer 20 questions yourself");
+        Add("Ouder.PQ.Invite.Lead", "Beantwoord 20 echte vragen die {0} ook heeft gekregen. Daarna zie je in gewone taal waar jullie hetzelfde denken, waar jullie anders kijken, en krijg je mooie vragen voor een gesprek aan tafel.", "Answer the same 20 real questions {0} got. Then you see in plain language where you agree, where you see things differently, and you get nice conversation starters.");
+        Add("Ouder.PQ.Invite.Pill1", "20 vragen · ± 5 minuten", "20 questions · ± 5 minutes");
+        Add("Ouder.PQ.Invite.Pill2", "Paspoort van {0} blijft hetzelfde", "{0}'s passport stays the same");
+        Add("Ouder.PQ.Invite.Pill3", "Geen goed of fout", "No right or wrong");
+        Add("Ouder.PQ.Invite.Cta", "Start de 20 vragen", "Start the 20 questions");
+        Add("Ouder.PQ.ChildPlaceholder", "jouw kind", "your child");
+        Add("Ouder.PQ.Theme.HoeBenJij", "Hoe ben jij?", "How are you?");
+        Add("Ouder.PQ.Theme.WatDoeJeGraag", "Wat doe je graag?", "What do you like to do?");
+        Add("Ouder.PQ.Theme.WatVindJeBelangrijk", "Wat vind je belangrijk?", "What matters to you?");
+        Add("Ouder.PQ.World.Koraalrif", "Koraalrif", "Coral reef");
+        Add("Ouder.PQ.World.Schatgrot", "Schatgrot", "Treasure cave");
+        Add("Ouder.PQ.World.Vuurtoren", "Vuurtoren", "Lighthouse");
+        Add("Ouder.PQ.World.Lagune", "Lagune", "Lagoon");
+        Add("Ouder.PQ.Question.Lead", "Wat past volgens jou het best bij {0}?", "What fits {0} best, in your view?");
+        Add("Ouder.PQ.Scale.Lead", "Kies wat het dichtst bij jouw beeld van {0} ligt:", "Choose what is closest to how you see {0}:");
+        Add("Ouder.PQ.Reassurance", "Goed om te weten: {0} kreeg precies deze vraag ook. Jouw antwoorden veranderen niets aan het eigen paspoort van {0}.", "Good to know: {0} got exactly this question too. Your answers do not change {0}'s own passport.");
+        Add("Ouder.PQ.Progress", "Vraag {0} van {1}", "Question {0} of {1}");
+        Add("Ouder.PQ.Nav.BackPassport", "Terug naar paspoort", "Back to passport");
+        Add("Ouder.PQ.Nav.Next", "Volgende vraag", "Next question");
+        Add("Ouder.PQ.Nav.Prev", "Vorige vraag", "Previous question");
+        Add("Ouder.PQ.Result.Badge", "Jullie uitkomst · Samen in gesprek", "Your outcome · Talk together");
+        Add("Ouder.PQ.Result.Headline.WithDiff", "Je kent je kind goed, en er zijn {0} mooie gesprekspunten", "You know your child well, and there are {0} nice things to talk about");
+        Add("Ouder.PQ.Result.Headline.AllAgree", "Jullie denken op deze 20 vragen hetzelfde", "On these 20 questions you think alike");
+        Add("Ouder.PQ.Result.Lead", "Bij {0} van de 20 vragen dachten jullie hetzelfde. Op {1} vragen kijken jullie er net anders naar. Juist die verschillen zijn leuk om samen over te praten.", "On {0} of 20 questions you thought the same. On {1} you see it a bit differently. Those differences are nice to talk about together.");
+        Add("Ouder.PQ.Result.SameLabel", "Hier dachten jullie hetzelfde", "Here you thought the same");
+        Add("Ouder.PQ.Result.DiffLabel", "Hier kijken jullie anders naar", "Here you see things differently");
+        Add("Ouder.PQ.Result.AgreementsTitle", "Hier ken je je kind heel goed", "Here you know your child very well");
+        Add("Ouder.PQ.Result.AgreementsLead", "Op deze vragen kozen jij en je kind dezelfde kant.", "On these questions you and your child chose the same side.");
+        Add("Ouder.PQ.Result.DifferencesTitle", "Hier kijken jullie anders naar", "Here you see things differently");
+        Add("Ouder.PQ.Result.DifferencesLead", "Geen goed of fout, soms merk je thuis iets anders dan hoe je kind het zelf voelt.", "No right or wrong. Sometimes you notice something different at home than your child feels inside.");
+        Add("Ouder.PQ.Result.TalkTitle", "Mooie vragen voor aan tafel", "Nice questions for the table");
+        Add("Ouder.PQ.Result.TalkLead", "Kies er één of twee uit die vandaag goed voelen, gewoon om nieuwsgierig te zijn.", "Pick one or two that feel right today, just out of curiosity.");
+        Add("Ouder.PQ.Result.KeepPasport", "Het paspoort van je kind blijft precies hetzelfde. Deze vergelijking is alleen voor jullie samen om over te praten. Je kind blijft altijd zelf eigenaar van het eigen profiel.", "Your child's passport stays exactly the same. This comparison is only for you to talk together. Your child always owns their own profile.");
+        Add("Ouder.PQ.Result.Pdf", "Gesprekskaart (pdf)", "Conversation card (pdf)");
+        Add("Ouder.PQ.Result.ItemTag", "Vraag {0} · {1}", "Question {0} · {1}");
+        Add("Ouder.PQ.Result.Who.Parent", "Wat jij koos", "What you chose");
+        Add("Ouder.PQ.Result.Who.Child", "Wat {0} koos", "What {0} chose");
+        Add("Ouder.PQ.Result.Quote.Neutral", "Jullie kozen allebei midden.", "You both chose the middle.");
+        Add("Ouder.PQ.Talk.MetaTopic", "Over jullie uitkomst", "About your outcome");
+        Add("Ouder.PQ.Talk.MetaQuestion", "Welk verschil tussen jouw antwoord en het mijne vond je het grappigst of meest verrassend?", "Which difference between your answer and mine surprised you most?");
+        Add("Ouder.PQ.List.Title", "Oudervragenlijst voor {0}", "Parent questionnaire for {0}");
+        Add("Ouder.PQ.9010.Situation", "Stel je voor: er is een feestje. Gaat jouw kind het liefst de grote kring in, of zit jouw kind liever met één iemand?", "Imagine:er is een feestje. Gaat your child het liefst de grote kring in, of zit your child liever met één iemand?");
+        Add("Ouder.PQ.9010.ParentA", "Mijn kind voelt zich fijn in een drukke, grote groep.", "My child voelt zich fijn in een drukke, grote groep.");
+        Add("Ouder.PQ.9010.ParentB", "Mijn kind voelt zich fijner in een klein groepje of met één vriend.", "My child voelt zich fijner in een klein groepje of met één vriend.");
+        Add("Ouder.PQ.9010.DiffTitle", "er is een feestje", "There is a party");
+        Add("Ouder.PQ.9010.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9010.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9010.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9010.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9010.TalkQuestion", "Kunnen we eens praten over: er is een feestje?", "Can we talk about: er is een feestje?");
+        Add("Ouder.PQ.9007.Situation", "Stel je voor: je kind krijgt een werkstuk. Wat doet je kind als eerste?", "Imagine:your child krijgt een werkstuk. Wat doet your child als eerste?");
+        Add("Ouder.PQ.9007.ParentA", "Mijn kind maakt eerst een plan en begint dan pas.", "My child maakt eerst een plan en begint dan pas.");
+        Add("Ouder.PQ.9007.ParentB", "Mijn kind begint meteen en kijkt onderweg wel waar het uitkomt.", "My child begint meteen en kijkt onderweg wel waar het uitkomt.");
+        Add("Ouder.PQ.9007.DiffTitle", "je kind krijgt een werkstuk", "Your child gets a school project");
+        Add("Ouder.PQ.9007.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9007.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9007.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9007.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9007.TalkQuestion", "Kunnen we eens praten over: je kind krijgt een werkstuk?", "Can we talk about: your child krijgt een werkstuk?");
+        Add("Ouder.PQ.9061.Situation", "Stel je voor: in de pauze wil de helft voetballen en de andere helft tikkertje.", "Imagine:in de pauze wil de helft voetballen en de andere helft tikkertje.");
+        Add("Ouder.PQ.9061.ParentA", "Bij ruzie over een spel zoekt mijn kind een oplossing waar iedereen blij mee is.", "Bij ruzie over een spel zoekt my child een oplossing waar iedereen blij mee is.");
+        Add("Ouder.PQ.9061.ParentB", "Bij ruzie over een spel zegt mijn kind duidelijk wat het zelf wil.", "Bij ruzie over een spel zegt my child duidelijk wat het zelf wil.");
+        Add("Ouder.PQ.9061.DiffTitle", "in de pauze wil de helft voetballen en de andere helft tikkertje", "At break, half want football and half want tag");
+        Add("Ouder.PQ.9061.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9061.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9061.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9061.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9061.TalkQuestion", "Kunnen we eens praten over: in de pauze wil de helft voetballen en de andere helft tikkertje?", "Can we talk about: in de pauze wil de helft voetballen en de andere helft tikkertje?");
+        Add("Ouder.PQ.9063.Situation", "Stel je voor: op één dag is er een toets, een spreekbeurt en sporttraining.", "Imagine:op één dag is er een toets, een spreekbeurt en sporttraining.");
+        Add("Ouder.PQ.9063.ParentA", "Als er veel tegelijk moet, kan mijn kind dat goed aan.", "Als er veel tegelijk moet, kan my child dat goed aan.");
+        Add("Ouder.PQ.9063.ParentB", "Als er veel tegelijk moet, doet mijn kind liever één ding per keer.", "Als er veel tegelijk moet, doet my child liever één ding per keer.");
+        Add("Ouder.PQ.9063.DiffTitle", "Als er veel tegelijk moet", "When many things happen at once");
+        Add("Ouder.PQ.9063.AgreementTitle", "Rustig één ding tegelijk", "You were on the same page");
+        Add("Ouder.PQ.9063.AgreementBody", "Jullie kozen allebei voor één ding per keer als het druk is.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9063.DiffNote", "Thuis lijkt het soms drukker dan het voelt; vraag rustig hoe Sanne het vanbinnen ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9063.TalkTopic", "Over drukke dagen", "About busy days");
+        Add("Ouder.PQ.9063.TalkQuestion", "Op een dag met een toets en sport: wat helpt jou om het rustig in je hoofd te houden?", "On a day with a test and sports: what helps you keep calm in your head?");
+        Add("Ouder.PQ.9004.Situation", "Stel je voor: bij techniek mag je kind een brug bouwen. Verzint je kind iets nieuws, of volgt het liever het voorbeeld?", "Imagine:bij techniek mag your child een brug bouwen. Verzint your child iets nieuws, of volgt het liever het voorbeeld?");
+        Add("Ouder.PQ.9004.ParentA", "Mijn kind bedenkt graag een nieuwe manier om iets te doen.", "My child bedenkt graag een nieuwe manier om iets te doen.");
+        Add("Ouder.PQ.9004.ParentB", "Mijn kind doet het liever op de bekende manier.", "My child doet het liever op de bekende manier.");
+        Add("Ouder.PQ.9004.DiffTitle", "bij techniek mag je kind een brug bouwen", "Building a bridge in technology class");
+        Add("Ouder.PQ.9004.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9004.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9004.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9004.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9004.TalkQuestion", "Kunnen we eens praten over: bij techniek mag je kind een brug bouwen?", "Can we talk about: bij techniek mag your child een brug bouwen?");
+        Add("Ouder.PQ.9013.Situation", "Stel je voor: een wedstrijd of opdracht gaat mis. Wat past het best bij jouw kind?", "Imagine:een wedstrijd of opdracht gaat mis. Wat past het best bij your child?");
+        Add("Ouder.PQ.9013.ParentA", "Als iets misgaat, probeert mijn kind het meteen opnieuw.", "Als iets misgaat, probeert my child het meteen opnieuw.");
+        Add("Ouder.PQ.9013.ParentB", "Als iets misgaat, heeft mijn kind eerst even tijd nodig om bij te komen.", "Als iets misgaat, heeft my child eerst even tijd nodig om bij te komen.");
+        Add("Ouder.PQ.9013.DiffTitle", "een wedstrijd of opdracht gaat mis", "A match or assignment goes wrong");
+        Add("Ouder.PQ.9013.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9013.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9013.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9013.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9013.TalkQuestion", "Kunnen we eens praten over: een wedstrijd of opdracht gaat mis?", "Can we talk about: een wedstrijd of opdracht gaat mis?");
+        Add("Ouder.PQ.9214.Situation", "Stel je voor: de leraar vraagt wie iets aan de klas wil vertellen.", "Imagine:de leraar vraagt wie iets aan de klas wil vertellen.");
+        Add("Ouder.PQ.9214.ParentA", "In de klas steekt mijn kind graag de vinger op.", "In class steekt my child graag de vinger op.");
+        Add("Ouder.PQ.9214.ParentB", "In de klas luistert mijn kind liever naar wat anderen vertellen.", "In class luistert my child liever naar wat anderen vertellen.");
+        Add("Ouder.PQ.9214.DiffTitle", "Vinger opsteken in de klas", "Raising your hand in class");
+        Add("Ouder.PQ.9214.AgreementTitle", "Graag vertellen voor de klas", "You were on the same page");
+        Add("Ouder.PQ.9214.AgreementBody", "Jullie zien allebei dat Sanne het leuk vindt om iets te vertellen.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9214.DiffNote", "Misschien is Sanne in de klas net iets zichtbaarder dan jij thuis ziet.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9214.TalkTopic", "Over de klas", "About class");
+        Add("Ouder.PQ.9214.TalkQuestion", "Bij welke onderwerpen in de klas vertel jij graag iets voor?", "Which topics in class do you like to speak up about?");
+        Add("Ouder.PQ.9210.Situation", "Stel je voor: het plan voor vandaag verandert ineens.", "Imagine:het plan voor vandaag verandert ineens.");
+        Add("Ouder.PQ.9210.ParentA", "Als het plan ineens verandert, moet mijn kind eerst even wennen.", "Als het plan ineens verandert, moet my child eerst even wennen.");
+        Add("Ouder.PQ.9210.ParentB", "Als het plan ineens verandert, gaat mijn kind er makkelijk in mee.", "Als het plan ineens verandert, gaat my child er makkelijk in mee.");
+        Add("Ouder.PQ.9210.DiffTitle", "het plan voor vandaag verandert ineens", "Today's plan changes suddenly");
+        Add("Ouder.PQ.9210.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9210.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9210.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9210.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9210.TalkQuestion", "Kunnen we eens praten over: het plan voor vandaag verandert ineens?", "Can we talk about: het plan voor vandaag verandert ineens?");
+        Add("Ouder.PQ.9019.Situation", "Stel je voor: een klasgenoot snapt een som niet, en er ligt ook een bouwopdracht. Wat trekt jouw kind het meest?", "Imagine:een klasgenoot snapt een som niet, en er ligt ook een bouwopdracht. Wat trekt your child het meest?");
+        Add("Ouder.PQ.9019.ParentA", "Mijn kind legt iemand liever iets uit.", "My child legt iemand liever iets uit.");
+        Add("Ouder.PQ.9019.ParentB", "Mijn kind bouwt of maakt liever iets met de handen.", "My child bouwt of maakt liever iets met de handen.");
+        Add("Ouder.PQ.9019.DiffTitle", "een klasgenoot snapt een som niet, en er ligt ook een bouwopdracht", "A classmate needs help with maths and there is a building task");
+        Add("Ouder.PQ.9019.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9019.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9019.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9019.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9019.TalkQuestion", "Kunnen we eens praten over: een klasgenoot snapt een som niet, en er ligt ook een bouwopdracht?", "Can we talk about: een klasgenoot snapt een som niet, en er ligt ook een bouwopdracht?");
+        Add("Ouder.PQ.9236.Situation", "Stel je voor: er is een groot spel met de hele school.", "Imagine:er is een groot spel met de hele school.");
+        Add("Ouder.PQ.9236.ParentA", "Mijn kind moedigt graag kinderen aan die het spannend vinden.", "My child moedigt graag kinderen aan die het spannend vinden.");
+        Add("Ouder.PQ.9236.ParentB", "Mijn kind is graag de aanvoerder die zegt wat de groep gaat doen.", "My child is graag de aanvoerder die zegt wat de groep gaat doen.");
+        Add("Ouder.PQ.9236.DiffTitle", "er is een groot spel met de hele school", "A big game with the whole school");
+        Add("Ouder.PQ.9236.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9236.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9236.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9236.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9236.TalkQuestion", "Kunnen we eens praten over: er is een groot spel met de hele school?", "Can we talk about: er is een groot spel met de hele school?");
+        Add("Ouder.PQ.9227.Situation", "Stel je voor: je kind maakt een werkstuk over dieren.", "Imagine:your child maakt een werkstuk over dieren.");
+        Add("Ouder.PQ.9227.ParentA", "Mijn kind schrijft graag een spannend verhaal over een dier.", "My child schrijft graag een spannend verhaal over een dier.");
+        Add("Ouder.PQ.9227.ParentB", "Mijn kind zoekt graag uit hoe dieren de winter doorkomen.", "My child zoekt graag uit hoe dieren de winter doorkomen.");
+        Add("Ouder.PQ.9227.DiffTitle", "je kind maakt een werkstuk over dieren", "A project about animals");
+        Add("Ouder.PQ.9227.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9227.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9227.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9227.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9227.TalkQuestion", "Kunnen we eens praten over: je kind maakt een werkstuk over dieren?", "Can we talk about: your child maakt een werkstuk over dieren?");
+        Add("Ouder.PQ.9220.Situation", "Stel je voor: het klaslokaal wordt opgeknapt.", "Imagine:het klaslokaal wordt opgeknapt.");
+        Add("Ouder.PQ.9220.ParentA", "Mijn kind maakt graag een wiebelende tafel weer stevig.", "My child maakt graag een wiebelende tafel weer stevig.");
+        Add("Ouder.PQ.9220.ParentB", "Mijn kind schildert graag een vrolijke tekening op de muur.", "My child schildert graag een vrolijke tekening op de muur.");
+        Add("Ouder.PQ.9220.DiffTitle", "het klaslokaal wordt opgeknapt", "The classroom is being decorated");
+        Add("Ouder.PQ.9220.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9220.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9220.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9220.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9220.TalkQuestion", "Kunnen we eens praten over: het klaslokaal wordt opgeknapt?", "Can we talk about: het klaslokaal wordt opgeknapt?");
+        Add("Ouder.PQ.9065.Situation", "Stel je voor: het is projectweek en je kind mag zelf kiezen wat het doet.", "Imagine:het is projectweek en your child mag zelf kiezen wat het doet.");
+        Add("Ouder.PQ.9065.ParentA", "Mijn kind zoekt graag zelf uit hoe iets in de natuur werkt.", "My child zoekt graag zelf uit hoe iets in de natuur werkt.");
+        Add("Ouder.PQ.9065.ParentB", "Mijn kind verkoopt graag zelfgemaakte spullen op de schoolmarkt.", "My child verkoopt graag zelfgemaakte spullen op de schoolmarkt.");
+        Add("Ouder.PQ.9065.DiffTitle", "het is projectweek en je kind mag zelf kiezen wat het doet", "Project week: your child chooses what to do");
+        Add("Ouder.PQ.9065.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9065.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9065.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9065.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9065.TalkQuestion", "Kunnen we eens praten over: het is projectweek en je kind mag zelf kiezen wat het doet?", "Can we talk about: het is projectweek en your child mag zelf kiezen wat het doet?");
+        Add("Ouder.PQ.9067.Situation", "Stel je voor: de klas maakt samen een toneelstuk.", "Imagine:de klas maakt samen een toneelstuk.");
+        Add("Ouder.PQ.9067.ParentA", "Bij een toneelstuk maakt mijn kind graag de kostuums en het decor.", "For a school play maakt my child graag de kostuums en het decor.");
+        Add("Ouder.PQ.9067.ParentB", "Bij een toneelstuk houdt mijn kind graag bij wie wanneer op moet.", "For a school play houdt my child graag bij wie wanneer op moet.");
+        Add("Ouder.PQ.9067.DiffTitle", "de klas maakt samen een toneelstuk", "The class puts on a play together");
+        Add("Ouder.PQ.9067.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9067.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9067.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9067.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9067.TalkQuestion", "Kunnen we eens praten over: de klas maakt samen een toneelstuk?", "Can we talk about: de klas maakt samen een toneelstuk?");
+        Add("Ouder.PQ.9027.Situation", "Stel je voor: je kind heeft een project. Pakt het een checklist, of bedenkt het zelf de vorm?", "Imagine:your child heeft een project. Pakt het een checklist, of bedenkt het zelf de vorm?");
+        Add("Ouder.PQ.9027.ParentA", "Mijn kind werkt graag met een lijstje dat het kan afvinken.", "My child werkt graag met een lijstje dat het kan afvinken.");
+        Add("Ouder.PQ.9027.ParentB", "Mijn kind verzint liever zelf hoe iets eruit moet zien.", "My child verzint liever zelf hoe iets eruit moet zien.");
+        Add("Ouder.PQ.9027.DiffTitle", "je kind heeft een project", "Your child has a project");
+        Add("Ouder.PQ.9027.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9027.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9027.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9027.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9027.TalkQuestion", "Kunnen we eens praten over: je kind heeft een project?", "Can we talk about: your child heeft een project?");
+        Add("Ouder.PQ.9243.Situation", "Stel je voor: later op werk of op een nieuwe school.", "Imagine:later op werk of op een nieuwe school.");
+        Add("Ouder.PQ.9243.ParentA", "Voor mijn kind is een fijne groep waarin het zich thuis voelt het belangrijkst.", "Voor my child is een fijne groep waarin het zich thuis voelt het belangrijkst.");
+        Add("Ouder.PQ.9243.ParentB", "Voor mijn kind is elke dag precies weten wat er moet gebeuren het belangrijkst.", "Voor my child is elke dag precies weten wat er moet gebeuren het belangrijkst.");
+        Add("Ouder.PQ.9243.DiffTitle", "later op werk of op een nieuwe school", "Later at work or a new school");
+        Add("Ouder.PQ.9243.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9243.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9243.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9243.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9243.TalkQuestion", "Kunnen we eens praten over: later op werk of op een nieuwe school?", "Can we talk about: later op werk of op een nieuwe school?");
+        Add("Ouder.PQ.9244.Situation", "Stel je voor: je kind denkt na over wat voor werk het later wil doen.", "Imagine:your child denkt na over wat voor werk het later wil doen.");
+        Add("Ouder.PQ.9244.ParentA", "Mijn kind vindt het vooral belangrijk om later heel goed te worden in zijn of haar werk.", "My child vindt het vooral belangrijk om later heel goed te worden in zijn of haar werk.");
+        Add("Ouder.PQ.9244.ParentB", "Mijn kind vindt het vooral belangrijk om later werk te doen waar andere mensen iets aan hebben.", "My child vindt het vooral belangrijk om later werk te doen waar andere mensen iets aan hebben.");
+        Add("Ouder.PQ.9244.DiffTitle", "je kind denkt na over wat voor werk het later wil doen", "Thinking about future work");
+        Add("Ouder.PQ.9244.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9244.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9244.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9244.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9244.TalkQuestion", "Kunnen we eens praten over: je kind denkt na over wat voor werk het later wil doen?", "Can we talk about: your child denkt na over wat voor werk het later wil doen?");
+        Add("Ouder.PQ.9031.Situation", "Stel je voor: je kind mag kiezen tussen een filmpje, poster of proefje, of krijgt een vaste vorm.", "Imagine: your child may choose a video, poster or experiment, or gets a fixed format.");
+        Add("Ouder.PQ.9031.ParentA", "Mijn kind kiest het liefst zelf hoe het een spreekbeurt aanpakt.", "My child kiest het liefst zelf hoe het een spreekbeurt aanpakt.");
+        Add("Ouder.PQ.9031.ParentB", "Mijn kind vindt het fijn als de leraar precies zegt hoe de spreekbeurt moet.", "My child vindt het fijn als de leraar precies zegt hoe de spreekbeurt moet.");
+        Add("Ouder.PQ.9031.DiffTitle", "Zelf kiezen bij een spreekbeurt", "Choosing how to do a presentation");
+        Add("Ouder.PQ.9031.AgreementTitle", "Zelf de vorm kiezen", "You were on the same page");
+        Add("Ouder.PQ.9031.AgreementBody", "Jullie kozen allebei voor zelf kiezen hoe een spreekbeurt eruitziet.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9031.DiffNote", "Sanne vindt het zelf leuk om een eigen vorm te kiezen, ook al lijkt een vaste uitleg soms makkelijker.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9031.TalkTopic", "Over zelf kiezen", "About choosing for yourself");
+        Add("Ouder.PQ.9031.TalkQuestion", "Als je een spreekbeurt zelf mag bedenken, maak je dan liever een poster, een filmpje of iets anders?", "If you may design your own presentation, do you prefer a poster, a video, or something else?");
+        Add("Ouder.PQ.9251.Situation", "Stel je voor: je kind mag kiezen welke rekenopdrachten het deze week maakt.", "Imagine:your child mag kiezen welke rekenopdrachten het deze week maakt.");
+        Add("Ouder.PQ.9251.ParentA", "Mijn kind kiest het liefst opdrachten waarvan het zeker weet dat het ze kan.", "My child kiest het liefst opdrachten waarvan het zeker weet dat het ze kan.");
+        Add("Ouder.PQ.9251.ParentB", "Mijn kind kiest het liefst moeilijke opdrachten, om meer te leren.", "My child kiest het liefst moeilijke opdrachten, om meer te leren.");
+        Add("Ouder.PQ.9251.DiffTitle", "je kind mag kiezen welke rekenopdrachten het deze week maakt", "Choosing which maths tasks to do this week");
+        Add("Ouder.PQ.9251.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9251.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9251.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9251.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9251.TalkQuestion", "Kunnen we eens praten over: je kind mag kiezen welke rekenopdrachten het deze week maakt?", "Can we talk about: your child mag kiezen welke rekenopdrachten het deze week maakt?");
+        Add("Ouder.PQ.9248.Situation", "Stel je voor: het is pauze op school.", "Imagine:het is pauze op school.");
+        Add("Ouder.PQ.9248.ParentA", "In de pauze bepaalt mijn kind graag zelf wat het gaat doen.", "At break time bepaalt my child graag zelf wat het gaat doen.");
+        Add("Ouder.PQ.9248.ParentB", "In de pauze doet mijn kind graag mee met wat vrienden doen.", "At break time doet my child graag mee met wat vrienden doen.");
+        Add("Ouder.PQ.9248.DiffTitle", "het is pauze op school", "Break time at school");
+        Add("Ouder.PQ.9248.AgreementTitle", "Jullie zaten op één lijn", "You were on the same page");
+        Add("Ouder.PQ.9248.AgreementBody", "Op deze vraag kozen jij en je kind dezelfde kant.", "On this question you and your child chose the same side.");
+        Add("Ouder.PQ.9248.DiffNote", "Geen goed of fout, vraag rustig hoe je kind dit zelf ervaart.", "No right or wrong. Gently ask how your child experiences this.");
+        Add("Ouder.PQ.9248.TalkTopic", "Samen praten", "Talking together");
+        Add("Ouder.PQ.9248.TalkQuestion", "Kunnen we eens praten over: het is pauze op school?", "Can we talk about: het is pauze op school?");
+    }
+    public static string Get(string key, string? language)
+    {
+        var dict = language is not null && language.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? En : Nl;
+        if (dict.TryGetValue(key, out var v))
+        {
+            return v;
+        }
+
+        if (key.StartsWith("LeerlingQ.", StringComparison.Ordinal))
+        {
+            if (PupilQuestionBankNlStringsG78V3.TryGet(key, out v)
+                || PupilQuestionBankNlStringsG78V2.TryGet(key, out v))
+            {
+                return v;
+            }
+        }
+
+        return PupilLeerlingScholenStrings.Get(key, language);
+    }
+}

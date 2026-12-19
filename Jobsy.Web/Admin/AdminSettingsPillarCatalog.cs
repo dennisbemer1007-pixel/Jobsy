@@ -11,6 +11,7 @@ public static class AdminSettingsPillarCatalog
             ["PupilPassportV2Enabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Paspoorten"),
             ["StudentPassportEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Paspoorten"),
             ["G78ContrastQuestionsEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.VragenResultaten"),
+            ["ParentQuestionnaireEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.VragenResultaten"),
             ["SchoolPerCodeResultsEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.VragenResultaten"),
             ["SchoolRetentionCutoffMonth"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Bewaartermijn"),
             ["SchoolRetentionCutoffDay"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Bewaartermijn"),
