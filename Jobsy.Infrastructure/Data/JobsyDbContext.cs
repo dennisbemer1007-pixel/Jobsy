@@ -167,6 +167,7 @@ public class JobsyDbContext : DbContext
     public DbSet<PupilCode> PupilCodes => Set<PupilCode>();
     public DbSet<PupilProgress> PupilProgresses => Set<PupilProgress>();
     public DbSet<PupilResult> PupilResults => Set<PupilResult>();
+    public DbSet<PupilParentQuestionnaire> PupilParentQuestionnaires => Set<PupilParentQuestionnaire>();
     public DbSet<WerkgeverApkTeam> WerkgeverApkTeams => Set<WerkgeverApkTeam>();
     public DbSet<WerkgeverApkEmployeeCode> WerkgeverApkEmployeeCodes => Set<WerkgeverApkEmployeeCode>();
     public DbSet<WerkgeverApkEmployeeProgress> WerkgeverApkEmployeeProgress => Set<WerkgeverApkEmployeeProgress>();
@@ -3401,6 +3402,17 @@ public class JobsyDbContext : DbContext
             entity.HasOne(e => e.PupilCode)
                 .WithOne(c => c.Progress)
                 .HasForeignKey<PupilProgress>(e => e.PupilCodeId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PupilParentQuestionnaire>(entity =>
+        {
+            entity.ToTable("PupilParentQuestionnaires");
+            entity.HasKey(e => e.PupilCodeId);
+            entity.Property(e => e.AnswersJson).IsRequired();
+            entity.HasOne(e => e.PupilCode)
+                .WithOne(c => c.ParentQuestionnaire)
+                .HasForeignKey<PupilParentQuestionnaire>(e => e.PupilCodeId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

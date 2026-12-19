@@ -1,3 +1,5 @@
+using Jobsy.Core.Contracts.Scholen;
+
 namespace Jobsy.Core.Scholen.PupilPassport;
 
 public static class PupilPassportWebMapper
@@ -200,7 +202,8 @@ public sealed record PupilG78PassportWebDto(
     IReadOnlyList<PupilG78PassportSubjectGroupDto>? SubjectGroups = null,
     IReadOnlyList<string>? SchoolLeukItems = null,
     IReadOnlyList<string>? HobbyLeukItems = null,
-    IReadOnlyList<string>? BelangrijkItems = null);
+    IReadOnlyList<string>? BelangrijkItems = null,
+    ParentQuestionnairePortalDto? ParentQuestionnaire = null);
 
 public sealed record PupilG78PassportSubjectGroupDto(
     string Title,

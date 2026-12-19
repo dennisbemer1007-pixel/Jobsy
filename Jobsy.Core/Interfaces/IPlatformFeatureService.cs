@@ -86,6 +86,7 @@ public sealed record PlatformFeatureSnapshot(
     bool TestDepthValueMockupEnabled = true,
     /// <summary>G78 contrast A/B questions (g78-2). Default false.</summary>
     bool G78ContrastQuestionsEnabled = false,
+    bool ParentQuestionnaireEnabled = false,
     IReadOnlyList<string>? AdminOverriddenFlagKeys = null,
     int CandidateApplyPerMinuteLimit = CandidateApplyRateLimitRules.DefaultPerMinute,
     int CandidateApplyPerHourLimit = CandidateApplyRateLimitRules.DefaultPerHour,
@@ -178,6 +179,7 @@ public sealed record PlatformFeatureUpdate(
     bool? SamplePdfEnabled = null,
     bool? TestDepthValueMockupEnabled = null,
     bool? G78ContrastQuestionsEnabled = null,
+    bool? ParentQuestionnaireEnabled = null,
     IReadOnlyList<string>? ClearAdminFlagOverrideKeys = null,
     int? CandidateApplyPerMinuteLimit = null,
     int? CandidateApplyPerHourLimit = null,

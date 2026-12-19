@@ -32,4 +32,5 @@ public class PupilCode
 
     public PupilProgress? Progress { get; set; }
     public PupilResult? Result { get; set; }
+    public PupilParentQuestionnaire? ParentQuestionnaire { get; set; }
 }
