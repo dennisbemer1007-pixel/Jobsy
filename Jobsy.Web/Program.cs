@@ -701,6 +701,7 @@ app.MapSchoolCodeListFileEndpoints();
 app.MapSchoolHandleidingFileEndpoints();
 app.MapSchoolResultExportEndpoints();
 app.MapParentPortalEndpoints();
+app.MapParentQuestionnairePortalEndpoints();
 app.MapParentPassportAuthEndpoints();
 app.MapPupilDroombaanFormEndpoints();
 app.MapPupilLeerlingJourneyEndpoints();
