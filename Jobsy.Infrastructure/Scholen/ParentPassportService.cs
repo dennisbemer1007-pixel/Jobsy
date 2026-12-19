@@ -52,6 +52,7 @@ public sealed class ParentPassportService : IParentPassportService
     private readonly IPupilQuestionSetRegistry _registry;
     private readonly IPlatformFeatureService _features;
     private readonly IParentPassportLoginProtection _loginProtection;
+    private readonly IParentQuestionnaireService _parentQuestionnaire;
     private readonly TimeProvider _clock;
 
     public ParentPassportService(
@@ -63,6 +64,7 @@ public sealed class ParentPassportService : IParentPassportService
         IPupilQuestionSetRegistry registry,
         IPlatformFeatureService features,
         IParentPassportLoginProtection loginProtection,
+        IParentQuestionnaireService parentQuestionnaire,
         TimeProvider? clock = null)
     {
         _db = db;
@@ -73,6 +75,7 @@ public sealed class ParentPassportService : IParentPassportService
         _registry = registry;
         _features = features;
         _loginProtection = loginProtection;
+        _parentQuestionnaire = parentQuestionnaire;
         _clock = clock ?? TimeProvider.System;
     }
 
@@ -169,6 +172,12 @@ public sealed class ParentPassportService : IParentPassportService
             displayNameOnPdf: null,
             language ?? "nl");
         var web = PupilPassportWebMapper.ToGroep78Web(passportModel, enabled: true);
+        var portal = await _parentQuestionnaire.BuildPortalStatusAsync(code, cancellationToken);
+        if (portal is not null)
+        {
+            web = web with { ParentQuestionnaire = portal };
+        }
+
         return (PupilPassportWebMapper.WithoutStaffMatchPercents(web), null, 200);
     }
 

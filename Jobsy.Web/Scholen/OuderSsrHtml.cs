@@ -102,11 +102,15 @@ public static class OuderSsrHtml
 
     public static string RenderPassport(CultureState culture, PupilG78PassportWebDto passport, string? languageQuery)
     {
+        var invite = passport.ParentQuestionnaire is { } portal
+            ? OuderParentQuestionnaireSsrHtml.RenderInviteCard(culture, passport, portal)
+            : "";
         var passportHtml = PupilG78PassportSsrHtml.Render(passport, culture);
         var passportPdf = PdfHref("/ouder/pdf", languageQuery);
         var answersPdf = PdfHref("/ouder/antwoorden/pdf", languageQuery);
         return $"""
             <div class="ll-reis" data-testid="leerling-paspoort-page">
+            {invite}
             {passportHtml}
             <nav class="lp-g78-paspoort-actions ouder-downloads" aria-label="{E(culture["Ouder.Downloads.Aria"])}">
             <a class="btn-secondary" href="/ouder/uitloggen">{E(culture["Ouder.Passport.OtherCode"])}</a>

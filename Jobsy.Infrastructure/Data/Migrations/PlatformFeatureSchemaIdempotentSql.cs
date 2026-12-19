@@ -6,6 +6,20 @@ namespace Jobsy.Infrastructure.Data.Migrations;
 /// </summary>
 internal static class PlatformFeatureSchemaIdempotentSql
 {
+    internal const string EnsureParentQuestionnaireSchema = """
+        ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "ParentQuestionnaireEnabled" boolean NOT NULL DEFAULT false;
+        CREATE TABLE IF NOT EXISTS "PupilParentQuestionnaires" (
+            "PupilCodeId" uuid NOT NULL,
+            "AnswersJson" text NOT NULL,
+            "StartedAtUtc" timestamp with time zone NOT NULL,
+            "UpdatedAtUtc" timestamp with time zone NOT NULL,
+            "CompletedAtUtc" timestamp with time zone NULL,
+            "Attempt" integer NOT NULL DEFAULT 1,
+            CONSTRAINT "PK_PupilParentQuestionnaires" PRIMARY KEY ("PupilCodeId"),
+            CONSTRAINT "FK_PupilParentQuestionnaires_PupilCodes_PupilCodeId" FOREIGN KEY ("PupilCodeId") REFERENCES "PupilCodes" ("Id") ON DELETE CASCADE
+        );
+        """;
+
     internal const string EnsurePassportPdfDnaBlocksEnabled = """
         ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "PassportPdfDnaBlocksEnabled" boolean NOT NULL DEFAULT true;
         """;
@@ -20,6 +34,17 @@ internal static class PlatformFeatureSchemaIdempotentSql
         ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "SamplePdfEnabled" boolean NOT NULL DEFAULT false;
         ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "TestDepthValueMockupEnabled" boolean NOT NULL DEFAULT true;
         ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "G78ContrastQuestionsEnabled" boolean NOT NULL DEFAULT false;
+        ALTER TABLE "PlatformFeatureSettings" ADD COLUMN IF NOT EXISTS "ParentQuestionnaireEnabled" boolean NOT NULL DEFAULT false;
         ALTER TABLE "PupilProgresses" ADD COLUMN IF NOT EXISTS "QuestionScoringVersion" text;
+        CREATE TABLE IF NOT EXISTS "PupilParentQuestionnaires" (
+            "PupilCodeId" uuid NOT NULL,
+            "AnswersJson" text NOT NULL,
+            "StartedAtUtc" timestamp with time zone NOT NULL,
+            "UpdatedAtUtc" timestamp with time zone NOT NULL,
+            "CompletedAtUtc" timestamp with time zone NULL,
+            "Attempt" integer NOT NULL DEFAULT 1,
+            CONSTRAINT "PK_PupilParentQuestionnaires" PRIMARY KEY ("PupilCodeId"),
+            CONSTRAINT "FK_PupilParentQuestionnaires_PupilCodes_PupilCodeId" FOREIGN KEY ("PupilCodeId") REFERENCES "PupilCodes" ("Id") ON DELETE CASCADE
+        );
         """;
 }

@@ -273,6 +273,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
         ApplyAdminBoolUpdate(row, "SamplePdfEnabled", update.SamplePdfEnabled, v => row.SamplePdfEnabled = v);
         ApplyAdminBoolUpdate(row, "TestDepthValueMockupEnabled", update.TestDepthValueMockupEnabled, v => row.TestDepthValueMockupEnabled = v);
         ApplyAdminBoolUpdate(row, "G78ContrastQuestionsEnabled", update.G78ContrastQuestionsEnabled, v => row.G78ContrastQuestionsEnabled = v);
+        ApplyAdminBoolUpdate(row, "ParentQuestionnaireEnabled", update.ParentQuestionnaireEnabled, v => row.ParentQuestionnaireEnabled = v);
 
         if (update.ClearAdminFlagOverrideKeys is { Count: > 0 } clearKeys)
         {
@@ -472,6 +473,14 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             false,
             "G78ContrastQuestionsEnabled");
 
+    private bool ResolveParentQuestionnaireEnabled(PlatformFeatureSettings? row)
+        => ResolveAdminBool(
+            row,
+            "ParentQuestionnaireEnabled",
+            row?.ParentQuestionnaireEnabled ?? false,
+            false,
+            "ParentQuestionnaireEnabled");
+
     private bool ResolveAdminBool(
         PlatformFeatureSettings? row,
         string key,
@@ -655,6 +664,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             ResolveSamplePdfEnabled(row),
             ResolveTestDepthValueMockupEnabled(row),
             ResolveG78ContrastQuestionsEnabled(row),
+            ResolveParentQuestionnaireEnabled(row),
             AdminOverriddenFlagKeys: PlatformFeatureFlagOverrides.Parse(row?.AdminFlagOverridesJson).OrderBy(k => k, StringComparer.Ordinal).ToList(),
             CandidateApplyRateLimitRules.ResolvePerMinute(row?.CandidateApplyPerMinuteLimit),
             CandidateApplyRateLimitRules.ResolvePerHour(row?.CandidateApplyPerHourLimit),

@@ -271,8 +271,14 @@ public static partial class PageAssetCatalog
 
     public static IReadOnlyList<string> StylesheetsForPupilSsr(string? rawPath = null)
     {
-        var list = new List<string>(PupilSsrCoreCss.Length + 4);
+        var list = new List<string>(PupilSsrCoreCss.Length + 6);
         list.AddRange(PupilSsrCoreCss);
+        if (rawPath?.StartsWith("/ouder", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"));
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/ouder-parent-questionnaire.css"));
+        }
+
         foreach (var url in RouteStylesheets(rawPath))
         {
             if (!list.Contains(url, StringComparer.Ordinal))

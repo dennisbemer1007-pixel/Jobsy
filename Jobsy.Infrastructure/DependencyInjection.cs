@@ -526,6 +526,9 @@ public static class DependencyInjection
         services.AddSingleton<IPupilQuestionBank, PupilQuestionBank>();
         services.AddSingleton<IPupilQuestionSetRegistry, PupilQuestionSetRegistry>();
         services.AddScoped<IG78ContrastQuestionsGate, G78ContrastQuestionsGate>();
+        services.AddScoped<IParentQuestionnaireGate, ParentQuestionnaireGate>();
+        services.AddScoped<IParentQuestionnaireService, ParentQuestionnaireService>();
+        services.AddSingleton<Scholen.Passport.IParentPassportConversationPdfService, Scholen.Passport.ParentPassportConversationPdfService>();
         services.AddScoped<IPupilResultBuilder, PupilResultBuilder>();
         services.AddSingleton<IPupilLoginProtection>(_ => new PupilLoginProtection());
         services.AddScoped<IPupilPortalService, PupilPortalService>();

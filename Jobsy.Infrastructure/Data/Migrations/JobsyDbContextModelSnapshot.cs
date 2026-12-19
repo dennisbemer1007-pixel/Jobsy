@@ -6227,6 +6227,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<bool>("G78ContrastQuestionsEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("ParentQuestionnaireEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("HonestAdviceEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -7816,6 +7819,32 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasKey("PupilCodeId");
 
                     b.ToTable("PupilProgresses", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilParentQuestionnaire", b =>
+                {
+                    b.Property<Guid>("PupilCodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("PupilCodeId");
+
+                    b.ToTable("PupilParentQuestionnaires", (string)null);
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilResult", b =>
@@ -12682,6 +12711,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Navigation("PupilCode");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilParentQuestionnaire", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Scholen.PupilCode", "PupilCode")
+                        .WithOne("ParentQuestionnaire")
+                        .HasForeignKey("Jobsy.Core.Entities.Scholen.PupilParentQuestionnaire", "PupilCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PupilCode");
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.SchoolClass", b =>
                 {
                     b.HasOne("Jobsy.Core.Entities.Scholen.School", "School")
@@ -13547,6 +13587,8 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilCode", b =>
                 {
+                    b.Navigation("ParentQuestionnaire");
+
                     b.Navigation("Progress");
 
                     b.Navigation("Result");
