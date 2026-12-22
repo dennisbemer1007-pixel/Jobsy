@@ -29,13 +29,19 @@ public static class PupilG78V3SessionFlow
         string? answerMetaJson,
         PupilG78V3FlowState.Model flow)
     {
-        if (def.Bank is not PupilQuestionBankG78V3 bank)
+        var questions = def.Bank switch
+        {
+            PupilQuestionBankG78V3 v3 => v3.Questions,
+            PupilQuestionBankG78V4 v4 => v4.Questions,
+            _ => null,
+        };
+        if (questions is null)
         {
             return new PupilG78V3ConsistencyDetector.Flags([], false, false, false, false, false, false);
         }
 
         var intAnswers = ToIntAnswers(answers);
-        var flags = PupilG78V3ConsistencyDetector.Compute(bank.Questions, intAnswers, answerMetaJson);
+        var flags = PupilG78V3ConsistencyDetector.Compute(questions, intAnswers, answerMetaJson);
         var reviewOffered = flow.ReviewOffered || flow.PendingOffer || flow.ReviewSkipped;
         return flags with { ReviewOffered = reviewOffered, ReviewDone = flow.ReviewDone };
     }

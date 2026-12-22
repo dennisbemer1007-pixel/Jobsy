@@ -376,7 +376,7 @@ internal static class PupilPassportGroep78PdfRenderer
 
     private static void CultureSlidersFullWidth(IContainer c, PupilPassportPdfModel m, bool compact = false)
     {
-        var sliders = (m.CultureSliders ?? []).Take(3).ToList();
+        var sliders = (m.CultureSliders ?? []).Take(m.G78PdfCultureSliderCount).ToList();
         if (sliders.Count == 0)
         {
             c.Text(T(m, "LeerlingPassport.G78.Culture.Empty")).FontSize(8f).FontColor(Muted);

@@ -147,6 +147,7 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         IReadOnlyList<string>? teacherTips = null;
         IReadOnlyList<PupilPassportValueBar>? valueBars = null;
         var g78RiasecPending = false;
+        var g78PdfCultureSliderCount = 3;
 
         if (variant == PupilPassportVariant.Groep78)
         {
@@ -213,6 +214,16 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.1", lang),
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.2", lang),
             ];
+
+            if (PupilG78V4Profile.IsV4(result))
+            {
+                var v4 = PupilG78V4PassportSections.Build(result, progress, lang);
+                strengths = v4.Strengths;
+                g78GrowthItems = v4.Growth;
+                cultureSliders = v4.WorkEnvironment;
+                g78PdfCultureSliderCount = v4.WorkEnvironment.Count;
+                beroepen = v4.Sectors;
+            }
         }
 
         return new PupilPassportPdfModel(
@@ -278,7 +289,8 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             G78HobbyLeukItems: g78HobbyLeuk,
             G78BelangrijkItems: g78BelangrijkItems,
             G78GrowthItems: g78GrowthItems,
-            G78RiasecPending: g78RiasecPending);
+            G78RiasecPending: g78RiasecPending,
+            G78PdfCultureSliderCount: g78PdfCultureSliderCount);
     }
 
     private static string BuildSamenAssignment(PupilResult result, string language)

@@ -82,15 +82,15 @@ public sealed partial class PupilPortalService
 
         var now = _clock.GetUtcNow().UtcDateTime;
         var earlyFlow = PupilG78V3FlowState.Parse(code.Progress?.G78V3FlowJson);
-        var isG78V3 = PupilG78V3FlowState.IsG78V3(def.ScoringVersion);
-        var reviewActive = isG78V3 && earlyFlow.ReviewActive;
+        var tracksSession = PupilG78V3FlowState.TracksSession(def.ScoringVersion);
+        var reviewActive = tracksSession && earlyFlow.ReviewActive;
 
         if ((code.Status == PupilCodeStatus.Completed || code.Progress?.CompletedAtUtc is not null) && !reviewActive)
         {
             return (null, new PupilErrorDto("already_completed", "Je reis is al klaar."), 409);
         }
 
-        if (isG78V3 && earlyFlow.PendingOffer)
+        if (tracksSession && earlyFlow.PendingOffer)
         {
             return (null, new PupilErrorDto("offer_pending", "Kies eerst of je nog even wilt kijken."), 409);
         }
@@ -164,7 +164,7 @@ public sealed partial class PupilPortalService
             return (BuildAnswerResponse(def, progress, answers, completed: false, resultPending: false), null, 200);
         }
 
-        if (isG78V3)
+        if (tracksSession)
         {
             var since = progress.UpdatedAtUtc > progress.StartedAtUtc ? progress.UpdatedAtUtc : progress.StartedAtUtc;
             var durationMs = (long)Math.Max(0, (now - since).TotalMilliseconds);
@@ -202,7 +202,7 @@ public sealed partial class PupilPortalService
             var vakkenDone = VakkenComplete(def, progress);
             if (vakkenDone)
             {
-                if (isG78V3)
+                if (tracksSession)
                 {
                     var (offerPending, _) = await TryG78V3CompletionAsync(
                         code,

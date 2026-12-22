@@ -75,6 +75,11 @@ public static class PupilG78FactStory
 
     public static PupilG78StoryPackage Build(PupilResult result, PupilProgress? progress, string language = "nl")
     {
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            return PupilG78V4StoryPackage.Build(result, progress, language);
+        }
+
         var answers = ParseAnswers(progress?.AnswersJson);
         var contrast = IsContrastV2(result);
         var g78V3 = IsG78V3(result);
@@ -377,6 +382,16 @@ public static class PupilG78FactStory
 
         return G78StoryBeat.Doen;
     }
+
+    /// <summary>What the pupil likes at school and at home; independent of the question set.</summary>
+    internal static PupilG78PreferencesCompact SchoolAndHobbyPreferences(PupilProgress? progress, string language)
+        => BuildPreferences(
+            [],
+            new Dictionary<string, int>(StringComparer.Ordinal),
+            [],
+            progress,
+            PupilVakScores.Parse(progress?.VakScoresJson),
+            language);
 
     private static PupilG78PreferencesCompact BuildPreferences(
         IReadOnlyList<G78AnswerClause> clauses,

@@ -80,6 +80,11 @@ public static class PupilG78JobMatchExplanation
         PupilProgress? progress,
         string language = "nl")
     {
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            return ComposeG78V4(jobKey, PupilG78V4Profile.From(result, progress));
+        }
+
         if (PupilVerhaalLocalized.IsEnglish(language))
         {
             return ComposeDutch(jobKey, result, progress);
@@ -114,6 +119,13 @@ public static class PupilG78JobMatchExplanation
 
     public static bool ContainsBannedPhrase(string text)
         => BannedPhrases.Any(p => text.Contains(p, StringComparison.OrdinalIgnoreCase));
+
+    private static PupilG78JobWhyContent ComposeG78V4(string jobKey, PupilG78V4Profile profile) => new(
+        JobDescriptionSentences(jobKey),
+        PupilG78V4Career.CompetenciesOf(jobKey)
+            .Select(c => new PupilG78JobCompetencyLine(PupilG78V4CompetencyTexts.For(c).Title, PupilReflection: null))
+            .ToList(),
+        PupilG78V4Career.ForJob(profile, jobKey) is { } match ? [match.Reason] : []);
 
     private static PupilG78JobWhyContent ComposeDutch(string jobKey, PupilResult result, PupilProgress? progress)
     {

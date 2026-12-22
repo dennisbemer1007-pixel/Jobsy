@@ -78,7 +78,7 @@ public sealed partial class PupilPortalService
         {
             _logger.LogWarning(
                 ex,
-                "Pupil g78-3 result builder failed for {CodeId} session {SessionVersion}",
+                "Pupil groep 7/8 result builder failed for {CodeId} session {SessionVersion}",
                 code.Id,
                 code.SessionVersion);
             await MarkG78V3ResultBuildFailedAsync(code, cancellationToken);
@@ -134,7 +134,7 @@ public sealed partial class PupilPortalService
         Dictionary<string, int> answers,
         CancellationToken cancellationToken)
     {
-        if (!PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+        if (!PupilG78V3FlowState.TracksSession(def.ScoringVersion))
         {
             return (false, false);
         }
@@ -179,7 +179,7 @@ public sealed partial class PupilPortalService
         PupilProgress? progress,
         bool completed)
     {
-        if (!PupilG78V3FlowState.IsG78V3(def.ScoringVersion) || progress is null)
+        if (!PupilG78V3FlowState.TracksSession(def.ScoringVersion) || progress is null)
         {
             return (false, false, [], PupilFlow.ToNextStepToken(PupilFlowStepKind.Question));
         }

@@ -29,6 +29,13 @@ public static class PupilG78CareerScoring
         double minMatch = DefaultMinJobMatch,
         int maxCount = 5)
     {
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            return PupilG78V4Career.TopJobs(PupilG78V4Profile.From(result, progress), vakScores, maxCount)
+                .Select(m => new PupilG78JobMatch(m.Key, m.Score))
+                .ToList();
+        }
+
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var likes = ParseChips(progress?.LikesJson);
         var threshold = Math.Clamp(minMatch, 0, 1);
@@ -100,11 +107,24 @@ public static class PupilG78CareerScoring
         return match;
     }
 
+    /// <summary>Beroepsgroep of a job in the catalog that belongs to this result's question set.</summary>
+    public static string? BeroepssoortKeyFor(string jobKey, PupilResult result)
+        => PupilG78V4Profile.IsV4(result) ? PupilG78V4Career.SectorOf(jobKey) : PrimaryBeroepssoortKey(jobKey);
+
     public static IReadOnlyList<PupilG78BeroepssoortRank> TopBeroepssoorten(
         PupilResult result,
         IReadOnlyList<PupilVakScoreEntry> vakScores,
-        int take = 10)
+        int take = 10,
+        PupilProgress? progress = null)
     {
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            return PupilG78V4Career.TopSectors(PupilG78V4Profile.From(result, progress))
+                .Take(take)
+                .Select(s => new PupilG78BeroepssoortRank(s.Key, s.Score))
+                .ToList();
+        }
+
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var scores = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in PupilG78BeroepssoortCatalog.All)

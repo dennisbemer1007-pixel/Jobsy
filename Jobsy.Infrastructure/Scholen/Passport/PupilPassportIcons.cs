@@ -60,7 +60,11 @@ internal static class PupilPassportIcons
     {
         "Resultaatgericht" => "target",
         "Rustig onder druk" => "bulb",
-        "Nieuwe ideeën" => "spark",
+        "Nieuwe ideeën" or "Creatief denken" => "spark",
+        "Plannen en organiseren" => "target",
+        "Communiceren" => "quote",
+        "Doorzetten" => "flag",
+        "Problemen oplossen" => "bulb",
         "In contact komen" => "users",
         "Samenwerken" => "hands",
         "Zorgvuldig werken" => "pencil",
