@@ -10,7 +10,10 @@ public enum AssessmentKind
     Competence = 0,
     Career = 1,
     Culture = 2,
-    Values = 3
+    Values = 3,
+
+    /// <summary>Big Five personality, scored on its own (groep 7/8 g78-4). Not a separate test, so it has no slug.</summary>
+    Personality = 4
 }
 
 public static class AssessmentKindLabels
