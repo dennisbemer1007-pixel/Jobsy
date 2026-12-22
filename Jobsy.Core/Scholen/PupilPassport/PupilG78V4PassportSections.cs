@@ -8,7 +8,10 @@ public sealed record PupilG78V4PassportSections(
     IReadOnlyList<PupilPassportStrength> Strengths,
     IReadOnlyList<(string Label, string Why)> Growth,
     IReadOnlyList<PupilPassportCultureSlider> WorkEnvironment,
-    IReadOnlyList<PupilG78BeroepssoortCard> Sectors)
+    IReadOnlyList<PupilG78BeroepssoortCard> Sectors,
+    string SectorsTitle,
+    IReadOnlyList<PupilPassportRiasecBar> Interests,
+    string InterestsSubtitle)
 {
     public static PupilG78V4PassportSections Build(PupilResult result, PupilProgress? progress, string language)
     {
@@ -30,8 +33,23 @@ public sealed record PupilG78V4PassportSections(
                     s.Key,
                     PupilG78BeroepssoortCatalog.Title(s.Key, english),
                     s.Reason))
-                .ToList());
+                .ToList(),
+            english ? "Kinds of work to discover" : "Soorten werk om te ontdekken",
+            Riasec(profile, language),
+            english ? "How much you like these things" : "Hoe leuk jij deze dingen vindt");
     }
+
+    /// <summary>Most liked first. The line under a bar is the pupil's own answer, never a general description of the letter.</summary>
+    private static List<PupilPassportRiasecBar> Riasec(PupilG78V4Profile profile, string language)
+        => D.Interests
+            .Where(d => profile.Mean(d) is not null)
+            .OrderByDescending(d => profile.Mean(d))
+            .Select(d => new PupilPassportRiasecBar(
+                D.LetterOf(d).ToString(),
+                PupilPassportLocalizedCopy.Get($"LeerlingPassport.G78.Riasec.{D.LetterOf(d)}", language),
+                PupilG78V4Profile.IndexFromMean(profile.Mean(d)!.Value),
+                PupilG78V4Evidence.InterestSentence(profile, d)))
+            .ToList();
 
     /// <summary>The PDF reads the two ends of the slider from "links of rechts".</summary>
     private static string SliderLabel(string dimension, bool english) => dimension switch

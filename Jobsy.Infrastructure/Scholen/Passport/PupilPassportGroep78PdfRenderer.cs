@@ -254,7 +254,7 @@ internal static class PupilPassportGroep78PdfRenderer
             col.Item().Element(c => MirrorBox(c, m));
 
             col.Item().Element(c => SectionBox(c, T(m, "LeerlingPassport.G78.Riasec.Title"),
-                T(m, "LeerlingPassport.G78.Riasec.Sub"), inner =>
+                m.G78RiasecSubtitle ?? T(m, "LeerlingPassport.G78.Riasec.Sub"), inner =>
                 {
                     if (m.G78RiasecPending)
                     {
@@ -492,7 +492,7 @@ internal static class PupilPassportGroep78PdfRenderer
             col.Item().PaddingTop(Mm(2)).BorderLeft(3).BorderColor(Gold).PaddingLeft(Mm(4))
                 .Text(T(m, "LeerlingPassport.G78.Where.Intro")).FontSize(10.5f).LineHeight(1.45f);
 
-            col.Item().PaddingTop(Mm(3)).Element(c => SectionBox(c, T(m, "LeerlingPassport.G78.Beroep.Title"), null,
+            col.Item().PaddingTop(Mm(3)).Element(c => SectionBox(c, m.G78BeroepTitle ?? T(m, "LeerlingPassport.G78.Beroep.Title"), null,
                 inner => BeroepList(inner, m)));
 
             col.Item().PaddingTop(Mm(3)).Element(c =>
@@ -875,8 +875,11 @@ internal static class PupilPassportGroep78PdfRenderer
                                 inner.RelativeItem(Math.Max(0.01f, 1f - ratio));
                             }
                         });
-                        r.ConstantItem(26).AlignMiddle().AlignRight().Text($"{tenths}/10").SemiBold()
-                            .FontColor(Navy).FontSize(8.5f);
+                        if (m.G78RiasecSubtitle is null)
+                        {
+                            r.ConstantItem(26).AlignMiddle().AlignRight().Text($"{tenths}/10").SemiBold()
+                                .FontColor(Navy).FontSize(8.5f);
+                        }
                     });
                     if (!string.IsNullOrWhiteSpace(desc))
                     {

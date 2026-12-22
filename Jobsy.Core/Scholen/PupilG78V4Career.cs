@@ -202,7 +202,7 @@ public static class PupilG78V4Career
                 break;
             }
 
-            picked.Add(WithoutHighAnswer(profile, target, score));
+            picked.Add(Match(profile, target, score));
         }
 
         return picked.OrderByDescending(p => p.Score).ToList();

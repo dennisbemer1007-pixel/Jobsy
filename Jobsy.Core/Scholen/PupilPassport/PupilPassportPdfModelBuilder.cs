@@ -148,6 +148,8 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         IReadOnlyList<PupilPassportValueBar>? valueBars = null;
         var g78RiasecPending = false;
         var g78PdfCultureSliderCount = 3;
+        string? g78RiasecSubtitle = null;
+        string? g78BeroepTitle = null;
 
         if (variant == PupilPassportVariant.Groep78)
         {
@@ -223,6 +225,9 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
                 cultureSliders = v4.WorkEnvironment;
                 g78PdfCultureSliderCount = v4.WorkEnvironment.Count;
                 beroepen = v4.Sectors;
+                riasecBars = v4.Interests;
+                g78RiasecSubtitle = v4.InterestsSubtitle;
+                g78BeroepTitle = v4.SectorsTitle;
             }
         }
 
@@ -290,7 +295,9 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             G78BelangrijkItems: g78BelangrijkItems,
             G78GrowthItems: g78GrowthItems,
             G78RiasecPending: g78RiasecPending,
-            G78PdfCultureSliderCount: g78PdfCultureSliderCount);
+            G78PdfCultureSliderCount: g78PdfCultureSliderCount,
+            G78RiasecSubtitle: g78RiasecSubtitle,
+            G78BeroepTitle: g78BeroepTitle);
     }
 
     private static string BuildSamenAssignment(PupilResult result, string language)

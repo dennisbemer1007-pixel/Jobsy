@@ -73,6 +73,24 @@ public static class PupilG78V4Evidence
         return Traits[itemId];
     }
 
+    /// <summary>The best rated activity of an interest, in the words of the answer that was really given.</summary>
+    public static string InterestSentence(PupilG78V4Profile profile, string interest)
+    {
+        var best = PupilG78V4Profile.ItemIds(interest)
+            .Where(id => profile.Raw(id) is not null)
+            .OrderByDescending(id => profile.Raw(id))
+            .First();
+        var word = profile.Raw(best) switch
+        {
+            5 => "superleuk",
+            4 => "leuk",
+            3 => "wel oké",
+            2 => "niet zo leuk",
+            _ => "helemaal niet leuk",
+        };
+        return $"Je vindt {Activity(best)} {word}.";
+    }
+
     /// <summary>The interest item as an activity: fits in "je vindt … leuk".</summary>
     public static string Activity(int itemId) => Activities[itemId];
 
