@@ -36,12 +36,6 @@ internal static class PupilReisReview
         PupilQuestionSetDef def,
         int atGlobalIndex)
     {
-        var anchor = ResolveAnchorItem(progress, def);
-        if (anchor is null)
-        {
-            return null;
-        }
-
         if (progress.G78V3ReviewActive)
         {
             if (progress.G78V3FlaggedGlobalIndices is null
@@ -50,9 +44,13 @@ internal static class PupilReisReview
                 return null;
             }
         }
-        else if (atGlobalIndex < 0 || atGlobalIndex > anchor.GlobalIndex)
+        else
         {
-            return null;
+            var anchor = ResolveAnchorItem(progress, def);
+            if (anchor is null || atGlobalIndex < 0 || atGlobalIndex > anchor.GlobalIndex)
+            {
+                return null;
+            }
         }
 
         var item = def.Bank.GetByGlobalIndex(atGlobalIndex);

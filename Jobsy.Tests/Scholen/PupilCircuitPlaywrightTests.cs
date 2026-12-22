@@ -2565,7 +2565,7 @@ public sealed class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWe
     private static async Task CompleteSchatkaartPairsAsync(IPage page)
     {
         var play = page.Locator("[data-ll-puzzle-play-section]");
-        foreach (var face in new[] { "1", "2", "3" })
+        foreach (var face in new[] { "1", "2", "3", "4", "5", "6", "7", "8" })
         {
             var pair = play.Locator($"[data-ll-card-face=\"{face}\"]");
             await pair.Nth(0).ClickAsync();
