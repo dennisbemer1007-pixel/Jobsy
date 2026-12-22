@@ -24,6 +24,10 @@ public static class PupilG78Portrait
     public const string OpenJobReason =
         "Misschien verrast dit beroep je. Kijk eens wat iemand op een werkdag doet: lijkt dat je leuk?";
 
+    /// <summary>Shown when no answer explains the kind of work.</summary>
+    public const string OpenSectorReason =
+        "Hier weet je misschien nog weinig van. Kijk eens rond of het iets voor jou is.";
+
     private const int MaxJobReasonWords = 26;
 
     public static PupilG78PortraitDto Build(PupilResult result, PupilProgress? progress)
@@ -718,7 +722,7 @@ public static class PupilG78Portrait
                 .Select(x => new PupilG78SectorDto(
                     x.Key,
                     PupilG78BeroepssoortCatalog.Title(x.Key, english: false),
-                    x.Reason?.Text ?? "Hier weet je misschien nog weinig van. Kijk eens rond of het iets voor jou is.",
+                    x.Reason?.Text ?? OpenSectorReason,
                     x.Reason is { ItemId: { } id } ? [id] : []))
                 .ToList();
         }

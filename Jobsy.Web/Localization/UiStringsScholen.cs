@@ -597,7 +597,6 @@ public static class UiStringsScholen
         nl["Leerling.G78.Journey.PauseMeta"] = "{0} · {1} van {2} vragen · even pauze";
         nl["Leerling.G78.ReadAloud"] = "Laat dit voorlezen";
         nl["Leerling.G78.Result.ReadStory"] = "Laat jouw verhaal voorlezen";
-        nl["Leerling.G78.Result.LikesTitle"] = "Je houdt van";
         nl["Leerling.G78.Result.JobsTitle"] = "Beroepen om eens te bekijken";
         nl["Leerling.G78.Result.ReadJobs"] = "Laat de beroepen voorlezen";
         nl["Leerling.G78.Result.TeacherNote"] =
@@ -644,10 +643,8 @@ public static class UiStringsScholen
         nl["Leerling.G78.Result.Coach.AllebeiEven"] =
             "Je koos vaak 'Allebei even'. Dat mag! Daardoor weet ik nog niet zo veel over jou. Wat ik wél weet, zie je hieronder.";
         nl["Leerling.G78.Result.GrowthTitle"] = "Hier kun je nog in groeien";
-        nl["Leerling.G78.Result.GrowthFootnote"] = "Dit kun je later nog ontdekken.";
         nl["Leerling.G78.Result.GrowthInfoAria"] = "Meer uitleg";
         nl["LeerlingPassport.G78.Growth.Title"] = "Hier kun je nog in groeien";
-        nl["LeerlingPassport.G78.Growth.Footnote"] = "Dit kun je later nog ontdekken.";
         nl["Leerling.G78.Dream.Intro.One"] = "Dit beroep past bij jouw antwoorden.";
         nl["Leerling.G78.Dream.Intro.Many"] = "Deze {0} beroepen passen bij jouw antwoorden.";
         nl["Leerling.G78.Dream.Intro.None"] = "Uit je antwoorden weet ik nog niet welk beroep bij je past. Dat is helemaal niet erg.";

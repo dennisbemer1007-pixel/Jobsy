@@ -106,7 +106,6 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<PupilPassportSubjectGroup>? SubjectGroups = null,
     IReadOnlyList<PupilG78BeroepssoortCard>? BeroepssoortRanks = null,
     IReadOnlyList<string>? TopJobKeys = null,
-    string? SamenAssignment = null,
     IReadOnlyList<string>? UsageParentTips = null,
     IReadOnlyList<string>? UsageTeacherTips = null,
     IReadOnlyList<PupilPassportValueBar>? ValueBars = null,

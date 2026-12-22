@@ -140,7 +140,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         IReadOnlyList<PupilPassportSubjectGroup>? subjectGroups = null;
         IReadOnlyList<PupilG78BeroepssoortCard>? beroepen = null;
         IReadOnlyList<string>? topJobs = null;
-        string? samen = null;
         IReadOnlyList<string>? parentTips = null;
         IReadOnlyList<string>? teacherTips = null;
         IReadOnlyList<PupilPassportValueBar>? valueBars = null;
@@ -198,12 +197,9 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             cards = PupilPassportJobCards.BuildGroep78(jobMatches, result, progress, lang)
                 .Select((c, i) => c with
                 {
-                    WhyFit = isV3
-                        ? portrait.Jobs[i].Reason
-                        : PupilG78JobMatchExplanation.Build(jobMatches[i].JobKey, result, progress, lang)
+                    WhyFit = portrait.Jobs[i].Reason
                 })
                 .ToList();
-            samen = BuildSamenAssignment(result, lang);
             parentTips =
             [
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Parent.1", lang),
@@ -282,7 +278,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             SubjectGroups: subjectGroups,
             BeroepssoortRanks: beroepen,
             TopJobKeys: topJobs,
-            SamenAssignment: samen,
             UsageParentTips: parentTips,
             UsageTeacherTips: teacherTips,
             ValueBars: valueBars,
@@ -293,21 +288,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             G78RiasecPending: g78RiasecPending,
             G78MeasuresCulture: g78MeasuresCulture,
             G78Portrait: portrait);
-    }
-
-    private static string BuildSamenAssignment(PupilResult result, string language)
-    {
-        var holland = (result.HollandCode ?? "S").Trim().ToUpperInvariant();
-        var letters = holland.Where(c => "RIASEC".Contains(c)).Take(2).ToList();
-        if (letters.Count == 0)
-        {
-            letters = ['S'];
-        }
-
-        var prompts = PupilStoryTemplates.ClassDiscussionPromptKeys(
-            letters[0].ToString(),
-            letters.Count > 1 ? letters[1].ToString() : letters[0].ToString());
-        return string.Join("\n\n", prompts.Select(k => PupilPassportLocalizedCopy.Get(k, language)));
     }
 
     private static IReadOnlyList<PupilPassportCultureSlider> BuildCultureSliders(PupilResult result, string language)

@@ -13,7 +13,7 @@ public static class PupilG78PassportCompetencySections
     public static (IReadOnlyList<PupilPassportStrength> Strengths, IReadOnlyList<(string Label, string Why)> Growth)
         FromPortrait(PupilG78PortraitDto portrait)
         => (
-            PupilPassportStrengths.ForG78StoryCompetencies(portrait.Strengths.Select(s => s.Category).ToList()),
+            PupilPassportStrengths.ForG78(portrait.Strengths),
             portrait.Growth.Select(g => (g.Label, g.Text)).ToList());
 
     /// <summary>Strength categories of a g78-1/g78-2 story, never overlapping with its growth block.</summary>
