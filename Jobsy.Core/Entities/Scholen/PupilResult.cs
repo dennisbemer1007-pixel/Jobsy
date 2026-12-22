@@ -14,6 +14,9 @@ public class PupilResult
     public string? TopValue { get; set; }
     public string? CultureScoresJson { get; set; }
 
+    /// <summary>Big Five of groep 7/8 (g78-4). Null for tests that do not measure personality on its own.</summary>
+    public string? PersonalityScoresJson { get; set; }
+
     public string? TopCulture { get; set; }
 
     /// <summary>g78-3 consistency signals (pairs, straightline, tooFast, etc.).</summary>
