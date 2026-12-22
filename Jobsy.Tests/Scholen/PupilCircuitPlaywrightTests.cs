@@ -2188,7 +2188,10 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
             ditBenJij.ClassId);
         await page.GotoAsync($"{baseUrl}/leerling/dit-ben-jij", new() { WaitUntil = WaitUntilState.NetworkIdle });
         await page.Locator("[data-testid=leerling-dit-ben-jij]").WaitForAsync();
-        await Assertions.Expect(page.Locator("[data-testid=leerling-g78-scene]")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".dbj-hero")).ToBeVisibleAsync();
+        Assert.Equal(4, await page.Locator("[data-testid=ll-g78-result-happy] .dbj-happy-chip--hobby svg").CountAsync());
+        Assert.Equal(4, await page.Locator("[data-testid=ll-g78-result-jobs] [data-testid=ll-g78-result-job]").CountAsync());
+        Assert.True(await page.Locator("[data-testid=ll-g78-coach] .dbj-coach-bubble").IsVisibleAsync());
         await page.EvaluateAsync("() => window.scrollTo(0, 0)");
         var ditLayout = await EvaluateG78DitBenJijVakkenLayoutAsync(page, expectDitBenJij: true, viewportWidth: width);
         Assert.True(ditLayout.Ok, ditLayout.Raw);
@@ -2684,7 +2687,7 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
                     const kr = coach.getBoundingClientRect();
                     leftColumnGap = Math.max(0, kr.left - cr.right);
                     if (kr.top - cr.top > 120) hits.push('coach-below-card-top');
-                    if (cr.width < viewportWidth * 0.45) hits.push('main-column-too-narrow');
+                    if (card.closest('.dbj-hero').getBoundingClientRect().width < viewportWidth * 0.45) hits.push('main-column-too-narrow');
                   }
                   const strip = document.querySelector('.ll-g78-shell header.top');
                   if (!strip) hits.push('missing-top-bar');

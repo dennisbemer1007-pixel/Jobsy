@@ -364,8 +364,8 @@ public static class PupilG78Portrait
             var hobbies = _likes.Where(k => PupilG78PortraitPhrases.HobbyClause.ContainsKey(k)).Take(3).Select(HobbyInSentence).ToList();
             parts.Add((subjects.Count, hobbies.Count) switch
             {
-                (> 0, > 0) => $"Op school vind je {Join(subjects)} leuk, en in je vrije tijd houd je van {Join(hobbies)}.",
-                (> 0, 0) => $"Op school vind je {Join(subjects)} leuk.",
+                ( > 0, > 0) => $"Op school vind je {Join(subjects)} leuk, en in je vrije tijd houd je van {Join(hobbies)}.",
+                ( > 0, 0) => $"Op school vind je {Join(subjects)} leuk.",
                 (0, > 0) => $"In je vrije tijd houd je van {Join(hobbies)}.",
                 _ => "",
             });
