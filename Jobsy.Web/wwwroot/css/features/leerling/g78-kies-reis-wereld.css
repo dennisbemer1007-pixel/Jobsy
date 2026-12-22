@@ -466,6 +466,21 @@
   margin-top: 10px;
 }
 
+.ll-g78-shell .ll-g78-coach-imagine {
+  margin: 0;
+}
+
+.ll-g78-shell .ll-g78-coach-imagine__lead {
+  font-weight: 700;
+}
+
+@media (max-width: 719px) {
+  .ll-g78-shell .ll-reis--g78 .ll-g78-coach-mobile .ll-g78-coach-imagine {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
 .ll-g78-shell .q-layout > .ll-g78-coach:not(.d-only) {
   position: sticky;
   top: 20px;

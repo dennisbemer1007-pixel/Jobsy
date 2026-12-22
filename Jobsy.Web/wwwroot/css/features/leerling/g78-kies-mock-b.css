@@ -708,3 +708,97 @@
 .ll-g78-shell .ll-result-build-error .res-foot {
   padding-bottom: calc(var(--lobster-dock-clearance, 5.5rem) + env(safe-area-inset-bottom, 0px));
 }
+
+/* g78-4: answer words per world, and left/right preference questions. */
+.ll-g78-shell .ll-g78-scale-prompt {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ll-g78-shell .answers--words .ans {
+  white-space: normal;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.25;
+  padding: 10px 4px;
+  border-width: 1px;
+}
+
+.ll-g78-shell .answers--words .ans.sel {
+  background: #fbeecb;
+  border-color: var(--brass);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+
+.ll-g78-shell .answers--words .ans.sel .lvl {
+  border-color: var(--teal);
+}
+
+.ll-g78-shell .answers--words .ans.sel .lvl i {
+  background: var(--teal);
+}
+
+.ll-g78-shell .ll-g78-contrast--sides {
+  width: 100%;
+}
+
+.ll-g78-shell .ll-g78-contrast--sides .qtitle {
+  margin-bottom: 14px;
+}
+
+.ll-g78-shell .ll-g78-contrast--sides .ll-g78-contrast__opt {
+  background: #f4efe4;
+  border-color: #dccfb6;
+}
+
+.ll-g78-shell .ans .side-track {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 8px;
+  border-radius: 4px;
+  background: #dccfb6;
+}
+
+.ll-g78-shell .ans .side-track i {
+  position: absolute;
+  top: -5px;
+  left: var(--side-at, 19px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.ll-g78-shell .ans .side-track--1 {
+  --side-at: 0;
+}
+
+.ll-g78-shell .ans .side-track--2 {
+  --side-at: 10px;
+}
+
+.ll-g78-shell .ans .side-track--4 {
+  --side-at: 28px;
+}
+
+.ll-g78-shell .ans .side-track--5 {
+  --side-at: 38px;
+}
+
+@media (max-width: 600px) {
+  .ll-g78-shell .answers--words .ans {
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 18px;
+    padding: 8px 18px;
+    min-height: 56px;
+  }
+
+  .ll-g78-shell .ll-g78-contrast--sides .ll-g78-contrast__opt {
+    padding: 12px 8px;
+  }
+}
