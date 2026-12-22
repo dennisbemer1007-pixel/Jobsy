@@ -7850,6 +7850,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
+                    b.Property<string>("PersonalityScoresJson")
+                        .HasColumnType("text");
+
                     b.Property<string>("RiasecScoresJson")
                         .IsRequired()
                         .HasColumnType("text");
