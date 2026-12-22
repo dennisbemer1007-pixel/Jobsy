@@ -1,3 +1,4 @@
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 
@@ -115,5 +116,6 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<(string Label, string Why)>? G78GrowthItems = null,
     bool G78RiasecPending = false,
     bool G78MeasuresCulture = true,
+    PupilG78PortraitDto? G78Portrait = null,
     /// <summary>Red-orange VOORBEELDDATA chrome (export/mock only).</summary>
     bool G78BijlagenMockChrome = false);

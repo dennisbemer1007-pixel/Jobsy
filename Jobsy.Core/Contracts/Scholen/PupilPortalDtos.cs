@@ -160,7 +160,8 @@ public sealed record PupilResultPageDto(
     PupilQuestionSet QuestionSet = PupilQuestionSet.Vo,
     IReadOnlyList<PupilG78JobSuggestionDto>? JobSuggestions = null,
     IReadOnlyList<PupilJobExploreChipDto>? JobExploreChips = null,
-    PupilG78ScoringSnapshotDto? G78Scoring = null);
+    PupilG78ScoringSnapshotDto? G78Scoring = null,
+    PupilG78PortraitDto? G78Portrait = null);
 
 public sealed record PupilDreamJobRequest(string? Key, string? DisplayTitle = null);
 

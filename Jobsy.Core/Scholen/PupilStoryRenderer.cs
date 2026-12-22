@@ -86,6 +86,11 @@ public sealed class PupilStoryRenderer : IPupilStoryRenderer
         var likes = ParseChips(progress?.LikesJson);
         var keys = PupilStoryTemplates.TryParse(result.StoryKeysJson)
                    ?? PupilStoryTemplates.SelectKeys(result, likes, PupilQuestionSet.Groep78, progress);
+        if (string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal))
+        {
+            return FromPortrait(PupilG78Portrait.Build(result, progress), keys, language);
+        }
+
         var package = PupilG78FactStory.Build(result, progress, language);
         var jobIdeas = keys.JobIdeaKeys
             .Select(PupilRiasecJobIdeas.TitleFor)
@@ -101,6 +106,33 @@ public sealed class PupilStoryRenderer : IPupilStoryRenderer
             GrowthCompetencies: package.GrowthCompetencies.ToList(),
             CoachAside: PupilG78FactStory.CoachAsideForTiles(result, progress, tiles, language));
     }
+
+    /// <summary>Teacher, parent and pupil views of a g78-3 result all read the same portrait.</summary>
+    private static PupilStoryViewDto FromPortrait(PupilG78PortraitDto portrait, PupilStoryKeySet keys, string language)
+        => new(
+            Title: PupilVerhaalLocalized.Get("LeerlingStory.Title", language),
+            Body: PupilG78Portrait.WithoutEmphasis(
+                string.Join(PupilG78FactStory.ParagraphBreak, portrait.StoryParagraphs)),
+            Tiles: portrait.Themes
+                .Select(t => new PupilStoryTileDto(t.ModelKey, PupilVerhaalLocalized.Get(TileLabelKey(t.ModelKey), language), t.Body))
+                .ToList(),
+            JobIdeas: portrait.Jobs.Select(j => j.Title).ToList(),
+            LikeChipKeys: keys.LikeChipKeys.ToList(),
+            GrowthCompetencies: portrait.Growth
+                .Select(g => new PupilG78GrowthCompetencyDto(
+                    g.Category,
+                    g.Label,
+                    $"{g.Text} {PupilG78CompetencyCopyCatalog.WeeklyTipLabel}: {g.WeeklyTip}",
+                    PupilG78GrowthCompetencies.PanelId(g.Category)))
+                .ToList());
+
+    private static string TileLabelKey(string modelKey) => modelKey switch
+    {
+        "competence" => "LeerlingStory.Tile.ZoBenJij",
+        "riasec" => "LeerlingStory.Tile.DitDoeJe",
+        "values" => "LeerlingStory.Tile.Belangrijk",
+        _ => "LeerlingStory.Tile.Thuis",
+    };
 
     public DreamJobRouteStubDto RenderDreamRoute(
         PupilResult result,
