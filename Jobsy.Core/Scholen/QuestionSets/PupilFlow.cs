@@ -127,6 +127,7 @@ public static class PupilFlow
                || (id is >= 9061 and <= 9068)
                || (id is >= 9081 and <= 9085)
                || (id is >= 9101 and <= 9200)
-               || (id is >= 9201 and <= 9252);
+               || (id is >= 9201 and <= 9252)
+               || (id is >= PupilQuestionBankG78V4.MinId and <= PupilQuestionBankG78V4.MaxId);
     }
 }

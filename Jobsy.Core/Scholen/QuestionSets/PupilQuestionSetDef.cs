@@ -13,6 +13,24 @@ public enum PupilPuzzleStatus
     Skipped = 2
 }
 
+public enum PupilAnswerScaleKind
+{
+    /// <summary>The one scale of the whole set (<see cref="PupilQuestionSetDef.AnswerLabels"/>).</summary>
+    Default = 0,
+    Agreement = 1,
+    Interest = 2,
+    Frequency = 3,
+
+    /// <summary>Two equal statements, left and right; 3 is in the middle.</summary>
+    Preference = 4
+}
+
+/// <summary>Question above the answers plus the five answer words of one world.</summary>
+public sealed record PupilAnswerScale(
+    PupilAnswerScaleKind Kind,
+    string? PromptKey,
+    IReadOnlyList<(int Value, string Key)> Labels);
+
 /// <summary>
 /// Immutable description of one pupil test (groep 7/8 or VO).
 /// All numeric shell constants (island, plates, cheer) live here — never hardcoded in the flow.
@@ -32,8 +50,15 @@ public sealed record PupilQuestionSetDef(
     int CheerCount,
     bool PartBreakAfterIsland,
     string StartTimeKey,
-    string LabelKey)
+    string LabelKey,
+    IReadOnlyDictionary<string, PupilAnswerScale>? WorldAnswerScales = null)
 {
+    /// <summary>Answer scale of a world; sets without scales per world use <see cref="AnswerLabels"/> everywhere.</summary>
+    public PupilAnswerScale AnswerScaleFor(string? worldKey)
+        => worldKey is not null && WorldAnswerScales?.TryGetValue(worldKey, out var scale) == true
+            ? scale
+            : new PupilAnswerScale(PupilAnswerScaleKind.Default, null, AnswerLabels);
+
     public int PlatesShed(int answeredCount)
         => Math.Clamp(answeredCount / ItemsPerPlate, 0, PlateCount);
 

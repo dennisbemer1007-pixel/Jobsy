@@ -11,6 +11,7 @@ public static class UiStringsScholen
 {
     public static void MergeNl(Dictionary<string, string> nl)
     {
+        PupilG78V4UiStrings.MergeInto(nl, PupilG78V4UiStrings.Nl);
         // —— School shell ——
         nl["School.LoadFailed"] = "De schoolpagina kon niet geladen worden. Probeer het opnieuw.";
         nl["Leraar.LoadFailed"] = "De klasgegevens konden niet geladen worden. Probeer het opnieuw.";
@@ -1040,6 +1041,7 @@ public static class UiStringsScholen
     /// <summary>English pupil/school copy where NL scholen strings would otherwise leak through fallback.</summary>
     public static void MergeEn(Dictionary<string, string> en)
     {
+        PupilG78V4UiStrings.MergeInto(en, PupilG78V4UiStrings.En);
         var registry = new PupilQuestionSetRegistry();
         var g78V2Total = PupilG78SessionCopy.TotalQuestions(registry, PupilG78ScoringVersions.V2);
         var g78V3Total = PupilG78SessionCopy.TotalQuestions(registry, PupilG78ScoringVersions.V3);
@@ -1146,6 +1148,13 @@ public static class UiStringsScholen
         Add("School.Dim.Val.Achievement", "Iets goed afmaken", "Finish something well", "Dobrze coś kończysz", "Termini ceva bine", "تنهي شيئاً جيداً");
         Add("School.Dim.Val.Stability", "Rust en duidelijkheid", "Calm and clear", "Spokój i jasność", "Liniște și claritate", "هدوء ووضوح");
         Add("School.Dim.Val.Impact", "Verschil maken", "Make a difference", "Robisz różnicę", "Faci o diferență", "تصنع فرقاً");
+        Add("School.Dim.Cult.EnvSamen", "Samen in een team", "Together in a team", "Razem w zespole", "Împreună în echipă", "معاً في فريق");
+        Add("School.Dim.Cult.EnvZelfstandig", "Rustig zelfstandig", "Calmly on your own", "Spokojnie i samodzielnie", "Liniștit, pe cont propriu", "بهدوء وبمفردك");
+        Add("School.Dim.Cult.EnvStructuur", "Duidelijk plan en regels", "A clear plan and rules", "Jasny plan i zasady", "Plan și reguli clare", "خطة وقواعد واضحة");
+        Add("School.Dim.Cult.EnvVrijheid", "Eigen aanpak kiezen", "Choosing your own way", "Własny sposób", "Alegi singur cum lucrezi", "تختار طريقتك بنفسك");
+        Add("School.Dim.Cult.EnvRust", "Rust en overzicht", "Calm and overview", "Spokój i porządek", "Liniște și ordine", "هدوء وترتيب");
+        Add("School.Dim.Cult.EnvDynamiek", "Afwisseling en drukte", "Variety and buzz", "Różnorodność i ruch", "Varietate și agitație", "تنوع وحركة");
+        Add("School.Dim.Cult.EnvMix", "Van alles wat", "A bit of everything", "Wszystkiego po trochu", "Câte puțin din toate", "القليل من كل شيء");
         Add("School.Dim.Cult.Autonomy", "Zelfstandig en vrij", "Free to choose", "Sam i swobodnie", "Liber să alegi", "حر في الاختيار");
         Add("School.Dim.Cult.Informal", "Informeel en open", "Informal and open", "Swobodnie i otwarcie", "Liber și deschis", "غير رسمي ومنفتح");
         Add("School.Dim.Cult.Collaboration", "Samen in een team", "Together in a team", "Razem w zespole", "Împreună în echipă", "معاً في فريق");

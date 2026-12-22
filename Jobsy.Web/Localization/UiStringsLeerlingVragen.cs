@@ -10,5 +10,6 @@ public static class UiStringsLeerlingVragen
         Jobsy.Core.Scholen.PupilQuestionBankNlStrings.MergeInto(nl);
         Jobsy.Core.Scholen.PupilQuestionBankNlStringsG78V2.MergeInto(nl);
         Jobsy.Core.Scholen.PupilQuestionBankNlStringsG78V3.MergeInto(nl);
+        Jobsy.Core.Scholen.PupilQuestionBankNlStringsG78V4.MergeInto(nl);
     }
 }

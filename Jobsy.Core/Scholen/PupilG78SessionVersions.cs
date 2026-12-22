@@ -10,6 +10,11 @@ public static class PupilG78SessionVersions
 
     public static string? InferScoringVersionFromAnswers(IReadOnlyDictionary<string, int> answers)
     {
+        if (answers.Keys.Any(IsV4ItemId))
+        {
+            return PupilG78ScoringVersions.V4;
+        }
+
         if (answers.Count >= PupilQuestionBankG78V3.Count - 2)
         {
             return PupilG78ScoringVersions.V3;
@@ -32,6 +37,10 @@ public static class PupilG78SessionVersions
         return null;
     }
 
+    private static bool IsV4ItemId(string key)
+        => int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
+           && id is >= PupilQuestionBankG78V4.MinId and <= PupilQuestionBankG78V4.MaxId;
+
     public static string Resolve(PupilCode code, bool contrastQuestionsEnabled)
     {
         var pinned = code.Progress?.QuestionScoringVersion;
@@ -42,7 +51,13 @@ public static class PupilG78SessionVersions
 
         if (string.IsNullOrEmpty(pinned) && code.Progress?.AnswersJson is { } answersJson)
         {
-            pinned = InferScoringVersionFromAnswers(ParseAnswersForInfer(answersJson));
+            var answers = ParseAnswersForInfer(answersJson);
+            pinned = InferScoringVersionFromAnswers(answers);
+            if (pinned is null && answers.Count > 0)
+            {
+                // Started before g78-4 existed: stay on the items that are already answered.
+                pinned = contrastQuestionsEnabled ? PupilG78ScoringVersions.V3 : PupilG78ScoringVersions.V1;
+            }
         }
 
         return PupilG78ScoringVersions.NormalizeOrDefault(pinned, contrastQuestionsEnabled);
