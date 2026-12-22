@@ -269,16 +269,19 @@ public static class PupilLeerlingSsrFrame
 
         if (options.UseGroep78Shell && PupilJourneyTheme.IsValid(options.JourneyThemeKey))
         {
-            return options.JourneyThemeKey switch
-            {
-                PupilJourneyTheme.Eilandtuin => "Eilandtuin",
-                PupilJourneyTheme.Sterrenkust => "Sterrenkust",
-                _ => "Expeditie",
-            };
+            return JourneyThemeName(options.JourneyThemeKey);
         }
 
         return "Groep 7 en 8";
     }
+
+    /// <summary>World name as shown under the logo.</summary>
+    internal static string JourneyThemeName(string? themeKey) => themeKey switch
+    {
+        PupilJourneyTheme.Eilandtuin => "Eilandtuin",
+        PupilJourneyTheme.Sterrenkust => "Sterrenkust",
+        _ => "Expeditie",
+    };
 
     private static string BuildChip(ClaimsPrincipal pupil)
     {

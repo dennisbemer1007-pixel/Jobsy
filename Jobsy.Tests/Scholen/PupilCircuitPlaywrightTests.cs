@@ -41,7 +41,7 @@ namespace Jobsy.Tests.Scholen;
 /// missed the jump to /login. This test waits until the circuit is up.
 /// </summary>
 [Collection("PlaywrightSmoke")]
-public sealed class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWebAppFactory>, IAsyncLifetime
+public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunctionalWebAppFactory>, IAsyncLifetime
 {
     private readonly RoleFunctionalWebAppFactory _api;
     private PupilKestrelFactory? _web;
