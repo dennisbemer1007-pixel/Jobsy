@@ -788,15 +788,11 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
 
                 await page.Locator("[data-testid=leerling-dit-ben-jij]").WaitForAsync();
             }, fullPage: true)));
-        Assert.True(await page.Locator("[data-testid=leerling-g78-journey] .g78-jn.is-done").CountAsync() >= 7);
-        Assert.Equal(4, await page.Locator(".ll-result-chips .chips .chip.on").CountAsync());
-        Assert.Equal(5, await page.Locator("[data-testid=ll-g78-result-jobs] .chip").CountAsync());
-        Assert.True(await page.Locator(".note-teacher").CountAsync() > 0);
-        var likeChip = page.Locator(".ll-result-chips .chip.on").First;
-        var likeBefore = await likeChip.EvaluateAsync<string>(
-            "el => window.getComputedStyle(el, '::before').content");
-        Assert.Contains("✓", likeBefore ?? "", StringComparison.Ordinal);
-        Assert.True(await page.Locator("[data-testid=ll-g78-coach]:visible .bubble, [data-testid=ll-g78-coach-mobile]:visible .bubble").CountAsync() > 0);
+        Assert.Equal(4, await page.Locator("[data-testid=ll-g78-result-happy] .dbj-happy-chip--hobby").CountAsync());
+        Assert.Equal(4, await page.Locator("[data-testid=ll-g78-result-happy] .dbj-happy-chip--hobby svg").CountAsync());
+        Assert.Equal(4, await page.Locator("[data-testid=ll-g78-result-jobs] [data-testid=ll-g78-result-job]").CountAsync());
+        Assert.True(await page.Locator(".note-teacher").IsVisibleAsync());
+        Assert.True(await page.Locator("[data-testid=ll-g78-coach] .dbj-coach-bubble").IsVisibleAsync());
 
         await page.GotoAsync($"{baseUrl}/leerling/droombaan", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
         await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
@@ -2656,8 +2652,8 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
               window.scrollTo(0, 0);
               const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
               const hits = [];
-              const bubbles = [...document.querySelectorAll('.ll-vt-bub, .guide .bubble, [data-testid=ll-g78-coach] .bubble, [data-testid=ll-g78-coach-mobile] .bubble')];
-              const actions = [...document.querySelectorAll('[data-testid=ll-vt-next], .ll-vakken-g78-foot .btn-main, .res-foot .btn-main, .res-foot .btn-ghost, .ll-vt-back')];
+              const bubbles = [...document.querySelectorAll('.ll-vt-bub, .guide .bubble, [data-testid=ll-g78-coach] .bubble, [data-testid=ll-g78-coach-mobile] .bubble, .dbj-coach-bubble, .dbj-hero__lobster')];
+              const actions = [...document.querySelectorAll('.dbj button, .dbj a, [data-testid=ll-vt-next], .ll-vakken-g78-foot .btn-main, .res-foot .btn-main, .res-foot .btn-ghost, .ll-vt-back')];
               for (const bubble of bubbles) {
                 const br = bubble.getBoundingClientRect();
                 if (br.width < 2 || br.height < 2) continue;
@@ -2674,9 +2670,9 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
               let cardAboveFold = true;
               let leftColumnGap = 0;
               if (expectDitBenJij) {
-                const title = document.querySelector('.ll-result-head h1, .ll-result-head .island-lead');
-                const body = document.querySelector('.ll-result-story .qrow, .ll-result-story .story-body');
-                const card = document.querySelector('.ll-result-story');
+                const title = document.querySelector('.dbj-hero__title');
+                const body = document.querySelector('.dbj-hero__story');
+                const card = document.querySelector('.dbj-hero__content');
                 const coach = document.querySelector('[data-testid=ll-g78-coach]:not([hidden])');
                 if (title && body && card) {
                   titleGap = body.getBoundingClientRect().top - title.getBoundingClientRect().bottom;
@@ -2690,7 +2686,8 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
                     if (kr.top - cr.top > 120) hits.push('coach-below-card-top');
                     if (cr.width < viewportWidth * 0.45) hits.push('main-column-too-narrow');
                   }
-                  const strip = document.querySelector('.ll-g78-result-scene .g78-journey, [data-testid=leerling-g78-journey]');
+                  const strip = document.querySelector('.ll-g78-shell header.top');
+                  if (!strip) hits.push('missing-top-bar');
                   const gapMin = 14;
                   const visibleRect = (el) => {
                     if (!el) return null;
@@ -2701,11 +2698,11 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
                   };
                   if (strip) {
                     const sr = strip.getBoundingClientRect();
-                    const coachBubble = document.querySelector('[data-testid=ll-g78-coach]:not([hidden]) .bubble, [data-testid=ll-g78-coach-mobile]:not([hidden]) .guide .bubble');
+                    const coachBubble = document.querySelector('.dbj-coach-bubble');
                     const cr = visibleRect(card);
                     const br = visibleRect(coachBubble);
-                    if (cr && cr.top < sr.bottom + gapMin) hits.push('card-intersects-journey');
-                    if (br && br.top < sr.bottom + gapMin) hits.push('coach-intersects-journey');
+                    if (cr && cr.top < sr.bottom + gapMin) hits.push('card-intersects-top-bar');
+                    if (br && br.top < sr.bottom + gapMin) hits.push('coach-intersects-top-bar');
                   }
                 } else {
                   hits.push('missing-dit-ben-jij-head');
