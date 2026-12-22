@@ -39,9 +39,9 @@ public sealed class PupilG78V3BankTests
     }
 
     [Fact]
-    public void New_session_default_version_is_v3_when_contrast_on()
+    public void New_session_default_version_is_v4_when_contrast_on()
     {
-        Assert.Equal(PupilG78ScoringVersions.V3, PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions: true));
+        Assert.Equal(PupilG78ScoringVersions.V4, PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions: true));
     }
 
     [Fact]

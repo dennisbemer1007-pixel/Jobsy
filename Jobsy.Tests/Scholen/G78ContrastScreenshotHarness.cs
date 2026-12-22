@@ -186,10 +186,10 @@ internal static class G78ContrastScreenshotHarness
         Assert.True(ok, "G78 reis styles: " + diag);
     }
 
-    internal static PupilProgressStateDto ReisStateForItem(int itemId)
+    internal static PupilProgressStateDto ReisStateForItem(int itemId, string version = PupilG78ScoringVersions.V2)
     {
         var registry = new PupilQuestionSetRegistry();
-        var def = registry.GetGroep78(PupilG78ScoringVersions.V2);
+        var def = registry.GetGroep78(version);
         var item = def.Bank.GetById(itemId.ToString(System.Globalization.CultureInfo.InvariantCulture))
             ?? throw new InvalidOperationException("Item " + itemId);
         var itemIndex = item.GlobalIndex;
@@ -204,7 +204,7 @@ internal static class G78ContrastScreenshotHarness
             def.PlatesShed(itemIndex),
             false,
             itemId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "koraalrif",
+            item.WorldKey ?? "koraalrif",
             new Dictionary<string, int>(),
             true,
             false,
@@ -220,7 +220,7 @@ internal static class G78ContrastScreenshotHarness
             null,
             PupilJourneyTheme.ZeeExpeditie,
             DateTime.UtcNow,
-            PupilG78ScoringVersions.V2);
+            version);
     }
 
     internal static PupilResultPageDto BuildResultDto((PupilResult Result, PupilProgress Progress) fixture)

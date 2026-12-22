@@ -53,7 +53,46 @@ public sealed class PupilG78V3ResultBuilderEndToEndTests : IClassFixture<RoleFun
         var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
         var code = await db.PupilCodes.AsNoTracking().FirstAsync(c => c.Id == seed.CodeId);
         Assert.Equal(PupilCodeStatus.Completed, code.Status);
+        var result = await db.PupilResults.AsNoTracking().FirstAsync(r => r.PupilCodeId == seed.CodeId);
+        Assert.Equal(PupilG78ScoringVersions.V3, result.ScoringVersion);
+        Assert.Null(result.PersonalityScoresJson);
+        Assert.Null(result.CultureScoresJson);
         Assert.Equal(1, await db.PupilResults.CountAsync(r => r.PupilCodeId == seed.CodeId));
+    }
+
+    [Fact]
+    public async Task New_session_is_g78_4_and_stores_all_four_constructs()
+    {
+        await EnableSchoolsAndContrastAsync();
+        using var factory = _factory.WithWebHostBuilder(b => b.UseSetting("G78ContrastQuestionsEnabled", "true"));
+        var seed = await SeedOpenClassAsync(scoringVersion: null, factory);
+        using var client = await LoginPupilAsync(factory, seed);
+        await SetJourneyThemeAsync(client);
+        var first = await client.GetFromJsonAsync<PupilProgressStateDto>("api/pupil/progress", Json);
+        Assert.Equal("9401", first!.CurrentItemId);
+
+        await PupilG78V3JourneyCompletionTests_AdvanceGroep78ToVakkenAsync(client, 80);
+        Assert.True((await CompleteVakkenAsync(client)).Complete);
+        await FinalizeG78JourneyAsync(client);
+
+        var resultResponse = await client.GetAsync("api/pupil/result");
+        Assert.Equal(HttpStatusCode.OK, resultResponse.StatusCode);
+        var page = await resultResponse.Content.ReadFromJsonAsync<PupilResultPageDto>(Json);
+        Assert.False(string.IsNullOrWhiteSpace(page!.Story.Body));
+        Assert.DoesNotContain('%', page.Story.Body);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var progress = await db.PupilProgresses.AsNoTracking().FirstAsync(p => p.PupilCodeId == seed.CodeId);
+        Assert.Equal(PupilG78ScoringVersions.V4, progress.QuestionScoringVersion);
+        var result = await db.PupilResults.AsNoTracking().FirstAsync(r => r.PupilCodeId == seed.CodeId);
+        Assert.Equal(PupilG78ScoringVersions.V4, result.ScoringVersion);
+        Assert.Equal(5, JsonDocument.Parse(result.PersonalityScoresJson!).RootElement.EnumerateObject().Count());
+        var riasec = JsonSerializer.Deserialize<Jobsy.Core.Rules.RiasecScores>(result.RiasecScoresJson!, Json)!;
+        Assert.All([riasec.Realistic, riasec.Investigative, riasec.Artistic, riasec.Social, riasec.Enterprising, riasec.Conventional], score => Assert.Equal(75, score));
+        Assert.Equal(6, JsonDocument.Parse(result.CompetenceScoresJson!).RootElement.EnumerateObject().Count());
+        Assert.Equal(4, JsonDocument.Parse(result.CultureScoresJson!).RootElement.EnumerateObject().Count());
+        Assert.NotNull(result.TopCulture);
     }
 
     [Fact]
@@ -143,9 +182,11 @@ public sealed class PupilG78V3ResultBuilderEndToEndTests : IClassFixture<RoleFun
         await db.SaveChangesAsync();
     }
 
-    private async Task<SeedInfo> SeedOpenClassAsync(string scoringVersion)
+    private async Task<SeedInfo> SeedOpenClassAsync(
+        string? scoringVersion,
+        WebApplicationFactory<Jobsy.Api.ApiAssemblyMarker>? factory = null)
     {
-        await using var scope = _factory.Services.CreateAsyncScope();
+        await using var scope = (factory ?? _factory).Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
         var codes = scope.ServiceProvider.GetRequiredService<IPupilCodeService>();
 
