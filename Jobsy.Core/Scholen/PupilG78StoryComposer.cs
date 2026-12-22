@@ -439,6 +439,18 @@ public static class PupilG78StoryComposer
         return false;
     }
 
+    private static string[] BuildParagraphTwoPaddingCandidates(PupilResult result)
+    {
+        var list = new List<string> { PupilG78StorySummaries.TopValueSummary(result.TopValue) };
+        if (PupilG78ScoringCapabilities.MeasuresWorkEnvironment(result))
+        {
+            list.Insert(0, PupilG78StorySummaries.TopCultureSummary(result.TopCulture));
+            list.Add("Je weet goed wat je belangrijk vindt en waar je je op je gemak voelt.");
+        }
+
+        return list.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
+    }
+
     private static string PickParagraphPaddingSentence(
         int paragraphIndex,
         string paragraph,
@@ -447,12 +459,7 @@ public static class PupilG78StoryComposer
     {
         string[] candidates = paragraphIndex switch
         {
-            2 =>
-            [
-                PupilG78StorySummaries.TopCultureSummary(result.TopCulture),
-                PupilG78StorySummaries.TopValueSummary(result.TopValue),
-                "Je weet goed wat je belangrijk vindt en waar je je op je gemak voelt."
-            ],
+            2 => BuildParagraphTwoPaddingCandidates(result),
             3 => [PupilG78StorySummaries.RiasecTopTwoSentence(result, growthCategories)],
             _ => []
         };

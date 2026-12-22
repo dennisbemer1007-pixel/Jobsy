@@ -114,5 +114,6 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<string>? G78BelangrijkItems = null,
     IReadOnlyList<(string Label, string Why)>? G78GrowthItems = null,
     bool G78RiasecPending = false,
+    bool G78MeasuresCulture = true,
     /// <summary>Red-orange VOORBEELDDATA chrome (export/mock only).</summary>
     bool G78BijlagenMockChrome = false);

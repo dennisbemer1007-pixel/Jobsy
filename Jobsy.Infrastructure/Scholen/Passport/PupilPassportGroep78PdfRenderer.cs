@@ -354,7 +354,10 @@ internal static class PupilPassportGroep78PdfRenderer
         page.Content().Column(col =>
         {
             col.Item().PaddingBottom(Mm(1)).BorderBottom(0.75f).BorderColor(Gold);
-            col.Item().PaddingTop(CardGap).Element(c => CultureSlidersFullWidth(c, m));
+            if (m.G78MeasuresCulture)
+            {
+                col.Item().PaddingTop(CardGap).Element(c => CultureSlidersFullWidth(c, m));
+            }
             col.Item().PaddingTop(CardGap).Element(c => G78LeukBelangrijkColumnsEqual(c, m));
             var talk = FirstTalkQuestions(m);
             if (talk.Count > 0)
@@ -1010,7 +1013,7 @@ internal static class PupilPassportGroep78PdfRenderer
     {
         c.Column(col =>
         {
-            foreach (var b in (m.BeroepssoortRanks ?? []).Take(10))
+            foreach (var b in m.BeroepssoortRanks ?? [])
             {
                 col.Item().PaddingBottom(2).Row(row =>
                 {
