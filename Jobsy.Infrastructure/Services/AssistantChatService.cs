@@ -796,7 +796,7 @@ public sealed class AssistantChatService : IAssistantChatService
         var deepTraits = competenceDeep is null
             ? []
             : StoredDeepScores.CompetenceTraits(competenceDeep.Status, competenceDeep.AnswersJson, competenceDeep.ReportJson);
-        if (deepTraits.Count > 0)
+        if (deepTraits.Count > 0 && !HasSeparateCompetence(competency))
         {
             anyFact = true;
             var label = DimensionLabels.For(deepTraits[0].Domain, lang);
@@ -1438,6 +1438,11 @@ Verbetervoorstellen:
             .Take(4)
             .ToList();
 
+    private static bool HasSeparateCompetence(CandidateCompetency? competency)
+        => competency is not null
+            && CandidateCompetencyStatuses.IsCompleted(competency.Status)
+            && !string.IsNullOrEmpty(competency.ModuleScoresJson);
+
     private async Task AppendTestFactsAsync(
         StringBuilder sb,
         Guid userId,
@@ -1458,9 +1463,7 @@ Verbetervoorstellen:
             ? []
             : StoredDeepScores.CompetenceTraits(competenceDeep.Status, competenceDeep.AnswersJson, competenceDeep.ReportJson);
         // The long questionnaire measures personality. Next to a separate competence result it is named as such.
-        var separateCompetence = competency is not null
-            && CandidateCompetencyStatuses.IsCompleted(competency.Status)
-            && !string.IsNullOrEmpty(competency.ModuleScoresJson);
+        var separateCompetence = HasSeparateCompetence(competency);
         if (deepTraits.Count > 0 && separateCompetence)
         {
             var line = string.Join(", ", deepTraits.Take(3).Select(trait =>
