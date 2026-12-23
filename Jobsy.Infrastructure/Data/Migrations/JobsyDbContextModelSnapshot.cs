@@ -7834,9 +7834,6 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("CompletedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("ParentCodeVersion")
                         .HasColumnType("integer");
 

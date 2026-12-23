@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -6,14 +6,13 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Jobsy.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddParentObserverQuestionnaire : Migration
+    public partial class AddParentQuestionnaireAnswers : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Seeder runs EnsureFeatureFlagAdminOverrides before MigrateAsync; use IF NOT EXISTS.
-            migrationBuilder.Sql(
-                PlatformFeatureSchemaIdempotentSql.EnsureParentQuestionnaireEnabled);
+            // The seeder may add this column before the migrations run.
+            migrationBuilder.Sql(PlatformFeatureSchemaIdempotentSql.EnsureParentQuestionnaireEnabled);
 
             migrationBuilder.CreateTable(
                 name: "PupilParentObserverAnswers",
@@ -21,7 +20,6 @@ namespace Jobsy.Infrastructure.Data.Migrations
                 {
                     PupilCodeId = table.Column<Guid>(type: "uuid", nullable: false),
                     AnswersJson = table.Column<string>(type: "text", nullable: false),
-                    CompletedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ParentCodeVersion = table.Column<int>(type: "integer", nullable: false)
                 },
@@ -43,10 +41,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
             migrationBuilder.DropTable(
                 name: "PupilParentObserverAnswers");
 
-            migrationBuilder.Sql(
-                """
-                ALTER TABLE "PlatformFeatureSettings" DROP COLUMN IF EXISTS "ParentQuestionnaireEnabled";
-                """);
+            migrationBuilder.DropColumn(
+                name: "ParentQuestionnaireEnabled",
+                table: "PlatformFeatureSettings");
         }
     }
 }

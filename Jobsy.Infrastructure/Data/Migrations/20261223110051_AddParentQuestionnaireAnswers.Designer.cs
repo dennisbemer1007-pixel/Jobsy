@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Jobsy.Infrastructure.Data.Migrations
 {
     [DbContext(typeof(JobsyDbContext))]
-    [Migration("20261219091133_AddParentObserverQuestionnaire")]
-    partial class AddParentObserverQuestionnaire
+    [Migration("20261223110051_AddParentQuestionnaireAnswers")]
+    partial class AddParentQuestionnaireAnswers
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1342,6 +1342,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("ModuleScoresJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<int>("QuickScanHighestAnswered")
                         .HasColumnType("integer");
 
@@ -1531,6 +1535,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("ModuleScoresJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<int>("QuickScanHighestAnswered")
                         .HasColumnType("integer");
 
@@ -1618,6 +1626,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ModuleScoresJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<int?>("OpennessPercent")
                         .HasColumnType("integer");
@@ -2117,6 +2129,49 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.ToTable("CandidateOnboardings", (string)null);
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.CandidatePersonalityProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ModuleScoresJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("QuickScanVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("CandidatePersonalityProfiles", (string)null);
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.CandidatePrivatePreferences", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2538,6 +2593,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("ModuleScoresJson")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<int>("QuickScanHighestAnswered")
                         .HasColumnType("integer");
@@ -6372,7 +6431,7 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<bool>("TestsV2Enabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(false);
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("TrainingPartnersEnabled")
                         .HasColumnType("boolean");
@@ -6579,6 +6638,50 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("CandidateUserId", "DeliveredAtUtc");
 
                     b.ToTable("ProactiveMatchSuggestions", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.PsychometricResponse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AgeBand")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("IsStandardLength")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Module")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("RecordedWeek")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Response")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SessionHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("TestVersion")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionHash", "ItemId")
+                        .IsUnique();
+
+                    b.HasIndex("Module", "TestVersion", "IsStandardLength", "ItemId");
+
+                    b.ToTable("PsychometricResponses", (string)null);
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.PushBomPricingTier", b =>
@@ -7734,9 +7837,6 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("CompletedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("ParentCodeVersion")
                         .HasColumnType("integer");
 
@@ -7878,6 +7978,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("HollandCode")
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
+
+                    b.Property<string>("PersonalityScoresJson")
+                        .HasColumnType("text");
 
                     b.Property<string>("RiasecScoresJson")
                         .IsRequired()
@@ -11512,6 +11615,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.CandidateOnboarding", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.CandidatePersonalityProfile", b =>
                 {
                     b.HasOne("Jobsy.Core.Entities.User", "User")
                         .WithMany()
