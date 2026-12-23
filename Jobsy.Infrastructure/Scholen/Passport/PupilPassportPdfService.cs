@@ -21,6 +21,13 @@ public sealed class PupilPassportPdfService : IPupilPassportPdfService
             : PupilPassportVoPdfRenderer.Render(model);
     }
 
+    public byte[] RenderConversationCard(PupilPassportPdfModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(model.ParentComparison);
+        return PupilPassportGroep78PdfRenderer.RenderConversationCard(model);
+    }
+
     public byte[] RenderFirstPagePng(PupilPassportPdfModel model, int rasterDpi = 150)
     {
         ArgumentNullException.ThrowIfNull(model);

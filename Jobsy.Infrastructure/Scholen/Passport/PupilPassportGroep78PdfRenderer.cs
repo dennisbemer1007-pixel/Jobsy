@@ -63,7 +63,8 @@ internal static partial class PupilPassportGroep78PdfRenderer
             doc.Page(p => CoverPage(p, m, pages));
             foreach (var inner in pages)
             {
-                doc.Page(p => InnerPage(p, m, inner));
+                // g78-4 texts differ a lot in length per pupil. A full page shrinks a little instead of leaving a lost card on a next page.
+                doc.Page(p => InnerPage(p, m, inner, onOnePage: m.G78Portrait is { Personality.Count: > 0 } || inner.Key == "Together"));
             }
         });
     }
@@ -79,6 +80,11 @@ internal static partial class PupilPassportGroep78PdfRenderer
         Add(HasCompetencies(m), "Competencies", c => CompetenciesBody(c, m));
         Add(m.OccupationCards.Count > 0, "Jobs", c => JobsBody(c, m));
         Add(HasHome(m), "Home", c => HomeBody(c, m));
+        if (m.ParentComparison is not null)
+        {
+            pages.Add(new("Together", P(m, "Ouder.PQ.Result.Title"), P(m, "Ouder.PQ.Pdf.Kicker"), c => TogetherBody(c, m)));
+        }
+
         Add(true, "Usage", c => UsageBody(c, m));
         return pages;
 
@@ -109,7 +115,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
         }
     }
 
-    private static void InnerPage(PageDescriptor page, PupilPassportPdfModel m, PassportPage inner)
+    private static void InnerPage(PageDescriptor page, PupilPassportPdfModel m, PassportPage inner, bool onOnePage)
     {
         ApplyPageShell(page, m);
         page.Header().PaddingBottom(Gap).BorderBottom(0.75f).BorderColor(LineGold).PaddingBottom(6).Row(row =>
@@ -122,8 +128,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
             row.ConstantItem(Mm(46)).AlignBottom().Element(c => CodeLines(c, m));
         });
         var content = page.Content().Section(inner.Key);
-        // g78-4 texts differ a lot in length per pupil. A full page shrinks a little instead of leaving a lost card on a next page.
-        (m.G78Portrait is { Personality.Count: > 0 } ? content.ScaleToFit() : content).Element(inner.Body);
+        (onOnePage ? content.ScaleToFit() : content).Element(inner.Body);
         page.Footer().Element(c => PageFooter(c, m, inner.Kicker));
     }
 
