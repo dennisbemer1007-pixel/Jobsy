@@ -235,7 +235,7 @@ public class PlatformFeatureSettings
     /// <summary>G78 contrast questions (g78-2 bank). Default false.</summary>
     public bool G78ContrastQuestionsEnabled { get; set; }
 
-    /// <summary>20-question parent questionnaire on /ouder. Default false.</summary>
+    /// <summary>Parent 20-question questionnaire on /ouder. Default false.</summary>
     public bool ParentQuestionnaireEnabled { get; set; }
 
     /// <summary>JSON array of flag keys explicitly overridden by admin (over env default).</summary>

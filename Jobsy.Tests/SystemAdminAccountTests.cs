@@ -28,7 +28,7 @@ public class SystemAdminAccountTests
     [Fact]
     public void SystemAdmin_password_rules_require_16_chars()
     {
-        Assert.Throws<ArgumentException>(() => SystemAdminPasswordRules.Validate("short-but-valid12!"));
+        Assert.Throws<ArgumentException>(() => SystemAdminPasswordRules.Validate("short-valid-12!"));
         SystemAdminPasswordRules.Validate("long-enough-password-1!");
     }
 
@@ -247,7 +247,6 @@ public class SystemAdminAccountTests
     {
         var services = new ServiceCollection();
         services.AddSingleton(db);
-        services.AddSingleton<JobsyDbContext>(sp => sp.GetRequiredService<JobsyDbContext>());
         return services.BuildServiceProvider();
     }
 

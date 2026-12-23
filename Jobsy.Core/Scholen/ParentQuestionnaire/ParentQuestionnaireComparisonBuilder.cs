@@ -1,103 +1,65 @@
-using Jobsy.Core.PerspectiveComparison;
+using System.Globalization;
+using Jobsy.Core.Contracts.Scholen;
 
 namespace Jobsy.Core.Scholen.ParentQuestionnaire;
 
+/// <summary>Lays the parent's answers next to the child's. Same answers, same text; nothing is made up.</summary>
 public static class ParentQuestionnaireComparisonBuilder
 {
-    private const string DefaultOutcomeQuestion =
-        "Welk verschil tussen jouw antwoord en het mijne vond je het grappigst of meest verrassend?";
-
-    public static PerspectiveComparisonResult Build(
-        IReadOnlyDictionary<int, int> childAnswers,
-        IReadOnlyDictionary<int, int> parentAnswers,
-        string displayNamePlaceholder)
+    public static ParentQuestionnaireComparisonDto Build(
+        ParentQuestionnaireForm form,
+        IReadOnlyDictionary<string, ParentQuestionnaireChildAnswer> child,
+        IReadOnlyDictionary<string, int> parent,
+        string? language)
     {
-        var name = string.IsNullOrWhiteSpace(displayNamePlaceholder) ? "je kind" : displayNamePlaceholder.Trim();
-
-        return PerspectiveComparisonEngine.Compare(
-            ParentQuestionnaireCatalog.ItemIds,
-            childAnswers,
-            parentAnswers,
-            buildAgreement: id => BuildAgreement(id, childAnswers, name),
-            buildDifference: (id, order) => BuildDifference(id, order, childAnswers, parentAnswers, name),
-            buildConversation: diffIds => BuildConversation(diffIds));
-    }
-
-    private static PerspectiveComparisonAgreementItem? BuildAgreement(
-        int itemId,
-        IReadOnlyDictionary<int, int> childAnswers,
-        string name)
-    {
-        var def = ParentQuestionnaireCatalog.Find(itemId);
-        if (def is null || !childAnswers.TryGetValue(itemId, out var child))
+        var items = form.Questions.Select(q => Item(q, child[q.Id], parent[q.Id], language)).ToList();
+        var same = items.Count(i => i.Kind == ParentComparisonKind.Same);
+        var headline = same switch
         {
-            return null;
-        }
-
-        var lean = BipolarContrastAnswers.ClassifyLean(child);
-        var summary = lean switch
-        {
-            BipolarAnswerLean.LeanA => def.AgreementLeanA.Replace("{name}", name, StringComparison.Ordinal),
-            BipolarAnswerLean.LeanB => def.AgreementLeanB.Replace("{name}", name, StringComparison.Ordinal),
-            _ => def.AgreementNeutral.Replace("{name}", name, StringComparison.Ordinal),
+            0 => "Ouder.PQ.Result.Headline.None",
+            _ when same == items.Count => "Ouder.PQ.Result.Headline.All",
+            1 => "Ouder.PQ.Result.Headline.One",
+            _ => "Ouder.PQ.Result.Headline.Some",
         };
 
-        return new PerspectiveComparisonAgreementItem(itemId, def.ShortTitle, summary);
+        return new ParentQuestionnaireComparisonDto(
+            string.Format(CultureInfo.InvariantCulture, T(headline), same, items.Count),
+            T(same == items.Count ? "Ouder.PQ.Result.Lead.All" : "Ouder.PQ.Result.Lead"),
+            items,
+            T(same == items.Count ? "Ouder.PQ.Talk.Closing.All" : "Ouder.PQ.Talk.Closing"));
+
+        string T(string key) => ParentQuestionnaireUi.Get(key, language);
     }
 
-    private static PerspectiveComparisonDifferenceItem? BuildDifference(
-        int itemId,
-        int displayOrder,
-        IReadOnlyDictionary<int, int> childAnswers,
-        IReadOnlyDictionary<int, int> parentAnswers,
-        string name)
+    private static ParentQuestionnaireComparisonItemDto Item(
+        ParentQuestion question,
+        ParentQuestionnaireChildAnswer child,
+        int parentAnswer,
+        string? language)
     {
-        var def = ParentQuestionnaireCatalog.Find(itemId);
-        if (def is null
-            || !childAnswers.TryGetValue(itemId, out var child)
-            || !parentAnswers.TryGetValue(itemId, out var parent))
-        {
-            return null;
-        }
-
-        return new PerspectiveComparisonDifferenceItem(
-            itemId,
-            displayOrder,
-            def.ShortTitle,
-            ParentQuestionnaireScaleLabels.LabelNl(child),
-            QuoteForLean(child, def.ChildOptionA, def.ChildOptionB),
-            ParentQuestionnaireScaleLabels.LabelNl(parent),
-            QuoteForLean(parent, def.ParentOptionA, def.ParentOptionB),
-            def.DifferenceNote.Replace("{name}", name, StringComparison.Ordinal));
-    }
-
-    private static string QuoteForLean(int answer, string optionA, string optionB)
-    {
-        return BipolarContrastAnswers.ClassifyLean(answer) switch
-        {
-            BipolarAnswerLean.LeanA => optionA,
-            BipolarAnswerLean.LeanB => optionB,
-            _ => "Allebei even",
-        };
-    }
-
-    private static IReadOnlyList<PerspectiveConversationStarter> BuildConversation(IReadOnlyList<int> diffIds)
-    {
-        var list = new List<PerspectiveConversationStarter>();
-        foreach (var id in diffIds)
-        {
-            var def = ParentQuestionnaireCatalog.Find(id);
-            if (def?.ConversationCategory is not null && def.ConversationQuestion is not null)
+        var text = question.Text(language);
+        var parentSide = ParentQuestionSides.Of(parentAnswer);
+        return new ParentQuestionnaireComparisonItemDto(
+            question.Id,
+            ParentQuestionnaireUi.Get($"Ouder.PQ.Theme.{question.Theme}", language),
+            text.Title,
+            Math.Abs((int)child.Side - (int)parentSide) switch
             {
-                list.Add(new PerspectiveConversationStarter(def.ConversationCategory, def.ConversationQuestion));
-            }
-        }
-
-        if (diffIds.Count > 0)
-        {
-            list.Add(new PerspectiveConversationStarter("Over jullie uitkomst", DefaultOutcomeQuestion));
-        }
-
-        return list;
+                0 => ParentComparisonKind.Same,
+                1 => ParentComparisonKind.Near,
+                _ => ParentComparisonKind.Far,
+            },
+            Words(text, child.Side),
+            Words(text, parentSide),
+            child.Position,
+            ParentQuestionSides.PositionOf(parentAnswer),
+            text.TalkQuestion);
     }
+
+    private static string Words(ParentQuestionText text, ParentQuestionSide side) => side switch
+    {
+        ParentQuestionSide.Low => text.Low,
+        ParentQuestionSide.High => text.High,
+        _ => text.Middle,
+    };
 }

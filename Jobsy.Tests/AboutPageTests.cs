@@ -25,6 +25,7 @@ namespace Jobsy.Tests;
 /// <c>/wie-zijn-wij</c> (public-pages 08): static SSR in five languages, contact via
 /// <c>Legal:SupportEmail</c>, and no HTML from the database anymore.
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class AboutPageTests : BunitContext
 {
     private readonly DefaultHttpContext _http = new();

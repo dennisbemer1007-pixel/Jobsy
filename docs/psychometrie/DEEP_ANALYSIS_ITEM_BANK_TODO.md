@@ -10,13 +10,14 @@
 | Competentie (Big Five / facetten) | 150 | IPIP-NEO-achtig, werkcontext B1 | `COMPETENCE_DEEP_CONSTRUCT_MATRIX.md` |
 | Carrière RIASEC | 200 | Holland R–I–A–S–E–C | `RIASEC_DEEP_CONSTRUCT_MATRIX.md` |
 | Waarden | 150 | Schwartz workplace drivers | `VALUES_DEEP_CONSTRUCT_MATRIX.md` |
-| Cultuur & persoonlijkheid | 150 | 6 cultuur + 6 persoonlijkheid | `CULTURE_DEEP_CONSTRUCT_MATRIX.md` |
+| Werkcultuur | 150 | 6 cultuurdimensies × 25, alleen de werkplek (geen persoonlijkheid) | `CULTURE_DEEP_CONSTRUCT_MATRIX.md` |
 
 ## Kwaliteitscontroles (CI)
 
 - `DeepAnalysisItemBankQualityTests` — unieke stems, reverse-balans per domein, near-duplicate vs free Quick-Scan v3, taal-heuristieken.
+- `CultureDeepConstructPurityTests` — werkcultuur meet geen persoonlijkheid; antwoorden op de eerste versie (id 1–150) scoren onveranderd.
 - `TestItemTranslationParityTests` — volledige id-dekking en geen NL-fallback in shipped talen.
-- Regeneratie vertalingen: `docs/psychometrie/scripts/regenerate_deep_item_locales.py` + `validate_deep_locales.py`.
+- Regeneratie vertalingen: `docs/psychometrie/scripts/regenerate_deep_item_locales.py` + `validate_deep_locales.py` (niet voor werkcultuur: die teksten zijn per taal geschreven).
 
 ## Product
 

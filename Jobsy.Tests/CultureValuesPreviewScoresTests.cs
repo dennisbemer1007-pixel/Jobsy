@@ -62,7 +62,8 @@ public class CultureValuesPreviewScoresTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         var dto = await sut.GetAsync(userId);
 
         Assert.Equal(CandidateCompetencyStatuses.Draft, dto.Status);
@@ -92,7 +93,8 @@ public class CultureValuesPreviewScoresTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         var dto = await sut.GetAsync(userId);
 
         Assert.Equal(CandidateCompetencyStatuses.Draft, dto.Status);
@@ -129,7 +131,8 @@ public class CultureValuesPreviewScoresTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         var dto = await sut.SaveAsync(userId, new Dictionary<int, int>(), complete: true);
 
         Assert.Equal(CandidateCompetencyStatuses.Completed, dto.Status);

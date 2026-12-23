@@ -86,6 +86,7 @@ public sealed record PlatformFeatureSnapshot(
     bool TestDepthValueMockupEnabled = true,
     /// <summary>G78 contrast A/B questions (g78-2). Default false.</summary>
     bool G78ContrastQuestionsEnabled = false,
+    /// <summary>Parent 20-question observer flow on /ouder. Default false.</summary>
     bool ParentQuestionnaireEnabled = false,
     IReadOnlyList<string>? AdminOverriddenFlagKeys = null,
     int CandidateApplyPerMinuteLimit = CandidateApplyRateLimitRules.DefaultPerMinute,

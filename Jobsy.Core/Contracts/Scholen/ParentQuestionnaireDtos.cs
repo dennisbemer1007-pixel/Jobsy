@@ -1,56 +1,54 @@
 namespace Jobsy.Core.Contracts.Scholen;
 
-public sealed record ParentQuestionnairePortalDto(
-    bool FeatureEnabled,
-    bool Eligible,
-    bool Completed,
-    bool CanStart,
-    int AnsweredCount);
+/// <param name="Available">False when the child's version of the questions has no parent questions.</param>
+/// <param name="NextNumber">First question without an answer; null when all are answered.</param>
+public sealed record ParentQuestionnaireStatusDto(
+    bool Available,
+    int Total,
+    int Answered,
+    int? NextNumber)
+{
+    public bool Completed => Available && NextNumber is null;
+}
 
+/// <param name="StatementA">Empty when the question has no two sides.</param>
+/// <param name="Options">Labels of answer 1 to 5.</param>
 public sealed record ParentQuestionnaireQuestionDto(
-    int ItemId,
-    int DisplayNumber,
-    int TotalQuestions,
-    string ThemeBadge,
-    string SituationPrompt,
-    string PromptHeading,
-    string ChildOptionA,
-    string ChildOptionB,
-    string ParentOptionA,
-    string ParentOptionB,
-    IReadOnlyList<ParentQuestionnaireScaleOptionDto> ScaleOptions,
-    int? CurrentAnswer,
-    bool HasPrevious,
-    bool HasNext);
+    int Number,
+    int Total,
+    string Theme,
+    string Lead,
+    string Question,
+    string StatementA,
+    string StatementB,
+    IReadOnlyList<string> Options,
+    int? CurrentAnswer);
 
-public sealed record ParentQuestionnaireScaleOptionDto(int Value, string Label);
+public sealed record ParentQuestionnaireSaveRequest(int Number, int Value);
 
-public sealed record ParentQuestionnaireComparisonPortalDto(
-    bool Enabled,
-    int TotalQuestions,
-    int AgreementCount,
-    int DifferenceCount,
-    string SummaryHeadline,
-    string SummaryLead,
-    IReadOnlyList<ParentQuestionnaireAgreementCardDto> Agreements,
-    IReadOnlyList<ParentQuestionnaireDifferenceCardDto> Differences,
-    IReadOnlyList<ParentQuestionnaireTalkCardDto> ConversationStarters);
+public enum ParentComparisonKind
+{
+    Same,
+    Near,
+    Far,
+}
 
-public sealed record ParentQuestionnaireAgreementCardDto(
-    int DisplayNumber,
-    string SectionTag,
+/// <param name="Child">What the child says, in a few words.</param>
+/// <param name="ChildPosition">0 (left end) to 100 (right end). Only for drawing: never print it.</param>
+public sealed record ParentQuestionnaireComparisonItemDto(
+    string Id,
+    string Theme,
     string Title,
-    string Body);
+    ParentComparisonKind Kind,
+    string Child,
+    string Parent,
+    int ChildPosition,
+    int ParentPosition,
+    string TalkQuestion);
 
-public sealed record ParentQuestionnaireDifferenceCardDto(
-    int DisplayOrder,
-    string Title,
-    string ChildChoiceLabel,
-    string ChildQuote,
-    string ParentChoiceLabel,
-    string ParentQuote,
-    string Note);
-
-public sealed record ParentQuestionnaireTalkCardDto(string Category, string Question);
-
-public sealed record ParentQuestionnaireAnswerRequest(int Answer);
+/// <summary>Every question once, in the order of the passport.</summary>
+public sealed record ParentQuestionnaireComparisonDto(
+    string Headline,
+    string Lead,
+    IReadOnlyList<ParentQuestionnaireComparisonItemDto> Items,
+    string ClosingQuestion);

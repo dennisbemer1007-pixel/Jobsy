@@ -178,7 +178,9 @@ public sealed class KindDeepReportService : IKindDeepReportService
 
         var answers = DeepAnalysisCatalog.ParseAnswersJson(row.AnswersJson, kind);
         var domainScores = DeepAnalysisCatalog.ScoreDomains(answers, kind);
-        var means = await _norms.GetMeansIfReadyAsync(kind, ct);
+        var means = DeepAnalysisCatalog.UsesLegacyCultureBank(kind, answers.Keys)
+            ? null
+            : await _norms.GetMeansIfReadyAsync(kind, ct);
         var now = DateTime.UtcNow;
 
         switch (kind)

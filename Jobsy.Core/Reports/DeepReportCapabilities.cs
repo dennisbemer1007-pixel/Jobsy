@@ -58,7 +58,7 @@ public static class DeepReportCapabilities
             new(DeepReportCardKey.RadarVsNorm, "TestResult.Card.Radar", "TestResult.Card.Radar.Sub.Lobsy"),
             new(DeepReportCardKey.Employers, "TestResult.Card.Employers", "TestResult.Card.Employers.Sub"),
             new(DeepReportCardKey.Comparison, "TestResult.Card.Comparison", "TestResult.Card.Comparison.Sub.Lobsy"),
-            new(DeepReportCardKey.Facets, "TestResult.Card.Facets", "TestResult.Card.Facets.Sub.Culture"),
+            new(DeepReportCardKey.Facets, "TestResult.Card.Workplace", "TestResult.Card.Workplace.Sub"),
             new(DeepReportCardKey.ActionPlan, "TestResult.Card.ActionPlan", "TestResult.Card.ActionPlan.Sub"),
             new(DeepReportCardKey.StrengthsPitfalls, "TestResult.Card.Strengths", "TestResult.Card.Strengths.Sub")
         ],

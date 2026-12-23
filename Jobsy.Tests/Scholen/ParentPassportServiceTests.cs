@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using System.Text.Json;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
@@ -183,7 +182,7 @@ public sealed class ParentPassportServiceTests
             _.GetRequiredService<IPupilQuestionSetRegistry>(),
             _.GetRequiredService<IPlatformFeatureService>(),
             new ParentPassportLoginProtection(),
-            new StubParentQuestionnaire(),
+            new ParentQuestionnaireService(context, _.GetRequiredService<IPlatformFeatureService>()),
             TimeProvider.System));
         var sp = services.BuildServiceProvider();
         service = sp.GetRequiredService<ParentPassportService>();
@@ -326,44 +325,5 @@ public sealed class ParentPassportServiceTests
         public string ApplicationName { get; set; } = "Tests";
         public string ContentRootPath { get; set; } = Path.GetTempPath();
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-    }
-
-    private sealed class StubParentQuestionnaire : IParentQuestionnaireService
-    {
-        public Task<ParentQuestionnairePortalDto?> BuildPortalStatusAsync(PupilCode code, CancellationToken cancellationToken = default)
-            => Task.FromResult<ParentQuestionnairePortalDto?>(null);
-
-        public Task<(ParentQuestionnaireQuestionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetQuestionAsync(
-            ClaimsPrincipal parent,
-            int displayNumber,
-            string? language,
-            CancellationToken cancellationToken = default)
-            => Task.FromResult<(ParentQuestionnaireQuestionDto?, ParentPassportErrorDto?, int)>((null, null, 404));
-
-        public Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> SaveAnswerAsync(
-            ClaimsPrincipal parent,
-            int displayNumber,
-            int answer,
-            CancellationToken cancellationToken = default)
-            => Task.FromResult((false, (ParentPassportErrorDto?)null, 404));
-
-        public Task<(ParentQuestionnaireComparisonPortalDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetComparisonAsync(
-            ClaimsPrincipal parent,
-            string? displayName,
-            string? language,
-            CancellationToken cancellationToken = default)
-            => Task.FromResult<(ParentQuestionnaireComparisonPortalDto?, ParentPassportErrorDto?, int)>((null, null, 404));
-
-        public Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildConversationPdfAsync(
-            ClaimsPrincipal parent,
-            string? displayName,
-            string? language,
-            CancellationToken cancellationToken = default)
-            => Task.FromResult<(byte[]?, string?, ParentPassportErrorDto?, int)>((null, null, null, 404));
-
-        public Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> RestartAsync(
-            ClaimsPrincipal parent,
-            CancellationToken cancellationToken = default)
-            => Task.FromResult((false, (ParentPassportErrorDto?)null, 404));
     }
 }

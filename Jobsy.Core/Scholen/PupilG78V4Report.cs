@@ -63,10 +63,10 @@ public sealed record PupilG78V4Report(
     }
 
     /// <summary>What the page says about a skill that is neither a strength nor a growth point.</summary>
-    internal static string OtherSkillText(double mean) => Math.Round(mean, 2) switch
+    internal static string OtherSkillText(double mean) => PupilG78V4Selection.SkillBand(mean) switch
     {
-        >= 3.50 => "Dit doe je vaak.",
-        >= 2.50 => "Dit doe je soms.",
+        PupilG78V4Band.Right => "Dit doe je vaak.",
+        PupilG78V4Band.Mix => "Dit doe je soms.",
         _ => "Dit doe je af en toe.",
     };
 

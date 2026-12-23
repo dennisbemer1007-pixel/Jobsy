@@ -519,6 +519,7 @@ public static class DependencyInjection
         services.AddScoped<ITeacherPortalService, TeacherPortalService>();
         services.AddSingleton<IParentPassportLoginProtection, ParentPassportLoginProtection>();
         services.AddScoped<IParentPassportService, ParentPassportService>();
+        services.AddScoped<IParentQuestionnaireService, ParentQuestionnaireService>();
         services.AddScoped<ISchoolAggregateSnapshotter, SchoolAggregateSnapshotter>();
         services.AddScoped<ISchoolRetentionService, SchoolRetentionService>();
         services.AddScoped<ISchoolReportingService, SchoolReportingService>();
@@ -526,9 +527,6 @@ public static class DependencyInjection
         services.AddSingleton<IPupilQuestionBank, PupilQuestionBank>();
         services.AddSingleton<IPupilQuestionSetRegistry, PupilQuestionSetRegistry>();
         services.AddScoped<IG78ContrastQuestionsGate, G78ContrastQuestionsGate>();
-        services.AddScoped<IParentQuestionnaireGate, ParentQuestionnaireGate>();
-        services.AddScoped<IParentQuestionnaireService, ParentQuestionnaireService>();
-        services.AddSingleton<Scholen.Passport.IParentPassportConversationPdfService, Scholen.Passport.ParentPassportConversationPdfService>();
         services.AddScoped<IPupilResultBuilder, PupilResultBuilder>();
         services.AddSingleton<IPupilLoginProtection>(_ => new PupilLoginProtection());
         services.AddScoped<IPupilPortalService, PupilPortalService>();
@@ -705,6 +703,8 @@ public static class DependencyInjection
         services.AddScoped<IAssessmentReportPdfService, AssessmentReportPdfService>();
         services.AddScoped<ISampleAssessmentReportPdfService, SampleAssessmentReportPdfService>();
         services.AddHostedService<AssessmentNormSnapshotHostedService>();
+        services.AddSingleton<PsychometricResponseBuffer>();
+        services.AddHostedService<PsychometricResponseHostedService>();
         services.AddScoped<ITalentPoolService, TalentPoolService>();
         services.AddScoped<AfterMatchMailer>();
         services.AddScoped<IAfterMatchService, AfterMatchService>();

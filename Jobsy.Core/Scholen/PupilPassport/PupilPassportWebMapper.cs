@@ -235,8 +235,7 @@ public sealed record PupilG78PassportWebDto(
     IReadOnlyList<string>? BelangrijkItems = null,
     IReadOnlyList<PupilG78ScaleDto>? Personality = null,
     IReadOnlyList<PupilG78ScaleDto>? WorkPreferences = null,
-    IReadOnlyList<PupilG78PassportSkillDto>? Skills = null,
-    ParentQuestionnairePortalDto? ParentQuestionnaire = null);
+    IReadOnlyList<PupilG78PassportSkillDto>? Skills = null);
 
 public sealed record PupilG78PassportSubjectGroupDto(
     string Title,

@@ -1,289 +1,161 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using Jobsy.Core.Contracts.Scholen;
-using Jobsy.Core.Scholen.PupilPassport;
 using Jobsy.Web.Localization;
 
 namespace Jobsy.Web.Scholen;
 
-/// <summary>SSR blocks for the parent 20-question flow on /ouder.</summary>
+/// <summary>SSR HTML for the parent questions, and for the card and the comparison on <c>/ouder</c>.</summary>
 public static class OuderParentQuestionnaireSsrHtml
 {
-    public static string RenderInviteCard(
+    public const string PagePath = "/ouder/vragenlijst";
+    public const string AnswerPath = "/ouder/vragenlijst/antwoord";
+    public const string ErasePath = "/ouder/vragenlijst/wissen";
+    public const string ConversationCardPath = "/ouder/gesprekskaart/pdf";
+    public const string ComparisonHref = "/ouder#samen";
+
+    public static string QuestionHref(int number) => string.Create(CultureInfo.InvariantCulture, $"{PagePath}?vraag={number}");
+
+    /// <summary>Card above the passport: start, go on, or read what both see. Empty when there is nothing to ask.</summary>
+    public static string RenderCard(
         CultureState culture,
-        PupilG78PassportWebDto passport,
-        ParentQuestionnairePortalDto portal)
+        ParentQuestionnaireStatusDto? status,
+        ParentQuestionnaireComparisonDto? comparison)
     {
-        if (!portal.FeatureEnabled || !portal.Eligible)
+        if (status is not { Available: true })
         {
             return "";
         }
 
-        var name = string.IsNullOrWhiteSpace(passport.DisplayName) ? culture["Ouder.Questionnaire.ChildFallback"] : passport.DisplayName;
-        var title = culture["Ouder.Questionnaire.Invite.Title"].Replace("{name}", name, StringComparison.Ordinal);
-        var href = portal.Completed ? "/ouder/uitkomst" : "/ouder/vragenlijst?v=1";
-        var button = portal.Completed ? culture["Ouder.Questionnaire.Invite.ViewResult"] : culture["Ouder.Questionnaire.Invite.Start"];
-        return $"""
-            <section class="ouder-invite" data-testid="ouder-parent-invite">
-              <div>
-                <div class="ouder-invite__kicker">{E(culture["Ouder.Questionnaire.Invite.Kicker"])}</div>
-                <h2>{E(title)}</h2>
-                <p>{E(culture["Ouder.Questionnaire.Invite.Lead"])}</p>
-                <div class="ouder-invite__pills">
-                  <span>{E(culture["Ouder.Questionnaire.Invite.Pill.Questions"])}</span>
-                  <span>{E(culture["Ouder.Questionnaire.Invite.Pill.Passport"])}</span>
-                  <span>{E(culture["Ouder.Questionnaire.Invite.Pill.NoWrong"])}</span>
-                </div>
-                <a class="btn-primary" href="{E(href)}">{E(button)} →</a>
-              </div>
-              <div class="ouder-invite__side" aria-hidden="true">
-                <img class="ouder-invite__lobster" src="/images/leerling-paspoort-g78/g78-coach-koraalrif.png" width="92" height="92" alt="" />
-              </div>
+        if (comparison is not null)
+        {
+            return Card(comparison.Headline, comparison.Lead, "", ComparisonHref, culture["Ouder.PQ.Done.Cta"]);
+        }
+
+        if (status.Answered > 0)
+        {
+            return Card(
+                culture["Ouder.PQ.Continue.Title"],
+                Format(culture["Ouder.PQ.Continue.Lead"], status.Answered, status.Total),
+                Progress(status.Answered, status.Total, Format(culture["Ouder.PQ.Continue.Lead"], status.Answered, status.Total)),
+                PagePath,
+                culture["Ouder.PQ.Continue.Cta"]);
+        }
+
+        var pills = $"""
+            <ul class="ouder-pq-pills"><li>{E(Format(culture["Ouder.PQ.Invite.Pill.Count"], status.Total))}</li><li>{E(culture["Ouder.PQ.Invite.Pill.NoWrong"])}</li><li>{E(culture["Ouder.PQ.Invite.Pill.Passport"])}</li></ul>
+            """;
+        return Card(culture["Ouder.PQ.Invite.Title"], culture["Ouder.PQ.Invite.Lead"], pills, PagePath, culture["Ouder.PQ.Invite.Cta"]);
+
+        string Card(string title, string lead, string extra, string href, string cta) => $"""
+            <section class="ouder-pq ouder-pq-invite" aria-labelledby="ouder-pq-invite-title" data-testid="ouder-pq-card">
+            <p class="ouder-pq-kicker">{E(culture["Ouder.PQ.Invite.Kicker"])}</p>
+            <h2 id="ouder-pq-invite-title">{E(title)}</h2>
+            <p>{E(lead)}</p>
+            {extra}
+            <a class="btn-primary" href="{E(href)}">{E(cta)}</a>
             </section>
             """;
     }
 
-    public static string RenderSubBar(CultureState culture, PupilG78PassportWebDto passport, string pageTitle, bool showBackToPassport)
+    public static string RenderQuestion(CultureState culture, ParentQuestionnaireQuestionDto q, string antiforgeryHtml)
     {
-        var name = string.IsNullOrWhiteSpace(passport.DisplayName) ? culture["Ouder.Questionnaire.ChildFallback"] : passport.DisplayName;
+        var progress = Format(culture["Ouder.PQ.Progress"], q.Number, q.Total);
         var sb = new StringBuilder();
-        sb.Append("<div class=\"ouder-subbar\"><div class=\"ouder-subbar__who\"><strong>");
-        sb.Append(E(pageTitle.Replace("{name}", name, StringComparison.Ordinal)));
-        sb.Append("</strong> · ");
-        sb.Append(E(passport.ClassLabel));
-        sb.Append(" · ");
-        sb.Append(E(passport.SchoolName));
-        sb.Append(" <span class=\"lp-g78__code\">");
-        sb.Append(E(passport.DisplayCode));
-        sb.Append("</span></div>");
-        if (showBackToPassport)
+        sb.Append("<div class=\"ouder-pq ouder-pq-page\" data-testid=\"ouder-vragenlijst\">");
+        sb.Append($"<a class=\"ouder-pq-back\" href=\"{OuderSsrHtml.PagePath}\"><span aria-hidden=\"true\">←</span> {E(culture["Ouder.PQ.Nav.Passport"])}</a>");
+        sb.Append($"<form method=\"post\" action=\"{AnswerPath}\" class=\"ouder-pq-card\">{antiforgeryHtml}");
+        sb.Append(CultureInfo.InvariantCulture, $"<input type=\"hidden\" name=\"number\" value=\"{q.Number}\" />");
+        sb.Append($"<div class=\"ouder-pq-card__head\"><span>{E(progress)}</span><span class=\"ouder-pq-kicker\">{E(q.Theme)}</span></div>");
+        sb.Append(Progress(q.Number, q.Total, progress));
+        sb.Append($"<h1 id=\"ouder-pq-question\">{E(q.Question)}</h1>");
+        if (q.StatementA.Length > 0)
         {
-            sb.Append("<a class=\"ouder-subbar__back\" href=\"/ouder\">← ");
-            sb.Append(E(culture["Ouder.Questionnaire.BackToPassport"]));
-            sb.Append("</a>");
+            sb.Append($"""
+                <div class="ouder-pq-sides"><p><b aria-hidden="true">A</b><span><span class="visually-hidden">A: </span>{E(q.StatementA)}</span></p><p><b aria-hidden="true">B</b><span><span class="visually-hidden">B: </span>{E(q.StatementB)}</span></p></div>
+                """);
         }
 
-        sb.Append("</div>");
+        sb.Append($"<fieldset class=\"ouder-pq-options\" aria-describedby=\"ouder-pq-question\"><legend>{E(q.Lead)}</legend>");
+        for (var i = 0; i < q.Options.Count; i++)
+        {
+            var value = i + 1;
+            sb.Append(CultureInfo.InvariantCulture, $"<label><input type=\"radio\" name=\"value\" value=\"{value}\" required{(q.CurrentAnswer == value ? " checked" : "")} /><span>{E(q.Options[i])}</span></label>");
+        }
+
+        sb.Append("</fieldset><div class=\"ouder-pq-nav\">");
+        if (q.Number > 1)
+        {
+            sb.Append($"<a class=\"btn-secondary\" href=\"{QuestionHref(q.Number - 1)}\">{E(culture["Ouder.PQ.Nav.Previous"])}</a>");
+        }
+
+        sb.Append($"<button type=\"submit\" class=\"btn-primary\">{E(culture[q.Number == q.Total ? "Ouder.PQ.Nav.Finish" : "Ouder.PQ.Nav.Next"])}</button></div>");
+        sb.Append($"<p class=\"ouder-pq-note\">{E(culture["Ouder.PQ.Reassurance"])}</p></form></div>");
         return sb.ToString();
     }
 
-    public static string RenderQuestionnaire(
-        CultureState culture,
-        PupilG78PassportWebDto passport,
-        ParentQuestionnaireQuestionDto q,
-        string antiforgeryHtml)
+    /// <summary>What parent and child each see, below the passport. Biggest differences first.</summary>
+    public static string RenderComparison(CultureState culture, ParentQuestionnaireComparisonDto comparison, string antiforgeryHtml)
     {
         var sb = new StringBuilder();
-        sb.Append("<div class=\"ll-reis\" data-testid=\"ouder-parent-questionnaire\">");
-        sb.Append(RenderSubBar(culture, passport, culture["Ouder.Questionnaire.Flow.Title"], showBackToPassport: true));
-        sb.Append("<form method=\"post\" action=\"/ouder/vragenlijst\" class=\"oq-card\">");
-        sb.Append(antiforgeryHtml);
-        sb.Append("<input type=\"hidden\" name=\"v\" value=\"");
-        sb.Append(q.DisplayNumber);
-        sb.Append("\" />");
-        sb.Append("<div class=\"oq-progress-top\"><span class=\"oq-step-label\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Progress"].Replace("{current}", q.DisplayNumber.ToString(), StringComparison.Ordinal).Replace("{total}", q.TotalQuestions.ToString(), StringComparison.Ordinal)));
-        sb.Append("</span><span class=\"oq-theme-badge\">");
-        sb.Append(E(q.ThemeBadge));
-        sb.Append("</span></div><div class=\"oq-bar-track\" role=\"presentation\"><div class=\"oq-bar-fill\" style=\"--oq-fill:");
-        sb.Append(q.DisplayNumber);
-        sb.Append(";--oq-total:");
-        sb.Append(q.TotalQuestions);
-        sb.Append("\"></div></div><div class=\"oq-situation\"><strong>");
-        sb.Append(E(culture["Ouder.Questionnaire.SituationPrefix"]));
-        sb.Append("</strong> ");
-        sb.Append(E(q.SituationPrompt.StartsWith("Stel je voor:", StringComparison.Ordinal) ? q.SituationPrompt["Stel je voor:".Length..].Trim() : q.SituationPrompt));
-        sb.Append("</div><h2 class=\"oq-prompt\">");
-        sb.Append(E(q.PromptHeading));
-        sb.Append("</h2><div class=\"oq-ab-grid\"><div class=\"oq-ab-box\"><span class=\"oq-ab-letter\">A</span><p>");
-        sb.Append(E(q.ParentOptionA));
-        sb.Append("</p></div><div class=\"oq-ab-box oq-ab-box--active\"><span class=\"oq-ab-letter\">B</span><p>");
-        sb.Append(E(q.ParentOptionB));
-        sb.Append("</p></div></div><p class=\"oq-scale-label\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Scale.Lead"]));
-        sb.Append("</p><div class=\"oq-scale-list\" role=\"radiogroup\">");
-        foreach (var opt in q.ScaleOptions)
+        sb.Append("<section class=\"ouder-pq ouder-pq-together\" id=\"samen\" aria-labelledby=\"samen-titel\" data-testid=\"ouder-vergelijking\">");
+        sb.Append($"<p class=\"ouder-pq-kicker\">{E(culture["Ouder.PQ.Result.Title"])}</p>");
+        sb.Append($"<h2 id=\"samen-titel\">{E(comparison.Headline)}</h2><p class=\"ouder-pq-lead\">{E(comparison.Lead)}</p>");
+        AppendDifferences(ParentComparisonKind.Far, "Ouder.PQ.Result.Far", "far");
+        AppendDifferences(ParentComparisonKind.Near, "Ouder.PQ.Result.Near", "near");
+
+        var same = comparison.Items.Where(i => i.Kind == ParentComparisonKind.Same).ToList();
+        if (same.Count > 0)
         {
-            var id = $"scale-{opt.Value}";
-            var active = q.CurrentAnswer == opt.Value ? " oq-scale-option--active" : "";
-            sb.Append("<label class=\"oq-scale-option");
-            sb.Append(active);
-            sb.Append("\" for=\"");
-            sb.Append(id);
-            sb.Append("\"><input id=\"");
-            sb.Append(id);
-            sb.Append("\" type=\"radio\" name=\"answer\" value=\"");
-            sb.Append(opt.Value);
-            sb.Append('"');
-            if (q.CurrentAnswer == opt.Value)
+            sb.Append($"<h3>{E(culture["Ouder.PQ.Result.Same"])}</h3><ul class=\"ouder-pq-same\">");
+            foreach (var item in same)
             {
-                sb.Append(" checked");
+                sb.Append($"<li data-dimension=\"{E(item.Id)}\"><b>{E(item.Title)}</b><span>{E(culture["Ouder.PQ.Result.Both"])}: {E(item.Child)}</span></li>");
             }
 
-            sb.Append(" required /><span>");
-            sb.Append(E(opt.Label));
-            sb.Append("</span></label>");
+            sb.Append("</ul>");
         }
 
-        sb.Append("</div><p class=\"oq-reassure\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Reassure"]));
-        sb.Append("</p><div class=\"oq-nav\">");
-        if (q.HasPrevious)
-        {
-            sb.Append("<a class=\"btn-secondary\" href=\"/ouder/vragenlijst?v=");
-            sb.Append(q.DisplayNumber - 1);
-            sb.Append("\">← ");
-            sb.Append(E(culture["Ouder.Questionnaire.Prev"]));
-            sb.Append("</a>");
-        }
-
-        sb.Append("<button type=\"submit\" class=\"btn-primary\">");
-        sb.Append(E(q.HasNext ? culture["Ouder.Questionnaire.Next"] : culture["Ouder.Questionnaire.Finish"]));
-        sb.Append(" →</button></div></form></div>");
+        sb.Append($"""
+            <div class="ouder-pq-talk"><h3>{E(culture["Ouder.PQ.Talk.Title"])}</h3><p>{E(culture["Ouder.PQ.Talk.Lead"])}</p><p class="ouder-pq-talk__question">{E(comparison.ClosingQuestion)}</p></div>
+            <div class="ouder-pq-nav"><a class="btn-primary" href="{ConversationCardPath}?lang={Uri.EscapeDataString(culture.Language)}">{E(culture["Ouder.PQ.Result.Card"])}</a><a class="btn-secondary" href="{QuestionHref(1)}">{E(culture["Ouder.PQ.Result.Edit"])}</a></div>
+            <p class="ouder-pq-note">{E(culture["Ouder.PQ.Result.Private"])}</p>
+            <details class="ouder-pq-erase"><summary>{E(culture["Ouder.PQ.Erase.Open"])}</summary><form method="post" action="{ErasePath}">{antiforgeryHtml}<input type="hidden" name="confirm" value="true" /><p>{E(culture["Ouder.PQ.Erase.Lead"])}</p><button type="submit" class="btn-secondary">{E(culture["Ouder.PQ.Erase.Confirm"])}</button></form></details>
+            </section>
+            """);
         return sb.ToString();
-    }
 
-    public static string RenderOutcome(CultureState culture, PupilG78PassportWebDto passport, ParentQuestionnaireComparisonPortalDto model, string? languageQuery)
-    {
-        var pdf = string.IsNullOrWhiteSpace(languageQuery) ? "/ouder/gesprekskaart/pdf" : $"/ouder/gesprekskaart/pdf?lang={Uri.EscapeDataString(languageQuery)}";
-        var sb = new StringBuilder();
-        sb.Append("<div class=\"ll-reis\" data-testid=\"ouder-parent-outcome\">");
-        sb.Append(RenderSubBar(culture, passport, culture["Ouder.Questionnaire.Result.Title"], showBackToPassport: true));
-        sb.Append("<section class=\"or-hero\"><div class=\"or-hero__kicker\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Kicker"]));
-        sb.Append("</div><h1>");
-        sb.Append(E(model.SummaryHeadline));
-        sb.Append("</h1><p>");
-        sb.Append(E(model.SummaryLead));
-        sb.Append("</p><div class=\"or-stats\"><div class=\"or-stat or-stat--ok\"><strong>");
-        sb.Append(model.AgreementCount);
-        sb.Append(' ');
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Of"]));
-        sb.Append(' ');
-        sb.Append(model.TotalQuestions);
-        sb.Append("</strong><span>");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Same"]));
-        sb.Append("</span></div><div class=\"or-stat or-stat--diff\"><strong>");
-        sb.Append(model.DifferenceCount);
-        sb.Append(' ');
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Of"]));
-        sb.Append(' ');
-        sb.Append(model.TotalQuestions);
-        sb.Append("</strong><span>");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Different"]));
-        sb.Append("</span></div></div></section>");
-
-        if (model.Agreements.Count > 0)
+        void AppendDifferences(ParentComparisonKind kind, string titleKey, string modifier)
         {
-            sb.Append("<section class=\"or-section\"><div class=\"or-section__head\"><span class=\"or-section__badge or-section__badge--same\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Agreements.Badge"]));
-            sb.Append("</span><h2>");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Agreements.Title"]));
-            sb.Append("</h2><p class=\"or-section__lead\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Agreements.Lead"]));
-            sb.Append("</p></div><div class=\"or-same-grid\">");
-            foreach (var a in model.Agreements.Take(6))
+            var items = comparison.Items.Where(i => i.Kind == kind).ToList();
+            if (items.Count == 0)
             {
-                sb.Append("<article class=\"or-same-item\"><div class=\"or-same-item__tag\">");
-                sb.Append(E(a.SectionTag));
-                sb.Append("</div><h3>");
-                sb.Append(E(a.Title));
-                sb.Append("</h3><p>");
-                sb.Append(E(a.Body));
-                sb.Append("</p></article>");
+                return;
             }
 
-            sb.Append("</div></section>");
-        }
-
-        if (model.Differences.Count > 0)
-        {
-            sb.Append("<section class=\"or-section\"><div class=\"or-section__head\"><span class=\"or-section__badge or-section__badge--diff\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Differences.Badge"]));
-            sb.Append("</span><h2>");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Differences.Title"]));
-            sb.Append("</h2><p class=\"or-section__lead\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Differences.Lead"]));
-            sb.Append("</p></div><div class=\"or-diff-list\">");
-            foreach (var d in model.Differences)
+            sb.Append($"<h3>{E(culture[titleKey])}</h3><div class=\"ouder-pq-differences\">");
+            foreach (var item in items)
             {
-                sb.Append("<article class=\"or-diff-item\"><h3>");
-                sb.Append(E(d.Title));
-                sb.Append("</h3><div class=\"or-compare-row\"><div class=\"or-pick\"><div class=\"or-pick__who\">");
-                sb.Append(E(culture["Ouder.Questionnaire.Result.ChildChoice"]));
-                sb.Append("</div><div class=\"or-pick__choice\">");
-                sb.Append(E(d.ChildChoiceLabel));
-                sb.Append("</div><div class=\"or-pick__quote\">");
-                sb.Append(E(d.ChildQuote));
-                sb.Append("</div></div><div class=\"or-pick\"><div class=\"or-pick__who\">");
-                sb.Append(E(culture["Ouder.Questionnaire.Result.ParentChoice"]));
-                sb.Append("</div><div class=\"or-pick__choice\">");
-                sb.Append(E(d.ParentChoiceLabel));
-                sb.Append("</div><div class=\"or-pick__quote\">");
-                sb.Append(E(d.ParentQuote));
-                sb.Append("</div></div></div><p class=\"or-diff-note\">");
-                sb.Append(E(d.Note));
-                sb.Append("</p></article>");
+                sb.Append($"""
+                    <article class="ouder-pq-difference ouder-pq-difference--{modifier}" data-dimension="{E(item.Id)}"><h4>{E(item.Title)}</h4><dl>
+                    """);
+                AppendSide("child", culture["Ouder.PQ.Result.Child"], item.Child, item.ChildPosition);
+                AppendSide("parent", culture["Ouder.PQ.Result.Parent"], item.Parent, item.ParentPosition);
+                sb.Append($"</dl><p class=\"ouder-pq-table\"><b>{E(culture["Ouder.PQ.Talk.Label"])}</b>{E(item.TalkQuestion)}</p></article>");
             }
 
-            sb.Append("</div></section>");
+            sb.Append("</div>");
         }
 
-        if (model.ConversationStarters.Count > 0)
-        {
-            sb.Append("<section class=\"or-section\"><div class=\"or-section__head\"><span class=\"or-section__badge or-section__badge--talk\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Talk.Badge"]));
-            sb.Append("</span><h2>");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Talk.Title"]));
-            sb.Append("</h2><p class=\"or-section__lead\">");
-            sb.Append(E(culture["Ouder.Questionnaire.Result.Talk.Lead"]));
-            sb.Append("</p></div><ul class=\"or-talk-list\">");
-            foreach (var t in model.ConversationStarters)
-            {
-                sb.Append("<li><span>");
-                sb.Append(E(t.Category));
-                sb.Append("</span> ");
-                sb.Append(E(t.Question));
-                sb.Append("</li>");
-            }
-
-            sb.Append("</ul></section>");
-        }
-
-        sb.Append("<div class=\"or-keep-note\"><p><strong>");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.KeepBold"]));
-        sb.Append("</strong> ");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Keep"]));
-        sb.Append("</p><div class=\"or-keep-actions\"><a class=\"btn-primary\" href=\"");
-        sb.Append(E(pdf));
-        sb.Append("\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Result.Pdf"]));
-        sb.Append("</a><a class=\"btn-secondary\" href=\"/ouder\">");
-        sb.Append(E(culture["Ouder.Questionnaire.BackToPassport"]));
-        sb.Append("</a><form method=\"post\" action=\"/ouder/vragenlijst/opnieuw\" style=\"display:inline\">");
-        sb.Append("<button type=\"submit\" class=\"btn-secondary\">");
-        sb.Append(E(culture["Ouder.Questionnaire.Restart"]));
-        sb.Append("</button></form></div></div>");
-        sb.Append(OuderPassportDownloads(culture, languageQuery));
-        sb.Append("</div>");
-        return sb.ToString();
+        void AppendSide(string who, string label, string words, int position)
+            => sb.Append(CultureInfo.InvariantCulture, $"<div class=\"ouder-pq-side ouder-pq-side--{who}\"><dt>{E(label)}</dt><dd>{E(words)}</dd><dd class=\"ouder-pq-track\" aria-hidden=\"true\"><i style=\"--pos:{position / 100d:0.##}\"></i></dd></div>");
     }
 
-    public static string OuderPassportDownloads(CultureState culture, string? languageQuery)
-    {
-        var passportPdf = PdfHref("/ouder/pdf", languageQuery);
-        var answersPdf = PdfHref("/ouder/antwoorden/pdf", languageQuery);
-        return $"""
-            <nav class="lp-g78-paspoort-actions ouder-downloads" aria-label="{E(culture["Ouder.Downloads.Aria"])}">
-            <a class="btn-secondary" href="/ouder/uitloggen">{E(culture["Ouder.Passport.OtherCode"])}</a>
-            <a class="btn-secondary" href="{E(passportPdf)}">{E(culture["Ouder.Passport.Pdf"])}</a>
-            <a class="btn-secondary" href="{E(answersPdf)}">{E(culture["Ouder.Answers.Pdf"])}</a>
-            </nav>
-            """;
-    }
+    private static string Progress(int value, int max, string label)
+        => string.Create(CultureInfo.InvariantCulture, $"<progress class=\"ouder-pq-progress\" value=\"{value}\" max=\"{max}\" aria-label=\"{E(label)}\"></progress>");
 
-    private static string PdfHref(string path, string? languageQuery)
-        => string.IsNullOrWhiteSpace(languageQuery) ? path : $"{path}?lang={Uri.EscapeDataString(languageQuery)}";
+    private static string Format(string text, params object[] args) => string.Format(CultureInfo.InvariantCulture, text, args);
 
     private static string E(string value) => WebUtility.HtmlEncode(value);
 }

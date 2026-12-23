@@ -583,6 +583,7 @@ public sealed class TeacherPortalService : ITeacherPortalService
             _db.PupilResults.Remove(code.Result);
         }
 
+        await ParentQuestionnaireService.RemoveAnswersAsync(_db, code.Id, cancellationToken);
         PupilG78V3Groep78Reset.ApplyTeacherRedo(code, code.SchoolClass.QuestionSet, features.G78ContrastQuestionsEnabled);
         await _db.SaveChangesAsync(cancellationToken);
 

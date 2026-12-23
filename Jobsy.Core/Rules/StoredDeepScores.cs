@@ -67,7 +67,7 @@ public static class StoredDeepScores
         }
 
         var report = CultureDeepReportJson.Deserialize(reportJson);
-        if (report is not null && HasDomains(report.Domains, CulturePersonalityCatalog.CategoryCodes))
+        if (report is not null && HasDomains(report.Domains, CulturePersonalityCatalog.CultureDimensionCodes))
         {
             return DeepAnalysisCatalog.ToCulturePersonalityScores(AsDomainScores(report.Domains));
         }

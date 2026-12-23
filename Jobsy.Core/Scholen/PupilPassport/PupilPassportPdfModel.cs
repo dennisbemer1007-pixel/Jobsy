@@ -119,4 +119,6 @@ public sealed record PupilPassportPdfModel(
     string? G78RiasecTitle = null,
     string? G78RiasecSubtitle = null,
     /// <summary>Red-orange VOORBEELDDATA chrome (export/mock only).</summary>
-    bool G78BijlagenMockChrome = false);
+    bool G78BijlagenMockChrome = false,
+    /// <summary>Only set for the parent's own download, never for the pupil or the teacher.</summary>
+    ParentQuestionnaireComparisonDto? ParentComparison = null);

@@ -1,521 +1,211 @@
-using System.Globalization;
 using System.Security.Claims;
-using Jobsy.Core.Authorization;
+using System.Text.Json;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
-using Jobsy.Core.Enums;
 using Jobsy.Core.Interfaces;
-using Jobsy.Core.PerspectiveComparison;
 using Jobsy.Core.Rules;
-using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.ParentQuestionnaire;
 using Jobsy.Infrastructure.Data;
-using Jobsy.Infrastructure.Scholen.Passport;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jobsy.Infrastructure.Scholen;
 
+/// <summary>
+/// Questions for the parent about the child, and the comparison with what the child said. Every method returns null when
+/// the feature is off or the parent session is no longer valid.
+/// </summary>
 public interface IParentQuestionnaireService
 {
-    Task<ParentQuestionnairePortalDto?> BuildPortalStatusAsync(
+    Task<ParentQuestionnaireStatusDto?> GetStatusAsync(ClaimsPrincipal parent, CancellationToken cancellationToken = default);
+
+    Task<ParentQuestionnaireQuestionDto?> GetQuestionAsync(
+        ClaimsPrincipal parent,
+        int number,
+        string? language,
+        CancellationToken cancellationToken = default);
+
+    Task<ParentQuestionnaireStatusDto?> SaveAnswerAsync(
+        ClaimsPrincipal parent,
+        int number,
+        int value,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Null too when the parent has not answered every question yet.</summary>
+    Task<ParentQuestionnaireComparisonDto?> GetComparisonAsync(
+        ClaimsPrincipal parent,
+        string? language,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>For the parent's own PDFs. <paramref name="code"/> must come from a checked parent session.</summary>
+    Task<ParentQuestionnaireComparisonDto?> FindComparisonAsync(
         PupilCode code,
-        CancellationToken cancellationToken = default);
-
-    Task<(ParentQuestionnaireQuestionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetQuestionAsync(
-        ClaimsPrincipal parent,
-        int displayNumber,
         string? language,
         CancellationToken cancellationToken = default);
 
-    Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> SaveAnswerAsync(
-        ClaimsPrincipal parent,
-        int displayNumber,
-        int answer,
-        CancellationToken cancellationToken = default);
-
-    Task<(ParentQuestionnaireComparisonPortalDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetComparisonAsync(
-        ClaimsPrincipal parent,
-        string? displayName,
-        string? language,
-        CancellationToken cancellationToken = default);
-
-    Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildConversationPdfAsync(
-        ClaimsPrincipal parent,
-        string? displayName,
-        string? language,
-        CancellationToken cancellationToken = default);
-
-    Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> RestartAsync(
-        ClaimsPrincipal parent,
-        CancellationToken cancellationToken = default);
+    Task<bool> EraseAsync(ClaimsPrincipal parent, CancellationToken cancellationToken = default);
 }
 
 public sealed class ParentQuestionnaireService : IParentQuestionnaireService
 {
     private readonly JobsyDbContext _db;
-    private readonly IParentQuestionnaireGate _gate;
-    private readonly IParentPassportConversationPdfService _conversationPdf;
+    private readonly IPlatformFeatureService _features;
     private readonly TimeProvider _clock;
 
-    public ParentQuestionnaireService(
-        JobsyDbContext db,
-        IParentQuestionnaireGate gate,
-        IParentPassportConversationPdfService conversationPdf,
-        TimeProvider? clock = null)
+    public ParentQuestionnaireService(JobsyDbContext db, IPlatformFeatureService features, TimeProvider? clock = null)
     {
         _db = db;
-        _gate = gate;
-        _conversationPdf = conversationPdf;
+        _features = features;
         _clock = clock ?? TimeProvider.System;
     }
 
-    public async Task<ParentQuestionnairePortalDto?> BuildPortalStatusAsync(
-        PupilCode code,
+    public async Task<ParentQuestionnaireStatusDto?> GetStatusAsync(
+        ClaimsPrincipal parent,
         CancellationToken cancellationToken = default)
     {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
+        if (await FindCodeAsync(parent, cancellationToken) is not { } code)
         {
             return null;
         }
 
-        if (!ParentQuestionnaireEligibility.ChildHasRequiredG78V3Answers(code))
-        {
-            return new ParentQuestionnairePortalDto(false, false, false, false, 0);
-        }
-
-        var row = await _db.PupilParentQuestionnaires.AsNoTracking()
-            .FirstOrDefaultAsync(q => q.PupilCodeId == code.Id, cancellationToken);
-        var parentAnswers = ParseAnswers(row?.AnswersJson);
-        var answered = CountAnswered(parentAnswers);
-        var completed = row?.CompletedAtUtc is not null && answered == ParentQuestionnaireCatalog.QuestionCount;
-
-        return new ParentQuestionnairePortalDto(
-            FeatureEnabled: true,
-            Eligible: true,
-            Completed: completed,
-            CanStart: true,
-            AnsweredCount: answered);
+        return FormFor(code) is { } form
+            ? Status(form, form.ParseAnswers((await FindRowAsync(code, cancellationToken))?.AnswersJson))
+            : new ParentQuestionnaireStatusDto(Available: false, 0, 0, null);
     }
 
-    public async Task<(ParentQuestionnaireQuestionDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetQuestionAsync(
+    public async Task<ParentQuestionnaireQuestionDto?> GetQuestionAsync(
         ClaimsPrincipal parent,
-        int displayNumber,
+        int number,
         string? language,
         CancellationToken cancellationToken = default)
     {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
+        if (await FindCodeAsync(parent, cancellationToken) is not { } code
+            || FormFor(code) is not { } form
+            || QuestionAt(form, number) is not { } question)
         {
-            return (null, NotEnabled(), 404);
+            return null;
         }
 
-        var (code, err, status) = await ResolveTrackedCodeAsync(parent, cancellationToken);
-        if (code is null)
-        {
-            return (null, err, status);
-        }
-
-        if (!ParentQuestionnaireEligibility.ChildHasRequiredG78V3Answers(code))
-        {
-            return (null, NotEnabled(), 404);
-        }
-
-        if (displayNumber is < 1 or > ParentQuestionnaireCatalog.QuestionCount)
-        {
-            return (null, Invalid(), 400);
-        }
-
-        var def = ParentQuestionnaireCatalog.All[displayNumber - 1];
-        var row = await EnsureQuestionnaireRowAsync(code.Id, cancellationToken);
-        var answers = ParseAnswers(row.AnswersJson);
-        answers.TryGetValue(def.ItemId, out var current);
-
-        var scale = ParentQuestionnaireScaleLabels.ScaleKeys
-            .Select(t => new ParentQuestionnaireScaleOptionDto(t.Value, ScaleLabel(t.Key, language)))
-            .ToList();
-
-        var prompt = PupilVerhaalLocalized.IsEnglish(language)
-            ? $"What do you think fits {DisplayNameHint(language)} best?"
-            : $"Wat past volgens jou het best bij {DisplayNameHint(language)}?";
-
-        return (new ParentQuestionnaireQuestionDto(
-            def.ItemId,
-            displayNumber,
-            ParentQuestionnaireCatalog.QuestionCount,
-            def.ThemeBadge,
-            FormatSituation(def.SituationPrompt, language),
-            prompt,
-            def.ChildOptionA,
-            def.ChildOptionB,
-            def.ParentOptionA,
-            def.ParentOptionB,
-            scale,
-            answers.ContainsKey(def.ItemId) ? current : null,
-            displayNumber > 1,
-            displayNumber < ParentQuestionnaireCatalog.QuestionCount), null, 200);
+        var answers = form.ParseAnswers((await FindRowAsync(code, cancellationToken))?.AnswersJson);
+        var text = question.Text(language);
+        return new ParentQuestionnaireQuestionDto(
+            number,
+            form.Questions.Count,
+            ParentQuestionnaireUi.Get($"Ouder.PQ.Theme.{question.Theme}", language),
+            ParentQuestionnaireUi.Get($"Ouder.PQ.Lead.{question.Scale}", language),
+            text.Question,
+            text.StatementA,
+            text.StatementB,
+            Enumerable.Range(1, 5).Select(v => ParentQuestionnaireUi.Get($"Ouder.PQ.Answer.{question.Scale}.{v}", language)).ToList(),
+            answers.TryGetValue(question.Id, out var current) ? current : null);
     }
 
-    public async Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> SaveAnswerAsync(
+    public async Task<ParentQuestionnaireStatusDto?> SaveAnswerAsync(
         ClaimsPrincipal parent,
-        int displayNumber,
-        int answer,
+        int number,
+        int value,
         CancellationToken cancellationToken = default)
     {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
+        if (!LikertAnswerJson.IsValidAnswer(value)
+            || await FindCodeAsync(parent, cancellationToken) is not { } code
+            || FormFor(code) is not { } form
+            || QuestionAt(form, number) is not { } question)
         {
-            return (false, NotEnabled(), 404);
+            return null;
         }
 
-        if (!BipolarContrastAnswers.IsValid(answer))
-        {
-            return (false, Invalid(), 400);
-        }
-
-        var (code, err, status) = await ResolveTrackedCodeAsync(parent, cancellationToken);
-        if (code is null)
-        {
-            return (false, err, status);
-        }
-
-        if (!ParentQuestionnaireEligibility.ChildHasRequiredG78V3Answers(code))
-        {
-            return (false, NotEnabled(), 404);
-        }
-
-        if (displayNumber is < 1 or > ParentQuestionnaireCatalog.QuestionCount)
-        {
-            return (false, Invalid(), 400);
-        }
-
-        var def = ParentQuestionnaireCatalog.All[displayNumber - 1];
-        var row = await EnsureQuestionnaireRowAsync(code.Id, cancellationToken);
-        var answers = ParseAnswers(row.AnswersJson);
-        answers[def.ItemId] = answer;
-        row.AnswersJson = LikertAnswerJson.Serialize(answers, maxQuestionId: 10_000);
-        row.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
-        if (CountAnswered(answers) == ParentQuestionnaireCatalog.QuestionCount)
-        {
-            row.CompletedAtUtc ??= row.UpdatedAtUtc;
-        }
-
-        await _db.SaveChangesAsync(cancellationToken);
-        return (true, null, 200);
-    }
-
-    public async Task<(ParentQuestionnaireComparisonPortalDto? Ok, ParentPassportErrorDto? Error, int StatusCode)> GetComparisonAsync(
-        ClaimsPrincipal parent,
-        string? displayName,
-        string? language,
-        CancellationToken cancellationToken = default)
-    {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
-        {
-            return (null, NotEnabled(), 404);
-        }
-
-        var (code, err, status) = await ResolveCodeAsync(parent, cancellationToken);
-        if (code is null)
-        {
-            return (null, err, status);
-        }
-
-        var built = await TryBuildComparisonAsync(code, displayName, language, cancellationToken);
-        return built is null
-            ? (null, NotEnabled(), 404)
-            : (built, null, 200);
-    }
-
-    public async Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildConversationPdfAsync(
-        ClaimsPrincipal parent,
-        string? displayName,
-        string? language,
-        CancellationToken cancellationToken = default)
-    {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
-        {
-            return (null, null, NotEnabled(), 404);
-        }
-
-        var (code, err, status) = await ResolveCodeAsync(parent, cancellationToken);
-        if (code is null)
-        {
-            return (null, null, err, status);
-        }
-
-        var comparison = await TryBuildComparisonAsync(code, displayName, language, cancellationToken);
-        if (comparison is null)
-        {
-            return (null, null, NotEnabled(), 404);
-        }
-
-        var bytes = _conversationPdf.Render(comparison, code, displayName, language);
-        var fileName = PupilVerhaalLocalized.IsEnglish(language)
-            ? "lobsy-conversation-card.pdf"
-            : "lobsy-gesprekskaart.pdf";
-        return (bytes, fileName, null, 200);
-    }
-
-    public async Task<(bool Ok, ParentPassportErrorDto? Error, int StatusCode)> RestartAsync(
-        ClaimsPrincipal parent,
-        CancellationToken cancellationToken = default)
-    {
-        if (!await _gate.IsEnabledAsync(cancellationToken))
-        {
-            return (false, NotEnabled(), 404);
-        }
-
-        var (code, err, status) = await ResolveTrackedCodeAsync(parent, cancellationToken);
-        if (code is null)
-        {
-            return (false, err, status);
-        }
-
-        if (!ParentQuestionnaireEligibility.ChildHasRequiredG78V3Answers(code))
-        {
-            return (false, NotEnabled(), 404);
-        }
-
-        var row = await _db.PupilParentQuestionnaires
-            .FirstOrDefaultAsync(q => q.PupilCodeId == code.Id, cancellationToken);
-        var now = _clock.GetUtcNow().UtcDateTime;
+        var row = await _db.PupilParentObserverAnswers.FirstOrDefaultAsync(r => r.PupilCodeId == code.Id, cancellationToken);
         if (row is null)
         {
-            _db.PupilParentQuestionnaires.Add(new PupilParentQuestionnaire
-            {
-                PupilCodeId = code.Id,
-                AnswersJson = "{}",
-                StartedAtUtc = now,
-                UpdatedAtUtc = now,
-                Attempt = 1,
-            });
-        }
-        else
-        {
-            row.AnswersJson = "{}";
-            row.CompletedAtUtc = null;
-            row.UpdatedAtUtc = now;
-            row.Attempt += 1;
+            row = new PupilParentObserverAnswers { PupilCodeId = code.Id };
+            _db.PupilParentObserverAnswers.Add(row);
         }
 
+        var answers = form.ParseAnswers(IsCurrent(row, code) ? row.AnswersJson : null);
+        answers[question.Id] = value;
+        row.AnswersJson = JsonSerializer.Serialize(answers);
+        row.ParentCodeVersion = code.ParentCodeVersion;
+        row.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
         await _db.SaveChangesAsync(cancellationToken);
-        return (true, null, 200);
+        return Status(form, answers);
     }
 
-    private async Task<ParentQuestionnaireComparisonPortalDto?> TryBuildComparisonAsync(
+    public async Task<ParentQuestionnaireComparisonDto?> GetComparisonAsync(
+        ClaimsPrincipal parent,
+        string? language,
+        CancellationToken cancellationToken = default)
+        => await FindCodeAsync(parent, cancellationToken) is { } code
+            ? await BuildComparisonAsync(code, language, cancellationToken)
+            : null;
+
+    public async Task<ParentQuestionnaireComparisonDto?> FindComparisonAsync(
         PupilCode code,
-        string? displayName,
         string? language,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
+        => await IsEnabledAsync(cancellationToken) ? await BuildComparisonAsync(code, language, cancellationToken) : null;
+
+    public async Task<bool> EraseAsync(ClaimsPrincipal parent, CancellationToken cancellationToken = default)
     {
-        if (!ParentQuestionnaireEligibility.ChildHasRequiredG78V3Answers(code))
-        {
-            return null;
-        }
-
-        var row = await _db.PupilParentQuestionnaires.AsNoTracking()
-            .FirstOrDefaultAsync(q => q.PupilCodeId == code.Id, cancellationToken);
-        if (row?.CompletedAtUtc is null)
-        {
-            return null;
-        }
-
-        var childAnswers = LikertAnswerJson.Parse(code.Progress!.AnswersJson, 10_000);
-        var parentAnswers = ParseAnswers(row.AnswersJson);
-        if (CountAnswered(parentAnswers) != ParentQuestionnaireCatalog.QuestionCount)
-        {
-            return null;
-        }
-
-        var name = NormalizeDisplayName(displayName, language);
-        var core = ParentQuestionnaireComparisonBuilder.Build(childAnswers, parentAnswers, name);
-        return MapComparison(core, language, name);
-    }
-
-    private static ParentQuestionnaireComparisonPortalDto MapComparison(
-        PerspectiveComparisonResult core,
-        string? language,
-        string name)
-    {
-        var diffCount = core.DifferenceCount;
-        var en = PupilVerhaalLocalized.IsEnglish(language);
-        var headline = en
-            ? $"You know {name} well — and there are {diffCount} nice conversation topics"
-            : $"Je kent {name} goed — en er zijn {diffCount} mooie gesprekspunten";
-        var lead = en
-            ? $"Of the {core.TotalItems} questions, you agreed on {core.AgreementCount} and looked at {diffCount} differently. Differences are not wrong — they are fun to talk about."
-            : $"Van de {core.TotalItems} vragen dachten jullie bij {core.AgreementCount} hetzelfde en bij {diffCount} net anders. Dat is geen probleem — juist leuk om over te praten.";
-
-        var agreements = core.Agreements.Select(a =>
-        {
-            var def = ParentQuestionnaireCatalog.Find(a.ItemId)!;
-            var section = def.ThemeBadge.Split('·')[0].Trim();
-            return new ParentQuestionnaireAgreementCardDto(
-                def.DisplayNumber,
-                en ? $"Question {def.DisplayNumber} · {section}" : $"Vraag {def.DisplayNumber} · {section}",
-                a.Headline,
-                a.Summary);
-        }).ToList();
-
-        var differences = core.Differences.Select(d => new ParentQuestionnaireDifferenceCardDto(
-            d.DisplayOrder,
-            en ? $"{d.DisplayOrder}. {d.Headline}" : $"{d.DisplayOrder}. {d.Headline}",
-            en ? "What your child chose" : "Wat je kind koos",
-            d.SubjectQuote,
-            en ? "What you chose" : "Wat jij koos",
-            d.ObserverQuote,
-            d.WarmNote)).ToList();
-
-        var talks = core.ConversationStarters
-            .Select(c => new ParentQuestionnaireTalkCardDto(c.Category, c.Question))
-            .ToList();
-
-        return new ParentQuestionnaireComparisonPortalDto(
-            true,
-            core.TotalItems,
-            core.AgreementCount,
-            diffCount,
-            headline,
-            lead,
-            agreements,
-            differences,
-            talks);
-    }
-
-    private async Task<PupilParentQuestionnaire> EnsureQuestionnaireRowAsync(Guid codeId, CancellationToken ct)
-    {
-        var row = await _db.PupilParentQuestionnaires.FirstOrDefaultAsync(q => q.PupilCodeId == codeId, ct);
-        if (row is not null)
-        {
-            return row;
-        }
-
-        var now = _clock.GetUtcNow().UtcDateTime;
-        row = new PupilParentQuestionnaire
-        {
-            PupilCodeId = codeId,
-            AnswersJson = "{}",
-            StartedAtUtc = now,
-            UpdatedAtUtc = now,
-            Attempt = 1,
-        };
-        _db.PupilParentQuestionnaires.Add(row);
-        await _db.SaveChangesAsync(ct);
-        return row;
-    }
-
-    private static Dictionary<int, int> ParseAnswers(string? json)
-        => LikertAnswerJson.Parse(json, maxQuestionId: 10_000);
-
-    private static int CountAnswered(IReadOnlyDictionary<int, int> answers)
-    {
-        var n = 0;
-        foreach (var id in ParentQuestionnaireCatalog.ItemIds)
-        {
-            if (answers.TryGetValue(id, out var v) && BipolarContrastAnswers.IsValid(v))
-            {
-                n++;
-            }
-        }
-
-        return n;
-    }
-
-    private async Task<(PupilCode? Code, ParentPassportErrorDto? Error, int StatusCode)> ResolveCodeAsync(
-        ClaimsPrincipal parent,
-        CancellationToken cancellationToken)
-    {
-        if (!Guid.TryParse(parent.FindFirst(ParentPassportClaimTypes.PupilCodeId)?.Value, out var codeId))
-        {
-            return (null, Invalid(), 404);
-        }
-
-        var code = await _db.PupilCodes.AsNoTracking()
-            .Include(c => c.Result)
-            .Include(c => c.Progress)
-            .Include(c => c.SchoolClass)!.ThenInclude(c => c!.School)
-            .FirstOrDefaultAsync(c => c.Id == codeId, cancellationToken);
-
-        return IsParentSessionValid(parent, code)
-            ? (code, null, 200)
-            : (null, Invalid(), 404);
-    }
-
-    private async Task<(PupilCode? Code, ParentPassportErrorDto? Error, int StatusCode)> ResolveTrackedCodeAsync(
-        ClaimsPrincipal parent,
-        CancellationToken cancellationToken)
-    {
-        if (!Guid.TryParse(parent.FindFirst(ParentPassportClaimTypes.PupilCodeId)?.Value, out var codeId))
-        {
-            return (null, Invalid(), 404);
-        }
-
-        var code = await _db.PupilCodes
-            .Include(c => c.Result)
-            .Include(c => c.Progress)
-            .Include(c => c.SchoolClass)!.ThenInclude(c => c!.School)
-            .FirstOrDefaultAsync(c => c.Id == codeId, cancellationToken);
-
-        return IsParentSessionValid(parent, code)
-            ? (code, null, 200)
-            : (null, Invalid(), 404);
-    }
-
-    private bool IsParentSessionValid(ClaimsPrincipal parent, PupilCode? code)
-    {
-        if (code?.SchoolClass?.School is null
-            || !code.SchoolClass.School.IsActive
-            || code.Status != PupilCodeStatus.Completed
-            || code.Result is null)
+        if (await FindCodeAsync(parent, cancellationToken) is not { } code)
         {
             return false;
         }
 
-        if (!long.TryParse(parent.FindFirst(ParentPassportClaimTypes.AccessExpiresUtc)?.Value, out var expiresUnix)
-            || !int.TryParse(parent.FindFirst(ParentPassportClaimTypes.ParentCodeVersion)?.Value, out var version))
-        {
-            return false;
-        }
-
-        if (_clock.GetUtcNow() >= DateTimeOffset.FromUnixTimeSeconds(expiresUnix)
-            || code.ParentCodeVersion != version)
-        {
-            return false;
-        }
-
+        await RemoveAnswersAsync(_db, code.Id, cancellationToken);
+        await _db.SaveChangesAsync(cancellationToken);
         return true;
     }
 
-    private static string ScaleLabel(string key, string? language)
-        => PupilLeerlingScholenStrings.TryGet(key, language ?? "nl", out var label)
-            ? label
-            : ParentQuestionnaireScaleLabels.LabelNl(int.Parse(key[^1].ToString(), CultureInfo.InvariantCulture));
+    /// <summary>Marks the parent's answers for removal; the caller saves, together with its own change.</summary>
+    internal static async Task RemoveAnswersAsync(JobsyDbContext db, Guid pupilCodeId, CancellationToken cancellationToken)
+        => db.PupilParentObserverAnswers.RemoveRange(
+            await db.PupilParentObserverAnswers.Where(r => r.PupilCodeId == pupilCodeId).ToListAsync(cancellationToken));
 
-    private static string FormatSituation(string prompt, string? language)
+    private async Task<PupilCode?> FindCodeAsync(ClaimsPrincipal parent, CancellationToken cancellationToken)
+        => await IsEnabledAsync(cancellationToken)
+            ? await ParentPassportService.FindOpenCodeAsync(_db, _clock, parent, cancellationToken)
+            : null;
+
+    private async Task<bool> IsEnabledAsync(CancellationToken cancellationToken)
+        => await _features.GetAsync(cancellationToken) is { ParentQuestionnaireEnabled: true, PupilPassportV2Enabled: true };
+
+    private async Task<ParentQuestionnaireComparisonDto?> BuildComparisonAsync(
+        PupilCode code,
+        string? language,
+        CancellationToken cancellationToken)
     {
-        if (PupilVerhaalLocalized.IsEnglish(language))
+        if (ParentQuestionnaireForm.For(code) is not { } form
+            || ParentQuestionnaireChildAnswers.Read(form, code) is not { } child)
         {
-            return prompt.StartsWith("Stel je voor:", StringComparison.Ordinal)
-                ? "Imagine: " + prompt["Stel je voor:".Length..].Trim()
-                : prompt;
+            return null;
         }
 
-        return prompt.StartsWith("Stel je voor:", StringComparison.Ordinal)
-            ? prompt
-            : "Stel je voor: " + prompt;
+        var parent = form.ParseAnswers((await FindRowAsync(code, cancellationToken))?.AnswersJson);
+        return form.IsComplete(parent)
+            ? ParentQuestionnaireComparisonBuilder.Build(form, child, parent, language)
+            : null;
     }
 
-    private static string DisplayNameHint(string? language)
-        => PupilVerhaalLocalized.IsEnglish(language) ? "your child" : "je kind";
+    private async Task<PupilParentObserverAnswers?> FindRowAsync(PupilCode code, CancellationToken cancellationToken)
+        => await _db.PupilParentObserverAnswers.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.PupilCodeId == code.Id, cancellationToken) is { } row && IsCurrent(row, code)
+            ? row
+            : null;
 
-    private static string NormalizeDisplayName(string? displayName, string? language)
+    private static bool IsCurrent(PupilParentObserverAnswers row, PupilCode code)
+        => row.ParentCodeVersion == code.ParentCodeVersion;
+
+    /// <summary>No questions when the comparison could not be complete afterwards.</summary>
+    private static ParentQuestionnaireForm? FormFor(PupilCode code)
+        => ParentQuestionnaireForm.For(code) is { } form && ParentQuestionnaireChildAnswers.Read(form, code) is not null
+            ? form
+            : null;
+
+    private static ParentQuestion? QuestionAt(ParentQuestionnaireForm form, int number)
+        => form.Questions.ElementAtOrDefault(number - 1);
+
+    private static ParentQuestionnaireStatusDto Status(ParentQuestionnaireForm form, IReadOnlyDictionary<string, int> answers)
     {
-        if (!string.IsNullOrWhiteSpace(displayName))
-        {
-            return displayName.Trim();
-        }
-
-        return PupilVerhaalLocalized.IsEnglish(language) ? "your child" : "je kind";
+        var next = form.Questions.Select((q, i) => (q.Id, Number: i + 1)).FirstOrDefault(q => !answers.ContainsKey(q.Id));
+        return new ParentQuestionnaireStatusDto(true, form.Questions.Count, answers.Count, next.Number == 0 ? null : next.Number);
     }
-
-    private static ParentPassportErrorDto NotEnabled() => new("not_enabled", "not_enabled");
-    private static ParentPassportErrorDto Invalid() => new("invalid", "invalid");
 }
