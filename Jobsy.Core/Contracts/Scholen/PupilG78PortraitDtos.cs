@@ -4,6 +4,9 @@ namespace Jobsy.Core.Contracts.Scholen;
 /// Everything "Dit ben jij" and the groep 7/8 passport say about one pupil. Both read this one profile, so they
 /// cannot contradict each other. Texts are Dutch B1; <c>**word**</c> marks emphasis in <see cref="StoryParagraphs"/>.
 /// </summary>
+/// <param name="Personality">Only g78-4 measures personality; null for older versions.</param>
+/// <param name="WorkPreferences">The two-sided work-environment questions of g78-4; null for older versions.</param>
+/// <param name="OtherSkills">Measured skills that are neither a strength nor a growth point (g78-4); null for older versions.</param>
 public sealed record PupilG78PortraitDto(
     string HeroLead,
     IReadOnlyList<string> StoryParagraphs,
@@ -20,7 +23,10 @@ public sealed record PupilG78PortraitDto(
     IReadOnlyList<PupilG78PlaceDto> Places,
     IReadOnlyList<PupilG78PlaceDto> Values,
     IReadOnlyList<string> SchoolTips,
-    IReadOnlyList<string> HomeTips);
+    IReadOnlyList<string> HomeTips,
+    IReadOnlyList<PupilG78ScaleDto>? Personality = null,
+    IReadOnlyList<PupilG78ScaleDto>? WorkPreferences = null,
+    IReadOnlyList<PupilG78CompetencyCardDto>? OtherSkills = null);
 
 /// <param name="ModelKey">competence, riasec, values or culture.</param>
 /// <param name="EvidenceItemIds">Answered items the text is based on; empty for "meerdere kanten op" texts.</param>
@@ -42,6 +48,20 @@ public sealed record PupilG78CompetencyCardDto(
     string Text,
     string? WeeklyTip,
     bool IsRelative,
+    IReadOnlyList<string> Evidence,
+    IReadOnlyList<int> EvidenceItemIds);
+
+/// <summary>A slider between two equally good ends.</summary>
+/// <param name="Position">0 (left end) to 100 (right end). Only for drawing: never print it.</param>
+/// <param name="Evidence">The pupil's own answers as full sentences; can be empty.</param>
+public sealed record PupilG78ScaleDto(
+    string Key,
+    string Title,
+    string Explains,
+    string LeftEnd,
+    string RightEnd,
+    int Position,
+    string Text,
     IReadOnlyList<string> Evidence,
     IReadOnlyList<int> EvidenceItemIds);
 

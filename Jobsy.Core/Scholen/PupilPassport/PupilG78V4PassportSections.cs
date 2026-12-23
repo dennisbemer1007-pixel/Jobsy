@@ -18,7 +18,7 @@ public sealed record PupilG78V4PassportSections(
         var report = PupilG78V4Report.Build(profile);
         var english = PupilVerhaalLocalized.IsEnglish(language);
         return new PupilG78V4PassportSections(
-            report.StrengthCards.Select(c => new PupilPassportStrength(c.Title, "", IconFor(c.Code))).ToList(),
+            report.StrengthCards.Select(c => new PupilPassportStrength(c.Title, PupilG78V4CompetencyTexts.For(c.Code).WhatIsIt, IconFor(c.Code))).ToList(),
             report.GrowthCards.Select(c => (c.Title, c.Text)).ToList(),
             D.Environment
                 .Where(d => profile.Mean(d) is not null)
@@ -46,10 +46,11 @@ public sealed record PupilG78V4PassportSections(
     /// <summary>The PDF reads the two ends of the slider from "links of rechts".</summary>
     private static string SliderLabel(string dimension, bool english) => dimension switch
     {
-        D.EnvSamenVsAlleen => english ? "Together or independent" : "Samen of zelfstandig",
-        D.EnvStructuurVsVrijheid => english ? "Structure or freedom" : "Structuur of vrijheid",
-        D.EnvRustVsDynamiek => english ? "Calm or lively" : "Rust of dynamiek",
-        _ => english ? "Meaning or results" : "Betekenis of resultaat",
+        _ when !english => PupilG78V4ScaleTexts.For(dimension).Title,
+        D.EnvSamenVsAlleen => "Together or independent",
+        D.EnvStructuurVsVrijheid => "Clear rules or freedom",
+        D.EnvRustVsDynamiek => "Calm or lively",
+        _ => "Meaning or results",
     };
 
     private static string IconFor(string competency) => competency switch

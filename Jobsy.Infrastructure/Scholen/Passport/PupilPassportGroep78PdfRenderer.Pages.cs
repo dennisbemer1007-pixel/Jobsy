@@ -120,6 +120,50 @@ internal static partial class PupilPassportGroep78PdfRenderer
         }
     }
 
+    // ---- personality (g78-4) ---------------------------------------------------------------------------------------
+
+    private static void PersonalityBody(IContainer c, PupilPassportPdfModel m) => c.Column(col =>
+    {
+        col.Spacing(Gap);
+        col.Item().Text(T(m, "LeerlingPassport.G78.Page.Personality.Intro"));
+        TwoColumns(col, m.G78Portrait!.Personality!.Select(s => (Action<IContainer>)(x => ScaleCard(x, m, s.Title, s, Gold))).ToList());
+        LikesCard(col, m);
+    });
+
+    /// <summary>A dot between two equally good ends, one sentence and the pupil's own answers. No number.</summary>
+    private static void ScaleCard(IContainer c, PupilPassportPdfModel m, string title, PupilG78ScaleDto scale, Color accent)
+        => Card(c, accent, card =>
+        {
+            CardTitle(card, title);
+            card.Item().Text(Plain(m, scale.Explains)).FontSize(8.5f).FontColor(Muted);
+            card.Item().PaddingTop(2).Element(x => ScaleTrack(x, scale.Position, accent));
+            card.Item().Row(row =>
+            {
+                row.RelativeItem().Text(scale.LeftEnd).FontSize(8.5f).FontColor(Muted);
+                row.RelativeItem().AlignRight().Text(scale.RightEnd).FontSize(8.5f).FontColor(Muted);
+            });
+            card.Item().Text(Plain(m, scale.Text)).FontSize(9.5f);
+            if (scale.Evidence.Count > 0)
+            {
+                card.Item().Text(T(m, "LeerlingPassport.G78.Scale.Answers")).FontSize(8f).Bold().FontColor(Muted);
+                foreach (var answer in scale.Evidence)
+                {
+                    Bullet(card, m, answer, accent, 8.5f);
+                }
+            }
+        });
+
+    private static void ScaleTrack(IContainer c, int value, Color accent)
+    {
+        var position = Math.Clamp(value, 4, 96) / 100f;
+        c.PaddingVertical(2).Height(10).Row(track =>
+        {
+            track.RelativeItem(position).AlignMiddle().Height(4).Background(Line);
+            track.ConstantItem(10).CornerRadius(5).Background(accent);
+            track.RelativeItem(1f - position).AlignMiddle().Height(4).Background(Line);
+        });
+    }
+
     // ---- subjects and free time ------------------------------------------------------------------------------------
 
     private static bool HasSubjects(PupilPassportPdfModel m)
@@ -132,6 +176,11 @@ internal static partial class PupilPassportGroep78PdfRenderer
     private static void SubjectsBody(IContainer c, PupilPassportPdfModel m) => c.Column(col =>
     {
         col.Spacing(Gap);
+        SubjectsContent(col, m);
+    });
+
+    private static void SubjectsContent(ColumnDescriptor col, PupilPassportPdfModel m)
+    {
         var cards = new List<Action<IContainer>>();
         AddList("LeerlingPassport.G78.Col.OpSchool", m.G78SchoolLeukItems, Gold);
         AddList("LeerlingPassport.G78.Col.VrijeTijd", m.G78HobbyLeukItems ?? m.Likes, Coral);
@@ -146,18 +195,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
         var groups = m.SubjectGroups ?? [];
         TwoColumns(col, groups.Select(g => (Action<IContainer>)(x => SubjectGroupCard(x, m, g))).ToList());
 
-        var talk = groups.Count > 0 ? groups[0].ConversationQuestions.Take(3).ToList() : [];
-        if (talk.Count > 0)
-        {
-            col.Item().ShowEntire().Element(x => Panel(x, GoldSoft, LineGold, panel =>
-            {
-                CardTitle(panel, T(m, "LeerlingPassport.G78.Talk.Heading"));
-                foreach (var question in talk)
-                {
-                    Bullet(panel, m, question, Gold);
-                }
-            }));
-        }
+        TalkPanel(col, m);
 
         void AddList(string titleKey, IReadOnlyList<string>? items, Color accent)
         {
@@ -173,7 +211,62 @@ internal static partial class PupilPassportGroep78PdfRenderer
                 }));
             }
         }
-    });
+    }
+
+    /// <summary>The same lists as the subjects page, one line each, so they fit below the personality cards.</summary>
+    private static void LikesCard(ColumnDescriptor col, PupilPassportPdfModel m)
+    {
+        if (!HasSubjects(m))
+        {
+            return;
+        }
+
+        col.Item().ShowEntire().Element(x => Card(x, Coral, card =>
+        {
+            CardTitle(card, T(m, "LeerlingPassport.G78.Col.Leuk"));
+            Line(T(m, "LeerlingPassport.G78.Col.OpSchool"), m.G78SchoolLeukItems);
+            Line(T(m, "LeerlingPassport.G78.Col.VrijeTijd"), m.G78HobbyLeukItems ?? m.Likes);
+            Line(T(m, "LeerlingPassport.G78.Col.Belangrijk"), m.G78BelangrijkItems);
+            Line(T(m, "LeerlingPassport.G78.Col.Liever"), m.Dislikes);
+            foreach (var group in m.SubjectGroups ?? [])
+            {
+                Line(group.Title, group.Subjects.Select(s => s.Label).ToList());
+            }
+
+            void Line(string title, IReadOnlyList<string>? items)
+            {
+                if (items is { Count: > 0 })
+                {
+                    card.Item().Row(row =>
+                    {
+                        row.ConstantItem(105).Text(title).FontSize(9.5f).Bold();
+                        row.RelativeItem().Text(Plain(m, string.Join(", ", items.Take(8)))).FontSize(9.5f);
+                    });
+                }
+            }
+        }));
+    }
+
+    private static IReadOnlyList<string> TalkQuestions(PupilPassportPdfModel m)
+        => m.SubjectGroups is { Count: > 0 } groups ? groups[0].ConversationQuestions.Take(3).ToList() : [];
+
+    private static void TalkPanel(ColumnDescriptor col, PupilPassportPdfModel m)
+    {
+        var talk = TalkQuestions(m);
+        if (talk.Count == 0)
+        {
+            return;
+        }
+
+        col.Item().ShowEntire().Element(x => Panel(x, GoldSoft, LineGold, panel =>
+        {
+            CardTitle(panel, T(m, "LeerlingPassport.G78.Talk.Heading"));
+            foreach (var question in talk)
+            {
+                Bullet(panel, m, question, Gold);
+            }
+        }));
+    }
 
     private static void SubjectGroupCard(IContainer c, PupilPassportPdfModel m, PupilPassportSubjectGroup group)
         => Card(c, Sage, card =>
@@ -193,7 +286,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
     // ---- competencies: the approved explanation per competency --------------------------------------------------------
 
     private static bool HasCompetencies(PupilPassportPdfModel m)
-        => m.G78Portrait is { } p && p.Strengths.Count + p.Growth.Count > 0;
+        => m.G78Portrait is { } p && p.Strengths.Count + p.Growth.Count + (p.OtherSkills?.Count ?? 0) > 0;
 
     private static void CompetenciesBody(IContainer c, PupilPassportPdfModel m) => c.Column(col =>
     {
@@ -205,10 +298,23 @@ internal static partial class PupilPassportGroep78PdfRenderer
             SectionTitle(col, T(m, portrait.Strengths.All(s => s.IsRelative)
                 ? "LeerlingPassport.G78.Strengths.Relative"
                 : "LeerlingPassport.G78.Strengths.Title"));
-            foreach (var card in portrait.Strengths)
+            if (portrait.OtherSkills is not null)
             {
-                col.Item().ShowEntire().Element(x => CompetencyCard(x, m, card, Gold));
+                TwoColumns(col, portrait.Strengths.Select(card => (Action<IContainer>)(x => CompetencyCard(x, m, card, Gold))).ToList());
             }
+            else
+            {
+                foreach (var card in portrait.Strengths)
+                {
+                    col.Item().ShowEntire().Element(x => CompetencyCard(x, m, card, Gold));
+                }
+            }
+        }
+
+        if (portrait.OtherSkills is { Count: > 0 } others)
+        {
+            SectionTitle(col, T(m, "LeerlingPassport.G78.Skills.Other"));
+            TwoColumns(col, others.Select(card => (Action<IContainer>)(x => CompetencyCard(x, m, card, LineGold))).ToList());
         }
 
         if (portrait.Growth.Count > 0)
@@ -328,6 +434,12 @@ internal static partial class PupilPassportGroep78PdfRenderer
             SectionTitle(col, T(m, "LeerlingPassport.G78.Home.Place"));
             TwoColumns(col, places.Select(p => PlaceCard(p, Sage)).ToList());
         }
+        else if (m.G78Portrait is { WorkPreferences: { Count: > 0 } preferences })
+        {
+            SectionTitle(col, T(m, "LeerlingPassport.G78.Home.Place"), T(m, "LeerlingPassport.G78.Page.Personality.Intro"));
+            TwoColumns(col, preferences.Select((p, i) => (Action<IContainer>)(x => ScaleCard(
+                x, m, IsEnglish(m) ? CultureSliders(m).ElementAtOrDefault(i)?.Label ?? p.Title : p.Title, p, Sage))).ToList());
+        }
         else if (CultureSliders(m) is { Count: > 0 } sliders)
         {
             SectionTitle(col, T(m, "LeerlingPassport.G78.Home.Place"));
@@ -382,14 +494,8 @@ internal static partial class PupilPassportGroep78PdfRenderer
     private static void CultureSliderCard(IContainer c, PupilPassportCultureSlider slider)
         => Card(c, Sage, card =>
         {
-            var position = Math.Clamp(slider.Position, 4, 96) / 100f;
             CardTitle(card, slider.Label);
-            card.Item().PaddingVertical(2).Height(10).Row(track =>
-            {
-                track.RelativeItem(position).AlignMiddle().Height(4).Background(Line);
-                track.ConstantItem(10).CornerRadius(5).Background(Sage);
-                track.RelativeItem(1f - position).AlignMiddle().Height(4).Background(Line);
-            });
+            card.Item().Element(x => ScaleTrack(x, slider.Position, Sage));
             var ends = slider.Label.Split([" of ", " or "], 2, StringSplitOptions.TrimEntries);
             if (ends.Length == 2)
             {

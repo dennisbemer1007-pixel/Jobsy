@@ -34,8 +34,10 @@ public static class PupilG78V4Coherence
             || HasBand(p, PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Left)),
         new(PupilG78V4Dimensions.Extraversie, Side.Low, (p, _) =>
             HasBand(p, PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Right)),
-        new(PupilG78V4Dimensions.Vriendelijkheid, Side.Low, (p, _) =>
-            HasBand(p, PupilG78V4Dimensions.EnvBetekenisVsResultaat, PupilG78V4Band.Left)),
+        new(PupilG78V4Dimensions.Vriendelijkheid, Side.Low, (p, s) =>
+            IsStrong(s, PupilG78V4Dimensions.Samenwerken)
+            || IsMainInterest(s, 'S')
+            || HasBand(p, PupilG78V4Dimensions.EnvBetekenisVsResultaat, PupilG78V4Band.Left)),
         new(PupilG78V4Dimensions.Stabiliteit, Side.Low, (_, s) =>
             IsStrong(s, PupilG78V4Dimensions.ProblemenOplossen)),
     ];
@@ -43,11 +45,13 @@ public static class PupilG78V4Coherence
     /// <summary>True when the trait may be named next to everything else the report says about this pupil.</summary>
     public static bool MayMentionTrait(PupilG78V4Profile profile, PupilG78V4Selection selection, string trait)
     {
-        if (TraitSide(profile, trait) is not { } side)
-        {
-            return true;
-        }
+        return TraitIsHigh(profile, trait) is not { } high || MayMentionTraitSide(profile, selection, trait, high);
+    }
 
+    /// <summary>The same rule for one side of a trait: a single answer may clash too when the pupil is in the middle.</summary>
+    public static bool MayMentionTraitSide(PupilG78V4Profile profile, PupilG78V4Selection selection, string trait, bool high)
+    {
+        var side = high ? Side.High : Side.Low;
         return !TraitClashes.Any(c => c.Trait == trait && c.Side == side && c.When(profile, selection));
     }
 
@@ -119,6 +123,21 @@ public static class PupilG78V4Coherence
                 .Where(id => id is < PupilQuestionBankG78V4.MinId or > PupilQuestionBankG78V4.MaxId
                              || (report.Profile.Answers.Count > 0 && report.Profile.Raw(id) is null))
                 .Select(id => $"evidence {id} was not answered: {line.Text}"));
+        }
+
+        foreach (var scale in report.Personality.Concat(report.WorkPreferences))
+        {
+            if (scale.EvidenceItemIds.Count == 0)
+            {
+                issues.Add($"no evidence: {scale.Title}");
+            }
+
+            if (report.Profile.Personality.ContainsKey(scale.Key)
+                && !MayMentionTrait(report.Profile, report.Selection, scale.Key)
+                && scale.Evidence.Count > 0)
+            {
+                issues.Add($"slider quotes a clashing trait: {scale.Key}");
+            }
         }
 
         issues.AddRange(report.AllTexts().Where(t => t.Contains('%')).Select(t => $"percent sign: {t}"));

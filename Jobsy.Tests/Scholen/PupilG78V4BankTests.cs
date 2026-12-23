@@ -144,6 +144,45 @@ public sealed partial class PupilG78V4BankTests
     }
 
     [Fact]
+    public void Slider_texts_are_literally_the_blueprint()
+    {
+        Assert.Equal([.. PupilG78V4Dimensions.Personality, .. PupilG78V4Dimensions.Environment], PupilG78V4ScaleTexts.All.Select(t => t.Code));
+        foreach (var text in PupilG78V4ScaleTexts.All)
+        {
+            var start = Array.IndexOf(Blueprint, $"#### {text.Title} (`{text.Code}`)");
+            Assert.True(start > 0, text.Title);
+            Assert.Equal(
+                [
+                    $"- **Uitleg:** {text.Explains}",
+                    $"- **Kanten:** {text.LeftEnd} ↔ {text.RightEnd}",
+                    $"- **Links:** {text.Left}",
+                    $"- **Midden:** {text.Middle}",
+                    $"- **Rechts:** {text.Right}",
+                ],
+                Blueprint.Skip(start + 1).Take(5));
+        }
+    }
+
+    /// <summary>The expert review: each sharpened item measures only its own construct, in plain words.</summary>
+    [Theory]
+    [InlineData(9409, "Vriendelijkheid", true, "eerlijk|gevoelens kwetst|zeg")]
+    [InlineData(9419, "Vriendelijkheid", true, "win|beste|wedstrijd")]
+    [InlineData(9468, "CreatiefDenken", true, "liever|leuk|fijn")]
+    [InlineData(9480, "EnvBetekenisVsResultaat", false, "sfeer|gezellig|samen|team")]
+    [InlineData(9443, "Enterprising", false, "debat|overtuig")]
+    [InlineData(9415, "Stabiliteit", false, "te boven")]
+    [InlineData(9437, "Enterprising", false, "knopen|doorhak")]
+    [InlineData(9432, "Conventional", false, "rolletjes")]
+    public void Sharpened_items_keep_their_construct_and_lose_the_other_one(int id, string construct, bool reverse, string banned)
+    {
+        var question = Bank.Questions.Single(q => q.Id == id);
+        Assert.EndsWith(construct, question.Category, StringComparison.Ordinal);
+        Assert.Equal(reverse, question.Reverse);
+        var text = Text(question.TextKeyA) + (question.TextKeyB is null ? "" : " " + Text(question.TextKeyB));
+        Assert.DoesNotMatch($"(?i)({banned})", text);
+    }
+
+    [Fact]
     public void New_sessions_get_g78_4_and_older_sessions_keep_their_own_version()
     {
         Assert.Equal(PupilG78ScoringVersions.V4, PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions: true));

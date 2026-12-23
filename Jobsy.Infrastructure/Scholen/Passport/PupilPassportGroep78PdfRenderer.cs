@@ -71,8 +71,11 @@ internal static partial class PupilPassportGroep78PdfRenderer
     private static List<PassportPage> InnerPages(PupilPassportPdfModel m)
     {
         var pages = new List<PassportPage>();
+        // g78-4 has a personality page; subjects and free time move below it, so the passport keeps its length.
+        var hasPersonality = m.G78Portrait is { Personality.Count: > 0 };
+        Add(hasPersonality, "Personality", c => PersonalityBody(c, m));
         Add(HasEnergy(m), "Energy", c => EnergyBody(c, m));
-        Add(HasSubjects(m), "Subjects", c => SubjectsBody(c, m));
+        Add(!hasPersonality && HasSubjects(m), "Subjects", c => SubjectsBody(c, m));
         Add(HasCompetencies(m), "Competencies", c => CompetenciesBody(c, m));
         Add(m.OccupationCards.Count > 0, "Jobs", c => JobsBody(c, m));
         Add(HasHome(m), "Home", c => HomeBody(c, m));
@@ -118,7 +121,9 @@ internal static partial class PupilPassportGroep78PdfRenderer
             });
             row.ConstantItem(Mm(46)).AlignBottom().Element(c => CodeLines(c, m));
         });
-        page.Content().Section(inner.Key).Element(inner.Body);
+        var content = page.Content().Section(inner.Key);
+        // g78-4 texts differ a lot in length per pupil. A full page shrinks a little instead of leaving a lost card on a next page.
+        (m.G78Portrait is { Personality.Count: > 0 } ? content.ScaleToFit() : content).Element(inner.Body);
         page.Footer().Element(c => PageFooter(c, m, inner.Kicker));
     }
 
@@ -177,6 +182,10 @@ internal static partial class PupilPassportGroep78PdfRenderer
                 row.RelativeItem().Element(c => AboutCard(c, m));
                 row.RelativeItem().Element(c => ContentsCard(c, m, pages));
             });
+            if (m.G78Portrait is { Personality.Count: > 0 })
+            {
+                TalkPanel(col, m);
+            }
         });
     }
 

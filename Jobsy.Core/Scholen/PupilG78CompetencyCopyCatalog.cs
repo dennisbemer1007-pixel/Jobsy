@@ -3,10 +3,12 @@ using Jobsy.Core.Rules;
 namespace Jobsy.Core.Scholen;
 
 /// <summary>One approved B1 explanation block for a competency.</summary>
-/// <param name="Category">Scored category from <see cref="CompetencyTestCatalog"/>; null when g78-3 does not measure it yet.</param>
+/// <param name="Category">
+/// Scored category from <see cref="CompetencyTestCatalog"/>. "Problemen oplossen" is only scored since g78-4, so it uses that code.
+/// </param>
 public sealed record PupilG78CompetencyCopy(
     string Key,
-    string? Category,
+    string Category,
     string Label,
     string WhatIs,
     string Strength,
@@ -57,7 +59,7 @@ public static class PupilG78CompetencyCopyCatalog
             "Kies deze week één lastig klusje of moeilijke opdracht, spreek met jezelf af dat je het nog vijf minuten op een andere manier probeert, en vier het daarna even als je een stapje verder bent."),
         new(
             "problemen-oplossen",
-            null,
+            PupilG78V4Dimensions.ProblemenOplossen,
             "Problemen oplossen",
             "Problemen oplossen betekent dat je rustig uitzoekt wat er misgaat, een groot probleem in kleine stukjes hakt en een slim plan B bedenkt.",
             "Jij raakt niet snel in paniek als iets anders loopt dan gepland. Je kijkt stap voor stap waar het knoopje zit en verzint vlot een andere manier om verder te kunnen. Dat merk je op school of thuis als iets hapert bij een opdracht, spel of klus en jij met een handige oplossing komt.",
@@ -73,9 +75,19 @@ public static class PupilG78CompetencyCopyCatalog
             "Geef bij een opdracht, tekening of spelletje bewust één eigen twist aan een bestaand idee, gewoon om te zien wat er gebeurt."),
     ];
 
-    /// <summary>Copy for a scored competency category; null for categories without an approved block.</summary>
+    /// <summary>g78-4 has its own codes for skills the older versions scored under a wider category.</summary>
+    private static readonly Dictionary<string, string> G78V4Keys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [PupilG78V4Dimensions.PlannenEnOrganiseren] = "plannen-organiseren",
+        [PupilG78V4Dimensions.Communiceren] = "communiceren",
+        [PupilG78V4Dimensions.Doorzetten] = "doorzetten",
+        [PupilG78V4Dimensions.CreatiefDenken] = "creatief-denken",
+    };
+
+    /// <summary>Copy for a scored competency category of any version; null for categories without an approved block.</summary>
     public static PupilG78CompetencyCopy? ForCategory(string? category)
         => string.IsNullOrWhiteSpace(category)
             ? null
-            : All.FirstOrDefault(c => string.Equals(c.Category, category, StringComparison.OrdinalIgnoreCase));
+            : All.FirstOrDefault(c => string.Equals(c.Category, category, StringComparison.OrdinalIgnoreCase))
+              ?? (G78V4Keys.TryGetValue(category, out var key) ? All.First(c => c.Key == key) : null);
 }
