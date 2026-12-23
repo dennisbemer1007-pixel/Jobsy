@@ -86,7 +86,10 @@ internal static partial class PupilDitBenJijG78Html
         sb.Append("""<main class="dbj" data-testid="leerling-dit-ben-jij" data-ll-theme=""").Append('"').Append(E(themeKey ?? "")).Append("\">");
         AppendHero(sb, result, portrait, culture, themeKey, scoringVersion, progress);
         AppendThemes(sb, portrait, culture);
+        AppendPersonality(sb, portrait, culture);
+        AppendSkills(sb, portrait, culture);
         AppendGrowth(sb, portrait, culture);
+        AppendWorkPreferences(sb, portrait, culture);
         AppendHappy(sb, portrait, culture);
         AppendJobs(sb, result, portrait, culture);
         AppendNext(sb, culture, passportV2, pdfHref);
@@ -180,7 +183,7 @@ internal static partial class PupilDitBenJijG78Html
 
             sb.Append("<div class=\"dbj-theme-card__foot\">");
             AppendSpeak(sb, culture, $"{title}. {card.Body}", $"ll-theme-{card.ModelKey}", culture["Leerling.G78.Result.ReadCard"], title);
-            var explains = card.ModelKey == "competence" && portrait.Strengths.Count > 0;
+            var explains = card.ModelKey == "competence" && portrait.Strengths.Count > 0 && !ShowsAllSkills(portrait);
             if (explains)
             {
                 AppendMoreButton(sb, culture, "ll-g78-strengths-more", title);
@@ -237,7 +240,7 @@ internal static partial class PupilDitBenJijG78Html
             sb.Append("</div>");
         }
 
-        var explained = portrait.Growth.Where(g => g.WhatIs.Length > 0).ToList();
+        var explained = ShowsAllSkills(portrait) ? [] : portrait.Growth.Where(g => g.WhatIs.Length > 0).ToList();
         sb.Append("<div class=\"dbj-growth-card__foot\">");
         AppendSpeak(sb, culture, spoken.ToString().Trim(), "ll-growth", culture["Leerling.G78.Result.ReadCard"], title);
         if (explained.Count > 0)

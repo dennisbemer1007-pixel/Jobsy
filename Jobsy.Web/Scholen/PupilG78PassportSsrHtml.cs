@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
 using Jobsy.Web.Localization;
@@ -72,6 +73,7 @@ public static class PupilG78PassportSsrHtml
         }
 
         sb.Append("</section>");
+        sb.Append(ProfileSections(model, culture));
 
         if ((model.SchoolLeukItems is { Count: > 0 })
             || (model.HobbyLeukItems is { Count: > 0 })
@@ -141,7 +143,7 @@ public static class PupilG78PassportSsrHtml
             sb.Append("</div>");
         }
 
-        sb.Append("<div class=\"lp-g78__grid3\">");
+        sb.Append(model.Skills is null ? "<div class=\"lp-g78__grid3\">" : "<div class=\"lp-g78__grid3 lp-g78__grid3--two\">");
         sb.Append("<section class=\"lp-g78__card lp-g78__like\"><h3>");
         sb.Append(E(culture["LeerlingPassport.Section.Likes"]));
         sb.Append("</h3><div class=\"lp-g78__chips\">");
@@ -195,19 +197,24 @@ public static class PupilG78PassportSsrHtml
         }
 
         sb.Append("</section>");
-        sb.Append("<section class=\"lp-g78__card lp-g78__str\"><h3>");
-        sb.Append(E(culture["LeerlingPassport.Section.Strengths"]));
-        sb.Append("</h3>");
-        foreach (var s in model.Strengths ?? [])
+        if (model.Skills is null)
         {
-            sb.Append("<div class=\"lp-g78__strength\"><span class=\"lp-g78__strength-ic\" aria-hidden=\"true\">●</span><div><b>");
-            sb.Append(E(s.Title));
-            sb.Append("</b> <span>");
-            sb.Append(E(s.Subtitle));
-            sb.Append("</span></div></div>");
+            sb.Append("<section class=\"lp-g78__card lp-g78__str\"><h3>");
+            sb.Append(E(culture["LeerlingPassport.Section.Strengths"]));
+            sb.Append("</h3>");
+            foreach (var s in model.Strengths ?? [])
+            {
+                sb.Append("<div class=\"lp-g78__strength\"><span class=\"lp-g78__strength-ic\" aria-hidden=\"true\">●</span><div><b>");
+                sb.Append(E(s.Title));
+                sb.Append("</b> <span>");
+                sb.Append(E(s.Subtitle));
+                sb.Append("</span></div></div>");
+            }
+
+            sb.Append("</section>");
         }
 
-        sb.Append("</section></div>");
+        sb.Append("</div>");
 
         if (!string.IsNullOrWhiteSpace(model.DreamJobTitle))
         {
@@ -381,6 +388,51 @@ public static class PupilG78PassportSsrHtml
         sb.Append(E(model.DateLabel));
         sb.Append("</span></footer></div></div>");
         return sb.ToString();
+    }
+
+    /// <summary>Personality, all skills and the work-environment preferences of g78-4; empty for older versions.</summary>
+    internal static string ProfileSections(PupilG78PassportWebDto model, CultureState culture)
+    {
+        var sb = new StringBuilder();
+        AppendScales(sb, model.Personality, culture, "personality", "LeerlingPassport.G78.Page.Personality");
+        if (model.Skills is { Count: > 0 } skills)
+        {
+            sb.Append("<section class=\"lp-g78__card\" data-testid=\"leerling-paspoort-skills\"><h3>")
+                .Append(E(culture["LeerlingPassport.G78.Page.Competencies"])).Append("</h3><div class=\"lp-g78-skills\">");
+            foreach (var skill in skills)
+            {
+                var (kind, pill) = skill.Group switch
+                {
+                    PupilG78SkillGroup.Strength => (PupilG78ProfileHtml.SkillKind.Strength, "LeerlingPassport.G78.Strengths.Title"),
+                    PupilG78SkillGroup.Relative => (PupilG78ProfileHtml.SkillKind.Strength, "LeerlingPassport.G78.Strengths.Relative"),
+                    PupilG78SkillGroup.Growth => (PupilG78ProfileHtml.SkillKind.Growth, "LeerlingPassport.G78.Growth.Title"),
+                    _ => (PupilG78ProfileHtml.SkillKind.Other, "LeerlingPassport.G78.Skills.Other"),
+                };
+                PupilG78ProfileHtml.AppendSkill(sb, "lp-g78", "h4", kind, culture[pill], skill.Title, skill.WhatIs, skill.Text, skill.Tip);
+            }
+
+            sb.Append("</div></section>");
+        }
+
+        AppendScales(sb, model.WorkPreferences, culture, "work", "LeerlingPassport.G78.Home.Place");
+        return sb.ToString();
+    }
+
+    private static void AppendScales(StringBuilder sb, IReadOnlyList<PupilG78ScaleDto>? scales, CultureState culture, string name, string titleKey)
+    {
+        if (scales is not { Count: > 0 })
+        {
+            return;
+        }
+
+        sb.Append("<section class=\"lp-g78__card\" data-testid=\"leerling-paspoort-").Append(name).Append("\"><h3>").Append(E(culture[titleKey]))
+            .Append("</h3><p class=\"lp-g78__note\">").Append(E(culture["LeerlingPassport.G78.Page.Personality.Intro"])).Append("</p><div class=\"lp-g78-scales\">");
+        foreach (var scale in scales)
+        {
+            PupilG78ProfileHtml.AppendScale(sb, "lp-g78", "h4", scale, culture["LeerlingPassport.G78.Scale.Answers"]);
+        }
+
+        sb.Append("</div></section>");
     }
 
     private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");

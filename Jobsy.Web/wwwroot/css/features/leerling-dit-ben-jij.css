@@ -573,6 +573,178 @@ body:has(.dbj) {
   color: var(--dbj-ink);
 }
 
+/* ===== SLIDERS ("Hoe jij bent", "Waar en hoe jij graag werkt"), only g78-4 ===== */
+.dbj-scales {
+  --dbj-accent: var(--dbj-gold);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  padding: 6px 28px;
+  border: 1px solid var(--dbj-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdf8 0%, var(--dbj-bg-warm) 100%);
+  box-shadow: var(--dbj-shadow-sm);
+}
+
+.dbj-scales--sage { --dbj-accent: var(--dbj-sage); }
+
+.dbj-scale {
+  min-width: 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--dbj-line);
+}
+
+.dbj-scale:nth-child(-n + 2) {
+  border-top: 0;
+}
+
+.dbj-scale:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.dbj-scale__title {
+  margin: 0;
+  color: var(--dbj-navy);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dbj-scale__explains {
+  margin: 2px 0 0;
+  color: var(--dbj-muted);
+  font-size: 14px;
+}
+
+.dbj-scale__bar {
+  margin: 14px 0 10px;
+}
+
+.dbj-scale__track {
+  position: relative;
+  height: 6px;
+  margin: 0 9px;
+  border-radius: var(--dbj-radius-pill);
+  background: #e6d9bd;
+}
+
+.dbj-scale__dot {
+  position: absolute;
+  top: -6px;
+  left: calc(var(--pos) * 100%);
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--dbj-accent);
+  box-shadow: 0 1px 5px rgba(10, 32, 68, 0.25);
+}
+
+.dbj-scale__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  color: var(--dbj-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dbj-scale__ends span:last-child {
+  text-align: right;
+}
+
+.dbj-scale__text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.58;
+}
+
+.dbj-scale__answers {
+  margin-top: 8px;
+  color: var(--dbj-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dbj-scale__answers span {
+  font-weight: 700;
+}
+
+.dbj-scale__answers ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.dbj-scale__answers li::marker {
+  color: var(--dbj-accent);
+}
+
+/* ===== ALL SIX SKILLS, only g78-4 ===== */
+.dbj-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dbj-skill {
+  padding: 18px 22px;
+  border: 1px solid var(--dbj-line);
+  border-radius: 20px;
+  background: var(--dbj-card);
+  box-shadow: var(--dbj-shadow-sm);
+}
+
+.dbj-skill--strength {
+  border-color: var(--dbj-line-gold);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--dbj-gold-soft) 100%);
+}
+
+.dbj-skill__pill {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: var(--dbj-radius-pill);
+  background: var(--dbj-bg-warm);
+  color: var(--dbj-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.dbj-skill--strength .dbj-skill__pill {
+  background: #f8e7bd;
+  color: #6f4908;
+}
+
+.dbj-skill--growth .dbj-skill__pill {
+  background: var(--dbj-sage-soft);
+  color: #3c6031;
+}
+
+.dbj-skill__title {
+  margin: 8px 0 4px;
+  color: var(--dbj-navy);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dbj-skill__what {
+  margin: 0;
+  color: var(--dbj-muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.dbj-skill__text {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.58;
+}
+
 /* ===== INTERESTS ("Waar jij blij van wordt") ===== */
 .dbj-happy-card {
   background: var(--dbj-card);
@@ -1068,6 +1240,24 @@ body:has(.dbj) {
     flex-direction: column;
     padding: 18px 18px;
     gap: 12px;
+  }
+
+  .dbj-scales {
+    grid-template-columns: 1fr;
+    padding: 2px 18px;
+  }
+
+  .dbj-scale:nth-child(2) {
+    border-top: 1px solid var(--dbj-line);
+  }
+
+  .dbj-skills {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dbj-skill {
+    padding: 16px 18px;
   }
 
   .dbj-happy-card {

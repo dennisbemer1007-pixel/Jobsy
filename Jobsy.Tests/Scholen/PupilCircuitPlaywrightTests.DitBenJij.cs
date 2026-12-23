@@ -136,7 +136,7 @@ public sealed partial class PupilCircuitPlaywrightTests
             """);
     }
 
-    private async Task<Seed> SeedCompletedG78PupilAsync(PupilProgress answered, string themeKey)
+    private async Task<Seed> SeedCompletedG78PupilAsync(PupilProgress answered, string themeKey, string scoringVersion = PupilG78ScoringVersions.V3)
     {
         var seed = await SeedCompletedWithDreamJobAsync(PupilDreamJobFit.UndecidedKey, themeKey);
         await using var scope = _api.Services.CreateAsyncScope();
@@ -145,7 +145,7 @@ public sealed partial class PupilCircuitPlaywrightTests
         code.Progress!.AnswersJson = answered.AnswersJson;
         code.Progress.LikesJson = answered.LikesJson;
         code.Progress.VakScoresJson = answered.VakScoresJson;
-        code.Progress.QuestionScoringVersion = PupilG78ScoringVersions.V3;
+        code.Progress.QuestionScoringVersion = scoringVersion;
         if (code.Result is not null)
         {
             db.PupilResults.Remove(code.Result);
