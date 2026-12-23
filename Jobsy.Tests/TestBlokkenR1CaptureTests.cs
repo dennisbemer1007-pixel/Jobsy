@@ -234,51 +234,42 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             await tabs.WaitForAsync();
             // The illustrated hero band belongs to the onboarding mini test; the test pages start with the depth tabs.
             Assert.Equal(0, await page.Locator(".test-block-stage__mobile-hero").CountAsync());
-            await page.WaitForFunctionAsync(
+            // One snapshot in one browser task: the circuit flag is set before Blazor swaps the prerendered elements, so
+            // separate measurements can hit an element that was just removed.
+            var snapshot = await page.WaitForFunctionAsync(
                 """
                 () => {
-                  const tabs = document.querySelector('[data-testid=test-depth-segments]');
-                  const flow = document.querySelector('.test-flow');
-                  if (!tabs || !flow) return false;
+                  const find = selector => document.querySelector(selector);
+                  const tabs = find('[data-testid=test-depth-segments]');
+                  const flow = find('.test-flow');
+                  const stage = find('[data-testid=test-block-stage]');
+                  const card = find('.test-shell__card');
+                  const bar = find('.test-flow__bar');
+                  const shell = find('.test-page');
+                  if (!tabs || !flow || !stage || !card || !bar || !shell) return false;
                   const t = tabs.getBoundingClientRect();
-                  return t.height > 0 && t.bottom <= flow.getBoundingClientRect().top + 2;
+                  const f = flow.getBoundingClientRect();
+                  if (t.height <= 0 || t.bottom > f.top + 2) return false;
+                  const padEnd = parseFloat(getComputedStyle(card).paddingInlineEnd) || 0;
+                  return {
+                    scroll: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+                    stage: stage.getBoundingClientRect().width,
+                    flow: f.width,
+                    page: shell.getBoundingClientRect().width,
+                    barOverflow: bar.getBoundingClientRect().right - (card.getBoundingClientRect().right - padEnd)
+                  };
                 }
                 """,
                 null,
                 new() { Timeout = 30_000 });
+            var layout = await snapshot.JsonValueAsync<JsonElement>();
 
-            var scrollWidth = await page.EvaluateAsync<double>("""
-                () => {
-                  const el = document.documentElement;
-                  return Math.max(el.scrollWidth, document.body?.scrollWidth ?? 0);
-                }
-                """);
-            Assert.InRange(scrollWidth, 389, 391);
-
-            var stageWidth = await page.Locator("[data-testid=test-block-stage]").EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(stageWidth, 356, 362);
-
-            var flowWidth = await page.Locator(".test-flow").First.EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(flowWidth, 322, 332);
-
-            var barOverflow = await page.EvaluateAsync<bool>(""" 
-                () => {
-                  const card = document.querySelector('.test-shell__card');
-                  const bar = document.querySelector('.test-flow__bar');
-                  if (!card || !bar) return false;
-                  const cs = getComputedStyle(card);
-                  const padEnd = parseFloat(cs.paddingInlineEnd) || 0;
-                  const contentRight = card.getBoundingClientRect().right - padEnd;
-                  return bar.getBoundingClientRect().right <= contentRight + 1.5;
-                }
-                """);
-            Assert.True(barOverflow, $"{target.FileStem}: progress bar must stay inside card padding.");
-
-            var pageWidth = await page.Locator(".test-page").EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(pageWidth, 388, 392);
+            Assert.InRange(layout.GetProperty("scroll").GetDouble(), 389, 391);
+            Assert.InRange(layout.GetProperty("stage").GetDouble(), 356, 362);
+            Assert.InRange(layout.GetProperty("flow").GetDouble(), 322, 332);
+            Assert.InRange(layout.GetProperty("page").GetDouble(), 388, 392);
+            Assert.True(layout.GetProperty("barOverflow").GetDouble() <= 1.5,
+                $"{target.FileStem}: progress bar must stay inside card padding.");
         }
     }
 
