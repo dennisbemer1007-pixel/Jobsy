@@ -56,16 +56,18 @@ internal static class OnboardingStartWelcomeSsrShell
         sb.Append("</div><p class=\"ob-v3-welcome__hint\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Welcome.Hint"]));
         sb.Append("</p><div class=\"ob-v3-welcome__actions ob-rustig__actions\">");
-        sb.Append("<a class=\"ob-rustig__link ob-v3-welcome__later\" href=\"/home\">");
+        // Its own form: inline script is blocked by the CSP, and a GET from the begin form would put the token in the URL.
+        sb.Append("<button type=\"submit\" form=\"ob-welcome-later\" class=\"ob-rustig__link ob-v3-welcome__later\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Later"]));
-        sb.Append("</a><a class=\"ob-rustig__link ob-rustig__link--underline\" href=\"/privacy/data\" title=\"");
+        sb.Append("</button><a class=\"ob-rustig__link ob-rustig__link--underline\" href=\"/privacy/data\" title=\"");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.AccountPrivacyLink"]));
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.AccountPrivacyLink"]));
         sb.Append("</a></div></div><div class=\"ob-v3-welcome__foot\">");
         sb.Append("<button type=\"submit\" name=\"obNav\" value=\"begin\" class=\"ob-v3-welcome__cta ob-rustig__btn ob-rustig__btn--primary\" data-testid=\"onboarding-begin\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Welcome.Cta"]));
-        sb.Append("</button></div></form></section>");
+        sb.Append("</button></div></form>");
+        sb.Append("<form id=\"ob-welcome-later\" method=\"get\" action=\"/home\" data-enhance=\"false\"></form></section>");
         sb.Append(KreeftReiskaartMarkup.ForScreen(culture, 3));
         return sb.ToString();
     }
