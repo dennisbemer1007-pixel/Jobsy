@@ -4,11 +4,20 @@ window.jobsyGratisDna = (function () {
     const RETENTION_DAYS = 7;
     const SCHEMA_VERSION = 1;
 
+    // Question ids and highest answer per test version. GratisDnaScriptGateTests compares these with the server.
     const ALLOWED = {
-        competency: [1, 6, 11, 16, 21],
-        career: [1, 6, 14, 18, 22],
-        culture: [1, 3, 5, 7, 11],
-        values: [1, 6, 11, 16, 21]
+        1: {
+            competency: { ids: [1, 6, 11, 16, 21], max: 5 },
+            career: { ids: [1, 6, 14, 18, 22], max: 5 },
+            culture: { ids: [1, 3, 5, 7, 11], max: 5 },
+            values: { ids: [1, 6, 11, 16, 21], max: 5 }
+        },
+        4: {
+            competency: { ids: [1, 2, 3, 4, 5], max: 5 },
+            career: { ids: [1, 2, 3, 4, 5], max: 5 },
+            culture: { ids: [1, 2, 3, 4, 5], max: 5 },
+            values: { ids: [1, 2, 3, 4, 5], max: 6 }
+        }
     };
 
     function storage() {
@@ -65,12 +74,12 @@ window.jobsyGratisDna = (function () {
     function filterAnswers(map, allowed) {
         const out = {};
         if (!map || typeof map !== "object") return out;
-        const allowedSet = new Set(allowed);
+        const allowedSet = new Set(allowed.ids);
         for (const key of Object.keys(map)) {
             const id = Number(key);
             const value = Number(map[key]);
             if (!allowedSet.has(id)) continue;
-            if (!Number.isFinite(value) || value < 1 || value > 5) continue;
+            if (!Number.isFinite(value) || value < 1 || value > allowed.max) continue;
             out[String(id)] = value;
         }
         return out;
@@ -84,6 +93,9 @@ window.jobsyGratisDna = (function () {
         if (raw.ageBand !== "16plus" && raw.AgeBand !== "16plus") return null;
         const consent = raw.consent || raw.Consent;
         if (!consent || !consent.version && !consent.Version) return null;
+        const testVersion = Number(raw.testVersion || raw.TestVersion || 1);
+        const allowed = ALLOWED[testVersion];
+        if (!allowed) return null;
         const answers = raw.answers || raw.Answers || {};
         return {
             v: SCHEMA_VERSION,
@@ -94,11 +106,12 @@ window.jobsyGratisDna = (function () {
                 atUtc: consent.atUtc || consent.AtUtc
             },
             ageBand: "16plus",
+            testVersion: testVersion,
             answers: {
-                competency: filterAnswers(answers.competency || answers.Competency, ALLOWED.competency),
-                career: filterAnswers(answers.career || answers.Career, ALLOWED.career),
-                culture: filterAnswers(answers.culture || answers.Culture, ALLOWED.culture),
-                values: filterAnswers(answers.values || answers.Values, ALLOWED.values)
+                competency: filterAnswers(answers.competency || answers.Competency, allowed.competency),
+                career: filterAnswers(answers.career || answers.Career, allowed.career),
+                culture: filterAnswers(answers.culture || answers.Culture, allowed.culture),
+                values: filterAnswers(answers.values || answers.Values, allowed.values)
             }
         };
     }
@@ -520,7 +533,7 @@ window.jobsyEnsureGratisDna = function () {
             return;
         }
         var s = document.createElement("script");
-        s.src = "/js/gratis-dna.js?v=20261004-13";
+        s.src = "/js/gratis-dna.js?v=20261223-02";
         s.defer = true;
         s.dataset.gratisDna = "true";
         s.onload = function () { resolve(); };

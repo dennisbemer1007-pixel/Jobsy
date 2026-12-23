@@ -269,7 +269,7 @@ else
 
         _state = status.Status;
         _testSlug = status.TestSlug;
-        _testName = AssessmentKindLabels.ToDutch(AssessmentKindLabels.ParseOrDefault(status.TestSlug));
+        _testName = DeepAnalysisPricing.TestNameNl(AssessmentKindLabels.ParseOrDefault(status.TestSlug));
         _amountLabel = (status.TotalCents / 100m).ToString("0.00", CultureInfo.GetCultureInfo("nl-NL"));
         _invoiceNumber = status.InvoiceNumber;
         _isStub = status.IsStub;

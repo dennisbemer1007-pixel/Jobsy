@@ -796,7 +796,7 @@ public sealed class AssistantChatService : IAssistantChatService
         var deepTraits = competenceDeep is null
             ? []
             : StoredDeepScores.CompetenceTraits(competenceDeep.Status, competenceDeep.AnswersJson, competenceDeep.ReportJson);
-        if (deepTraits.Count > 0)
+        if (deepTraits.Count > 0 && !HasSeparateCompetence(competency))
         {
             anyFact = true;
             var label = DimensionLabels.For(deepTraits[0].Domain, lang);
@@ -1438,6 +1438,11 @@ Verbetervoorstellen:
             .Take(4)
             .ToList();
 
+    private static bool HasSeparateCompetence(CandidateCompetency? competency)
+        => competency is not null
+            && CandidateCompetencyStatuses.IsCompleted(competency.Status)
+            && !string.IsNullOrEmpty(competency.ModuleScoresJson);
+
     private async Task AppendTestFactsAsync(
         StringBuilder sb,
         Guid userId,
@@ -1457,7 +1462,17 @@ Verbetervoorstellen:
         var deepTraits = competenceDeep is null
             ? []
             : StoredDeepScores.CompetenceTraits(competenceDeep.Status, competenceDeep.AnswersJson, competenceDeep.ReportJson);
-        if (deepTraits.Count > 0)
+        // The long questionnaire measures personality. Next to a separate competence result it is named as such.
+        var separateCompetence = HasSeparateCompetence(competency);
+        if (deepTraits.Count > 0 && separateCompetence)
+        {
+            var line = string.Join(", ", deepTraits.Take(3).Select(trait =>
+                $"{DimensionLabels.For(trait.Domain, lang)} {trait.Score}%"));
+            sb.Append("personalityTop3=").Append(line).Append("; ");
+            scoreLines.Add("personalityTop3=" + line);
+        }
+
+        if (deepTraits.Count > 0 && !separateCompetence)
         {
             completed.Add(TestName(lang, "work"));
             var line = string.Join(", ", deepTraits.Take(3).Select(trait =>
@@ -1468,15 +1483,15 @@ Verbetervoorstellen:
         else if (competency is not null && CandidateCompetencyStatuses.IsCompleted(competency.Status))
         {
             completed.Add(TestName(lang, "work"));
-            var top = new (string Label, int Score)[]
+            var top = new (string Label, int? Score)[]
                 {
-                    (DimensionLabels.For(CompetencyTestCatalog.Samenwerken, lang), competency.SamenwerkenPercent ?? 0),
-                    (DimensionLabels.For(CompetencyTestCatalog.Resultaatgerichtheid, lang), competency.ResultaatgerichtheidPercent ?? 0),
-                    (DimensionLabels.For(CompetencyTestCatalog.Stressbestendigheid, lang), competency.StressbestendigheidPercent ?? 0),
-                    (DimensionLabels.For(CompetencyTestCatalog.Innovatie, lang), competency.InnovatiePercent ?? 0),
-                    (DimensionLabels.For(CompetencyTestCatalog.Extraversie, lang), competency.ExtraversiePercent ?? 0)
+                    (DimensionLabels.For(CompetencyTestCatalog.Samenwerken, lang), competency.SamenwerkenPercent),
+                    (DimensionLabels.For(CompetencyTestCatalog.Resultaatgerichtheid, lang), competency.ResultaatgerichtheidPercent),
+                    (DimensionLabels.For(CompetencyTestCatalog.Stressbestendigheid, lang), competency.StressbestendigheidPercent),
+                    (DimensionLabels.For(CompetencyTestCatalog.Innovatie, lang), competency.InnovatiePercent),
+                    (DimensionLabels.For(CompetencyTestCatalog.Extraversie, lang), competency.ExtraversiePercent)
                 }
-                .Where(x => x.Label.Length > 0)
+                .Where(x => x.Label.Length > 0 && x.Score is not null)
                 .OrderByDescending(x => x.Score)
                 .ThenBy(x => x.Label, StringComparer.OrdinalIgnoreCase)
                 .Take(3);
@@ -1519,6 +1534,8 @@ Verbetervoorstellen:
         {
             completed.Add(TestName(lang, "culture"));
             var topCulture = CulturePersonalityCatalog.CultureDimensionCodes
+                .Where(code => deepCulture is { IsComplete: true } || ReadCultureScore(culture!, code) > 0)
+                .DefaultIfEmpty(CulturePersonalityCatalog.Autonomy)
                 .Select(code => (
                     Label: DimensionLabels.For(code, lang),
                     Score: deepCulture is { IsComplete: true }

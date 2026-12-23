@@ -141,6 +141,32 @@ public sealed partial class JobsyApiClient
                ?? new CandidateCompetencyState();
     }
 
+    public async Task<CandidatePersonalityState?> GetMyPersonalityAsync(CancellationToken ct = default)
+        => (await GetMeJsonAsync<CandidatePersonalityState>("api/me/personality", ct)).Value;
+
+    public async Task<CandidatePersonalityState> SaveMyPersonalityAsync(
+        IReadOnlyDictionary<int, int> answers,
+        bool complete,
+        CancellationToken ct = default)
+    {
+        var payload = new
+        {
+            answers = answers.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value),
+            complete
+        };
+        var response = await _http.PutAsJsonAsync("api/me/personality", payload, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            throw new TestSaveClientException(
+                ExtractCode(body) ?? "error",
+                ExtractMessage(body) ?? "Persoonlijkheidstest opslaan mislukt.");
+        }
+
+        return await response.Content.ReadFromJsonAsync<CandidatePersonalityState>(cancellationToken: ct)
+               ?? new CandidatePersonalityState();
+    }
+
     public async Task<CandidateCultureState?> GetMyCultureAsync(CancellationToken ct = default)
         => (await GetMeJsonAsync<CandidateCultureState>("api/me/culture", ct)).Value;
 

@@ -435,7 +435,6 @@ public sealed class TestDepthValueMockupCapturePlaywrightTests
         var completedAt = DateTime.UtcNow.AddHours(-2);
         var report = CompetenceDeepReportBuilder.Build(
             deepAnswers,
-            new FakeNormProvider(),
             jobTitle: "Helpende zorg",
             occupations: null,
             aiSummary: null,
@@ -459,14 +458,5 @@ public sealed class TestDepthValueMockupCapturePlaywrightTests
         });
 
         await db.SaveChangesAsync();
-    }
-
-    private sealed class FakeNormProvider : INormProvider
-    {
-        public bool IsAvailable => true;
-        public BigFiveNormSet? Norms => null;
-        public string? BandLabel(double score, string traitOrFacetKey) => "Vergelijkbaar met de meeste mensen";
-        public double? Mean(string traitOrFacetKey) => 50.0;
-        public string SourceDisclaimer => "Voorbeelddata.";
     }
 }

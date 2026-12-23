@@ -47,7 +47,7 @@ else
                                OnDepthSelected="SelectDepthAsync"
                                BubbleText="@IntroBubble">
                     <ChildContent>
-                        <TestAboutPanel Kind="AssessmentKind.Culture" ShowTransparency="@AssessmentTestVersions.UsesV2ItemBank(_quickScanVersion)" />
+                        <TestAboutPanel Kind="AssessmentKind.Culture" QuickScanVersion="_quickScanVersion" ShowTransparency="@(_quickScanVersion != AssessmentTestVersions.V1)" />
                         <footer class="test-shell__footer">
                             <a href="/profiel/tests/culture">@Culture["TestFlow.ToMyTests"]</a>
                             @if (_answered >= _fullCount)
@@ -93,6 +93,7 @@ else
                                           Questions="_flowQuestions"
                                           Answers="_autosave.Answers"
                                           Target="_target"
+                                          StopAfter="_extraCount"
                                           Autosave="_autosave"
                                           ShowProgressInsight="_showProgressInsight"
                                           DomainForQuestionId="CultureDomainFor"
@@ -156,10 +157,12 @@ else
     private bool _showProgressInsight;
     private IReadOnlyList<string> _progressInsightLines = [];
     private int _progressInsightNew;
-    private string IntroLead => AssessmentTestVersions.UsesV2ItemBank(_quickScanVersion)
-        ? Culture.Format("TestFlow.Lead.Culture.V2", _fullCount)
-        : Culture["TestFlow.Lead.Culture"];
-    private int _targetCount => TestDepthRules.CountFor(AssessmentKind.Culture, _target, _quickScanVersion);
+    private string IntroLead => AssessmentFlowQuestions.Lead(AssessmentKind.Culture, _quickScanVersion, Culture);
+    private bool _extraQuestions;
+    private int? _extraCount => _extraQuestions && TestDepthRules.IsModule(AssessmentKind.Culture, _quickScanVersion)
+        ? AssessmentModuleCatalog.StandardCount(AssessmentKind.Culture)
+        : null;
+    private int _targetCount => _extraCount ?? TestDepthRules.CountFor(AssessmentKind.Culture, _target, _quickScanVersion);
     private int _fullCount => TestDepthRules.CountFor(AssessmentKind.Culture, TestDepthLevel.Full, _quickScanVersion);
     private static readonly IReadOnlyDictionary<int, int> EmptyAnswers = new Dictionary<int, int>();
     private int ResumeAt => TestDepthRules.ResumeQuestionNumber(
@@ -185,31 +188,13 @@ else
         try
         {
             var state = await Api.GetMyCultureAsync();
-            var answers = new Dictionary<int, int>();
-            if (state?.Answers is not null)
-            {
-                foreach (var (key, value) in state.Answers)
-                {
-                    if (int.TryParse(key, out var id) && value is >= 1 and <= 5) answers[id] = value;
-                }
-            }
-            _quickScanVersion = state?.QuickScanVersion ?? AssessmentTestVersions.V1;
+            var testsV2 = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestsV2);
+            _quickScanVersion = AssessmentTestVersions.Resolve(state?.QuickScanVersion, testsV2);
+            var answers = AssessmentFlowQuestions.ReadAnswers(AssessmentKind.Culture, _quickScanVersion, state?.Answers);
             _answered = answers.Count;
             var showExamples = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestItemExamples);
             _showProgressInsight = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestProgressInsight);
-            var lang = Culture.Language;
-            _flowQuestions = TestDepthRules.QuestionIdsFor(
-                    AssessmentKind.Culture, TestDepthLevel.Full, _quickScanVersion)
-                .Select(id =>
-                {
-                    var qItem = AssessmentQuickScanCatalog.CultureQuestions(_quickScanVersion)
-                        .First(x => x.Id == id);
-                    var example = showExamples
-                        ? AssessmentItemExamples.ExampleFor(
-                            AssessmentKind.Culture, id, qItem.Category, qItem.Reverse, lang)
-                        : null;
-                    return new TestQuestionFlow.FlowQuestion(id, Culture[qItem.TextKey], example);
-                }).ToList();
+            _flowQuestions = AssessmentFlowQuestions.Build(AssessmentKind.Culture, _quickScanVersion, Culture, showExamples);
             _autosave.ReplaceAll(answers);
             var reached = TestDepthRules.Reached(AssessmentKind.Culture, _answered, _quickScanVersion);
             if (reached is TestDepthLevel r && r != TestDepthLevel.Full)
@@ -231,6 +216,8 @@ else
 
     private void OnNavigationLocationChanged(object? sender, LocationChangedEventArgs e)
     {
+        // Also fires when leaving for another page; without this check the test pulled people back to its intro.
+        if (!Navigation.ToBaseRelativePath(e.Location).StartsWith("candidate/culture", StringComparison.OrdinalIgnoreCase)) return;
         ApplyShellModeFromUri(e.Location);
         _ = InvokeAsync(StateHasChanged);
     }
@@ -255,6 +242,7 @@ else
         else
         {
             _mode = TestPageShell.ShellMode.Question;
+            _extraQuestions = stap == "extra";
         }
     }
 
@@ -274,11 +262,12 @@ else
     }
 
     private string CultureDomainFor(int id)
-        => AssessmentQuickScanCatalog.CultureQuestions(_quickScanVersion).First(x => x.Id == id).Category;
+        => AssessmentFlowQuestions.DomainOf(AssessmentKind.Culture, _quickScanVersion, id);
 
     private void StartQuestions()
     {
         _mode = TestPageShell.ShellMode.Question;
+        _extraQuestions = false;
         Navigation.NavigateTo("/candidate/culture?stap=vraag", replace: true);
     }
     private Task OnGateChanged(bool open) { _gateOpen = open; return Task.CompletedTask; }
@@ -304,8 +293,12 @@ else
         if (level == _target) await FinishAtLevel(level, complete: level == TestDepthLevel.Full);
     }
     private async Task OnFinished() => await FinishAtLevel(_target, complete: _target == TestDepthLevel.Full);
+    private bool _finishing;
     private async Task FinishAtLevel(TestDepthLevel level, bool complete)
     {
+        // The last answer and the Next button can both finish the test.
+        if (_finishing || _mode == TestPageShell.ShellMode.Done) return;
+        _finishing = true;
         _reachedLevel = level;
         try
         {
@@ -332,6 +325,7 @@ else
             _liveSave = Culture["TestErr.Limit"];
         }
         catch { _liveSave = Culture["Common.Error"]; }
+        finally { _finishing = false; }
     }
     private async Task LaterAsync()
     {

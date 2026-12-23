@@ -1,4 +1,5 @@
 using Jobsy.Core.Privacy;
+using Jobsy.Core.Rules;
 using Jobsy.Web.Models;
 
 namespace Jobsy.Web.Services;
@@ -41,7 +42,7 @@ public static class GratisDnaServerAnswerParser
 
         foreach (var (key, value) in answers)
         {
-            if (int.TryParse(key, out var id) && value is >= 1 and <= 5)
+            if (int.TryParse(key, out var id) && AssessmentModuleCatalog.IsPossibleAnswer(value))
             {
                 result[id] = value;
             }

@@ -185,17 +185,17 @@ public static class UiStringsFeatureFlags
             "Oprit = candidații nu văd sfatul, cererile de referință sau competențele confirmate.",
             "إيقاف = لا يرى المرشحون النصيحة أو طلبات المراجع أو الكفاءات المؤكدة.");
         Add("AdminSettings.TestsV2.Enabled.Title",
-            "Quick-Scan v2 (TestsV2)",
-            "Quick-Scan v2 (TestsV2)",
-            "Quick-Scan v2 (TestsV2)",
-            "Quick-Scan v2 (TestsV2)",
-            "Quick-Scan v2 (TestsV2)");
+            "Vijf losse tests (TestsV2)",
+            "Five separate tests (TestsV2)",
+            "Pięć osobnych testów (TestsV2)",
+            "Cinci teste separate (TestsV2)",
+            "خمسة اختبارات منفصلة (TestsV2)");
         Add("AdminSettings.TestsV2.Enabled.Desc",
-            "Aan = nieuwe kandidaten krijgen de uitgebreidere v2-vragensets. Bestaande v1-resultaten blijven ongewijzigd.",
-            "On = new candidates get the expanded v2 item sets. Existing v1 results stay unchanged.",
-            "Wł. = nowi kandydaci dostają rozszerzone zestawy v2. Istniejące wyniki v1 pozostają.",
-            "Pornit = candidații noi primesc seturile v2 extinse. Rezultatele v1 existente rămân.",
-            "تشغيل = يحصل المرشحون الجدد على مجموعات v2. نتائج v1 الحالية تبقى.");
+            "Aan = wie een test start, krijgt de losse tests voor persoonlijkheid, competenties, interesses, cultuur en waarden. Afgeronde resultaten blijven staan. Uit = nieuwe tests gebruiken de eerste vragenset.",
+            "On = anyone starting a test gets the separate tests for personality, competencies, interests, culture and values. Finished results stay. Off = new tests use the first question set.",
+            "Wł. = osoba rozpoczynająca test otrzymuje osobne testy osobowości, kompetencji, zainteresowań, kultury i wartości. Ukończone wyniki pozostają. Wył. = nowe testy używają pierwszego zestawu pytań.",
+            "Pornit = cine începe un test primește testele separate pentru personalitate, competențe, interese, cultură și valori. Rezultatele finalizate rămân. Oprit = testele noi folosesc primul set de întrebări.",
+            "تشغيل = يحصل من يبدأ اختبارًا على الاختبارات المنفصلة للشخصية والكفاءات والاهتمامات والثقافة والقيم. تبقى النتائج المكتملة. إيقاف = تستخدم الاختبارات الجديدة مجموعة الأسئلة الأولى.");
         Add("AdminSettings.TestItemExamples.Enabled.Title",
             "Voorbeelden per testvraag",
             "Examples per test item",

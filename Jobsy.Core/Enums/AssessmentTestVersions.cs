@@ -2,7 +2,8 @@ namespace Jobsy.Core.Enums;
 
 /// <summary>
 /// Quick-Scan question-set version stored on candidate rows and research exports.
-/// v1 results keep v1 scoring/items forever; v2 legacy extended; v3 tier (25 free) via <c>TestsV2Enabled</c>.
+/// Results keep the items and scoring of the version they were made with, forever.
+/// New rows start on <see cref="V4"/> while <c>TestsV2Enabled</c> is on.
 /// </summary>
 public static class AssessmentTestVersions
 {
@@ -14,8 +15,12 @@ public static class AssessmentTestVersions
     /// <summary>Owner-tier free Quick-Scan: 25 v2 items per instrument (see QuickScanFreeTierV3).</summary>
     public const int V3 = 3;
 
+    /// <summary>Five separate modules (see AssessmentModuleCatalog): personality is no longer scored as competence.</summary>
+    public const int V4 = 4;
+
     public static int Normalize(int? version) => version switch
     {
+        V4 => V4,
         V3 => V3,
         V2 => V2,
         _ => V1
@@ -24,6 +29,16 @@ public static class AssessmentTestVersions
     /// <summary>Uses v2 item keys/translations (v2 full bank or v3 subset).</summary>
     public static bool UsesV2ItemBank(int version) => Normalize(version) is V2 or V3;
 
+    /// <summary>Scored with the separate modules instead of the older combined scans.</summary>
+    public static bool UsesModules(int version) => Normalize(version) == V4;
+
+    /// <summary>Version for a row that does not exist yet.</summary>
+    public static int ForNew(bool testsV2Enabled) => testsV2Enabled ? V4 : V1;
+
+    /// <summary>The stored version when there is one, otherwise the version a new row will get.</summary>
+    public static int Resolve(int? stored, bool testsV2Enabled)
+        => stored is > 0 ? Normalize(stored.Value) : ForNew(testsV2Enabled);
+
     public static bool IsFreeTier25(int version) => Normalize(version) == V3;
 
     /// <summary>Extended v2 bank (pre-tier pilot rows).</summary>
@@ -31,6 +46,7 @@ public static class AssessmentTestVersions
 
     public static string Label(int version) => Normalize(version) switch
     {
+        V4 => "v4",
         V3 => "v3",
         V2 => "v2",
         _ => "v1"

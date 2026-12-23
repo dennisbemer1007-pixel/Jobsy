@@ -58,6 +58,7 @@ public static class JourneyTestFlow
                 "Discovery.Shed.Deepest",
                 fullDone
                     ? "Discovery.Shed.DoneSub"
+                    : AssessmentTestVersions.UsesModules(quickScanVersion) ? "Discovery.Shed.DeepestSubModule"
                     : culture ? "Discovery.Shed.DeepestSubCulture" : "Discovery.Shed.DeepestSub",
                 5,
                 Disabled: fullDone)
@@ -163,13 +164,19 @@ public static class JourneyTestFlow
     /// <summary>
     /// Footnote follows the shallowest of the three end-screen tests.
     /// </summary>
-    public static string EndHintKey(int competencyAnswered, int careerAnswered, int valuesAnswered)
+    public static string EndHintKey(
+        int competencyAnswered,
+        int careerAnswered,
+        int valuesAnswered,
+        int competencyVersion = AssessmentTestVersions.V1,
+        int careerVersion = AssessmentTestVersions.V1,
+        int valuesVersion = AssessmentTestVersions.V1)
     {
         var keys = new[]
         {
-            DepthLabelKey(competencyAnswered, OnboardingWizardCatalog.OnboardingTestKind.Competency),
-            DepthLabelKey(careerAnswered, OnboardingWizardCatalog.OnboardingTestKind.Career),
-            DepthLabelKey(valuesAnswered, OnboardingWizardCatalog.OnboardingTestKind.Values)
+            DepthLabelKey(competencyAnswered, OnboardingWizardCatalog.OnboardingTestKind.Competency, competencyVersion),
+            DepthLabelKey(careerAnswered, OnboardingWizardCatalog.OnboardingTestKind.Career, careerVersion),
+            DepthLabelKey(valuesAnswered, OnboardingWizardCatalog.OnboardingTestKind.Values, valuesVersion)
         };
         if (keys.All(k => k == "Discovery.Overview.FullyDone"))
         {
@@ -204,8 +211,9 @@ public static class JourneyTestFlow
         _ => "Discovery.Test.Competency.Title"
     };
 
-    public static string TestHintKey(int step)
-        => step == 9 ? "Discovery.Test.HintCulture" : "Discovery.Test.Hint";
+    public static string TestHintKey(int step, int quickScanVersion = AssessmentTestVersions.V1)
+        => AssessmentTestVersions.UsesModules(quickScanVersion) ? "Discovery.Test.HintModule"
+            : step == 9 ? "Discovery.Test.HintCulture" : "Discovery.Test.Hint";
 
     /// <summary>URL token for the shed after step <paramref name="step"/> (7–10).</summary>
     public static string ShedQuery(int step) => $"shed-{Math.Clamp(step, 7, 10)}";
@@ -227,7 +235,7 @@ public static class JourneyTestFlow
 
         foreach (var kind in Enum.GetValues<OnboardingWizardCatalog.OnboardingTestKind>())
         {
-            if (parsed == OnboardingWizardCatalog.FullLevelCount(kind))
+            if (parsed == FullLevelCount(kind) || parsed == FullLevelCount(kind, AssessmentTestVersions.V4))
             {
                 level = parsed;
                 return true;

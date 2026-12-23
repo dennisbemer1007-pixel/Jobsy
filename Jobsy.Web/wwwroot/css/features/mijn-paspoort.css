@@ -270,6 +270,8 @@
     margin: 0;
     font-size: var(--text-sm);
     font-weight: 600;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }.passport-stat__status {
     margin: 0;
     font-size: var(--text-xs);
@@ -657,11 +659,13 @@
     border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }.passport-tests__row-main {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-3);
 }.passport-tests__row-id {
     display: flex;
+    flex: 1 1 10rem;
     align-items: flex-start;
     gap: var(--space-3);
     min-inline-size: 0;
@@ -678,6 +682,8 @@
     margin: 0;
     font-size: var(--text-md);
     font-weight: 600;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }.passport-tests__row-q {
     margin: 2px 0 0;
     font-size: var(--text-sm);

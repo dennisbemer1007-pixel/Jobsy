@@ -381,7 +381,7 @@ public static class OnboardingClientStepBffSaver
 
         foreach (var (key, value) in answers)
         {
-            if (int.TryParse(key, out var id) && value is >= 1 and <= 5)
+            if (int.TryParse(key, out var id) && AssessmentModuleCatalog.IsPossibleAnswer(value))
             {
                 map[id] = value;
             }

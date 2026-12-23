@@ -1,3 +1,4 @@
+using Jobsy.Core.Rules;
 using System.Text.Json;
 using Jobsy.Web.Components.Candidate.Onboarding;
 using Jobsy.Web.Onboarding;
@@ -20,7 +21,7 @@ internal static class OnboardingMiniPostBody
             if (parts.Length == 2
                 && int.TryParse(parts[0], out var qid)
                 && int.TryParse(parts[1], out var score)
-                && score is >= 1 and <= 5)
+                && AssessmentModuleCatalog.IsPossibleAnswer(score))
             {
                 answers[qid] = score;
             }
@@ -117,7 +118,7 @@ internal static class OnboardingMiniPostBody
                 continue;
             }
 
-            if (int.TryParse(form[key], out var score) && score is >= 1 and <= 5)
+            if (int.TryParse(form[key], out var score) && AssessmentModuleCatalog.IsPossibleAnswer(score))
             {
                 answers[id] = score;
             }

@@ -1,5 +1,6 @@
 using Jobsy.Core.Entities;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Features;
 using Jobsy.Core.Interfaces;
 using Jobsy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,16 @@ public sealed class AssessmentRetakeService : IAssessmentRetakeService
 {
     private readonly JobsyDbContext _db;
     private readonly IAssessmentAdjustmentService _adjustments;
+    private readonly IFeatureFlags? _flags;
 
-    public AssessmentRetakeService(JobsyDbContext db, IAssessmentAdjustmentService adjustments)
+    public AssessmentRetakeService(
+        JobsyDbContext db,
+        IAssessmentAdjustmentService adjustments,
+        IFeatureFlags? flags = null)
     {
         _db = db;
         _adjustments = adjustments;
+        _flags = flags;
     }
 
     public async Task<CandidateAssessmentAttempt> StartAsync(
@@ -23,8 +29,6 @@ public sealed class AssessmentRetakeService : IAssessmentRetakeService
         AssessmentVariant variant,
         CancellationToken cancellationToken = default)
     {
-        await _adjustments.EnsureRemainingAsync(userId, kind, variant, cancellationToken);
-
         var open = await _db.CandidateAssessmentAttempts
             .FirstOrDefaultAsync(
                 a => a.UserId == userId
@@ -34,6 +38,11 @@ public sealed class AssessmentRetakeService : IAssessmentRetakeService
                 cancellationToken);
         if (open is not null)
         {
+            if (AssessmentRenewal.Read(open.PreviousSnapshotJson) is null)
+            {
+                await _adjustments.EnsureRemainingAsync(userId, kind, variant, cancellationToken);
+            }
+
             return open;
         }
 
@@ -48,6 +57,15 @@ public sealed class AssessmentRetakeService : IAssessmentRetakeService
             StartedAtUtc = DateTime.UtcNow,
             Origin = CandidateAssessmentAttempt.AttemptOrigin.Retake
         };
+        var renews = variant == AssessmentVariant.Quick
+            && _flags is not null
+            && await _flags.IsEnabledAsync(PlatformFeature.TestsV2, cancellationToken)
+            && await AssessmentRenewal.BeginAsync(_db, attempt, cancellationToken);
+        if (!renews)
+        {
+            await _adjustments.EnsureRemainingAsync(userId, kind, variant, cancellationToken);
+        }
+
         _db.CandidateAssessmentAttempts.Add(attempt);
         await _db.SaveChangesAsync(cancellationToken);
         return attempt;
@@ -62,6 +80,7 @@ public sealed class AssessmentRetakeService : IAssessmentRetakeService
             return;
         }
 
+        await AssessmentRenewal.RestoreAsync(_db, attempt, cancellationToken);
         attempt.Status = CandidateAssessmentAttempt.AttemptStatus.Abandoned;
         await _db.SaveChangesAsync(cancellationToken);
     }

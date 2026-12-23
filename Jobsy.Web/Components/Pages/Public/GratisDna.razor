@@ -4,6 +4,8 @@
 @attribute [AllowAnonymous]
 @rendermode @(new InteractiveServerRenderMode(prerender: true))
 @using System.Security.Claims
+@using Jobsy.Core.Enums
+@using Jobsy.Core.Features
 @using Jobsy.Core.Privacy
 @using Jobsy.Core.Rules
 @using Jobsy.Web.Components.Feedback
@@ -167,18 +169,18 @@
                             <div class="gd-qcard__sub">@Culture.Format("GratisDna.Questions.OfBlock", inBlock, 5)</div>
                         </div>
                     </div>
+                    @if (q.Format is { } askFormat)
+                    {
+                        <p class="gd-qcard__ask" id="gd-q-ask">@Culture[$"Module.Format.{askFormat}.Question"]</p>
+                    }
                     <h2 id="gd-q-heading" tabindex="-1">@QuestionText(q)</h2>
-                    <div class="gd-lik" role="group" aria-labelledby="gd-q-heading">
-                        @for (var value = 1; value <= 5; value++)
+                    <div class="gd-lik @(q.MaxAnswer == 6 ? "gd-lik--six" : null)" role="group" aria-labelledby="@(q.Format is null ? "gd-q-heading" : "gd-q-ask gd-q-heading")">
+                        @for (var value = 1; value <= q.MaxAnswer; value++)
                         {
                             var v = value;
-                            var face = Faces[v - 1];
+                            var face = (q.MaxAnswer == 6 ? SixFaces : Faces)[v - 1];
                             var selected = answered && currentValue == v;
-                            var aria = v == 1
-                                ? Culture.Format("GratisDna.Likert.AriaLow", v)
-                                : v == 5
-                                    ? Culture.Format("GratisDna.Likert.AriaHigh", v)
-                                    : Culture.Format("GratisDna.Likert.Aria", v);
+                            var aria = AnswerAria(q, v);
                             <button type="button"
                                     class="gd-lik__opt @(selected ? "is-on" : null)"
                                     aria-pressed="@(selected ? "true" : "false")"
@@ -191,8 +193,8 @@
                         }
                     </div>
                     <div class="gd-lik__labels" aria-hidden="true">
-                        <span>@Culture["Questionnaire.Likert.Low"]</span>
-                        <span>@Culture["Questionnaire.Likert.High"]</span>
+                        <span>@LowLabel(q)</span>
+                        <span>@HighLabel(q)</span>
                     </div>
                     <div class="gd-tip">
                         <LobsyMascot Pose="MascotPose.Default" Size="MascotSize.Tiny" Alt="" />
@@ -245,10 +247,15 @@
     private enum FlowState { Landing, Questions, Result, Under16 }
     private enum TestKind { Competency, Career, Culture, Values }
 
-    private sealed record DnaQuestion(TestKind Kind, int Id, string TextKey);
+    private sealed record DnaQuestion(TestKind Kind, int Id, string TextKey, AssessmentItemFormat? Format = null)
+    {
+        public int MaxAnswer => Format is { } format ? AssessmentModuleCatalog.MaxAnswer(format) : 5;
+    }
+
     private sealed record BlockDef(string Emoji, string Tint, string TitleKey, string LeadKey);
 
     private static readonly string[] Faces = ["😟", "😕", "😐", "🙂", "😄"];
+    private static readonly string[] SixFaces = ["😟", "😕", "😐", "🙂", "😊", "😄"];
     private static readonly string[] EncourageKeys =
     [
         "GratisDna.Questions.Cheer.0",
@@ -266,7 +273,8 @@
         new("🧭", "sky", "GratisDna.Tile.Title.Value", "GratisDna.Landing.Block.Value")
     ];
 
-    private readonly List<DnaQuestion> _questions = BuildQuestions();
+    private int _testVersion = AssessmentTestVersions.V1;
+    private List<DnaQuestion> _questions = BuildQuestions(AssessmentTestVersions.V1);
     private readonly int _totalQuestions = OnboardingWizardCatalog.TotalMiniQuestionCount;
 
     private LandingVariant _variant = LandingVariant.On;
@@ -343,12 +351,20 @@
             _employerView = user.Identity?.IsAuthenticated == true && !user.IsInRole("Candidate");
             _storageDisabled = _employerView;
 
+            _testVersion = AssessmentTestVersions.ForNew(await FeatureFlags.IsEnabledAsync(PlatformFeature.TestsV2));
+            _questions = BuildQuestions(_testVersion);
+
             try
             {
                 await Storage.EnsureModuleAsync();
                 if (!_storageDisabled)
                 {
                     _payload = await Storage.LoadAsync();
+                }
+
+                if (_payload is not null && _payload.TestVersion != _testVersion)
+                {
+                    _payload = null;
                 }
 
                 ApplyLoadedState();
@@ -501,7 +517,7 @@
         if (_payload is null)
         {
             // Preview (signed-in non-candidates) keeps answers in memory only. PersistAsync no-ops.
-            _payload = await Storage.CreateEmptyAsync(PrivacyConstants.CandidateProfilingConsentVersion);
+            _payload = await Storage.CreateEmptyAsync(PrivacyConstants.CandidateProfilingConsentVersion, _testVersion);
         }
 
         if (_payload is not null && _needsConsentRenew)
@@ -596,7 +612,7 @@
             return;
         }
 
-        if (e.Key is "1" or "2" or "3" or "4" or "5")
+        if (e.Key.Length == 1 && e.Key[0] is >= '1' and <= '9' && e.Key[0] - '0' <= CurrentQuestion.MaxAnswer)
         {
             await AnswerAsync(CurrentQuestion, e.Key[0] - '0');
             return;
@@ -633,7 +649,7 @@
             return;
         }
 
-        var core = GratisDnaScoring.Compose(_payload.Answers);
+        var core = GratisDnaScoring.Compose(_payload.Answers, _payload.TestVersion);
         _strengthTile = core.Strengths.FirstOrDefault();
         _riasecTile = core.RiasecTop.FirstOrDefault();
         _cultureTile = core.CultureHighlight;
@@ -659,6 +675,27 @@
         => Culture[$"GratisDna.Tile.{group}.{code}"];
 
     private string QuestionText(DnaQuestion q) => Culture[q.TextKey];
+
+    private string LowLabel(DnaQuestion q)
+        => Culture[q.Format is { } format ? $"Module.Format.{format}.Low" : "Questionnaire.Likert.Low"];
+
+    private string HighLabel(DnaQuestion q)
+        => Culture[q.Format is { } format ? $"Module.Format.{format}.High" : "Questionnaire.Likert.High"];
+
+    private string AnswerAria(DnaQuestion q, int value)
+    {
+        if (q.Format is null)
+        {
+            return Culture.Format(
+                value == 1 ? "GratisDna.Likert.AriaLow" : value == 5 ? "GratisDna.Likert.AriaHigh" : "GratisDna.Likert.Aria",
+                value);
+        }
+
+        var edge = value == 1 ? LowLabel(q) : value == q.MaxAnswer ? HighLabel(q) : null;
+        return edge is null
+            ? Culture.Format("Module.Answer.Aria", value, q.MaxAnswer)
+            : Culture.Format("Module.Answer.AriaEdge", value, q.MaxAnswer, edge);
+    }
 
     private bool TryGetAnswer(DnaQuestion q, out int value)
     {
@@ -758,15 +795,29 @@
         _resumeAvailable = false;
     }
 
-    private static List<DnaQuestion> BuildQuestions()
+    private static List<DnaQuestion> BuildQuestions(int testVersion)
     {
         var list = new List<DnaQuestion>();
+        if (AssessmentTestVersions.UsesModules(testVersion))
+        {
+            AddModule(list, TestKind.Competency, AssessmentKind.Competence, testVersion);
+            AddModule(list, TestKind.Career, AssessmentKind.Career, testVersion);
+            AddModule(list, TestKind.Culture, AssessmentKind.Culture, testVersion);
+            AddModule(list, TestKind.Values, AssessmentKind.Values, testVersion);
+            return list;
+        }
+
         Add(list, TestKind.Competency, OnboardingWizardCatalog.CompetencyQuestionIds);
         Add(list, TestKind.Career, OnboardingWizardCatalog.CareerQuestionIds);
         Add(list, TestKind.Culture, OnboardingWizardCatalog.CultureQuestionIds);
         Add(list, TestKind.Values, OnboardingWizardCatalog.ValuesQuestionIds);
         return list;
     }
+
+    private static void AddModule(List<DnaQuestion> target, TestKind kind, AssessmentKind module, int testVersion)
+        => target.AddRange(TestDepthRules.MiniIds(module, testVersion)
+            .Select(id => AssessmentModuleCatalog.Find(module, id)!)
+            .Select(item => new DnaQuestion(kind, item.Id, item.TextKey, item.Format)));
 
     private static void Add(List<DnaQuestion> target, TestKind kind, int[] ids)
     {
@@ -791,6 +842,7 @@
             CreatedAtUtc = source.CreatedAtUtc,
             ExpiresAtUtc = source.ExpiresAtUtc,
             AgeBand = source.AgeBand,
+            TestVersion = source.TestVersion,
             Consent = consent,
             Answers = new GratisDnaStoredAnswers
             {

@@ -26,7 +26,7 @@ public sealed record FeatureFlagSnapshot(
     bool EmployerPhase2Enabled = false,
     bool CandidateExternalVacanciesEnabled = false,
     bool ProactiveMatchingEnabled = false,
-    bool TestsV2Enabled = false,
+    bool TestsV2Enabled = true,
     bool TestItemExamplesEnabled = false,
     bool TestProgressInsightEnabled = false,
     bool EmployerFitQuestionnairesEnabled = false,

@@ -45,12 +45,13 @@ public static class DeepAnalysisPricing
         AssessmentKind kind)
         => TokenVatPricing.SplitInclVatEuros(For(settings, kind));
 
+    /// <summary>The paid test stored under <see cref="AssessmentKind.Competence"/> is the 150-item Big Five questionnaire.</summary>
     public static string TestNameNl(AssessmentKind kind) => kind switch
     {
         AssessmentKind.Career => "Beroepen",
         AssessmentKind.Values => "Waarden",
         AssessmentKind.Culture => "Cultuur",
-        _ => "Competenties"
+        _ => "Persoonlijkheid"
     };
 
     public static string DescriptionNl(AssessmentKind kind)

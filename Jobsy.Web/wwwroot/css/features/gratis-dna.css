@@ -222,6 +222,13 @@
   display:grid;
   grid-template-columns:repeat(5,1fr);
   gap:8px;
+}.pub-theme .gd-lik--six{
+  grid-template-columns:repeat(6,1fr);
+  gap:6px;
+}.pub-theme .gd-qcard__ask{
+  margin:0 0 6px;
+  color:var(--muted);
+  font-size:.95rem;
 }.pub-theme .gd-lik__opt{
   display:flex;
   flex-direction:column;

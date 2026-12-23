@@ -1,33 +1,37 @@
 using System.Text;
 using System.Text.Json;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Contracts;
+using Jobsy.Core.Features;
 using Jobsy.Core.Interfaces;
+using Jobsy.Core.Rules;
 using Jobsy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jobsy.Infrastructure.Services;
 
-public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICandidateDiscoveryOverviewService
+public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db, IFeatureFlags flags) : ICandidateDiscoveryOverviewService
 {
     public async Task<CandidateDiscoveryOverviewPanelDto> GetPanelAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
     {
+        var testsV2 = await flags.IsEnabledAsync(PlatformFeature.TestsV2, cancellationToken);
         var competency = await db.CandidateCompetencies.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var career = await db.CandidateCareerInterests.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var culture = await db.CandidateCulturePersonalityProfiles.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var values = await db.CandidateValuesProfiles.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var onboarding = await db.CandidateOnboardings.AsNoTracking()
             .Where(o => o.UserId == userId)
@@ -44,10 +48,14 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICand
 
         return new CandidateDiscoveryOverviewPanelDto(
             revision,
-            CountValidAnswers(competency?.AnswersJson),
-            CountValidAnswers(career?.AnswersJson),
-            CountValidAnswers(culture?.AnswersJson),
-            CountValidAnswers(values?.AnswersJson));
+            CountValidAnswers(competency?.AnswersJson, HighestAnswer(competency?.QuickScanVersion)),
+            CountValidAnswers(career?.AnswersJson, HighestAnswer(career?.QuickScanVersion)),
+            CountValidAnswers(culture?.AnswersJson, HighestAnswer(culture?.QuickScanVersion)),
+            CountValidAnswers(values?.AnswersJson, HighestAnswer(values?.QuickScanVersion)),
+            QuickScanVersionPolicy.ResolveVersionForNew(competency?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(career?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(culture?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(values?.QuickScanVersion, testsV2));
     }
 
     internal static string BuildRevision(params DateTime?[] stamps)
@@ -61,7 +69,11 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICand
         return sb.ToString();
     }
 
-    internal static int CountValidAnswers(string? answersJson)
+    /// <summary>Only the modules have six answer steps (values); the older tests stop at five.</summary>
+    private static int HighestAnswer(int? quickScanVersion)
+        => AssessmentTestVersions.UsesModules(AssessmentTestVersions.Normalize(quickScanVersion)) ? 6 : 5;
+
+    internal static int CountValidAnswers(string? answersJson, int highestAnswer = 5)
     {
         if (string.IsNullOrWhiteSpace(answersJson) || answersJson == "{}")
         {
@@ -81,7 +93,7 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICand
             {
                 if (prop.Value.ValueKind == JsonValueKind.Number
                     && prop.Value.TryGetInt32(out var n)
-                    && n is >= 1 and <= 5)
+                    && n >= 1 && n <= highestAnswer)
                 {
                     count++;
                 }

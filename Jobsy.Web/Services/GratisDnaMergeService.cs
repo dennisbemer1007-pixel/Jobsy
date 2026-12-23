@@ -1,3 +1,5 @@
+using Jobsy.Core.Enums;
+using Jobsy.Core.Features;
 using Jobsy.Core.Privacy;
 using Jobsy.Core.Rules;
 using Jobsy.Web.Models;
@@ -7,6 +9,7 @@ namespace Jobsy.Web.Services;
 public sealed class GratisDnaMergeService(
     GratisDnaStorage storage,
     JobsyApiClient api,
+    IFeatureFlags featureFlags,
     ILogger<GratisDnaMergeService> logger)
 {
     private Task? _mergeTask;
@@ -39,12 +42,13 @@ public sealed class GratisDnaMergeService(
             var culture = await cultureTask;
             var values = await valuesTask;
 
+            var testsV2 = await featureFlags.IsEnabledAsync(PlatformFeature.TestsV2);
             var serverStates = new Dictionary<GratisDnaTestKind, GratisDnaServerTestState>
             {
-                [GratisDnaTestKind.Competency] = ToServerState(competency?.Status, competency?.Answers),
-                [GratisDnaTestKind.Career] = ToServerState(career?.Status, career?.Answers),
-                [GratisDnaTestKind.Culture] = ToServerState(culture?.Status, culture?.Answers),
-                [GratisDnaTestKind.Values] = ToServerState(values?.Status, values?.Answers)
+                [GratisDnaTestKind.Competency] = ToServerState(competency?.Status, competency?.Answers, competency?.QuickScanVersion, testsV2),
+                [GratisDnaTestKind.Career] = ToServerState(career?.Status, career?.Answers, career?.QuickScanVersion, testsV2),
+                [GratisDnaTestKind.Culture] = ToServerState(culture?.Status, culture?.Answers, culture?.QuickScanVersion, testsV2),
+                [GratisDnaTestKind.Values] = ToServerState(values?.Status, values?.Answers, values?.QuickScanVersion, testsV2)
             };
 
             var plan = GratisDnaMerge.Plan(
@@ -120,6 +124,13 @@ public sealed class GratisDnaMergeService(
         }
     }
 
-    private static GratisDnaServerTestState ToServerState(string? status, Dictionary<string, int>? answers)
-        => new(status, GratisDnaServerAnswerParser.Parse(answers));
+    private static GratisDnaServerTestState ToServerState(
+        string? status,
+        Dictionary<string, int>? answers,
+        int? storedVersion,
+        bool testsV2)
+        => new(
+            status,
+            GratisDnaServerAnswerParser.Parse(answers),
+            AssessmentTestVersions.Resolve(storedVersion, testsV2));
 }

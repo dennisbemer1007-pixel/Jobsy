@@ -21,7 +21,9 @@ public class TestsOverviewBuilderTests
             null,
             null);
 
-        Assert.Equal(1, model.DoneCount);
+        // The long questionnaire is a Big Five test, so it also completes Personality.
+        Assert.Equal(2, model.DoneCount);
+        Assert.Equal("gold", model.Tiles.Single(t => t.Kind == AssessmentKind.Personality).Accent);
         var competence = model.Tiles.Single(t => t.Kind == AssessmentKind.Competence);
         Assert.Equal("gold", competence.Accent);
         Assert.Equal(TestsOverviewBuilder.RowAction.Report, competence.Action);
@@ -77,7 +79,7 @@ public class TestsOverviewBuilderTests
         var tile = TestsOverviewBuilder.Paint(
             FreeDoneCompetence(),
             null, null, null,
-            null, null, null, null).Tiles[0];
+            null, null, null, null).Tiles.Single(t => t.Kind == AssessmentKind.Competence);
         var (_, _, report, locked) = TestsOverviewBuilder.ProgressSegments(tile);
         Assert.Equal(0, report);
         Assert.True(locked);

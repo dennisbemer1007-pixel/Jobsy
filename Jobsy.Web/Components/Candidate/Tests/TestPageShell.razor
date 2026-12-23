@@ -67,6 +67,7 @@
             {
                 <div class="test-shell__scene" aria-hidden="true">
                     <TestDiveScene Kind="Kind"
+                                   Version="QuickScanVersion"
                                    Answered="Answered"
                                    Target="TargetCount"
                                    Deep="Deep"
@@ -141,7 +142,9 @@
     private string LeadText => Mode switch
     {
         ShellMode.Intro => Lead,
-        ShellMode.Question => string.IsNullOrWhiteSpace(Lead) ? Culture["TestFlow.QuestionLead"] : Lead,
+        ShellMode.Question => !string.IsNullOrWhiteSpace(Lead) ? Lead
+            : !Deep && TestDepthRules.IsModule(Kind, QuickScanVersion) ? Culture["TestFlow.QuestionLead.Module"]
+            : Culture["TestFlow.QuestionLead"],
         ShellMode.Done => DoneLead,
         _ => Lead
     };

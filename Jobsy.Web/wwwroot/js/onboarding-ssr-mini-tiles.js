@@ -18,7 +18,7 @@
         if (!card) return;
         var qid = parseInt(btn.getAttribute("data-ob-mini-qid") || card.getAttribute("data-ob-qid"), 10);
         var score = parseInt(btn.getAttribute("data-ob-mini-score"), 10);
-        if (!qid || !(score >= 1 && score <= 5)) return;
+        if (!qid || !(score >= 1 && score <= 6)) return;
 
         card.querySelectorAll("[data-ob-mini-score]").forEach(function (tile) {
             var on = tile === btn;
@@ -37,7 +37,7 @@
             if (!m) return;
             var qid = parseInt(m[1], 10);
             var val = parseInt(input.value, 10);
-            if (qid && val >= 1 && val <= 5) answers[qid] = val;
+            if (qid && val >= 1 && val <= 6) answers[qid] = val;
         });
         return answers;
     }

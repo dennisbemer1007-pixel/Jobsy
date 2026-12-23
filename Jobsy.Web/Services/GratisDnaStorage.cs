@@ -46,7 +46,7 @@ public sealed class GratisDnaStorage(IJSRuntime js)
         await js.InvokeVoidAsync("jobsyGratisDna.clear");
     }
 
-    public Task<GratisDnaStoragePayload> CreateEmptyAsync(string consentVersion)
+    public Task<GratisDnaStoragePayload> CreateEmptyAsync(string consentVersion, int testVersion)
     {
         var now = DateTime.UtcNow;
         return Task.FromResult(new GratisDnaStoragePayload
@@ -55,6 +55,7 @@ public sealed class GratisDnaStorage(IJSRuntime js)
             CreatedAtUtc = now,
             ExpiresAtUtc = now.AddDays(GratisDnaStoragePayload.RetentionDays),
             AgeBand = GratisDnaStoragePayload.AgeBand16Plus,
+            TestVersion = testVersion,
             Consent = new GratisDnaStoredConsent
             {
                 Version = consentVersion,

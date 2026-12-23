@@ -368,23 +368,11 @@
     private void ApplySnapshot(CandidateKompasState kompas)
     {
         ApplyStory(kompas.WhoAmI);
-        Paint(
-            kompas.Competencies?.Status,
-            kompas.Competencies?.Scores ?? kompas.Competencies?.PreviewScores,
-            kompas.Competencies?.AnsweredCount ?? 0,
-            kompas.CareerInterests?.Status,
-            kompas.CareerInterests?.Scores ?? kompas.CareerInterests?.PreviewScores,
-            kompas.CareerInterests?.AnsweredCount ?? 0,
-            kompas.Culture?.Status,
-            kompas.Culture?.Scores ?? kompas.Culture?.PreviewScores,
-            kompas.Culture?.AnsweredCount ?? 0,
-            kompas.Values?.Status,
-            kompas.Values?.Scores ?? kompas.Values?.PreviewScores,
-            kompas.Values?.AnsweredCount ?? 0,
-            kompas.CompetenceDeep,
-            kompas.CareerDeep,
-            kompas.CultureDeep,
-            kompas.ValuesDeep);
+        Paint(CandidateDnaViewBuilder.FromKompas(
+            kompas,
+            k => Culture[k],
+            (k, args) => Culture.Format(k, args),
+            Culture.Language));
         _loaded = true;
         _loading = false;
     }
@@ -392,33 +380,14 @@
     private void ApplyDnaSnapshot(CandidateDnaSummary dna)
     {
         ApplyStory(dna.WhoAmI);
-        var competence = dna.Competencies;
-        var career = dna.CareerInterests;
-        var culture = dna.Culture;
-        var values = dna.Values;
-        Paint(
-            competence?.Status,
-            competence?.Scores ?? competence?.PreviewScores,
-            competence?.AnsweredCount ?? 0,
-            career?.Status,
-            career?.Scores ?? career?.PreviewScores,
-            career?.AnsweredCount ?? 0,
-            culture?.Status,
-            culture?.Scores ?? culture?.PreviewScores,
-            culture?.AnsweredCount ?? 0,
-            values?.Status,
-            values?.Scores ?? values?.PreviewScores,
-            values?.AnsweredCount ?? 0,
-            DeepStub(competence?.DeepCompleted ?? false),
-            DeepStub(career?.DeepCompleted ?? false),
-            DeepStub(culture?.DeepCompleted ?? false),
-            DeepStub(values?.DeepCompleted ?? false));
+        Paint(CandidateDnaViewBuilder.FromDnaSummary(
+            dna,
+            k => Culture[k],
+            (k, args) => Culture.Format(k, args),
+            Culture.Language));
         _loaded = true;
         _loading = false;
     }
-
-    private static DeepAnalysisState? DeepStub(bool completed)
-        => completed ? new DeepAnalysisState { IsCompleted = true } : null;
 
     private void ApplyStory(WhoAmIStorySummary? who)
     {
@@ -470,34 +439,8 @@
         }
     }
 
-    private void Paint(
-        string? competenceStatus,
-        CompetencyScoreSet? competenceScores,
-        int competenceAnswered,
-        string? careerStatus,
-        RiasecScoreSet? careerScores,
-        int careerAnswered,
-        string? cultureStatus,
-        CulturePersonalityScoreSet? cultureScores,
-        int cultureAnswered,
-        string? valuesStatus,
-        SchwartzValuesScoreSet? valuesScores,
-        int valuesAnswered,
-        DeepAnalysisState? competenceDeep,
-        DeepAnalysisState? careerDeep,
-        DeepAnalysisState? cultureDeep,
-        DeepAnalysisState? valuesDeep)
+    private void Paint(CandidateDnaViewBuilder.DnaViewModel view)
     {
-        var view = CandidateDnaViewBuilder.Paint(
-            competenceStatus, competenceScores, competenceAnswered,
-            careerStatus, careerScores, careerAnswered,
-            cultureStatus, cultureScores, cultureAnswered,
-            valuesStatus, valuesScores, valuesAnswered,
-            competenceDeep, careerDeep, cultureDeep, valuesDeep,
-            k => Culture[k],
-            (k, args) => Culture.Format(k, args),
-            Culture.Language);
-
         _cards.Clear();
         _cards.AddRange(view.Cards);
         _highlights.Clear();

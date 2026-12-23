@@ -19,7 +19,7 @@ public sealed class AssessmentNormService : IAssessmentNormService
     {
         if (kind is AssessmentKind.Competence)
         {
-            return null; // Johnson2014 via INormProvider
+            return null; // Read against the answer scale only; there is no comparison group for the Big Five report.
         }
 
         var n = await GetSampleSizeAsync(kind, ct);

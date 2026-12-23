@@ -158,6 +158,7 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
         await BackfillKindAsync(userId, AssessmentKind.Career, language, cancellationToken);
         await BackfillKindAsync(userId, AssessmentKind.Culture, language, cancellationToken);
         await BackfillKindAsync(userId, AssessmentKind.Values, language, cancellationToken);
+        await BackfillKindAsync(userId, AssessmentKind.Personality, language, cancellationToken);
     }
 
     public async Task<ResearchPilotStartDto?> StartPilotAsync(
@@ -400,7 +401,7 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
         string language,
         CancellationToken cancellationToken)
     {
-        var (answers, completedAt) = await LoadCompletedAnswersAsync(userId, kind, cancellationToken);
+        var (answers, completedAt, version) = await LoadCompletedAnswersAsync(userId, kind, cancellationToken);
         if (answers is null || completedAt is null || answers.Count == 0)
         {
             return;
@@ -421,7 +422,7 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
         await RecordAccountAttemptAsync(
             userId,
             kind,
-            AssessmentTestVersions.V1,
+            version,
             language,
             answers,
             itemDurationMs: null,
@@ -429,7 +430,7 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
             cancellationToken);
     }
 
-    private async Task<(Dictionary<int, int>? Answers, DateTime? CompletedAt)> LoadCompletedAnswersAsync(
+    private async Task<(Dictionary<int, int>? Answers, DateTime? CompletedAt, int Version)> LoadCompletedAnswersAsync(
         Guid userId,
         AssessmentKind kind,
         CancellationToken cancellationToken)
@@ -442,10 +443,10 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
                         .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
                     if (row is null || row.CompletedAtUtc is null)
                     {
-                        return (null, null);
+                        return (null, null, AssessmentTestVersions.V1);
                     }
 
-                    return (CareerTestCatalog.ParseAnswersJson(row.AnswersJson), row.CompletedAtUtc);
+                    return (QuickScanAssessmentBridge.ParseAnswers(kind, row.AnswersJson, row.QuickScanVersion), row.CompletedAtUtc, row.QuickScanVersion);
                 }
             case AssessmentKind.Culture:
                 {
@@ -453,10 +454,10 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
                         .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
                     if (row is null || row.CompletedAtUtc is null)
                     {
-                        return (null, null);
+                        return (null, null, AssessmentTestVersions.V1);
                     }
 
-                    return (CulturePersonalityCatalog.ParseAnswers(row.AnswersJson).ToDictionary(kv => kv.Key, kv => kv.Value), row.CompletedAtUtc);
+                    return (QuickScanAssessmentBridge.ParseAnswers(kind, row.AnswersJson, row.QuickScanVersion), row.CompletedAtUtc, row.QuickScanVersion);
                 }
             case AssessmentKind.Values:
                 {
@@ -464,10 +465,18 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
                         .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
                     if (row is null || row.CompletedAtUtc is null)
                     {
-                        return (null, null);
+                        return (null, null, AssessmentTestVersions.V1);
                     }
 
-                    return (SchwartzValuesCatalog.ParseAnswers(row.AnswersJson).ToDictionary(kv => kv.Key, kv => kv.Value), row.CompletedAtUtc);
+                    return (QuickScanAssessmentBridge.ParseAnswers(kind, row.AnswersJson, row.QuickScanVersion), row.CompletedAtUtc, row.QuickScanVersion);
+                }
+            case AssessmentKind.Personality:
+                {
+                    var row = await _db.CandidatePersonalityProfiles.AsNoTracking()
+                        .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
+                    return row is { CompletedAtUtc: not null }
+                        ? (QuickScanAssessmentBridge.ParseAnswers(kind, row.AnswersJson, row.QuickScanVersion), row.CompletedAtUtc, row.QuickScanVersion)
+                        : (null, null, AssessmentTestVersions.V4);
                 }
             default:
                 {
@@ -475,10 +484,10 @@ public sealed class AssessmentResearchService : IAssessmentResearchService
                         .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
                     if (row is null || row.CompletedAtUtc is null)
                     {
-                        return (null, null);
+                        return (null, null, AssessmentTestVersions.V1);
                     }
 
-                    return (CompetencyTestCatalog.ParseAnswersJson(row.AnswersJson), row.CompletedAtUtc);
+                    return (QuickScanAssessmentBridge.ParseAnswers(kind, row.AnswersJson, row.QuickScanVersion), row.CompletedAtUtc, row.QuickScanVersion);
                 }
         }
     }

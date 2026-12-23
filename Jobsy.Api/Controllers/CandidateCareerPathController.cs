@@ -291,7 +291,7 @@ public sealed class CandidateCareerPathController : ControllerBase
         var culture = await _culture.GetCompletedScoresAsync(userId, cancellationToken);
         if (culture is { IsComplete: true })
         {
-            foreach (var code in CulturePersonalityCatalog.CategoryCodes
+            foreach (var code in culture.Known(CulturePersonalityCatalog.CategoryCodes)
                          .OrderByDescending(culture.Get)
                          .Take(2))
             {

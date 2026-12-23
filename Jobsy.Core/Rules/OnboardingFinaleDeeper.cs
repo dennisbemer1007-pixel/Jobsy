@@ -30,7 +30,7 @@ public static class OnboardingFinaleDeeper
     {
         var version = storedVersion is > 0
             ? AssessmentTestVersions.Normalize(storedVersion.Value)
-            : testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+            : AssessmentTestVersions.ForNew(testsV2Enabled);
         var map = ParseAnswers(answers);
         var count = map.Count;
         var reached = TestDepthRules.Reached(kind, count, version);
@@ -47,7 +47,7 @@ public static class OnboardingFinaleDeeper
 
         foreach (var pair in answers)
         {
-            if (int.TryParse(pair.Key, out var id) && pair.Value is >= 1 and <= 5)
+            if (int.TryParse(pair.Key, out var id) && LikertAnswerJson.IsStorableAnswer(pair.Value))
             {
                 result[id] = pair.Value;
             }

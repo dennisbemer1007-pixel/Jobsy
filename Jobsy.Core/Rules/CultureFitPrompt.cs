@@ -42,7 +42,7 @@ public static class CultureFitPrompt
         if (culture is { IsComplete: true })
         {
             sb.AppendLine("Cultuurvoorkeur van de kandidaat 0-100:");
-            foreach (var code in CulturePersonalityCatalog.CultureDimensionCodes)
+            foreach (var code in culture.Known(CulturePersonalityCatalog.CultureDimensionCodes))
             {
                 sb.Append("- ")
                     .Append(CulturePersonalityCatalog.EverydayLabel(code))

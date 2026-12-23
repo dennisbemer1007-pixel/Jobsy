@@ -75,7 +75,7 @@ public sealed class TestsV2PlaywrightTests : IAsyncLifetime
         {
             var text = File.ReadAllText(Path.Combine(root, rel));
             Assert.Contains("_quickScanVersion", text, StringComparison.Ordinal);
-            Assert.Contains("AssessmentQuickScanCatalog", text, StringComparison.Ordinal);
+            Assert.Contains("AssessmentFlowQuestions.Build(", text, StringComparison.Ordinal);
         }
 
         var about = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Candidate/Tests/TestAboutPanel.razor"));

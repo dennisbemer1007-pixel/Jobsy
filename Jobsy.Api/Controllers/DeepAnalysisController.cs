@@ -302,7 +302,7 @@ public sealed class DeepAnalysisController : ControllerBase
     }
 
     private static AssessmentKind ParseKind(string? kind)
-        => AssessmentKindLabels.ParseOrDefault(kind);
+        => AssessmentKindLabels.ForDeepAnalysis(AssessmentKindLabels.ParseOrDefault(kind));
 
     private static bool CanUseTests(Core.Entities.User user, out string message, out string code)
     {
