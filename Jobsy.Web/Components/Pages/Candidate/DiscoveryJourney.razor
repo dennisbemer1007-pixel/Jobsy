@@ -1894,7 +1894,7 @@
             return AssessmentTestVersions.Normalize(v);
         }
 
-        return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+        return AssessmentTestVersions.ForNew(testsV2Enabled);
     }
 
     private async Task<int> LoadQuickScanVersionAsync(OnboardingWizardCatalog.OnboardingTestKind kind)

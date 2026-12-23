@@ -1519,6 +1519,8 @@ Verbetervoorstellen:
         {
             completed.Add(TestName(lang, "culture"));
             var topCulture = CulturePersonalityCatalog.CultureDimensionCodes
+                .Where(code => deepCulture is { IsComplete: true } || ReadCultureScore(culture!, code) > 0)
+                .DefaultIfEmpty(CulturePersonalityCatalog.Autonomy)
                 .Select(code => (
                     Label: DimensionLabels.For(code, lang),
                     Score: deepCulture is { IsComplete: true }

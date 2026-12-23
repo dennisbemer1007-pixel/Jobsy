@@ -1,0 +1,100 @@
+using Jobsy.Core.Entities;
+using Jobsy.Core.Enums;
+using Jobsy.Core.Privacy;
+using Jobsy.Core.Rules;
+using Jobsy.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Jobsy.Infrastructure.Services;
+
+/// <summary>What the module versions share when a candidate finishes a questionnaire.</summary>
+internal static class AssessmentModuleSession
+{
+    /// <summary>Full module scores for storage, or null for versions that only have the older columns.</summary>
+    public static string? ScoresJson(AssessmentKind kind, int version, IReadOnlyDictionary<int, int> answers)
+        => (kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(version))
+           && AssessmentModuleScorer.Score(kind, answers) is { } result
+            ? AssessmentModuleScorer.Serialize(result)
+            : null;
+
+    /// <summary>
+    /// Adds the anonymous answers to the current unit of work. Only the first finish of each length counts:
+    /// corrections and retakes by the same person would make items look more consistent than they are.
+    /// </summary>
+    public static async Task AddAnonymousAnswersAsync(
+        JobsyDbContext db,
+        Guid userId,
+        AssessmentKind kind,
+        int version,
+        IReadOnlyDictionary<int, int> answers,
+        bool finishedBefore,
+        string? previousScoresJson,
+        DateTime completedAtUtc,
+        CancellationToken cancellationToken)
+    {
+        if (finishedBefore)
+        {
+            var reachesStandard = (kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(version))
+                && AssessmentModuleCatalog.IsStandardComplete(kind, answers)
+                && AssessmentModuleScorer.Deserialize(previousScoresJson) is { FromStandard: false };
+            if (!reachesStandard)
+            {
+                return;
+            }
+        }
+
+        var person = await db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.DateOfBirth, u.IsTestAccount })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (person is null || person.IsTestAccount)
+        {
+            return;
+        }
+
+        db.PsychometricResponses.AddRange(
+            PsychometricAnonymizer.Create(kind, version, answers, person.DateOfBirth, completedAtUtc));
+    }
+
+    /// <summary>
+    /// The older competence scan held Big Five items. Before its percentages make way for real competencies, the
+    /// personality profile they describe moves to its own module, unless the person already has one.
+    /// </summary>
+    public static async Task KeepLegacyPersonalityAsync(
+        JobsyDbContext db,
+        CandidateCompetency row,
+        CancellationToken cancellationToken)
+    {
+        var profile = LegacyPersonality(row);
+        if (profile is null
+            || await db.CandidatePersonalityProfiles.AnyAsync(p => p.UserId == row.UserId, cancellationToken))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        db.CandidatePersonalityProfiles.Add(new CandidatePersonalityProfile
+        {
+            Id = Guid.NewGuid(),
+            UserId = row.UserId,
+            Status = CandidateCompetencyStatuses.Completed,
+            ModuleScoresJson = AssessmentModuleScorer.Serialize(profile),
+            QuickScanVersion = AssessmentTestVersions.V3,
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now,
+            CompletedAtUtc = row.CompletedAtUtc ?? now
+        });
+    }
+
+    /// <summary>Big Five profile of a finished scan from before the separate modules, or null.</summary>
+    public static AssessmentModuleResult? LegacyPersonality(CandidateCompetency? row)
+        => row is null || !string.IsNullOrEmpty(row.ModuleScoresJson)
+            ? null
+            : AssessmentModuleScorer.PersonalityFromLegacyCompetence(CompetencyTestCatalog.CompletedScoresOrNull(
+                row.Status,
+                row.SamenwerkenPercent,
+                row.ResultaatgerichtheidPercent,
+                row.StressbestendigheidPercent,
+                row.InnovatiePercent,
+                row.ExtraversiePercent));
+}

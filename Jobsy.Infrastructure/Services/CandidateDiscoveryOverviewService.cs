@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Jobsy.Core.Contracts;
 using Jobsy.Core.Interfaces;
+using Jobsy.Core.Rules;
 using Jobsy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -81,7 +82,7 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICand
             {
                 if (prop.Value.ValueKind == JsonValueKind.Number
                     && prop.Value.TryGetInt32(out var n)
-                    && n is >= 1 and <= 5)
+                    && LikertAnswerJson.IsStorableAnswer(n))
                 {
                     count++;
                 }

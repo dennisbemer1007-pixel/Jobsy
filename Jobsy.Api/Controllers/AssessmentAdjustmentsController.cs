@@ -48,7 +48,7 @@ public sealed class AssessmentAdjustmentsController : ControllerBase
             return Unauthorized();
         }
 
-        var pdf = await _samplePdf.RenderSampleAsync(k, lang, cancellationToken);
+        var pdf = await _samplePdf.RenderSampleAsync(AssessmentKindLabels.ForDeepAnalysis(k), lang, cancellationToken);
         return File(pdf.Content, "application/pdf", pdf.FileName);
     }
 
@@ -70,7 +70,7 @@ public sealed class AssessmentAdjustmentsController : ControllerBase
             return Unauthorized();
         }
 
-        return Ok(await _samplePdf.RenderSamplePreviewAsync(k, lang, cancellationToken));
+        return Ok(await _samplePdf.RenderSamplePreviewAsync(AssessmentKindLabels.ForDeepAnalysis(k), lang, cancellationToken));
     }
 
     [HttpGet("{kind}/adjustments")]
@@ -182,6 +182,16 @@ public sealed class AssessmentAdjustmentsController : ControllerBase
         v = string.Equals(variant, "deep", StringComparison.OrdinalIgnoreCase)
             ? AssessmentVariant.Deep
             : AssessmentVariant.Quick;
-        return AssessmentKindLabels.TryParse(kind, out k);
+        if (!AssessmentKindLabels.TryParse(kind, out k))
+        {
+            return false;
+        }
+
+        if (v == AssessmentVariant.Deep)
+        {
+            k = AssessmentKindLabels.ForDeepAnalysis(k);
+        }
+
+        return true;
     }
 }

@@ -621,6 +621,7 @@ public static class DependencyInjection
         services.AddScoped<ICandidateCompetencyService, CandidateCompetencyService>();
         services.AddScoped<ICandidateCulturePersonalityService, CandidateCulturePersonalityService>();
         services.AddScoped<ICandidateValuesService, CandidateValuesService>();
+        services.AddScoped<ICandidatePersonalityService, CandidatePersonalityService>();
         services.AddScoped<IAssessmentAdjustmentService, AssessmentAdjustmentService>();
         services.AddScoped<IAssessmentRetakeService, AssessmentRetakeService>();
         services.AddScoped<AssessmentSaveGuard>();

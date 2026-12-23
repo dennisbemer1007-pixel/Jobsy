@@ -274,6 +274,19 @@ public sealed class PrivacyDataService : IPrivacyDataService
             })
             .ToListAsync(cancellationToken);
 
+        var personalityProfiles = await _db.CandidatePersonalityProfiles.AsNoTracking()
+            .Where(p => p.UserId == user.Id)
+            .Select(p => new
+            {
+                p.Status,
+                p.AnswersJson,
+                p.ModuleScoresJson,
+                p.QuickScanVersion,
+                p.CompletedAtUtc,
+                p.UpdatedAtUtc
+            })
+            .ToListAsync(cancellationToken);
+
         var valuesProfiles = await _db.CandidateValuesProfiles.AsNoTracking()
             .Where(v => v.UserId == user.Id)
             .Select(v => new
@@ -286,6 +299,7 @@ public sealed class PrivacyDataService : IPrivacyDataService
                 v.StabilityPercent,
                 v.ImpactPercent,
                 v.MatchTagsJson,
+                v.ModuleScoresJson,
                 v.CompletedAtUtc,
                 v.UpdatedAtUtc
             })
@@ -686,6 +700,7 @@ public sealed class PrivacyDataService : IPrivacyDataService
                     c.ExtraversiePercent,
                     c.RiasecTagsJson,
                     c.MatchTagsJson,
+                    c.ModuleScoresJson,
                     c.CompletedAtUtc,
                     c.UpdatedAtUtc
                 })
@@ -708,6 +723,7 @@ public sealed class PrivacyDataService : IPrivacyDataService
                     c.AgreeablenessPercent,
                     c.EmotionalStabilityPercent,
                     c.MatchTagsJson,
+                    c.ModuleScoresJson,
                     c.CompletedAtUtc,
                     c.UpdatedAtUtc
                 })
@@ -748,6 +764,7 @@ public sealed class PrivacyDataService : IPrivacyDataService
                     c.HollandCode,
                     c.RiasecTagsJson,
                     c.MatchTagsJson,
+                    c.ModuleScoresJson,
                     c.CompassJson,
                     c.CompletedAtUtc,
                     c.UpdatedAtUtc
@@ -923,6 +940,7 @@ public sealed class PrivacyDataService : IPrivacyDataService
             SelfBillingInvoices = invoices,
             SalesManagerPayouts = payouts,
             Waardenprofielen = valuesProfiles,
+            Persoonlijkheidsprofielen = personalityProfiles,
             Loopbaanplannen = careerPlans,
             Cultuurfits = cultureFits,
             Matchmomentopnamen = matchSnapshots,
@@ -1696,6 +1714,14 @@ public sealed class PrivacyDataService : IPrivacyDataService
         if (valuesProfiles.Count > 0)
         {
             _db.CandidateValuesProfiles.RemoveRange(valuesProfiles);
+        }
+
+        var personalityProfiles = await _db.CandidatePersonalityProfiles
+            .Where(p => p.UserId == user.Id)
+            .ToListAsync(cancellationToken);
+        if (personalityProfiles.Count > 0)
+        {
+            _db.CandidatePersonalityProfiles.RemoveRange(personalityProfiles);
         }
 
         var whoAmI = await _db.CandidateWhoAmIProfiles

@@ -2779,7 +2779,7 @@
             return AssessmentTestVersions.Normalize(v);
         }
 
-        return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+        return AssessmentTestVersions.ForNew(testsV2Enabled);
     }
 
     /// <summary>Pinned at mini-block prepare time so debounced autosave cannot write to the wrong assessment store after step changes.</summary>

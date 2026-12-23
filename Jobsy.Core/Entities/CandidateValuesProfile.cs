@@ -24,6 +24,9 @@ public class CandidateValuesProfile
 
     public string MatchTagsJson { get; set; } = "[]";
 
+    /// <summary>All scales of the separate module (v4). Null for results made with an older version.</summary>
+    public string? ModuleScoresJson { get; set; }
+
     public int QuickScanVersion { get; set; } = AssessmentTestVersions.V1;
 
     public int QuickScanHighestAnswered { get; set; }

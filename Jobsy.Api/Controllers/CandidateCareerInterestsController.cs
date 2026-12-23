@@ -2,6 +2,7 @@ using Jobsy.Api.Models;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Interfaces;
 using Jobsy.Core.Privacy;
+using Jobsy.Core.Rules;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -64,7 +65,7 @@ public sealed class CandidateCareerInterestsController : ControllerBase
             {
                 if (int.TryParse(key, out var id))
                 {
-                    if (value is < 1 or > 5)
+                    if (!LikertAnswerJson.IsStorableAnswer(value))
                     {
                         return TestSaveErrors.InvalidAnswer();
                     }

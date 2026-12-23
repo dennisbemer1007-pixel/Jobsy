@@ -219,6 +219,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.SamenwerkenPercent,
                 c.ResultaatgerichtheidPercent,
                 c.StressbestendigheidPercent,
@@ -233,6 +234,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.RealisticPercent,
                 c.InvestigativePercent,
                 c.ArtisticPercent,
@@ -248,6 +250,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.InformalPercent,
                 c.CollaborationPercent,
@@ -268,6 +271,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.ConnectionPercent,
                 c.AchievementPercent,
@@ -295,7 +299,8 @@ public sealed class CandidateKompasService : ICandidateKompasService
                 competencyRow.ResultaatgerichtheidPercent,
                 competencyRow.StressbestendigheidPercent,
                 competencyRow.InnovatiePercent,
-                competencyRow.ExtraversiePercent);
+                competencyRow.ExtraversiePercent,
+                competencyRow.QuickScanVersion);
         var careerResolved = careerRow is null
             ? ProvisionalAssessmentScores.ResolveCareer(null, null, null, null, null, null, null, null)
             : ProvisionalAssessmentScores.ResolveCareer(
@@ -306,7 +311,8 @@ public sealed class CandidateKompasService : ICandidateKompasService
                 careerRow.ArtisticPercent,
                 careerRow.SocialPercent,
                 careerRow.EnterprisingPercent,
-                careerRow.ConventionalPercent);
+                careerRow.ConventionalPercent,
+                careerRow.QuickScanVersion);
 
         CulturePersonalityScores? storedCulture = null;
         if (cultureRow is not null && CandidateCompetencyStatuses.IsCompleted(cultureRow.Status))
@@ -330,7 +336,8 @@ public sealed class CandidateKompasService : ICandidateKompasService
             : ProvisionalAssessmentScores.ResolveCulture(
                 cultureRow.Status,
                 cultureRow.AnswersJson,
-                storedCulture);
+                storedCulture,
+                cultureRow.QuickScanVersion);
 
         var valuesResolved = valuesRow is null
             ? ProvisionalAssessmentScores.ResolveValues(null, null, null, null, null, null, null)
@@ -341,7 +348,8 @@ public sealed class CandidateKompasService : ICandidateKompasService
                 valuesRow.ConnectionPercent,
                 valuesRow.AchievementPercent,
                 valuesRow.StabilityPercent,
-                valuesRow.ImpactPercent);
+                valuesRow.ImpactPercent,
+                valuesRow.QuickScanVersion);
 
         var competencyDone = competencyRow is not null
                                && CandidateCompetencyStatuses.IsCompleted(competencyRow.Status);
@@ -349,10 +357,14 @@ public sealed class CandidateKompasService : ICandidateKompasService
         var cultureDone = cultureRow is not null && CandidateCompetencyStatuses.IsCompleted(cultureRow.Status);
         var valuesDone = valuesRow is not null && CandidateCompetencyStatuses.IsCompleted(valuesRow.Status);
 
-        var competencyAnswers = CompetencyTestCatalog.ParseAnswersJson(competencyRow?.AnswersJson);
-        var careerAnswers = CareerTestCatalog.ParseAnswersJson(careerRow?.AnswersJson);
-        var cultureAnswers = CulturePersonalityCatalog.ParseAnswers(cultureRow?.AnswersJson);
-        var valuesAnswers = SchwartzValuesCatalog.ParseAnswers(valuesRow?.AnswersJson);
+        var competencyVersion = competencyRow?.QuickScanVersion ?? AssessmentTestVersions.V1;
+        var careerVersion = careerRow?.QuickScanVersion ?? AssessmentTestVersions.V1;
+        var cultureVersion = cultureRow?.QuickScanVersion ?? AssessmentTestVersions.V1;
+        var valuesVersion = valuesRow?.QuickScanVersion ?? AssessmentTestVersions.V1;
+        var competencyAnswers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Competence, competencyRow?.AnswersJson, competencyVersion);
+        var careerAnswers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Career, careerRow?.AnswersJson, careerVersion);
+        var cultureAnswers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Culture, cultureRow?.AnswersJson, cultureVersion);
+        var valuesAnswers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Values, valuesRow?.AnswersJson, valuesVersion);
 
         var competencyProvisional = competencyResolved.IsProvisional;
         var careerProvisional = careerResolved.IsProvisional;
@@ -431,28 +443,28 @@ public sealed class CandidateKompasService : ICandidateKompasService
             new CandidateDnaCompetencySummaryDto(
                 competencyRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 competencyAnswers.Count,
-                CompetencyTestCatalog.QuestionCount,
+                QuickScanAssessmentBridge.FullCount(AssessmentKind.Competence, competencyVersion),
                 competencyCompleted,
                 competencyPreview,
                 IsDeepCompleted(AssessmentKind.Competence)),
             new CandidateDnaCareerSummaryDto(
                 careerRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 careerAnswers.Count,
-                CareerTestCatalog.QuestionCount,
+                QuickScanAssessmentBridge.FullCount(AssessmentKind.Career, careerVersion),
                 careerCompleted,
                 careerPreview,
                 IsDeepCompleted(AssessmentKind.Career)),
             new CandidateDnaCultureSummaryDto(
                 cultureRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 cultureAnswers.Count,
-                CulturePersonalityCatalog.QuestionCount,
+                QuickScanAssessmentBridge.FullCount(AssessmentKind.Culture, cultureVersion),
                 cultureCompleted,
                 culturePreview,
                 IsDeepCompleted(AssessmentKind.Culture)),
             new CandidateDnaValuesSummaryDto(
                 valuesRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 valuesAnswers.Count,
-                SchwartzValuesCatalog.QuestionCount,
+                QuickScanAssessmentBridge.FullCount(AssessmentKind.Values, valuesVersion),
                 valuesCompleted,
                 valuesPreview,
                 IsDeepCompleted(AssessmentKind.Values)));

@@ -8,12 +8,12 @@ namespace Jobsy.Web.Components.Candidate.Onboarding;
 /// </summary>
 internal static class OnboardingMiniBlockCompletion
 {
-    /// <summary>Unset or 0 stored version uses tier default (V3 when TestsV2); otherwise normalize stored version.</summary>
+    /// <summary>Unset or 0 stored version uses tier default (V4 when TestsV2); otherwise normalize stored version.</summary>
     public static int ResolveQuickScanVersion(int? storedVersion, bool testsV2Enabled)
     {
         if (storedVersion is not int v || v <= 0)
         {
-            return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+            return AssessmentTestVersions.ForNew(testsV2Enabled);
         }
 
         return AssessmentTestVersions.Normalize(v);

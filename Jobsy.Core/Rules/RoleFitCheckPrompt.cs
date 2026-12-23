@@ -54,7 +54,7 @@ public static class RoleFitCheckPrompt
         if (culture is { IsComplete: true })
         {
             sb.AppendLine("Cultuur & persoonlijkheid 0-100:");
-            foreach (var code in CulturePersonalityCatalog.CategoryCodes)
+            foreach (var code in culture.Known(CulturePersonalityCatalog.CategoryCodes))
             {
                 sb.Append("- ")
                     .Append(CulturePersonalityCatalog.EverydayLabel(code))

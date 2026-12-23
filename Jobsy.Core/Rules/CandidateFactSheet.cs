@@ -192,12 +192,12 @@ public sealed class CandidateFactSheet
     {
         profile ??= WhoAmIProfileHighlights.Empty;
         var scores = new List<string>();
-        foreach (var code in CompetencyTestCatalog.QuickScanCategories)
+        foreach (var code in CompetencyTestCatalog.QuickScanCategories.Where(c => competency.TryGet(c) is not null))
         {
             AddScore(scores, FactLabel(WhoAmIKeywords.EverydayCompetency(code), code), competency.Get(code));
         }
 
-        foreach (var code in CulturePersonalityCatalog.CategoryCodes)
+        foreach (var code in culture.Known(CulturePersonalityCatalog.CategoryCodes))
         {
             AddScore(scores, FactLabel(CulturePersonalityCatalog.EverydayLabel(code), "werksfeer"), culture.Get(code));
         }

@@ -114,8 +114,15 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
         else if (wasCompleted && complete)
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
-                userId, AssessmentKind.Culture, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken);
-            if (noOp && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCulture(answers, version)))
+                userId, AssessmentKind.Culture, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken: cancellationToken,
+                extendsScan: QuickScanAssessmentBridge.IsPureExtension(
+                    AssessmentKind.Culture,
+                    QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Culture, baselineAnswersJson, version),
+                    answers,
+                    version));
+            if (noOp
+                && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCulture(answers, version))
+                && row.ModuleScoresJson == AssessmentModuleSession.ScoresJson(AssessmentKind.Culture, version, answers))
             {
                 var priceNoOp = DeepAnalysisPricing.For(await _commercial.GetAsync(cancellationToken), AssessmentKind.Culture);
                 return ToDto(row, priceNoOp);
@@ -137,6 +144,10 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             row.Status = CandidateCompetencyStatuses.Completed;
             row.MatchTagsJson = CulturePersonalityCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCultureTags(preview, version));
+            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Culture, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Culture, version, answers);
+            await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Culture, answersJson, row.ModuleScoresJson, cancellationToken);
             row.CompletedAtUtc = now;
         }
         else if (!CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -144,6 +155,7 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             ClearScores(row);
             row.Status = CandidateCompetencyStatuses.Draft;
             row.MatchTagsJson = "[]";
+            row.ModuleScoresJson = null;
             row.CompletedAtUtc = null;
         }
         // Completed + autosave: keep status/scores; AnswersJson above is the pending edit
@@ -157,6 +169,7 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
                 _research,
                 userId,
                 AssessmentKind.Culture,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -273,7 +286,10 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             preview,
             version,
             fullCount,
-            depthCount < fullCount);
+            depthCount < fullCount,
+            CandidateCompetencyStatuses.IsCompleted(row.Status)
+                ? AssessmentModuleScorer.Deserialize(row.ModuleScoresJson)
+                : null);
     }
 }
 

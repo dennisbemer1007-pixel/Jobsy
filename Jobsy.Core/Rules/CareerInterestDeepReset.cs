@@ -1,4 +1,5 @@
 using Jobsy.Core.Entities;
+using Jobsy.Core.Enums;
 
 namespace Jobsy.Core.Rules;
 
@@ -10,7 +11,7 @@ public static class CareerInterestDeepReset
     public static bool ClearDeepCompass(CandidateCareerInterest row, DateTime utcNow)
     {
         var parsed = CareerCompassJson.TryDeserialize(row.CompassJson);
-        var scoresPreview = CareerTestCatalog.Score(CareerTestCatalog.ParseAnswersJson(row.AnswersJson));
+        var scoresPreview = ScoreStored(row);
         var currentKey = scoresPreview is { IsComplete: true }
             ? CareerCompassBuilder.ScoresKey(scoresPreview)
             : null;
@@ -22,7 +23,7 @@ public static class CareerInterestDeepReset
             return false;
         }
 
-        var scores = CareerTestCatalog.Score(CareerTestCatalog.ParseAnswersJson(row.AnswersJson));
+        var scores = ScoreStored(row);
         if (scores is { IsComplete: true })
         {
             var tags = CareerTestCatalog.DeriveRiasecTags(scores);
@@ -41,6 +42,11 @@ public static class CareerInterestDeepReset
         row.UpdatedAtUtc = utcNow;
         return true;
     }
+
+    private static RiasecScores? ScoreStored(CandidateCareerInterest row)
+        => QuickScanAssessmentBridge.ScoreCareer(
+            QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Career, row.AnswersJson, row.QuickScanVersion),
+            row.QuickScanVersion);
 
     /// <summary>
     /// True when the stored compass came from the deep test, even if the job list can no longer be parsed.

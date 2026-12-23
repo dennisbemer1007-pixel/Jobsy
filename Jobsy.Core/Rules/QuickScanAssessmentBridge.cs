@@ -25,7 +25,18 @@ public static class QuickScanAssessmentBridge
         => AssessmentQuickScanCatalog.ValidateAnswers(kind, answers, requireComplete, quickScanVersion);
 
     public static bool IsComplete(AssessmentKind kind, IReadOnlyDictionary<int, int> answers, int quickScanVersion)
-        => answers.Count >= FullCount(kind, quickScanVersion);
+        => kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(quickScanVersion)
+            ? AssessmentModuleCatalog.IsQuickComplete(kind, answers)
+            : answers.Count >= FullCount(kind, quickScanVersion);
+
+    /// <summary>The quick-scan answers are unchanged and only extra standard items were added.</summary>
+    public static bool IsPureExtension(
+        AssessmentKind kind,
+        IReadOnlyDictionary<int, int> stored,
+        IReadOnlyDictionary<int, int> next,
+        int quickScanVersion)
+        => (kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(quickScanVersion))
+           && AssessmentModuleCatalog.IsPureExtension(kind, stored, next);
 
     public static IReadOnlyList<string> DeriveCompetencyTags(CompetencyScores scores, int quickScanVersion)
         => AssessmentTestVersions.UsesV2ItemBank(quickScanVersion)

@@ -253,7 +253,7 @@ public sealed class DeepAnalysisService : IDeepAnalysisService
         else if (wasCompleted && complete)
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
-                userId, kind, AssessmentVariant.Deep, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken);
+                userId, kind, AssessmentVariant.Deep, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken: cancellationToken);
             if (noOp)
             {
                 var commercialNoOp = await _commercial.GetAsync(cancellationToken);
@@ -486,6 +486,12 @@ public sealed class DeepAnalysisService : IDeepAnalysisService
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (quick is null || !CandidateCompetencyStatuses.IsCompleted(quick.Status))
         {
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(quick.ModuleScoresJson))
+        {
+            // The deep analysis measures Big Five personality; these competencies were measured separately.
             return;
         }
 

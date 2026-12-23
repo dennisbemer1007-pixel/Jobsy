@@ -9,6 +9,7 @@ public static class ResearchTestKeys
         AssessmentKind.Career => "career_quickscan",
         AssessmentKind.Culture => "culture_quickscan",
         AssessmentKind.Values => "values_quickscan",
+        AssessmentKind.Personality => "personality_quickscan",
         _ => "competence_quickscan"
     };
 
@@ -25,6 +26,7 @@ public static class ResearchTestKeys
             "career_quickscan" => AssessmentKind.Career,
             "culture_quickscan" => AssessmentKind.Culture,
             "values_quickscan" => AssessmentKind.Values,
+            "personality_quickscan" => AssessmentKind.Personality,
             _ => AssessmentKindLabels.TryParse(testKey, out var kind) ? kind : null
         };
     }

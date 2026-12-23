@@ -38,6 +38,12 @@ internal static class TestReflectionScoreLoader
         }
 
         var version = AssessmentTestVersions.Normalize(row.QuickScanVersion);
+        if (AssessmentTestVersions.UsesModules(version))
+        {
+            // The mirror texts describe the older scales; module results explain their own scales.
+            return null;
+        }
+
         var full = TestDepthRules.FullCount(AssessmentKind.Competence, version);
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Competence, row.AnswersJson, version);
         var depth = Math.Max(answers.Count, row.QuickScanHighestAnswered);
@@ -84,6 +90,12 @@ internal static class TestReflectionScoreLoader
         }
 
         var version = AssessmentTestVersions.Normalize(row.QuickScanVersion);
+        if (AssessmentTestVersions.UsesModules(version))
+        {
+            // The mirror texts describe the older scales; module results explain their own scales.
+            return null;
+        }
+
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Career, row.AnswersJson, version);
         var depth = Math.Max(answers.Count, row.QuickScanHighestAnswered);
         if (TestDepthRules.Reached(AssessmentKind.Career, depth, version) != TestDepthLevel.Full)
@@ -131,6 +143,12 @@ internal static class TestReflectionScoreLoader
         }
 
         var version = AssessmentTestVersions.Normalize(row.QuickScanVersion);
+        if (AssessmentTestVersions.UsesModules(version))
+        {
+            // The mirror texts describe the older scales; module results explain their own scales.
+            return null;
+        }
+
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Culture, row.AnswersJson, version);
         var depth = Math.Max(answers.Count, row.QuickScanHighestAnswered);
         if (TestDepthRules.Reached(AssessmentKind.Culture, depth, version) != TestDepthLevel.Full)
@@ -186,6 +204,12 @@ internal static class TestReflectionScoreLoader
         }
 
         var version = AssessmentTestVersions.Normalize(row.QuickScanVersion);
+        if (AssessmentTestVersions.UsesModules(version))
+        {
+            // The mirror texts describe the older scales; module results explain their own scales.
+            return null;
+        }
+
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Values, row.AnswersJson, version);
         var depth = Math.Max(answers.Count, row.QuickScanHighestAnswered);
         if (TestDepthRules.Reached(AssessmentKind.Values, depth, version) != TestDepthLevel.Full)

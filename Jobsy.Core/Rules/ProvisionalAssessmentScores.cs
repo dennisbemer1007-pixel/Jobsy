@@ -106,6 +106,12 @@ public static class ProvisionalAssessmentScores
             return new ResolvedCulture(null, false);
         }
 
+        if (AssessmentTestVersions.UsesModules(quickScanVersion))
+        {
+            // Dimensions this module does not ask about stay unknown; readers skip them.
+            return new ResolvedCulture(preview, true);
+        }
+
         // Pad missing dims with neutral so matching/DNA can use the partial mini-test.
         var padded = PadCulture(preview);
         return new ResolvedCulture(padded, true);
