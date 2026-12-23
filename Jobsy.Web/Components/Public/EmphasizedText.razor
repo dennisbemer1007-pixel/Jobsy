@@ -1,0 +1,49 @@
+@* Fixed copy with **bold** and _emphasis_. Every part is encoded; no markup from the text is trusted. *@
+@foreach (var part in Parts(Text))
+{
+    if (part.Strong)
+    {
+        <strong>@part.Value</strong>
+    }
+    else if (part.Emphasis)
+    {
+        <em>@part.Value</em>
+    }
+    else
+    {
+        @part.Value
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    internal sealed record Part(string Value, bool Strong = false, bool Emphasis = false);
+
+    internal static IEnumerable<Part> Parts(string text)
+    {
+        var strong = false;
+        foreach (var outer in text.Split("**"))
+        {
+            if (strong)
+            {
+                yield return new Part(outer, Strong: true);
+            }
+            else
+            {
+                var emphasis = false;
+                foreach (var inner in outer.Split('_'))
+                {
+                    if (inner.Length > 0)
+                    {
+                        yield return new Part(inner, Emphasis: emphasis);
+                    }
+
+                    emphasis = !emphasis;
+                }
+            }
+
+            strong = !strong;
+        }
+    }
+}

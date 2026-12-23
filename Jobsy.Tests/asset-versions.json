@@ -16,7 +16,7 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "d35d2479a0556fc9a1aee55a4f2a8a9aa62661e5ce4a60f4ed51d8e597a1fb21",
+    "sha256": "2b29c02502e160719f4deca385e2afce28ceb2b072784c71b18ebc4fa6595083",
     "v": "20261130-01"
   },
   "css/critical.css": {
@@ -136,7 +136,7 @@
     "v": "20261018-16"
   },
   "css/features/gratis-dna.css": {
-    "sha256": "deea26b0e1133b6c0fba5700ace1772a4e040015ff9663a323cd0fba76267d65",
+    "sha256": "e40cc09241d17a8bd208211290597642de1a0899be82972aa69be744db1d5b78",
     "v": "20261004-10"
   },
   "css/features/honest-advice.css": {
@@ -215,6 +215,10 @@
     "sha256": "46fae2596ab48130ab952c5b1d92e7f1afc0d0052180dcde879c5a5c4b47aa0a",
     "v": "20261013-01"
   },
+  "css/features/methodiek.css": {
+    "sha256": "fb5a709fe47667952c757083d5e3e5f53d488d83848e6350ecd3962be93495df",
+    "v": "20261223-01"
+  },
   "css/features/mijn-dna.css": {
     "sha256": "dddf9ebaf598d621bce86bc00931b7395cb3bd874af874540c1356626619f26a",
     "v": "20261004-10"
@@ -280,7 +284,7 @@
     "v": "20261018-r4"
   },
   "css/features/onboarding-wizard-richting-a.css": {
-    "sha256": "4d52f9dd6d2ad99dbeb123244af9d92230f30b3d904f8a06f9c8a0c06302e1e2",
+    "sha256": "d13ed6623dc3e1590df0df9395b950e7dc3fab659b3d1e22694872a2df437089",
     "v": "20261019-r25"
   },
   "css/features/onboarding-wizard-test-journey.css": {
@@ -372,7 +376,7 @@
     "v": "20261004-10"
   },
   "css/features/tests.css": {
-    "sha256": "47e53f951ac342b413b88475d216a6d9b713e7524b8c67477d1a3a72af8b3b81",
+    "sha256": "23295abd5e7c966c04898c348e8b3a0a9871adf1d2c18a4c69a4c08930fa3b8f",
     "v": "20261020-r8"
   },
   "css/features/uwv-mockups.css": {
@@ -624,7 +628,7 @@
     "v": "20261026-79"
   },
   "js/onboarding-client-form.js": {
-    "sha256": "13163a8c5c69290048a3a3002a3a2055235acee0d695667172690ba19f4417b5",
+    "sha256": "6274b01c11ed998057c941b28084327ee0226abf811294cead00d6e24dba6585",
     "v": "20261117-88"
   },
   "js/onboarding-ssr-fetch-save.js": {

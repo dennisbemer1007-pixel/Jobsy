@@ -192,6 +192,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/candidate/paspoort/vaardigheid/status/{RequestId:guid}` | `Pages/Candidate/SkillConfirmationPassportPage.razor` | Candidate |
 | `/candidate/paspoort/vaardigheid/vraag` | `Pages/Candidate/SkillConfirmationAskPage.razor` | Candidate |
 | `/candidate/passport` | `Pages/Candidate/CandidatePassportRedirect.razor` | any (no Authorize attribute) |
+| `/candidate/personality` | `Pages/Candidate/PersonalityTest.razor` | Candidate |
 | `/candidate/privacy` | `Pages/Candidate/CandidatePrivacy.razor` | Candidate |
 | `/candidate/proactive-matching` | `Pages/Candidate/ProactiveMatching.razor` | Candidate |
 | `/candidate/profile` | `Pages/Candidate/CandidateProfileSsr.razor` | Candidate |
@@ -249,6 +250,7 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 | `/login` | `Pages/Login.razor` | anonymous |
 | `/mail/afmelden` | `Pages/Public/MailUnsubscribe.razor` | anonymous |
 | `/melden` | `Pages/Public/Melden.razor` | anonymous |
+| `/methodiek` | `Pages/Legal/Methodiek.razor` | anonymous |
 | `/notifications` | `Pages/Notifications.razor` | authenticated |
 | `/ontdek` | `Pages/Public/GratisDna.razor` | anonymous |
 | `/partner` | `Pages/Partner/PartnerSales.razor` | anonymous |

@@ -3922,6 +3922,7 @@ public static class UiStrings
         UiStringsFutureJobs.MergeAll(nl, en, pl, ro, ar);
         UiStringsOccupationDay.MergeAll(nl, en, pl, ro, ar);
         UiStringsPublicInfo.MergeAll(nl, en, pl, ro, ar);
+        UiStringsMethodiek.MergeAll(nl, en, pl, ro, ar);
         UiStringsComeback.MergeAll(nl, en, pl, ro, ar);
         UiStringsReadAloud.MergeAll(nl, en, pl, ro, ar);
         UiStringsReferee.MergeAll(nl, en, pl, ro, ar);
