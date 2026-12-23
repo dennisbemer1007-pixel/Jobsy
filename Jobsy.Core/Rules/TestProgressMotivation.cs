@@ -17,15 +17,21 @@ public static class TestProgressMotivation
     /// Pick at most one cue for the current progress.
     /// <paramref name="partIndex"/> is 1-based (matches <see cref="TestDepthPart.Index"/>).
     /// <paramref name="answered"/> is the count of saved answers (sequential fill assumed).
+    /// <paramref name="parts"/> are the parts on screen; the parts of a new test when left out.
     /// </summary>
-    public static string? ForProgress(AssessmentKind kind, int answered, int total, int partIndex)
+    public static string? ForProgress(
+        AssessmentKind kind,
+        int answered,
+        int total,
+        int partIndex,
+        IReadOnlyList<TestDepthPart>? parts = null)
     {
         if (total <= 0 || partIndex < 1)
         {
             return null;
         }
 
-        var parts = TestDepthRules.Parts(kind);
+        parts ??= TestDepthRules.Parts(kind);
         if (parts.Count == 0 || partIndex > parts.Count)
         {
             return null;

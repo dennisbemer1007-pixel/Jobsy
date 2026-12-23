@@ -1,902 +1,902 @@
 {
- "1": {
-  "prompt": "أفضّل أن أستلم المهام بنفسي بدون أن يفحص أحدها باستمرار",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "151": {
+  "prompt": "مدير يحدّد ما يجب إنجازه ويترك لك طريقة التنفيذ.",
+  "example": "مثال: تُكلَّف بمهمة جديدة. من يقرّر كيف تنفّذها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "2": {
-  "prompt": "أحب أن أخطط لأوامر واجباتي بنفسي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "3": {
-  "prompt": "أشعر بالقوة عندما أختار كيف أقوم بعمل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "4": {
-  "prompt": "أفضل أن أنتظر التعليمات قبل أن أبدأ بأي شيء",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "152": {
+  "prompt": "خطة خطوة بخطوة معلّقة على الحائط يتّبعها الجميع بدقة.",
+  "example": "مثال: تُكلَّف بمهمة جديدة. من يقرّر كيف تنفّذها؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "5": {
-  "prompt": "سأتوصل لحل بنفسي إن لم يكن هناك مشرف",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "153": {
+  "prompt": "فريق يُسمح فيه لكل شخص بأن تكون له طريقته الخاصة في العمل.",
+  "example": "مثال: تُكلَّف بمهمة جديدة. من يقرّر كيف تنفّذها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "6": {
-  "prompt": "يعجبني عندما يسمح لي بتنظيم يومي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "7": {
-  "prompt": "أحب تحمل المسؤولية عن الكثير من العمل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "8": {
-  "prompt": "سأكون غير آمنة إذا كان علي العمل بدون قائمة خطوت ضيقة",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "154": {
+  "prompt": "مدير يوضّح عمليًا كيف يجب أداء كل مهمة.",
+  "example": "مثال: تُكلَّف بمهمة جديدة. من يقرّر كيف تنفّذها؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "9": {
-  "prompt": "أنا أسأل نفسي عندما يكون هناك شيء غير واضح بدلا من البقاء هادئا.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "155": {
+  "prompt": "وظيفة فيها مساحة واسعة وتعليمات قليلة.",
+  "example": "مثال: تُكلَّف بمهمة جديدة. من يقرّر كيف تنفّذها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "10": {
-  "prompt": "ومن الأفضل تحسين العملية نفسها بدلا من ترك كل شيء كما هي.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "156": {
+  "prompt": "يوم عمل يمكنك تنظيمه بالكامل بنفسك.",
+  "example": "مثال: هناك خمس مهام جاهزة. من يختار المهمة التي تبدأ بها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "11": {
-  "prompt": "أفضّل إعادة المهام عندما لا يقول أحد كيف بالضبط",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "157": {
+  "prompt": "جدول مكتوب فيه ما تفعله ساعة بساعة.",
+  "example": "مثال: هناك خمس مهام جاهزة. من يختار المهمة التي تبدأ بها؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "12": {
-  "prompt": "أستطيع أن أؤدي بشكل جيد إذا كانت الأهداف واضحة، حتى بدون إشراف مستمر.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "158": {
+  "prompt": "أن تأخذ استراحة في الوقت الذي تختاره.",
+  "example": "مثال: هناك خمس مهام جاهزة. من يختار المهمة التي تبدأ بها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "13": {
-  "prompt": "أنا أختار أي أدوات لأستخدمها لتكون أسرع",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "14": {
-  "prompt": "أود أن أطلب الإذن لكل قرار صغير",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "159": {
+  "prompt": "منسّق يوزّع المهام كل صباح.",
+  "example": "مثال: هناك خمس مهام جاهزة. من يختار المهمة التي تبدأ بها؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "15": {
-  "prompt": "أشعر بالفخر لحل مشكلة لوحدي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "160": {
+  "prompt": "أن تقرّر بنفسك هل تعمل من البيت أم من مقر الشركة.",
+  "example": "مثال: هناك خمس مهام جاهزة. من يختار المهمة التي تبدأ بها؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "16": {
-  "prompt": "أشعر بالبيت في فريق حيث نتصل ببعضنا بالاسم الأول",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "161": {
+  "prompt": "شركة يُسمح لك فيها بحل المشكلات الصغيرة فورًا.",
+  "example": "مثال: زبون يريد استرداد ماله. هل يُسمح لك بترتيب ذلك بنفسك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "17": {
-  "prompt": "أنا عادة أحب نكتة عادية في مكان العمل.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "18": {
-  "prompt": "أنا أتحدث عن الأمور العادية مع الزملاء، ليس فقط عن العمل.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "19": {
-  "prompt": "أَحْبُّ نبرة رسمية، حتى في الأسئلةِ الصغيرةِ.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "162": {
+  "prompt": "أن تحتاج إلى إذن قبل أن تفعل شيئًا مختلفًا عن المعتاد.",
+  "example": "مثال: زبون يريد استرداد ماله. هل يُسمح لك بترتيب ذلك بنفسك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "20": {
-  "prompt": "أفضل أن أرسل رسالة قصيرة من بريد إلكتروني رسمي طويل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "163": {
+  "prompt": "ميزانية صغيرة خاصة بك للمشتريات البسيطة.",
+  "example": "مثال: زبون يريد استرداد ماله. هل يُسمح لك بترتيب ذلك بنفسك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "21": {
-  "prompt": "تعجبني عندما يسير المشرف على الأرض",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "22": {
-  "prompt": "أحب العمل في جو حيث يمكنك تسمية الأخطاء بصوت عال",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "23": {
-  "prompt": "أنا أتلقى الكثير من المحادثات غير الرسمية خلال الخدمة",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "164": {
+  "prompt": "مدير يتّخذ كل قرار بنفسه.",
+  "example": "مثال: زبون يريد استرداد ماله. هل يُسمح لك بترتيب ذلك بنفسك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "24": {
-  "prompt": "أعتقد أن التسلسل الهرمي أقل أهمية من مساعدة بعضنا بسرعة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "165": {
+  "prompt": "أن يُسمح لك بتقديم حل للزبون مباشرة دون الاتصال بالمكتب.",
+  "example": "مثال: زبون يريد استرداد ماله. هل يُسمح لك بترتيب ذلك بنفسك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "25": {
-  "prompt": "سأتحدث مع زميل بسهولة حتى لو كان في المرتبة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "166": {
+  "prompt": "مسؤول لا يمرّ عليك إلا عندما تطلب ذلك.",
+  "example": "مثال: تعمل على مهمة طوال بعد الظهر. كم مرة يأتي أحد ليتابع؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "26": {
-  "prompt": "أنا في انتظار شخص آخر لبدء محادثة؛ ونادرا ما أفعل ذلك بنفسي.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "167": {
+  "prompt": "مسؤول يطّلع على عملك عدة مرات في اليوم.",
+  "example": "مثال: تعمل على مهمة طوال بعد الظهر. كم مرة يأتي أحد ليتابع؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "27": {
-  "prompt": "أنا أحب الباب المفتوح والخطوط القصيرة أكثر من الإجراءات الثابتة لكل شيء",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "168": {
+  "prompt": "منشأة تقوم على الثقة ومن دون قوائم مراقبة.",
+  "example": "مثال: تعمل على مهمة طوال بعد الظهر. كم مرة يأتي أحد ليتابع؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "28": {
-  "prompt": "وأود أن أطلع زميلاً على نصيحته دون مشاورات رسمية.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "29": {
-  "prompt": "أريد موعداً رسمياً قبل أن أضع شيئاً نادماً",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "169": {
+  "prompt": "فحص ثابت في نهاية كل وردية.",
+  "example": "مثال: تعمل على مهمة طوال بعد الظهر. كم مرة يأتي أحد ليتابع؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "30": {
-  "prompt": "أشعر بالراحة عندما يتصل الفريق بشكل غير رسمي ومباشر",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "170": {
+  "prompt": "العمل أسبوعًا كاملًا دون تقرير مرحلي.",
+  "example": "مثال: تعمل على مهمة طوال بعد الظهر. كم مرة يأتي أحد ليتابع؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "31": {
-  "prompt": "أنا الحصول على الطاقة من الانتهاء من العمل معا.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "171": {
+  "prompt": "مشروع يكون لك من البداية إلى النهاية.",
+  "example": "مثال: هناك مشروع يستغرق شهرًا. من يتولّى أمره؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "32": {
-  "prompt": "سأسأل إذا كان أي شخص يمكن أن يفكر معي عندما أكون عالقا.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "33": {
-  "prompt": "أحب أن أشارك المعلومات حتى يتمكن الفريق من المضي قدماً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "34": {
-  "prompt": "أنا أَعْمَلُ لَكنَّي أَعْمَلُ.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "172": {
+  "prompt": "وظيفة محدّد فيها بدقة ما يدخل ضمن مهامك وما لا يدخل.",
+  "example": "مثال: هناك مشروع يستغرق شهرًا. من يتولّى أمره؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "35": {
-  "prompt": "وأود أن أتفق مع الزملاء قبل أن نبلغ ذروتنا.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "173": {
+  "prompt": "أن يُسمح لك بكتابة أهدافك للسنة بنفسك.",
+  "example": "مثال: هناك مشروع يستغرق شهرًا. من يتولّى أمره؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "36": {
-  "prompt": "أنا سعيد لمساعدة زميل جديد في الطريق.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "37": {
-  "prompt": "أعتقد أنه يستحق مناقشة تقسيم العمل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "38": {
-  "prompt": "أتجنب اجتماعات الفريق؛ هذا يتطلب الكثير من الوقت",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "174": {
+  "prompt": "دليل فيه قواعد لكل موقف.",
+  "example": "مثال: هناك مشروع يستغرق شهرًا. من يتولّى أمره؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "39": {
-  "prompt": "أحب أن أحتفل بنجاح صغير مع الفريق",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "175": {
+  "prompt": "أن تختار بنفسك الأدوات أو البرامج التي تعمل بها.",
+  "example": "مثال: هناك مشروع يستغرق شهرًا. من يتولّى أمره؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "40": {
-  "prompt": "سأستمع لما يحتاجه الآخرون قبل أن أعبر",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "176": {
+  "prompt": "شركة يتخاطب فيها الجميع دون ألقاب، حتى مع الإدارة.",
+  "example": "مثال: تسأل مديرك سؤالًا. كيف تتحدّثان معًا؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "41": {
-  "prompt": "أجد من الصعب مشاركة العمل مع الآخرين",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "177": {
+  "prompt": "مكان عمل تخاطب فيه الإدارة بصيغة رسمية.",
+  "example": "مثال: تسأل مديرك سؤالًا. كيف تتحدّثان معًا؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "42": {
-  "prompt": "أنا أضبط سرعتي لإبقائنا في الموعد المحدد",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "178": {
+  "prompt": "مدير تتحدّث معه أيضًا عن عطلة نهاية الأسبوع.",
+  "example": "مثال: تسأل مديرك سؤالًا. كيف تتحدّثان معًا؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "43": {
-  "prompt": "أعرض عليك أن تأخذ قطعة عندما يكافح زميل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "44": {
-  "prompt": "أفضّل أن أتبع نفسي حتى تأتي النتيجة النهائية",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "179": {
+  "prompt": "أحاديث تدور حول العمل فقط.",
+  "example": "مثال: تسأل مديرك سؤالًا. كيف تتحدّثان معًا؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "45": {
-  "prompt": "أرى العمل معاً كقوة وليس تأخيراً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "180": {
+  "prompt": "مجموعة عمل يكثر فيها المزاح.",
+  "example": "مثال: تسأل مديرك سؤالًا. كيف تتحدّثان معًا؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "46": {
-  "prompt": "أبدل بسهولة عندما أخطط للتغيير فجأة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "181": {
+  "prompt": "أن تستطيع الذهاب إلى العمل بملابسك العادية.",
+  "example": "مثال: صباح يوم الاثنين. ماذا ترتدي وكيف يبدو مكان عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "47": {
-  "prompt": "أنا عادة أحب تغيير المهام.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "48": {
-  "prompt": "يمكنني الانتقال من وظيفة إلى أخرى، وظيفة إلى أخرى، ويمكنني الانتقال من وظيفة إلى أخرى.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "49": {
-  "prompt": "أغضب عندما تكسر جولتي العادية",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "182": {
+  "prompt": "منشأة لديها قواعد لباس صارمة.",
+  "example": "مثال: صباح يوم الاثنين. ماذا ترتدي وكيف يبدو مكان عملك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "50": {
-  "prompt": "سأكون سعيدة للمساعدة في عمل طارئ لم يكن على قائمتي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "183": {
+  "prompt": "مطعم عمل تأكل فيه الإدارة والموظفون على الطاولة نفسها.",
+  "example": "مثال: صباح يوم الاثنين. ماذا ترتدي وكيف يبدو مكان عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "51": {
-  "prompt": "سأعدل عملي إذا طلب الزبون أو الموسم أي شيء آخر",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "52": {
-  "prompt": "سأظل هادئة عندما تأتي أولوية جديدة في الساعة 10: 30",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "53": {
-  "prompt": "أريد نفس المهام كل يوم بنفس الترتيب",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "184": {
+  "prompt": "مكتب يبدو دائمًا مرتّبًا ورسميًا.",
+  "example": "مثال: صباح يوم الاثنين. ماذا ترتدي وكيف يبدو مكان عملك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "54": {
-  "prompt": "أفضّل أن أنزف أكثر من ربط كل شيء",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "185": {
+  "prompt": "زاوية يمكنك تزيينها بصورك ونباتاتك الخاصة.",
+  "example": "مثال: صباح يوم الاثنين. ماذا ترتدي وكيف يبدو مكان عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "55": {
-  "prompt": "لقد نشرته أنا موافق على فعل شيء مختلف اليوم عن البارحة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "186": {
+  "prompt": "تبديل يوم برسالة قصيرة على الهاتف.",
+  "example": "مثال: تريد تبديل يوم. كيف ترتّب ذلك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "56": {
-  "prompt": "وأنا أعارض التغييرات في اللحظة الأخيرة، حتى لو كانت هناك حاجة إليها.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "187": {
+  "prompt": "طلب إجازة عبر نموذج رسمي.",
+  "example": "مثال: تريد تبديل يوم. كيف ترتّب ذلك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "57": {
-  "prompt": "يمكنني العمل بسرعة على مهمة إضافية مؤقتة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "188": {
+  "prompt": "مدير عام يمكنك الدخول إليه دون موعد.",
+  "example": "مثال: تريد تبديل يوم. كيف ترتّب ذلك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "58": {
-  "prompt": "أرى تغيير على الأرض كشيء يمكنني التعامل معه",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "59": {
-  "prompt": "لا أشعر بالراحة عندما لا يكون هناك جدول ثابت طوال الأسبوع",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "189": {
+  "prompt": "أن تحجز موعدًا إذا أردت التحدّث مع أحد من الإدارة.",
+  "example": "مثال: تريد تبديل يوم. كيف ترتّب ذلك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "60": {
-  "prompt": "سأكون مفيداً إذا كان على الفريق أن ينحني مع الحشود",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "190": {
+  "prompt": "ترتيب الأمور بسرعة عند آلة القهوة.",
+  "example": "مثال: تريد تبديل يوم. كيف ترتّب ذلك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "61": {
-  "prompt": "أحب التفكير بطريقة أذكى تضغط",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "191": {
+  "prompt": "اجتماع على طاولة المطبخ بدلًا من قاعة الاجتماعات.",
+  "example": "مثال: هناك اجتماع. كيف يجري؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "62": {
-  "prompt": "أُحاولُ a أداة جديدة إذا هو يُمْكِنُ أَنْ يُوفّرَ الوقتَ.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "63": {
-  "prompt": "أَقترحُ أفكارَ تحسينَ، حتى عندما هم ما زالوا صغارَ.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "64": {
-  "prompt": "ألتزم بالأسلوب القديم حتى لو كان بطيئاً",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "192": {
+  "prompt": "اجتماعات بجدول أعمال ثابت ومحضر.",
+  "example": "مثال: هناك اجتماع. كيف يجري؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "65": {
-  "prompt": "أشعر بالفضول عندما يتم إدخال طريقة جديدة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "193": {
+  "prompt": "أن تستطيع القول بصوت عالٍ إن الخطة سيئة.",
+  "example": "مثال: هناك اجتماع. كيف يجري؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "66": {
-  "prompt": "سأتفقد الفرق الأخرى لأرى كيف يحلون المشكلة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "67": {
-  "prompt": "وأجرؤ على تقديم اقتراح لم يرد بعد في الدليل.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "68": {
-  "prompt": "لا أثق بأفكار جديدة حتى يستخدمها الجميع لفترة طويلة",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "194": {
+  "prompt": "اتفاقات تُكتب دائمًا على الورق.",
+  "example": "مثال: هناك اجتماع. كيف يجري؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "69": {
-  "prompt": "أفضل تجربة صغيرة على انتظار خطة مثالية",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "195": {
+  "prompt": "أن تسمع الأخبار من زملائك لا عبر رسالة رسمية.",
+  "example": "مثال: هناك اجتماع. كيف يجري؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "70": {
-  "prompt": "لقد لاحظت بسرعة عندما تصبح العملية مرهقة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "196": {
+  "prompt": "شركة تحتفل بأعياد الميلاد بالكعك.",
+  "example": "مثال: يصادف اليوم عيد ميلاد أحد أفراد الفريق. ماذا يحدث؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "71": {
-  "prompt": "لا أحب العقول فقط أخبرني ماذا أفعل",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "197": {
+  "prompt": "شركة يبقى فيها العمل والحياة الخاصة منفصلين تمامًا.",
+  "example": "مثال: يصادف اليوم عيد ميلاد أحد أفراد الفريق. ماذا يحدث؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "72": {
-  "prompt": "أحب أن أتعلم من الخطأ بالنظر إلى ما يمكننا فعله بشكل مختلف",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "198": {
+  "prompt": "تناول مشروب معًا كل يوم جمعة بعد الوردية.",
+  "example": "مثال: يصادف اليوم عيد ميلاد أحد أفراد الفريق. ماذا يحدث؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "73": {
-  "prompt": "وأرى فرصا في منتجات أو خدمات جديدة من المؤسسة.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "74": {
-  "prompt": "أشعر بعدم الراحة مع المهام بدون مثال واضح",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "199": {
+  "prompt": "وظيفة لا يسألك فيها الزملاء شيئًا عن بيتك.",
+  "example": "مثال: يصادف اليوم عيد ميلاد أحد أفراد الفريق. ماذا يحدث؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "75": {
-  "prompt": "أستمر بالتفكير في كيف يمكن أن تكون النوعية و الإغراء أفضل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "200": {
+  "prompt": "مجموعة محادثة مليئة بالصور والنكات.",
+  "example": "مثال: يصادف اليوم عيد ميلاد أحد أفراد الفريق. ماذا يحدث؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "76": {
-  "prompt": "أفضّل أن أختار رجلاً بدلاً من أن أعتني به",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "201": {
+  "prompt": "مهمة تنجزها مع عدة أشخاص في الوقت نفسه.",
+  "example": "مثال: يجب إرسال طلبية كبيرة. كيف يُوزَّع العمل؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "77": {
-  "prompt": "ألاحظ عندما يكون لدى زميل يوم صعب",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "78": {
-  "prompt": "أنا آخذ الوقت لأساعد زبون أو زميل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "79": {
-  "prompt": "أنا دائماً أَضعُ النتائجَ قبل كَمْ شخص ما يَشْعرُ.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "202": {
+  "prompt": "جزء من العمل لا يلمسه أحد غيرك.",
+  "example": "مثال: يجب إرسال طلبية كبيرة. كيف يُوزَّع العمل؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "80": {
-  "prompt": "أَسْألُ كَمْ هو يَذْهبُ، لَيسَ فقط ما إذا كان العمل يَعْملُ.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "203": {
+  "prompt": "مجموعة تبدأ معًا وتعود إلى البيت معًا.",
+  "example": "مثال: يجب إرسال طلبية كبيرة. كيف يُوزَّع العمل؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "81": {
-  "prompt": "أجد جواً جيداً على الأقل مهماً كسرعة الإنتاج",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "82": {
-  "prompt": "أنا أحمي زميلاً من ضغط غير ضروري إن استطعت",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "83": {
-  "prompt": "لا أعتقد أن المشاكل الشخصية لزملائي الأعضاء هي مسألة عمل.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "204": {
+  "prompt": "العمل بمفردك معظم ساعات اليوم.",
+  "example": "مثال: يجب إرسال طلبية كبيرة. كيف يُوزَّع العمل؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "84": {
-  "prompt": "سأعطي شخص ما بعض المساحة ليلتقط أنفاسه",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "205": {
+  "prompt": "عمل لا ينجح إلا إذا شارك فيه الجميع.",
+  "example": "مثال: يجب إرسال طلبية كبيرة. كيف يُوزَّع العمل؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "85": {
-  "prompt": "سأشرح شيئاً بصبر إذا لم يحصل عليه أحد بعد",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "206": {
+  "prompt": "غرفة يجلس فيها الفريق كله معًا.",
+  "example": "مثال: تصل إلى عملك. أين مكانك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "86": {
-  "prompt": "أنا أضغط على، حتى لو كان شخص ما من الواضح مبالغ فيه.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "207": {
+  "prompt": "غرفة خاصة بك وبابها مغلق.",
+  "example": "مثال: تصل إلى عملك. أين مكانك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "87": {
-  "prompt": "أفكر كيف يؤثر القرار على الزملاء.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "208": {
+  "prompt": "طاولة كبيرة تعمل عليها مع الآخرين.",
+  "example": "مثال: تصل إلى عملك. أين مكانك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "88": {
-  "prompt": "أفضّل أن أحتفل بشخص ينمو على أن أحصل على الهدف",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "89": {
-  "prompt": "وأقيس النجاح في معظمه بالأعداد، وليس بالطريقة التي يعمل بها الفريق.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "209": {
+  "prompt": "وظيفة لا يوجد فيها أحد حولك.",
+  "example": "مثال: تصل إلى عملك. أين مكانك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "90": {
-  "prompt": "سأحرص على ألا يكون أحد بمفرده على عمل صعب",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "210": {
+  "prompt": "موقع عمل يقف فيه دائمًا شخص بجانبك.",
+  "example": "مثال: تصل إلى عملك. أين مكانك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "91": {
-  "prompt": "أحب أن أتعلم شيئاً جديداً عن كيفية عمل مهنتنا",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "211": {
+  "prompt": "بدء كل يوم بحديث قصير مع المجموعة كلها.",
+  "example": "مثال: يبدأ اليوم. هل يوجد تشاور أولًا أم يبدأ كل شخص عمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "92": {
-  "prompt": "سأجرّب فحصاً مجهولاً أولاً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "93": {
-  "prompt": "أَرى بسرعة وصلاتَ بين التفاصيلِ العالقةِ على الأرضِ.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "94": {
-  "prompt": "أفضل البقاء مع ما أعرفه بالفعل",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "212": {
+  "prompt": "مكان عمل فيه أقل قدر ممكن من الاجتماعات.",
+  "example": "مثال: يبدأ اليوم. هل يوجد تشاور أولًا أم يبدأ كل شخص عمله؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "95": {
-  "prompt": "أطرح أسئلة إن لم أفهم خلفية المهمة بعد",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "213": {
+  "prompt": "زميل ثابت تناقش معه كل شيء.",
+  "example": "مثال: يبدأ اليوم. هل يوجد تشاور أولًا أم يبدأ كل شخص عمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "96": {
-  "prompt": "أحصل على الإلهام من كيفية عمل الفرق الأخرى الشيء نفسه.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "97": {
-  "prompt": "وأرفض عادة الأفكار الجديدة من الزملاء.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "214": {
+  "prompt": "دليل تبحث فيه عن الإجابة بنفسك.",
+  "example": "مثال: يبدأ اليوم. هل يوجد تشاور أولًا أم يبدأ كل شخص عمله؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "98": {
-  "prompt": "أحب التنوّع في المهام حتى أبقى منتبهاً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "215": {
+  "prompt": "خطط يضعها الفريق معًا.",
+  "example": "مثال: يبدأ اليوم. هل يوجد تشاور أولًا أم يبدأ كل شخص عمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "99": {
-  "prompt": "أشعر بالفضول عندما يعمل شيء آخر من المتوقع",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "216": {
+  "prompt": "مكافأة تتقاسمها المجموعة كلها.",
+  "example": "مثال: تحقّق هدف هذا الشهر. من يحصل على المكافأة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "100": {
-  "prompt": "أتجنب المهام التي يجب أن أتعلم فيها شيئاً لم أفعله من قبل",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "217": {
+  "prompt": "مكافأة على ما حقّقته وحدك.",
+  "example": "مثال: تحقّق هدف هذا الشهر. من يحصل على المكافأة؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "101": {
-  "prompt": "أنا أجمع المعرفة من وظائف مختلفة إلى نهج أفضل.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "218": {
+  "prompt": "أهداف تسري على الفريق كله.",
+  "example": "مثال: تحقّق هدف هذا الشهر. من يحصل على المكافأة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "102": {
-  "prompt": "أضبط نهجي إذا كان الضغط الموسمي مختلفاً عن العام الماضي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "103": {
-  "prompt": "أنهي عملي كما اتفقنا، حتى في أيام مشغولة.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "104": {
-  "prompt": "سأتفقد التفاصيل قبل أن أعبر أي شيء جاهز",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "105": {
-  "prompt": "أخطط لعملي لكي تبقى المواعيد النهائية ممكنة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "106": {
-  "prompt": "أَتْركُ نِصْف العملِ السهلِ.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "219": {
+  "prompt": "قائمة تظهر فيها نتيجة كل شخص على حدة.",
+  "example": "مثال: تحقّق هدف هذا الشهر. من يحصل على المكافأة؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "107": {
-  "prompt": "أنا سَأكُونُ في الوقت المناسب وأَعْبرُه إذا أنا متأخر جداً.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "220": {
+  "prompt": "شركة تتعاون فيها الأقسام كثيرًا.",
+  "example": "مثال: تحقّق هدف هذا الشهر. من يحصل على المكافأة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "108": {
-  "prompt": "أتابع ما مازال مفتوحاً بدون أن يسأل أحد",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "221": {
+  "prompt": "فريق يستطيع أفراده أن يحلّوا محل بعضهم.",
+  "example": "مثال: زميل مريض. من يقوم بعمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "109": {
-  "prompt": "أنا أقوم بعمل صعب حتى لا يكون هناك طريقة أخرى",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "222": {
+  "prompt": "مهمة تنتظر حتى تعود أنت.",
+  "example": "مثال: زميل مريض. من يقوم بعمله؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "110": {
-  "prompt": "أنا أعمل بشكل صحيح وفقاً للسلامة أو الجودة المتفق عليها",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "223": {
+  "prompt": "تعلّم مهنة بمرافقة شخص آخر.",
+  "example": "مثال: زميل مريض. من يقوم بعمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "111": {
-  "prompt": "سأنظف مكان عملي حتى يتمكن الفريق القادم من المضي قدماً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "112": {
-  "prompt": "إذا لم يشاهد أحد، سأتخطى الشيكات أو الخطوات.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "224": {
+  "prompt": "التعلّم عبر دورة تتابعها وحدك أمام الشاشة.",
+  "example": "مثال: زميل مريض. من يقوم بعمله؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "113": {
-  "prompt": "سأكون صريحا معك إذا ارتكبت خطأ",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "225": {
+  "prompt": "جدول مناوبات تتقاسمونه فيما بينكم.",
+  "example": "مثال: زميل مريض. من يقوم بعمله؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "114": {
-  "prompt": "أقسّم المهام الكبيرة إلى أجزاء يمكنني إنجازها",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "226": {
+  "prompt": "وظيفة لا يتشابه فيها يومان.",
+  "example": "مثال: الساعة الثامنة صباحًا. هل تعرف كيف سيكون يومك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "115": {
-  "prompt": "من السهل التحدث مع الزملاء الجدد أو الزبائن",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "116": {
-  "prompt": "أود أن آخذ الكلمة في اجتماع الفريق القصير.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "117": {
-  "prompt": "أحصل على الطاقة من مكتب مشغول أو طابق.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "118": {
-  "prompt": "أفضل تجنب الاتصال والعمل بهدوء",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "227": {
+  "prompt": "البدء والانتهاء دائمًا في الوقت نفسه.",
+  "example": "مثال: الساعة الثامنة صباحًا. هل تعرف كيف سيكون يومك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "119": {
-  "prompt": "سأقدم نفسي إذا انضم أحد إلى الفريق",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "228": {
+  "prompt": "ألّا تعرف إلا في الصباح ما يجب إنجازه في ذلك اليوم.",
+  "example": "مثال: الساعة الثامنة صباحًا. هل تعرف كيف سيكون يومك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "120": {
-  "prompt": "أحب أن أدخل مجموعة في خطة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "121": {
-  "prompt": "بعد أن يتصل الكثير من الناس يجب أن أكون بمفردي",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "229": {
+  "prompt": "قائمة مهام ثابتة لكل يوم.",
+  "example": "مثال: الساعة الثامنة صباحًا. هل تعرف كيف سيكون يومك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "122": {
-  "prompt": "من السهل أن أبدأ بالحديث مع ذلك",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "230": {
+  "prompt": "خطة يمكن أن تتغيّر خلال اليوم.",
+  "example": "مثال: الساعة الثامنة صباحًا. هل تعرف كيف سيكون يومك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "123": {
-  "prompt": "أشعر بالراحة عندما يكون هناك الكثير من الحركة والصوت",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "231": {
+  "prompt": "ورديات متغيّرة بدلًا من أيام ثابتة.",
+  "example": "مثال: تتسلّم جدول الأسبوع المقبل. كيف يبدو؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "124": {
-  "prompt": "لقد سمحت للآخرين بالتحدث حتى لو كان لدي ما أقوله",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "232": {
+  "prompt": "جدول معروف قبل أشهر.",
+  "example": "مثال: تتسلّم جدول الأسبوع المقبل. كيف يبدو؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "125": {
-  "prompt": "أستمتع بالعمل حيث أرى الكثير من الناس",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "233": {
+  "prompt": "العمل ساعات كثيرة في أسبوع وقليلة في أسبوع آخر.",
+  "example": "مثال: تتسلّم جدول الأسبوع المقبل. كيف يبدو؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "126": {
-  "prompt": "أشع السلام و تجنب الدفء يوحدني",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "127": {
-  "prompt": "أعرض أن أتحمل مهمة عندما يكافح زميل",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "128": {
-  "prompt": "أَبْحثُ عن a حلّ الذي أي شخص يُمْكِنُ أَنْ يَستمرَّ به.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "129": {
-  "prompt": "مازلت مهذباً حتى لو كان الزبون غير راض",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "130": {
-  "prompt": "سأمر به حتى لو أذي الجو",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "234": {
+  "prompt": "أن يكون لديك يوم الإجازة نفسه كل أسبوع.",
+  "example": "مثال: تتسلّم جدول الأسبوع المقبل. كيف يبدو؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "131": {
-  "prompt": "أقدّم مجاملات صادقة عندما يفعل أحدهم شيئاً صحيحاً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "235": {
+  "prompt": "أن تصلك رسالة تسألك إن كنت تريد العمل اليوم وقتًا إضافيًا.",
+  "example": "مثال: تتسلّم جدول الأسبوع المقبل. كيف يبدو؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "132": {
-  "prompt": "سأستمع بعناية قبل أن أجيب",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "236": {
+  "prompt": "وظيفة تكون فيها دائمًا في أماكن مختلفة.",
+  "example": "مثال: تذهب إلى عملك. هل هو المكان نفسه كل يوم؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "133": {
-  "prompt": "أجد أن التفكير مع الآخرين هو عادة مضيعة للوقت.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "237": {
+  "prompt": "الذهاب كل يوم إلى العنوان نفسه.",
+  "example": "مثال: تذهب إلى عملك. هل هو المكان نفسه كل يوم؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "134": {
-  "prompt": "وأضع في الاعتبار مشاعر الزملاء الأعضاء في هذا البيت في تعليقاتهم.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "238": {
+  "prompt": "شركة لها عدة فروع يمكنك أن تحلّ فيها محل غيرك.",
+  "example": "مثال: تذهب إلى عملك. هل هو المكان نفسه كل يوم؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "135": {
-  "prompt": "سأكون سعيداً بالمساعدة حتى لو لم يكن حرفياً عملي",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "136": {
-  "prompt": "أَقُولُ بشكل صريح الذي أَعتقدُ بدون إِهْتِمام للنبرةِ.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "239": {
+  "prompt": "مكتب أو خزانة تبقى دائمًا لك.",
+  "example": "مثال: تذهب إلى عملك. هل هو المكان نفسه كل يوم؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "137": {
-  "prompt": "سأحقق السلام مع الفريق",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "240": {
+  "prompt": "العمل يومًا في الخارج ويومًا في الداخل.",
+  "example": "مثال: تذهب إلى عملك. هل هو المكان نفسه كل يوم؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "138": {
-  "prompt": "أبذل قصارى جهدي للعمل معاً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "241": {
+  "prompt": "وظيفة لك فيها ثلاثة أدوار أو أربعة.",
+  "example": "مثال: قسم آخر يحتاج إلى مساعدة. هل هذا جزء من عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "139": {
-  "prompt": "سأبقى هادئاً عندما ينتهي التخطيط فجأة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "140": {
-  "prompt": "سأخذ نفساً وأرى ما يمكنني فعله عندما يصبح متشائماً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "141": {
-  "prompt": "سأرد بهدوء عندما يكون أحدهم قصيراً",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "142": {
-  "prompt": "أغضب بشدة من الضغط الغير متوقع",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "242": {
+  "prompt": "وظيفة بالمهام نفسها دائمًا.",
+  "example": "مثال: قسم آخر يحتاج إلى مساعدة. هل هذا جزء من عملك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "143": {
-  "prompt": "أرفع رأسي عند ضغط الذروة في المتجر أو الدفينة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "243": {
+  "prompt": "المساعدة في قسم آخر عندما يكون مزدحمًا.",
+  "example": "مثال: قسم آخر يحتاج إلى مساعدة. هل هذا جزء من عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "144": {
-  "prompt": "لن أدع أي خطأ يزعجني طوال المناوبة",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "145": {
-  "prompt": "أشعر بالذعر بسهولة عندما تسوء الأمور في الحال",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "244": {
+  "prompt": "مهنة واحدة تؤدي فيها العمل نفسه لسنوات.",
+  "example": "مثال: قسم آخر يحتاج إلى مساعدة. هل هذا جزء من عملك؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "146": {
-  "prompt": "سأكون مهذباً تحت ضغط الوقت",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "245": {
+  "prompt": "عمل يتضمّن مهام غير متوقّعة.",
+  "example": "مثال: قسم آخر يحتاج إلى مساعدة. هل هذا جزء من عملك؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "147": {
-  "prompt": "سأتعافى قريباً بعد انتقاد شديد",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "246": {
+  "prompt": "شركة تغيّر الخطة عندما يريد الزبون شيئًا آخر.",
+  "example": "مثال: يتّصل زبون بطلب عاجل. ماذا يحدث للخطة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "148": {
-  "prompt": "أنا أضغط من العمل بعد مناوبتي",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "247": {
+  "prompt": "شركة تلتزم بالخطة دائمًا حتى في الحالات العاجلة.",
+  "example": "مثال: يتّصل زبون بطلب عاجل. ماذا يحدث للخطة؟",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "149": {
-  "prompt": "أظل أحتفظ بنظرة عامة عندما يتم إجهاد زملائي الأعضاء",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "248": {
+  "prompt": "البدء بشيء مختلف تمامًا في منتصف اليوم.",
+  "example": "مثال: يتّصل زبون بطلب عاجل. ماذا يحدث للخطة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "150": {
-  "prompt": "أنا يمكن أن نكسة لما هو عليه ويستمر في العمل.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "249": {
+  "prompt": "أسبوع يسير تمامًا كما خُطّط له.",
+  "example": "مثال: يتّصل زبون بطلب عاجل. ماذا يحدث للخطة؟",
+  "reverse": true,
+  "domain": "Flexibility"
+ },
+ "250": {
+  "prompt": "منشأة يختلف فيها الصيف كثيرًا عن الشتاء.",
+  "example": "مثال: يتّصل زبون بطلب عاجل. ماذا يحدث للخطة؟",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
+ },
+ "251": {
+  "prompt": "شركة تختبر أفكار الموظفين فورًا.",
+  "example": "مثال: لدى شخص في الشركة فكرة. ماذا يحدث لها؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "252": {
+  "prompt": "شركة لا تتغيّر إلا عند الضرورة.",
+  "example": "مثال: لدى شخص في الشركة فكرة. ماذا يحدث لها؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "253": {
+  "prompt": "بعد ظهر كل شهر للتفكير معًا في خطط جديدة.",
+  "example": "مثال: لدى شخص في الشركة فكرة. ماذا يحدث لها؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "254": {
+  "prompt": "مدير يقول: هكذا نعمل هنا دائمًا.",
+  "example": "مثال: لدى شخص في الشركة فكرة. ماذا يحدث لها؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "255": {
+  "prompt": "جائزة لأفضل فكرة في السنة.",
+  "example": "مثال: لدى شخص في الشركة فكرة. ماذا يحدث لها؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "256": {
+  "prompt": "شركة تكون أول من يستخدم التقنيات الجديدة.",
+  "example": "مثال: يظهر جهاز جديد في السوق. متى يصل إلى مكان عملك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "257": {
+  "prompt": "آلات وبرامج لم تتغيّر منذ سنوات.",
+  "example": "مثال: يظهر جهاز جديد في السوق. متى يصل إلى مكان عملك؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "258": {
+  "prompt": "العمل مع الروبوتات أو التطبيقات أو الآلات الذكية.",
+  "example": "مثال: يظهر جهاز جديد في السوق. متى يصل إلى مكان عملك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "259": {
+  "prompt": "شركة تنتظر حتى يختبر الآخرون الجديد.",
+  "example": "مثال: يظهر جهاز جديد في السوق. متى يصل إلى مكان عملك؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "260": {
+  "prompt": "مكان تحصل فيه على نسخ تجريبية من البرامج.",
+  "example": "مثال: يظهر جهاز جديد في السوق. متى يصل إلى مكان عملك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "261": {
+  "prompt": "شركة تطرح منتجات جديدة باستمرار.",
+  "example": "مثال: انظر إلى ما تبيعه الشركة. هل يختلف كل عام؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "262": {
+  "prompt": "منشأة تصنع الشيء نفسه منذ خمسين عامًا.",
+  "example": "مثال: انظر إلى ما تبيعه الشركة. هل يختلف كل عام؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "263": {
+  "prompt": "شركة ناشئة ما زالت تستكشف كل شيء.",
+  "example": "مثال: انظر إلى ما تبيعه الشركة. هل يختلف كل عام؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "264": {
+  "prompt": "شركة معروفة ذات تاريخ طويل.",
+  "example": "مثال: انظر إلى ما تبيعه الشركة. هل يختلف كل عام؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "265": {
+  "prompt": "علامة تجارية تفعل الأشياء بشكل مختلف عن غيرها.",
+  "example": "مثال: انظر إلى ما تبيعه الشركة. هل يختلف كل عام؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "266": {
+  "prompt": "فريق ينظر كل بضعة أشهر فيما يمكن تحسينه.",
+  "example": "مثال: ربما يمكن إنجاز العمل أسرع. هل يُبحث في ذلك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "267": {
+  "prompt": "أساليب ثابتة يحفظها الجميع عن ظهر قلب.",
+  "example": "مثال: ربما يمكن إنجاز العمل أسرع. هل يُبحث في ذلك؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "268": {
+  "prompt": "مكان عمل يُسمح فيه للتجربة بأن تفشل.",
+  "example": "مثال: ربما يمكن إنجاز العمل أسرع. هل يُبحث في ذلك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "269": {
+  "prompt": "مهنة تتعلّمها كما كانت تُمارَس دائمًا.",
+  "example": "مثال: ربما يمكن إنجاز العمل أسرع. هل يُبحث في ذلك؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "270": {
+  "prompt": "زيارة شركات أخرى لرؤية شيء جديد.",
+  "example": "مثال: ربما يمكن إنجاز العمل أسرع. هل يُبحث في ذلك؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "271": {
+  "prompt": "وظيفة تتغيّر قليلًا كل سنة.",
+  "example": "مثال: بعد خمس سنوات ما زالت وظيفتك موجودة. هل ستبدو مختلفة؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "272": {
+  "prompt": "مهنة ستبقى كما هي تمامًا بعد عشر سنوات.",
+  "example": "مثال: بعد خمس سنوات ما زالت وظيفتك موجودة. هل ستبدو مختلفة؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "273": {
+  "prompt": "شركة تجري تجارب على أوقات عمل مختلفة.",
+  "example": "مثال: بعد خمس سنوات ما زالت وظيفتك موجودة. هل ستبدو مختلفة؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "274": {
+  "prompt": "شركة تحافظ على العادات القديمة.",
+  "example": "مثال: بعد خمس سنوات ما زالت وظيفتك موجودة. هل ستبدو مختلفة؟",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "275": {
+  "prompt": "تلقّي تدريب كل عام على تقنية جديدة.",
+  "example": "مثال: بعد خمس سنوات ما زالت وظيفتك موجودة. هل ستبدو مختلفة؟",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "276": {
+  "prompt": "مدير يسأل عن أحوال البيت.",
+  "example": "مثال: تبدأ ورديتك. عمّ يتحدّث مديرك أولًا؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "277": {
+  "prompt": "مدير ينظر إلى الأرقام في المقام الأول.",
+  "example": "مثال: تبدأ ورديتك. عمّ يتحدّث مديرك أولًا؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "278": {
+  "prompt": "مدير يعرف ما تفعله خارج العمل.",
+  "example": "مثال: تبدأ ورديتك. عمّ يتحدّث مديرك أولًا؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "279": {
+  "prompt": "مدير يقول باختصار كم يجب إنجازه اليوم.",
+  "example": "مثال: تبدأ ورديتك. عمّ يتحدّث مديرك أولًا؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "280": {
+  "prompt": "حديث مرتين في السنة يدور حولك أنت فقط.",
+  "example": "مثال: تبدأ ورديتك. عمّ يتحدّث مديرك أولًا؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "281": {
+  "prompt": "شركة ترى الأجواء الجيدة مهمة بقدر المبيعات.",
+  "example": "مثال: نهاية الشهر. عمّ يدور الحديث؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "282": {
+  "prompt": "شاشة على الحائط تعرض مبيعات اليوم.",
+  "example": "مثال: نهاية الشهر. عمّ يدور الحديث؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "283": {
+  "prompt": "تقييم يُحسب فيه أيضًا كيف تتعامل مع الآخرين.",
+  "example": "مثال: نهاية الشهر. عمّ يدور الحديث؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "284": {
+  "prompt": "شركة تترقّى فيها بفضل أفضل الأرقام.",
+  "example": "مثال: نهاية الشهر. عمّ يدور الحديث؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "285": {
+  "prompt": "احتفال صغير عندما يتعلّم شخص شيئًا صعبًا.",
+  "example": "مثال: نهاية الشهر. عمّ يدور الحديث؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "286": {
+  "prompt": "شركة تمنحك إجازة إذا حدث شيء في البيت.",
+  "example": "مثال: طفلك أو والدتك مريضة. كيف تتعامل الشركة مع ذلك؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "287": {
+  "prompt": "شركة يأتي فيها العمل دائمًا أولًا.",
+  "example": "مثال: طفلك أو والدتك مريضة. كيف تتعامل الشركة مع ذلك؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "288": {
+  "prompt": "جدول يراعي ظروف عائلتك.",
+  "example": "مثال: طفلك أو والدتك مريضة. كيف تتعامل الشركة مع ذلك؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "289": {
+  "prompt": "عقد مكتوب فيه كم يجب أن تحقّق شهريًا.",
+  "example": "مثال: طفلك أو والدتك مريضة. كيف تتعامل الشركة مع ذلك؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "290": {
+  "prompt": "شخص في العمل يمكنك اللجوء إليه عند القلق.",
+  "example": "مثال: طفلك أو والدتك مريضة. كيف تتعامل الشركة مع ذلك؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "291": {
+  "prompt": "أن يُسمح لك بتخصيص وقت لزبون يريد التحدّث.",
+  "example": "مثال: هناك صف من الزبائن. ما الأهم؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "292": {
+  "prompt": "خدمة أكبر عدد ممكن من الزبائن في الساعة.",
+  "example": "مثال: هناك صف من الزبائن. ما الأهم؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "293": {
+  "prompt": "عمل يدور حول الناس لا حول الأعداد.",
+  "example": "مثال: هناك صف من الزبائن. ما الأهم؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "294": {
+  "prompt": "عدّاد يُظهر كم أنجزت حتى الآن.",
+  "example": "مثال: هناك صف من الزبائن. ما الأهم؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "295": {
+  "prompt": "متجر يكون فيه الحديث الجيد أهم من البيع السريع.",
+  "example": "مثال: هناك صف من الزبائن. ما الأهم؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "296": {
+  "prompt": "شركة تمنح الناس وقتًا لتعلّم العمل.",
+  "example": "مثال: شخص لا يستطيع مجاراة العمل. ماذا تفعل الشركة؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "297": {
+  "prompt": "شركة تستغني سريعًا عمّن يحقّق القليل.",
+  "example": "مثال: شخص لا يستطيع مجاراة العمل. ماذا تفعل الشركة؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "298": {
+  "prompt": "منشأة يعمل فيها أيضًا أشخاص من ذوي الإعاقة.",
+  "example": "مثال: شخص لا يستطيع مجاراة العمل. ماذا تفعل الشركة؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "299": {
+  "prompt": "شركة تكسب فيها أكثر كلما بعت أكثر.",
+  "example": "مثال: شخص لا يستطيع مجاراة العمل. ماذا تفعل الشركة؟",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "300": {
+  "prompt": "مدير يدافع عن موظفيه.",
+  "example": "مثال: شخص لا يستطيع مجاراة العمل. ماذا تفعل الشركة؟",
+  "reverse": false,
+  "domain": "PeopleFirst"
  }
 }

@@ -35,9 +35,14 @@ SPECS = [
     (
         "CULTURE_DEEP_CONSTRUCT_MATRIX.md",
         "DeepAnalysisCultureItems.cs",
-        "Cultuur & persoonlijkheid diepteanalyse",
-        "150 items: 6 cultuurdimensies × 15 + 5 persoonlijkheidsfacetten × 12 (OCP-achtig + Big Five werkfacetten). "
-        "Betrouwbaarheid/normen: **nog te bepalen met pilotdata (n≈300)**.",
+        "Werkcultuur diepteanalyse",
+        "150 beschrijvingen van een werkplek: 6 cultuurdimensies × 25 (15 F, 10 R), steeds 5 items per werksituatie. "
+        "Elk item gaat over de organisatie en nooit over de kandidaat; persoonlijkheid meten we alleen in de "
+        "competentie-/persoonlijkheidstest. Betrouwbaarheid/normen: **nog te bepalen met pilotdata (n≈300)**.\n\n"
+        "**Eerste versie (id 1–150):** 6 cultuurdimensies × 15 + 5 persoonlijkheidsfacetten × 12, bewaard in "
+        "`DeepAnalysisCultureItemsV1.cs` en `culture-v1-{lang}.json`. Wie daarop begon, rondt daarop af; afgeronde "
+        "resultaten houden hun rapport en scores. De id's van de antwoorden bepalen de versie "
+        "(`DeepAnalysisCatalog.UsesLegacyCultureBank`). Normgemiddelden tellen alleen de huidige versie.",
     ),
 ]
 
@@ -70,8 +75,24 @@ def parse_items(path: Path) -> list[tuple[str, bool, str]]:
     return out
 
 
+def parse_situations(path: Path) -> list[tuple[str, bool, str]]:
+    """The culture bank groups its items per work situation instead of naming the domain on every line."""
+    domain = "?"
+    out: list[tuple[str, bool, str]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        situation = re.search(r"new\(CulturePersonalityCatalog\.(\w+),", line)
+        if situation:
+            domain = situation.group(1)
+        item = re.search(r'^\s*\((true|false), "([^"]+)"\),$', line)
+        if item:
+            out.append((domain, item.group(1) == "true", item.group(2)))
+    return out
+
+
 def write_matrix(filename: str, cs_name: str, title: str, intro: str) -> None:
-    items = parse_items(CORE / cs_name)
+    culture = cs_name == "DeepAnalysisCultureItems.cs"
+    items = parse_situations(CORE / cs_name) if culture else parse_items(CORE / cs_name)
+    first_id = 151 if culture else 1
     lines = [
         f"# {title}",
         "",
@@ -86,7 +107,7 @@ def write_matrix(filename: str, cs_name: str, title: str, intro: str) -> None:
         "| Id | Domein | Keying | NL stem (referentie) |",
         "|----|--------|--------|----------------------|",
     ]
-    for i, (domain, rev, prompt) in enumerate(items, start=1):
+    for i, (domain, rev, prompt) in enumerate(items, start=first_id):
         key = "R" if rev else "F"
         safe = prompt.replace("|", "\\|")
         lines.append(f"| {i} | {domain} | {key} | {safe} |")

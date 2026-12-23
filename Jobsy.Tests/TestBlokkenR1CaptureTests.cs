@@ -195,7 +195,7 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
         => Assert.Equal(18, TestDepthRules.FullCount(AssessmentKind.Culture));
 
     [Fact]
-    public async Task Capture_test_pages_at_390_have_translated_eyebrows_and_filled_mobhero()
+    public async Task Test_pages_at_390_have_translated_eyebrows_and_fit_the_screen()
     {
         foreach (var target in Targets)
         {
@@ -218,6 +218,9 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             page.SetDefaultTimeout(90_000);
             await page.GotoAsync(baseUrl + target.ReturnPath, new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
             await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+            // Blazor replaces the prerendered page once the circuit is up; measuring before that hits detached elements.
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'");
             await page.Locator("[data-testid=test-block-stage]").WaitForAsync();
 
             var eyebrow = (await page.Locator(".test-shell__eyebrow").InnerTextAsync()).Trim();
@@ -229,67 +232,44 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
 
             var tabs = page.Locator("[data-testid=test-depth-segments]");
             await tabs.WaitForAsync();
-            var hero = page.Locator(".test-block-stage__mobile-hero--band").First;
-            await hero.WaitForAsync();
-            await page.WaitForFunctionAsync(
+            // The illustrated hero band belongs to the onboarding mini test; the test pages start with the depth tabs.
+            Assert.Equal(0, await page.Locator(".test-block-stage__mobile-hero").CountAsync());
+            // One snapshot in one browser task: the circuit flag is set before Blazor swaps the prerendered elements, so
+            // separate measurements can hit an element that was just removed.
+            var snapshot = await page.WaitForFunctionAsync(
                 """
                 () => {
-                  const h = document.querySelector('.test-block-stage__mobile-hero--band, .test-block-stage__mobile-hero--compact');
-                  if (!h) return false;
-                  const bg = getComputedStyle(h).backgroundImage || '';
-                  return bg.includes('mobhero');
+                  const find = selector => document.querySelector(selector);
+                  const tabs = find('[data-testid=test-depth-segments]');
+                  const flow = find('.test-flow');
+                  const stage = find('[data-testid=test-block-stage]');
+                  const card = find('.test-shell__card');
+                  const bar = find('.test-flow__bar');
+                  const shell = find('.test-page');
+                  if (!tabs || !flow || !stage || !card || !bar || !shell) return false;
+                  const t = tabs.getBoundingClientRect();
+                  const f = flow.getBoundingClientRect();
+                  if (t.height <= 0 || t.bottom > f.top + 2) return false;
+                  const padEnd = parseFloat(getComputedStyle(card).paddingInlineEnd) || 0;
+                  return {
+                    scroll: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+                    stage: stage.getBoundingClientRect().width,
+                    flow: f.width,
+                    page: shell.getBoundingClientRect().width,
+                    barOverflow: bar.getBoundingClientRect().right - (card.getBoundingClientRect().right - padEnd)
+                  };
                 }
                 """,
                 null,
                 new() { Timeout = 30_000 });
-            var tabsBox = await tabs.BoundingBoxAsync();
-            var heroBox = await hero.BoundingBoxAsync();
-            Assert.NotNull(tabsBox);
-            Assert.NotNull(heroBox);
-            Assert.True(tabsBox!.Y + tabsBox.Height <= heroBox!.Y + 2,
-                $"{target.FileStem}: depth tabs must sit above the mobile hero.");
+            var layout = await snapshot.JsonValueAsync<JsonElement>();
 
-            var scrollWidth = await page.EvaluateAsync<double>("""
-                () => {
-                  const el = document.documentElement;
-                  return Math.max(el.scrollWidth, document.body?.scrollWidth ?? 0);
-                }
-                """);
-            Assert.InRange(scrollWidth, 389, 391);
-
-            var stageWidth = await page.Locator("[data-testid=test-block-stage]").EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(stageWidth, 356, 362);
-
-            var flowWidth = await page.Locator(".test-flow").First.EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(flowWidth, 322, 332);
-
-            var barOverflow = await page.EvaluateAsync<bool>(""" 
-                () => {
-                  const card = document.querySelector('.test-shell__card');
-                  const bar = document.querySelector('.test-flow__bar');
-                  if (!card || !bar) return false;
-                  const cs = getComputedStyle(card);
-                  const padEnd = parseFloat(cs.paddingInlineEnd) || 0;
-                  const contentRight = card.getBoundingClientRect().right - padEnd;
-                  return bar.getBoundingClientRect().right <= contentRight + 1.5;
-                }
-                """);
-            Assert.True(barOverflow, $"{target.FileStem}: progress bar must stay inside card padding.");
-
-            var pageWidth = await page.Locator(".test-page").EvaluateAsync<double>(
-                "el => el.getBoundingClientRect().width");
-            Assert.InRange(pageWidth, 388, 392);
-
-            await page.WaitForTimeoutAsync(400);
-
-            var heroHeight = await hero.EvaluateAsync<double>("el => el.getBoundingClientRect().height");
-            Assert.True(heroHeight is >= 196 and <= 212,
-                $"{target.FileStem}: mobile hero band height drifted ({heroHeight:F1}px).");
-
-            var png = await hero.ScreenshotAsync(new() { Type = ScreenshotType.Png });
-            AssertMobHeroVisiblePixels(png, target.FileStem);
+            Assert.InRange(layout.GetProperty("scroll").GetDouble(), 389, 391);
+            Assert.InRange(layout.GetProperty("stage").GetDouble(), 356, 362);
+            Assert.InRange(layout.GetProperty("flow").GetDouble(), 322, 332);
+            Assert.InRange(layout.GetProperty("page").GetDouble(), 388, 392);
+            Assert.True(layout.GetProperty("barOverflow").GetDouble() <= 1.5,
+                $"{target.FileStem}: progress bar must stay inside card padding.");
         }
     }
 
@@ -670,7 +650,7 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             _kestrel.Start();
             var addresses = _kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
             ServerAddress = addresses!.Addresses.First(a => a.StartsWith("http://", StringComparison.Ordinal));
-            testHost.Start();
+            testHost.StartAndWait();
             return testHost;
         }
 

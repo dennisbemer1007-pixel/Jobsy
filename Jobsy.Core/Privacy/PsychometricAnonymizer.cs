@@ -5,7 +5,10 @@ using Jobsy.Core.Rules;
 
 namespace Jobsy.Core.Privacy;
 
-/// <summary>Turns a finished questionnaire into anonymous answers. Takes no user id on purpose.</summary>
+/// <summary>
+/// Turns a finished questionnaire into anonymous answers. Takes no user id on purpose. Answers only stay together
+/// per scale, which is all that reliability per scale and norms per scale need.
+/// </summary>
 public static class PsychometricAnonymizer
 {
     public const string UnknownAge = "unknown";
@@ -29,26 +32,55 @@ public static class PsychometricAnonymizer
             ? AssessmentModuleCatalog.QuickCount(module)
             : int.MaxValue;
         var today = DateOnly.FromDateTime(completedAtUtc);
-        var session = Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32)));
         var ageBand = AgeBandFor(dateOfBirth, today);
         var week = MondayOf(today);
 
-        return answers
+        var scales = ScalesByItem(module, version);
+        return Shuffle(answers
             .Where(pair => pair.Key <= lastId)
-            .OrderBy(pair => pair.Key)
-            .Select(pair => new PsychometricResponse
+            .GroupBy(pair => scales.GetValueOrDefault(pair.Key, $"item-{pair.Key}"))
+            .SelectMany(scale =>
             {
-                Id = Guid.NewGuid(),
-                SessionHash = session,
-                Module = module,
-                TestVersion = version,
-                IsStandardLength = isStandard,
-                ItemId = pair.Key,
-                Response = pair.Value,
-                AgeBand = ageBand,
-                RecordedWeek = week
-            })
-            .ToList();
+                var group = RandomHash();
+                return scale.Select(pair => new PsychometricResponse
+                {
+                    Id = Guid.NewGuid(),
+                    SessionHash = group,
+                    Module = module,
+                    TestVersion = version,
+                    IsStandardLength = isStandard,
+                    ItemId = pair.Key,
+                    Response = pair.Value,
+                    AgeBand = ageBand,
+                    RecordedWeek = week
+                });
+            }));
+    }
+
+    /// <summary>Random order, so the storage order says nothing about who answered or which scales belong together.</summary>
+    public static IReadOnlyList<PsychometricResponse> Shuffle(IEnumerable<PsychometricResponse> rows)
+    {
+        var shuffled = rows.ToArray();
+        RandomNumberGenerator.Shuffle(shuffled.AsSpan());
+        return shuffled;
+    }
+
+    private static string RandomHash() => Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32)));
+
+    private static Dictionary<int, string> ScalesByItem(AssessmentKind module, int version)
+    {
+        if (AssessmentTestVersions.UsesModules(version))
+        {
+            return AssessmentModuleCatalog.Items(module).ToDictionary(item => item.Id, item => item.Scale);
+        }
+
+        return module switch
+        {
+            AssessmentKind.Career => QuickScanAssessmentBridge.CareerQuestions(version).ToDictionary(q => q.Id, q => q.Category),
+            AssessmentKind.Culture => QuickScanAssessmentBridge.CultureQuestions(version).ToDictionary(q => q.Id, q => q.Category),
+            AssessmentKind.Values => QuickScanAssessmentBridge.ValuesQuestions(version).ToDictionary(q => q.Id, q => q.Category),
+            _ => QuickScanAssessmentBridge.CompetenceQuestions(version).ToDictionary(q => q.Id, q => q.Category)
+        };
     }
 
     public static string AgeBandFor(DateOnly? dateOfBirth, DateOnly today)

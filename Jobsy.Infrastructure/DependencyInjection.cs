@@ -703,6 +703,8 @@ public static class DependencyInjection
         services.AddScoped<IAssessmentReportPdfService, AssessmentReportPdfService>();
         services.AddScoped<ISampleAssessmentReportPdfService, SampleAssessmentReportPdfService>();
         services.AddHostedService<AssessmentNormSnapshotHostedService>();
+        services.AddSingleton<PsychometricResponseBuffer>();
+        services.AddHostedService<PsychometricResponseHostedService>();
         services.AddScoped<ITalentPoolService, TalentPoolService>();
         services.AddScoped<AfterMatchMailer>();
         services.AddScoped<IAfterMatchService, AfterMatchService>();

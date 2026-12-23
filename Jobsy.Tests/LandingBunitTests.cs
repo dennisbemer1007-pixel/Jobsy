@@ -22,6 +22,7 @@ using System.Security.Claims;
 
 namespace Jobsy.Tests;
 
+[Collection("JobsyLanguagesState")]
 public class LandingBunitTests : BunitContext
 {
     private readonly AmbientCultureScope _cultureScope = new();

@@ -58,9 +58,10 @@ Minderjarigen: extra ouder/voogd-consent volgens platformregels.
 | Competentie | 150 | Big Five / IPIP-NEO facetten (werk-B1) | **Pilot n≈300** |
 | RIASEC | 200 | Holland | **Pilot n≈300** |
 | Waarden | 150 | Schwartz workplace drivers | **Pilot n≈300** |
-| Cultuur & persoonlijkheid | 150 | OCP-achtig + Big Five werkfacetten | **Pilot n≈300** |
+| Werkcultuur | 150 | OCP-achtig, 6 dimensies × 25; geen persoonlijkheid | **Pilot n≈300** |
 
 - NL-stems: `DeepAnalysis*Items.cs`; en/pl/ro/ar: embedded JSON (`DeepItemLocalizations`).
+- Werkcultuur heeft twee versies. Id 1–150 (met Big Five-facetten) is er alleen nog voor wie daarop begon of klaar is; nieuwe tests gebruiken id 151–300. Scores van de twee versies tellen nooit samen in een normgemiddelde.
 - UI: `DeepAnalysis.razor` — `TestQuestionFlow`, voortgang via `TestPageShell` / `TestDiveScene`, **pauze** tussen parts (`Deep.Pause.*`).
 - Geen wijziging betaalflow; alleen itemkoppeling via bestaande `DeepAnalysisCatalog`.
 
@@ -94,7 +95,7 @@ Korte vormen (5/10 items): **indicatief** — `IsIndicativeDepth` en UI-banner `
 - Bron van de vragen: `AssessmentModuleCatalog`; scoring: `AssessmentModuleScorer`.
 - Persoonlijkheid is geen competentie. De oude competentiescan mat Big Five. Die uitslag blijft bewaard en komt bij Persoonlijkheid te staan zodra iemand de nieuwe competentietest afrondt.
 - De uitslag gebruikt *Laag / Gemiddeld / Uitgesproken* op de antwoordschaal plus een persoonlijke top 3. Er is **geen** vergelijkingsgroep: de geleende Amerikaanse IPIP-NEO-120-referentie is verwijderd.
-- Afgeronde tests worden anoniem gelogd (`PsychometricResponse`) voor α/ω, item-restcorrelaties en later Nederlandse normen. Zie `/methodiek` voor de publieke uitleg.
+- Afgeronde tests worden anoniem gelogd (`PsychometricResponse`) voor α/ω, item-restcorrelaties en later Nederlandse normen, los per schaal en in gemengde groepen (`docs/security/anoniem-antwoordenlogboek.md`). Zie `/methodiek` voor de publieke uitleg.
 
 ---
 

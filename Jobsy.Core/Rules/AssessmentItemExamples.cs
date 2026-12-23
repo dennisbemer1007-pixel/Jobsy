@@ -117,14 +117,22 @@ public static class AssessmentItemExamples
             Add(ExampleScope.QuickScan, AssessmentKind.Values, q.Id, q.Category, q.Reverse, q.Id - 1);
         }
 
-        foreach (var kind in new[] { AssessmentKind.Competence, AssessmentKind.Career, AssessmentKind.Culture, AssessmentKind.Values })
+        foreach (var kind in new[] { AssessmentKind.Competence, AssessmentKind.Career, AssessmentKind.Values })
         {
-            var deepIndex = 0;
             foreach (var q in DeepAnalysisCatalog.QuestionsFor(kind))
             {
                 Add(ExampleScope.DeepAnalysis, kind, q.Id, q.Domain, q.Reverse, StableStemSeed(q.PromptNl));
-                deepIndex++;
             }
+        }
+
+        // The culture deep test comes with its own example per work situation.
+        var cultureEn = DeepItemLocalizations.Load(AssessmentKind.Culture, "en");
+        var cultureIds = DeepAnalysisCatalog.CultureQuestions.Select(q => q.Id);
+        var cultureNl = DeepAnalysisCultureItems.Situations.SelectMany(s => s.Items.Select(_ => s.Example));
+        foreach (var (id, nl) in cultureIds.Zip(cultureNl))
+        {
+            map[(AssessmentKind.Culture, ExampleScope.DeepAnalysis, id, "nl")] = nl;
+            map[(AssessmentKind.Culture, ExampleScope.DeepAnalysis, id, "en")] = cultureEn[id].Example;
         }
 
         return map;

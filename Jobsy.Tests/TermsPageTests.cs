@@ -27,6 +27,7 @@ namespace Jobsy.Tests;
 /// Shared bUnit host for the two terms documents (04.9). Both routes are static SSR, so a plain
 /// render of <see cref="TermsPage"/> is exactly what a visitor gets.
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public abstract class TermsRenderTestBase : BunitContext
 {
     protected static readonly string[] Languages = ["nl", "en", "pl", "ro", "ar"];

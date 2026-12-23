@@ -12,8 +12,9 @@ public class PsychometricResponse
     public Guid Id { get; set; }
 
     /// <summary>
-    /// Groups the answers of one finished questionnaire. Hash of random bytes that are thrown away, so it cannot
-    /// be recalculated from an account and two questionnaires of one person do not share it.
+    /// Groups the answers of one finished scale, not of the whole questionnaire: a full set of answers would be a
+    /// fingerprint that can be looked up in the named results. Hash of random bytes that are thrown away, so it
+    /// cannot be recalculated from an account and the scales of one person do not share it.
     /// </summary>
     public string SessionHash { get; set; } = "";
 

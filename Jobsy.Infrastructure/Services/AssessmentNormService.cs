@@ -39,6 +39,12 @@ public sealed class AssessmentNormService : IAssessmentNormService
             return null;
         }
 
+        if (kind == AssessmentKind.Culture
+            && latest.Any(s => CulturePersonalityCatalog.PersonalityFacetCodes.Contains(s.Domain, StringComparer.OrdinalIgnoreCase)))
+        {
+            return null; // Computed on the first culture bank and not replaced yet.
+        }
+
         return latest.ToDictionary(s => s.Domain, s => s.Mean, StringComparer.OrdinalIgnoreCase);
     }
 
@@ -76,9 +82,17 @@ public sealed class AssessmentNormService : IAssessmentNormService
             .ToListAsync(ct);
 
         var buckets = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+        var n = 0;
         foreach (var json in rows)
         {
             var answers = DeepAnalysisCatalog.ParseAnswersJson(json, kind);
+            if (DeepAnalysisCatalog.UsesLegacyCultureBank(kind, answers.Keys))
+            {
+                // Other questions, so another scale: those scores say nothing about today's test.
+                continue;
+            }
+
+            n++;
             foreach (var score in DeepAnalysisCatalog.ScoreDomains(answers, kind))
             {
                 if (!buckets.TryGetValue(score.Domain, out var list))
@@ -91,7 +105,6 @@ public sealed class AssessmentNormService : IAssessmentNormService
             }
         }
 
-        var n = rows.Count;
         var now = DateTime.UtcNow;
         var existing = await _db.AssessmentNormSnapshots.Where(s => s.Kind == kind).ToListAsync(ct);
         _db.AssessmentNormSnapshots.RemoveRange(existing);

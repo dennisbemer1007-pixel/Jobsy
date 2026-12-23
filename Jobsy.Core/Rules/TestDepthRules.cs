@@ -22,6 +22,7 @@ public static class TestDepthRules
 {
     public const int FirstCount = 5;
     public const int DeeperCount = 10;
+    private const int DeepPartSize = 30;
 
     public static int FullCount(AssessmentKind kind, int quickScanVersion = AssessmentTestVersions.V1)
         => AssessmentQuickScanCatalog.QuestionCount(kind, quickScanVersion);
@@ -191,11 +192,26 @@ public static class TestDepthRules
 
     /// <summary>
     /// Five parts for the uitgebreide test. Competence/values = 5×30 domains.
-    /// Career ≈ 5×40 and culture ≈ 5×30 by grouping whole domains (never split unless a domain alone exceeds the part size).
+    /// Culture = 5×30 in screen order, so a part ends in one dimension and starts in the next.
+    /// Career ≈ 5×40 by grouping whole domains (never split unless a domain alone exceeds the part size).
     /// </summary>
-    public static IReadOnlyList<TestDepthPart> Parts(AssessmentKind kind)
+    /// <param name="kind">The deep test.</param>
+    /// <param name="answeredIds">Ids answered so far; a culture test keeps the bank it began on.</param>
+    public static IReadOnlyList<TestDepthPart> Parts(AssessmentKind kind, IEnumerable<int>? answeredIds = null)
     {
-        var questions = DeepAnalysisScreenOrder.For(kind);
+        var questions = DeepAnalysisScreenOrder.For(kind, answeredIds);
+        if (kind == AssessmentKind.Culture && !DeepAnalysisCatalog.UsesLegacyCultureBank(kind, answeredIds))
+        {
+            return questions
+                .Chunk(DeepPartSize)
+                .Select((chunk, i) => new TestDepthPart(
+                    i + 1,
+                    chunk.Length,
+                    chunk.Select(q => q.Id).ToList(),
+                    chunk.Select(q => q.Domain).Distinct(StringComparer.OrdinalIgnoreCase).ToList()))
+                .ToList();
+        }
+
         var byDomain = questions
             .GroupBy(q => q.Domain, StringComparer.OrdinalIgnoreCase)
             .Select(g => (Domain: g.Key, Ids: g.Select(q => q.Id).ToList()))
@@ -204,8 +220,7 @@ public static class TestDepthRules
         var targetSize = kind switch
         {
             AssessmentKind.Career => 40,
-            AssessmentKind.Culture => 30,
-            _ => 30
+            _ => DeepPartSize
         };
 
         var parts = new List<TestDepthPart>(5);

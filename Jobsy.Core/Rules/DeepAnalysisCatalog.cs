@@ -5,8 +5,10 @@ namespace Jobsy.Core.Rules;
 /// <summary>
 /// Paid deep analyses. Competence is 150 items (30 per Big Five trait);
 /// career is 200 unique RIASEC items (~33–34 per Holland type);
-/// culture is 150 items (6 culture dims × 15 + 5 personality facets × 12);
+/// culture is 150 descriptions of a workplace (6 culture dimensions × 25);
 /// values is 150 Schwartz workplace drivers (30 per driver). No repeated stems.
+/// Culture has two banks with separate ids, so the answers themselves say which one they belong to:
+/// see <see cref="UsesLegacyCultureBank"/>.
 /// </summary>
 public static class DeepAnalysisCatalog
 {
@@ -17,8 +19,11 @@ public static class DeepAnalysisCatalog
     public const int CultureQuestionCount = 150;
     public const int CompetenceItemsPerDomain = 30;
     public const int ValuesItemsPerDomain = 30;
-    public const int CultureItemsPerDomainMin = 12;
-    public const int CultureItemsPerDomainMax = 15;
+    public const int CultureItemsPerDomain = 25;
+
+    /// <summary>Ids 1–150 are the first culture bank, which also asked about personality; the current bank follows it.</summary>
+    public const int CultureLegacyLastId = 150;
+    public const int CultureLastId = CultureLegacyLastId + CultureQuestionCount;
     public const int CareerItemsPerDomainMin = 33;
     public const int CareerItemsPerDomainMax = 34;
     public const int LikertMin = LikertAnswerJson.LikertMin;
@@ -30,6 +35,7 @@ public static class DeepAnalysisCatalog
     private static readonly Lazy<IReadOnlyList<DeepAnalysisQuestion>> LazyCareer = new(BuildCareerQuestions);
     private static readonly Lazy<IReadOnlyList<DeepAnalysisQuestion>> LazyValues = new(BuildValuesQuestions);
     private static readonly Lazy<IReadOnlyList<DeepAnalysisQuestion>> LazyCulture = new(BuildCultureQuestions);
+    private static readonly Lazy<IReadOnlyList<DeepAnalysisQuestion>> LazyLegacyCulture = new(BuildLegacyCultureQuestions);
 
     /// <summary>Competence deep analysis (backward-compatible default).</summary>
     public static IReadOnlyList<DeepAnalysisQuestion> Questions => LazyCompetence.Value;
@@ -39,6 +45,9 @@ public static class DeepAnalysisCatalog
     public static IReadOnlyList<DeepAnalysisQuestion> ValuesQuestions => LazyValues.Value;
 
     public static IReadOnlyList<DeepAnalysisQuestion> CultureQuestions => LazyCulture.Value;
+
+    /// <summary>Only for drafts and results that began on the first culture bank. Never offer this to a new candidate.</summary>
+    public static IReadOnlyList<DeepAnalysisQuestion> LegacyCultureQuestions => LazyLegacyCulture.Value;
 
     public static int QuestionCountFor(AssessmentKind kind) => kind switch
     {
@@ -56,6 +65,18 @@ public static class DeepAnalysisCatalog
             AssessmentKind.Culture => CultureQuestions,
             _ => Questions
         };
+
+    /// <summary>The bank these answers belong to; the current bank when there are no answers yet.</summary>
+    public static IReadOnlyList<DeepAnalysisQuestion> QuestionsFor(AssessmentKind kind, IEnumerable<int>? answeredIds)
+        => UsesLegacyCultureBank(kind, answeredIds) ? LegacyCultureQuestions : QuestionsFor(kind);
+
+    /// <summary>True when these answers were given on the first culture bank.</summary>
+    public static bool UsesLegacyCultureBank(AssessmentKind kind, IEnumerable<int>? answeredIds)
+        => kind == AssessmentKind.Culture
+           && answeredIds?.Any(id => id is >= 1 and <= CultureLegacyLastId) == true;
+
+    private static int LastQuestionId(AssessmentKind kind)
+        => kind == AssessmentKind.Culture ? CultureLastId : QuestionCountFor(kind);
 
     public static bool SupportsDeepAnalysis(AssessmentKind kind)
         => kind is AssessmentKind.Competence or AssessmentKind.Career or AssessmentKind.Values or AssessmentKind.Culture;
@@ -79,14 +100,26 @@ public static class DeepAnalysisCatalog
         => Materialize("Schwartz", DeepAnalysisValuesItems.All, AssessmentKind.Values, ValuesItemsPerDomain, ValuesItemsPerDomain);
 
     private static IReadOnlyList<DeepAnalysisQuestion> BuildCultureQuestions()
-        => Materialize("Culture", DeepAnalysisCultureItems.All, AssessmentKind.Culture, CultureItemsPerDomainMin, CultureItemsPerDomainMax);
+        => Materialize(
+            "Culture",
+            DeepAnalysisCultureItems.Situations
+                .SelectMany(situation => situation.Items.Select(item => (situation.Domain, item.Reverse, item.Prompt)))
+                .ToList(),
+            AssessmentKind.Culture,
+            CultureItemsPerDomain,
+            CultureItemsPerDomain,
+            firstId: CultureLegacyLastId + 1);
+
+    private static IReadOnlyList<DeepAnalysisQuestion> BuildLegacyCultureQuestions()
+        => Materialize("Culture", DeepAnalysisCultureItemsV1.All, AssessmentKind.Culture, minPerDomain: 12, maxPerDomain: 15);
 
     private static IReadOnlyList<DeepAnalysisQuestion> Materialize(
         string family,
         IReadOnlyList<(string Domain, bool Reverse, string Prompt)> items,
         AssessmentKind kind,
         int minPerDomain,
-        int maxPerDomain)
+        int maxPerDomain,
+        int firstId = 1)
     {
         var expectedTotal = QuestionCountFor(kind);
         if (items.Count != expectedTotal)
@@ -99,7 +132,7 @@ public static class DeepAnalysisCatalog
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
-            list.Add(new DeepAnalysisQuestion(i + 1, family, item.Domain, item.Reverse, item.Prompt.Trim()));
+            list.Add(new DeepAnalysisQuestion(firstId + i, family, item.Domain, item.Reverse, item.Prompt.Trim()));
         }
 
         EnsureQuality(list, kind, minPerDomain, maxPerDomain);
@@ -156,10 +189,10 @@ public static class DeepAnalysisCatalog
         bool requireComplete,
         AssessmentKind kind = AssessmentKind.Competence)
     {
-        var max = QuestionCountFor(kind);
+        var knownIds = QuestionsFor(kind, answers.Keys).Select(q => q.Id).ToHashSet();
         foreach (var (qid, value) in answers)
         {
-            if (qid < 1 || qid > max)
+            if (!knownIds.Contains(qid))
             {
                 return "Onbekend vraagnummer in de diepte-analyse.";
             }
@@ -172,7 +205,7 @@ public static class DeepAnalysisCatalog
 
         if (requireComplete && !IsComplete(answers, kind))
         {
-            return $"Beantwoord alle {max} vragen om de diepte-analyse af te ronden.";
+            return $"Beantwoord alle {knownIds.Count} vragen om de diepte-analyse af te ronden.";
         }
 
         return null;
@@ -182,39 +215,31 @@ public static class DeepAnalysisCatalog
         IReadOnlyDictionary<int, int> answers,
         AssessmentKind kind = AssessmentKind.Competence)
     {
-        var max = QuestionCountFor(kind);
-        if (answers.Count < max)
+        if (answers.Count < QuestionCountFor(kind))
         {
             return false;
         }
 
-        for (var i = 1; i <= max; i++)
-        {
-            if (!answers.TryGetValue(i, out var value) || !IsValidAnswer(value))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return QuestionsFor(kind, answers.Keys)
+            .All(q => answers.TryGetValue(q.Id, out var value) && IsValidAnswer(value));
     }
 
     public static Dictionary<int, int> ParseAnswersJson(
         string? json,
         AssessmentKind kind = AssessmentKind.Competence)
-        => LikertAnswerJson.Parse(json, QuestionCountFor(kind));
+        => LikertAnswerJson.Parse(json, LastQuestionId(kind));
 
     public static string SerializeAnswers(
         IReadOnlyDictionary<int, int> answers,
         AssessmentKind kind = AssessmentKind.Competence)
-        => LikertAnswerJson.Serialize(answers, QuestionCountFor(kind));
+        => LikertAnswerJson.Serialize(answers, LastQuestionId(kind));
 
     public static IReadOnlyList<string> DeriveEnrichedTags(
         IReadOnlyDictionary<int, int> answers,
         AssessmentKind kind = AssessmentKind.Competence)
     {
         var domainAverages = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var question in QuestionsFor(kind))
+        foreach (var question in QuestionsFor(kind, answers.Keys))
         {
             if (!answers.TryGetValue(question.Id, out var raw) || !IsValidAnswer(raw))
             {
@@ -254,7 +279,7 @@ public static class DeepAnalysisCatalog
         AssessmentKind kind)
     {
         var buckets = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var question in QuestionsFor(kind))
+        foreach (var question in QuestionsFor(kind, answers.Keys))
         {
             if (!answers.TryGetValue(question.Id, out var raw) || !IsValidAnswer(raw))
             {
@@ -450,10 +475,11 @@ public static class DeepAnalysisCatalog
             Get(SchwartzValuesCatalog.Impact));
     }
 
+    /// <summary>A dimension that was not measured stays empty. The current bank measures no personality facet.</summary>
     public static CulturePersonalityScores ToCulturePersonalityScores(IReadOnlyList<DeepAnalysisDomainScore> scores)
     {
-        int Get(string code) =>
-            scores.FirstOrDefault(s => s.Domain.Equals(code, StringComparison.OrdinalIgnoreCase))?.Percent ?? 0;
+        int? Get(string code) =>
+            scores.FirstOrDefault(s => s.Domain.Equals(code, StringComparison.OrdinalIgnoreCase))?.Percent;
 
         return new CulturePersonalityScores(
             Get(CulturePersonalityCatalog.Autonomy),

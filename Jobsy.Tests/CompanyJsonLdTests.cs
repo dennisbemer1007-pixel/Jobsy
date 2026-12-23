@@ -19,6 +19,7 @@ namespace Jobsy.Tests;
 /// configured public base URL, the address carries the city only, and no <c>JobPosting</c> is
 /// duplicated here.
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class CompanyJsonLdTests : BunitContext
 {
     private const string Kvk = "12345678";

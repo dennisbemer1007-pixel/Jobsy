@@ -287,7 +287,7 @@ internal static class CompactDeepReportPdf
         CultureDeepReport report, string lang, string? uiLang, bool employersOn)
     {
         var en = ReportLanguage.IsEnglish(lang);
-        var title = DeepReportCatalog.Get("title.culture", lang);
+        var title = DeepReportCatalog.CultureTitle(report, lang);
         var cultureAxes = report.Domains
             .Where(d => CulturePersonalityCatalog.CultureDimensionCodes.Contains(d.Domain, StringComparer.OrdinalIgnoreCase))
             .OrderByDescending(d => d.Score)
@@ -318,7 +318,7 @@ internal static class CompactDeepReportPdf
                     {
                         JobCard(box,
                             DeepReportCatalog.Get($"org.{employer.OrgTypeKey}", lang),
-                            DeepReportCatalog.Get($"org.{employer.OrgTypeKey}.why", lang));
+                            DeepReportCatalog.CultureOrgReason(report, employer.OrgTypeKey, lang));
                     }
                 });
             }
@@ -337,7 +337,19 @@ internal static class CompactDeepReportPdf
                 });
             }
 
-            if (facets.Count > 0)
+            if (facets.Count == 0)
+            {
+                Section(col, en ? "What this looks like at work" : "Hoe dat er op een werkplek uitziet", box =>
+                {
+                    foreach (var axis in cultureAxes)
+                    {
+                        JobCard(box,
+                            DeepReportCatalog.CultureLabel(axis.Domain, lang),
+                            DeepReportCatalog.WorkplaceMeaning(axis.Domain, axis.Score, lang));
+                    }
+                });
+            }
+            else
             {
                 Section(col, en ? "How you show up in a team" : "Hoe jij in een team past", box =>
                 {

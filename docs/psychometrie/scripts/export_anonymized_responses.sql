@@ -1,5 +1,6 @@
--- Geanonimiseerde export voor psychometrische analyse (PostgreSQL / Npgsql).
--- Geen e-mail, naam, adres of UserId — alleen een eenmalige pseudocode per rij.
+-- Gepseudonimiseerde export voor psychometrische analyse (PostgreSQL / Npgsql).
+-- Geen e-mail, naam, adres of UserId, maar de pseudocode is uit het UserId te berekenen: dit is dus niet anoniem.
+-- Het anonieme logboek is "PsychometricResponses"; zie docs/security/anoniem-antwoordenlogboek.md.
 -- Alleen uitvoeren op acceptatie of een gecontroleerde kopie; NOOIT ongeanonimiseerd delen.
 --
 -- Gebruik:

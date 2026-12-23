@@ -1,902 +1,902 @@
 {
- "1": {
-  "prompt": "I prefer to pick up tasks myself, without anyone constantly checking.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "151": {
+  "prompt": "A boss who says what must be finished and leaves the approach to you.",
+  "example": "Example: you get a new task. Who decides how you go about it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "2": {
-  "prompt": "I'd like to plan the order of my duties myself.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "3": {
-  "prompt": "I feel stronger when I get to choose how to do a job.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "4": {
-  "prompt": "I'd rather wait for instruction before I start anything.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "152": {
+  "prompt": "A step-by-step plan on the wall that everyone follows exactly.",
+  "example": "Example: you get a new task. Who decides how you go about it?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "5": {
-  "prompt": "I'll come up with a solution myself if there's no supervisor around.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "153": {
+  "prompt": "A team in which everyone may have their own way of working.",
+  "example": "Example: you get a new task. Who decides how you go about it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "6": {
-  "prompt": "I like it when I get to class up my work day myself.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "7": {
-  "prompt": "I like to take responsibility for a lot of work.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "8": {
-  "prompt": "I'm gonna be insecure if I have to work without a tight step list.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "154": {
+  "prompt": "A boss who shows how every task has to be done.",
+  "example": "Example: you get a new task. Who decides how you go about it?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "9": {
-  "prompt": "I ask questions myself when something is unclear, instead of staying quiet.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "155": {
+  "prompt": "A position with plenty of room and few instructions.",
+  "example": "Example: you get a new task. Who decides how you go about it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "10": {
-  "prompt": "I'd rather improve a method myself than leave everything as it is.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "156": {
+  "prompt": "A working day that you can plan entirely yourself.",
+  "example": "Example: five tasks are waiting. Who chooses which one you start with?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "11": {
-  "prompt": "I prefer to return tasks when no one has said exactly how.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "157": {
+  "prompt": "A schedule that says hour by hour what you do.",
+  "example": "Example: five tasks are waiting. Who chooses which one you start with?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "12": {
-  "prompt": "I can be very clear if the goals are clear, even without constant supervision.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "158": {
+  "prompt": "Taking a break at the moment you choose.",
+  "example": "Example: five tasks are waiting. Who chooses which one you start with?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "13": {
-  "prompt": "I choose which tools to use to be ready faster.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "14": {
-  "prompt": "I'd like to ask permission for every small decision.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "159": {
+  "prompt": "A planner who hands out the tasks every morning.",
+  "example": "Example: five tasks are waiting. Who chooses which one you start with?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "15": {
-  "prompt": "I feel proud to have solved a problem alone.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "160": {
+  "prompt": "Deciding for yourself whether you work at home or on site.",
+  "example": "Example: five tasks are waiting. Who chooses which one you start with?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "16": {
-  "prompt": "I feel at home on a team where we call each other by the first name.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "161": {
+  "prompt": "A company where you may solve small problems on the spot.",
+  "example": "Example: a customer wants a refund. Are you allowed to arrange that yourself?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "17": {
-  "prompt": "I usually like a light joke on the workplace.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "18": {
-  "prompt": "I talk about ordinary things with colleagues, not just about work.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "19": {
-  "prompt": "I like a formal tone, even in small questions.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "162": {
+  "prompt": "Needing permission before you do anything different from usual.",
+  "example": "Example: a customer wants a refund. Are you allowed to arrange that yourself?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "20": {
-  "prompt": "I'd rather send a short message than a long official e-mail.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "163": {
+  "prompt": "A small budget of your own for minor purchases.",
+  "example": "Example: a customer wants a refund. Are you allowed to arrange that yourself?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "21": {
-  "prompt": "I like it when the supervisor just walks on the floor.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "22": {
-  "prompt": "I like to work in an atmosphere where you can name mistakes out loud.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "23": {
-  "prompt": "I'm getting tense from too much informal chatter during the service.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "164": {
+  "prompt": "A boss who makes every decision personally.",
+  "example": "Example: a customer wants a refund. Are you allowed to arrange that yourself?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "24": {
-  "prompt": "I think hierarchy is less important than helping each other quickly.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "165": {
+  "prompt": "Being allowed to give a customer a solution right away, without calling the office.",
+  "example": "Example: a customer wants a refund. Are you allowed to arrange that yourself?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "25": {
-  "prompt": "I speak to a colleague easily, even if he is in higher rank.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "166": {
+  "prompt": "A manager who only comes by when you ask for it.",
+  "example": "Example: you spend an afternoon on a job. How often does someone come to look?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "26": {
-  "prompt": "I'm waiting for someone else to start a conversation; I rarely do that myself.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "167": {
+  "prompt": "A manager who looks at your work a few times a day.",
+  "example": "Example: you spend an afternoon on a job. How often does someone come to look?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "27": {
-  "prompt": "I like an open door and short lines more than fixed procedures for everything.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "168": {
+  "prompt": "A business that runs on trust, without checklists.",
+  "example": "Example: you spend an afternoon on a job. How often does someone come to look?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "28": {
-  "prompt": "I would like to share a tip with a colleague without formal consultation.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "29": {
-  "prompt": "I'd like to get an official appointment before I set something up with a colleague.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "169": {
+  "prompt": "A standard check at the end of every shift.",
+  "example": "Example: you spend an afternoon on a job. How often does someone come to look?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "30": {
-  "prompt": "I feel comfortable when the team communicates informally and directly.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "170": {
+  "prompt": "Working a whole week without an interim report.",
+  "example": "Example: you spend an afternoon on a job. How often does someone come to look?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "31": {
-  "prompt": "I'm getting energy from finishing a job together.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "171": {
+  "prompt": "A project that is yours from start to finish.",
+  "example": "Example: there is a project that takes a month. Who is in charge of it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "32": {
-  "prompt": "I'll see if anyone can think along when I'm stuck.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "33": {
-  "prompt": "I like to share information so the team can move on.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "34": {
-  "prompt": "I'd rather work alone and turn in when everything's ready.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "172": {
+  "prompt": "A position that states exactly what is and is not part of your job.",
+  "example": "Example: there is a project that takes a month. Who is in charge of it?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "35": {
-  "prompt": "I would like to agree with colleagues before we go into a peak.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "173": {
+  "prompt": "Being allowed to write down your own goals for the year.",
+  "example": "Example: there is a project that takes a month. Who is in charge of it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "36": {
-  "prompt": "I'm happy to help a new colleague on the way.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "37": {
-  "prompt": "I think it is worth discussing the division of labour.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "38": {
-  "prompt": "I avoid team meetings; It takes too much time.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "174": {
+  "prompt": "A handbook with rules for every situation.",
+  "example": "Example: there is a project that takes a month. Who is in charge of it?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "39": {
-  "prompt": "I like to celebrate a small success with the team.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "175": {
+  "prompt": "Choosing for yourself which tools or software you use.",
+  "example": "Example: there is a project that takes a month. Who is in charge of it?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "40": {
-  "prompt": "I listen to what other people need before I move on.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "176": {
+  "prompt": "A company where everyone is on first-name terms, including with the directors.",
+  "example": "Example: you ask your boss a question. How do you talk to each other?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "41": {
-  "prompt": "I find it hard to share work with others.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "177": {
+  "prompt": "A workplace where you address managers by title and surname.",
+  "example": "Example: you ask your boss a question. How do you talk to each other?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "42": {
-  "prompt": "I'm adjusting my pace to keep us on schedule together.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "178": {
+  "prompt": "A boss you also chat with about the weekend.",
+  "example": "Example: you ask your boss a question. How do you talk to each other?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "43": {
-  "prompt": "I offer to take over a piece when a colleague is struggling.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "44": {
-  "prompt": "I'd rather keep my approach to myself until the end result comes.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "179": {
+  "prompt": "Conversations that are only about work.",
+  "example": "Example: you ask your boss a question. How do you talk to each other?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "45": {
-  "prompt": "I see working together as a strength, not a delay.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "180": {
+  "prompt": "A crew where people joke a lot.",
+  "example": "Example: you ask your boss a question. How do you talk to each other?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "46": {
-  "prompt": "I switch easily when planning changes suddenly.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "181": {
+  "prompt": "Being able to go to work in your everyday clothes.",
+  "example": "Example: it is Monday morning. What are you wearing and what does the place look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "47": {
-  "prompt": "I, uh, I usually like changing tasks.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "48": {
-  "prompt": "I can move quickly from one job to another.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "49": {
-  "prompt": "I get upset when my regular round gets broken.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "182": {
+  "prompt": "A business with a strict dress code.",
+  "example": "Example: it is Monday morning. What are you wearing and what does the place look like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "50": {
-  "prompt": "I'd be happy to help with an emergency job that wasn't on my list.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "183": {
+  "prompt": "A canteen where directors and staff eat at the same table.",
+  "example": "Example: it is Monday morning. What are you wearing and what does the place look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "51": {
-  "prompt": "I adjust my work if the customer or the season asks anything else.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "52": {
-  "prompt": "I'll stay calm when a new priority comes in at 10:30.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "53": {
-  "prompt": "I want the same tasks every day in the same order.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "184": {
+  "prompt": "An office that always looks tidy and businesslike.",
+  "example": "Example: it is Monday morning. What are you wearing and what does the place look like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "54": {
-  "prompt": "I'd rather implore a little more than have everything tied up.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "185": {
+  "prompt": "A spot you may decorate with your own photos and plants.",
+  "example": "Example: it is Monday morning. What are you wearing and what does the place look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "55": {
-  "prompt": "I think it's okay to do something different today than yesterday.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "186": {
+  "prompt": "Swapping a day with a quick text message.",
+  "example": "Example: you want to swap a day. How do you arrange that?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "56": {
-  "prompt": "I oppose last-minute changes, even if they are needed.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "187": {
+  "prompt": "Requesting time off with an official form.",
+  "example": "Example: you want to swap a day. How do you arrange that?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "57": {
-  "prompt": "I can quickly installed a temporary extra task.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "188": {
+  "prompt": "A director whose office you can simply walk into.",
+  "example": "Example: you want to swap a day. How do you arrange that?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "58": {
-  "prompt": "I see change on the floor as something I can handle.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "59": {
-  "prompt": "I get restless when there's no fixed schedule for the whole week.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "189": {
+  "prompt": "Making an appointment if you want to speak to someone from management.",
+  "example": "Example: you want to swap a day. How do you arrange that?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "60": {
-  "prompt": "I'll stay useful if the team has to bend with crowds.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "190": {
+  "prompt": "Sorting things out quickly at the coffee machine.",
+  "example": "Example: you want to swap a day. How do you arrange that?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "61": {
-  "prompt": "I like to think of a smarter way to do the same job.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "191": {
+  "prompt": "A meeting at the kitchen table instead of in a meeting room.",
+  "example": "Example: there is a meeting. What is it like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "62": {
-  "prompt": "I'm trying out a new tool if it can save time.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "63": {
-  "prompt": "I suggest improvement ideas, even when they're still small.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "64": {
-  "prompt": "I stick to the old method, even if it's slow.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "192": {
+  "prompt": "Meetings with a fixed agenda and minutes.",
+  "example": "Example: there is a meeting. What is it like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "65": {
-  "prompt": "I get curious when a new method is introduced.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "193": {
+  "prompt": "Being free to say out loud that something is a bad plan.",
+  "example": "Example: there is a meeting. What is it like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "66": {
-  "prompt": "勇人: I'll check with other teams to see how they solve a problem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "67": {
-  "prompt": "bounded. I dare make a proposal that is not yet in the manual.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "68": {
-  "prompt": "I'm suspicious of new ideas until everyone's been using them for a long time.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "194": {
+  "prompt": "Agreements that are always put on paper.",
+  "example": "Example: there is a meeting. What is it like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "69": {
-  "prompt": "I'd rather experiment small than wait for a perfect plan.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "195": {
+  "prompt": "Hearing news from your colleagues and not through an official letter.",
+  "example": "Example: there is a meeting. What is it like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "70": {
-  "prompt": "I quickly notice when a process has become unnecessarily cumbersome.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "196": {
+  "prompt": "A company that celebrates birthdays with cake.",
+  "example": "Example: it is someone's birthday in the team. What happens?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "71": {
-  "prompt": "I don't like brainstorming; Just tell me what to do.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "197": {
+  "prompt": "A company where work and private life stay completely separate.",
+  "example": "Example: it is someone's birthday in the team. What happens?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "72": {
-  "prompt": "I like learning from a mistake by looking at what else we can do.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "198": {
+  "prompt": "Having a drink together every Friday after the shift.",
+  "example": "Example: it is someone's birthday in the team. What happens?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "73": {
-  "prompt": "I see opportunities in new products or services from the establishment.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "74": {
-  "prompt": "I feel uncomfortable with tasks without a clear example.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "199": {
+  "prompt": "A job where colleagues ask nothing about your home life.",
+  "example": "Example: it is someone's birthday in the team. What happens?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "75": {
-  "prompt": "I keep thinking about how quality and tempo can be better combined.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "200": {
+  "prompt": "A group chat full of photos and jokes.",
+  "example": "Example: it is someone's birthday in the team. What happens?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "76": {
-  "prompt": "I'd rather choose the human than just the figure when it's sanding.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "201": {
+  "prompt": "A job you do with a few people at the same time.",
+  "example": "Example: a big order has to go out. How is the work divided?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "77": {
-  "prompt": "I notice when a colleague has a hard day.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "78": {
-  "prompt": "I'm taking the time to really help a client or colleague.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "79": {
-  "prompt": "I always put results before how someone feels.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "202": {
+  "prompt": "A part of the work that nobody else touches.",
+  "example": "Example: a big order has to go out. How is the work divided?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "80": {
-  "prompt": "I'm asking how it goes, not just whether the job is done.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "203": {
+  "prompt": "A crew that starts together and goes home together.",
+  "example": "Example: a big order has to go out. How is the work divided?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "81": {
-  "prompt": "I find a good atmosphere at least as important as fast output.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "82": {
-  "prompt": "I'm protecting a colleague from unnecessary pressure if I can.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "83": {
-  "prompt": "I do not think that the personal problems of my fellow Members are a matter of work.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "204": {
+  "prompt": "Working alone for most hours of the day.",
+  "example": "Example: a big order has to go out. How is the work divided?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "84": {
-  "prompt": "I'm gonna give someone some space to catch their breath.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "205": {
+  "prompt": "Work that only succeeds if everyone joins in.",
+  "example": "Example: a big order has to go out. How is the work divided?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "85": {
-  "prompt": "I'll explain something patiently if anyone doesn't get it yet.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "206": {
+  "prompt": "A room where the whole team sits together.",
+  "example": "Example: you arrive at work. Where is your spot?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "86": {
-  "prompt": "I push on, even if someone is clearly overasked.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "207": {
+  "prompt": "A room of your own with the door closed.",
+  "example": "Example: you arrive at work. Where is your spot?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "87": {
-  "prompt": "I am thinking about how a decision affects colleagues.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "208": {
+  "prompt": "A large table where you work alongside others.",
+  "example": "Example: you arrive at work. Where is your spot?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "88": {
-  "prompt": "I'd rather celebrate someone growing than just modernizing the target.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "89": {
-  "prompt": "I measure success mostly in numbers, not in the way the team is.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "209": {
+  "prompt": "A job with nobody around you.",
+  "example": "Example: you arrive at work. Where is your spot?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "90": {
-  "prompt": "I'll make sure nobody's on their own on a tough job.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "210": {
+  "prompt": "A shop floor where someone is always next to you.",
+  "example": "Example: you arrive at work. Where is your spot?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "91": {
-  "prompt": "I like to learn something new about how our profession works.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "211": {
+  "prompt": "Starting every day with a short talk with the whole crew.",
+  "example": "Example: the day starts. Is there a meeting first or does everyone get going?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "92": {
-  "prompt": "I'll try an unknown M.O. first.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "93": {
-  "prompt": "I quickly see connections between loose details on the floor.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "94": {
-  "prompt": "I prefer to stay with what I already know.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "212": {
+  "prompt": "A workplace with as few meetings as possible.",
+  "example": "Example: the day starts. Is there a meeting first or does everyone get going?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "95": {
-  "prompt": "I ask questions if I don't understand the background to a task yet.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "213": {
+  "prompt": "A regular workmate with whom you discuss everything.",
+  "example": "Example: the day starts. Is there a meeting first or does everyone get going?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "96": {
-  "prompt": "I get inspiration from how other teams do the same thing.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "97": {
-  "prompt": "I usually reject new ideas from colleagues.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "214": {
+  "prompt": "A manual in which you look up the answer yourself.",
+  "example": "Example: the day starts. Is there a meeting first or does everyone get going?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "98": {
-  "prompt": "I like variety in tasks so I stay alert.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "215": {
+  "prompt": "Plans that the team makes together.",
+  "example": "Example: the day starts. Is there a meeting first or does everyone get going?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "99": {
-  "prompt": "I get curious when something else works conscientiously.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "216": {
+  "prompt": "A bonus that the whole group shares.",
+  "example": "Example: this month's goal has been reached. Who gets the reward?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "100": {
-  "prompt": "I avoid tasks where I have to learn something I've never done before.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "217": {
+  "prompt": "A bonus for what you achieved on your own.",
+  "example": "Example: this month's goal has been reached. Who gets the reward?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "101": {
-  "prompt": "I combine knowledge from different jobs to a better approach.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "218": {
+  "prompt": "Goals that apply to the whole team.",
+  "example": "Example: this month's goal has been reached. Who gets the reward?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "102": {
-  "prompt": "I adjust my approach if the seasonal pressure is different from last year.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "103": {
-  "prompt": "I finish my work as agreed, even on busy days.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "104": {
-  "prompt": "I'll check details before I pass on anything ready.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "105": {
-  "prompt": "I plan my work so that deadlines remain feasible.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "106": {
-  "prompt": "I leave half finished work easy.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "219": {
+  "prompt": "A list showing each person's own result.",
+  "example": "Example: this month's goal has been reached. Who gets the reward?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "107": {
-  "prompt": "I come on time and relate reciprocally it to you if I'm too late, man.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "220": {
+  "prompt": "A company where departments do a lot together.",
+  "example": "Example: this month's goal has been reached. Who gets the reward?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "108": {
-  "prompt": "I keep track of what's still open without anyone asking.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "221": {
+  "prompt": "A team in which people can take over each other's work.",
+  "example": "Example: a colleague is ill. Who does that work?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "109": {
-  "prompt": "I'm gonna postpone difficult jobs until there's no other way.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "222": {
+  "prompt": "A task that waits until you are back.",
+  "example": "Example: a colleague is ill. Who does that work?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "110": {
-  "prompt": "I work properly according to agreed safety or quality.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "223": {
+  "prompt": "Learning a trade by working alongside someone else.",
+  "example": "Example: a colleague is ill. Who does that work?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "111": {
-  "prompt": "I'll clean up my place of work so the next team can move on.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "112": {
-  "prompt": "If nobody's watching, I'll skip checks or steps.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "224": {
+  "prompt": "Learning through a course you take alone behind a screen.",
+  "example": "Example: a colleague is ill. Who does that work?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "113": {
-  "prompt": "I'안산ll give it to you honestly if I made a mistake.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "225": {
+  "prompt": "A roster that you divide among yourselves.",
+  "example": "Example: a colleague is ill. Who does that work?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "114": {
-  "prompt": "I divide big tasks into pieces that I can actually get done.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "226": {
+  "prompt": "A job in which no two days are the same.",
+  "example": "Example: it is eight in the morning. Do you already know what your day looks like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "115": {
-  "prompt": "I can easily talk to new colleagues or customers.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "116": {
-  "prompt": "I'd like to take the floor in aka a short team meeting.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "117": {
-  "prompt": "I get energy from a busy desk or floor.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "118": {
-  "prompt": "I prefer to avoid contact and work quietly.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "227": {
+  "prompt": "Always starting and finishing at the same time.",
+  "example": "Example: it is eight in the morning. Do you already know what your day looks like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "119": {
-  "prompt": "I'll introduce myself if anyone joins the team.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "228": {
+  "prompt": "Only hearing in the morning what has to be done that day.",
+  "example": "Example: it is eight in the morning. Do you already know what your day looks like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "120": {
-  "prompt": "I like bringing a group into a plan.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "121": {
-  "prompt": "After a lot of people contact, I need to be alone.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "229": {
+  "prompt": "A fixed list of tasks for each day.",
+  "example": "Example: it is eight in the morning. Do you already know what your day looks like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "122": {
-  "prompt": "It's easy for me to start a chat during a break.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "230": {
+  "prompt": "A schedule that can still change during the day.",
+  "example": "Example: it is eight in the morning. Do you already know what your day looks like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "123": {
-  "prompt": "I feel comfortable when there is a lot of movement and sound.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "231": {
+  "prompt": "Changing shifts instead of fixed days.",
+  "example": "Example: you get your roster for next week. What does it look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "124": {
-  "prompt": "I let others do the talking, even if I have something to say.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "232": {
+  "prompt": "A roster that is known months in advance.",
+  "example": "Example: you get your roster for next week. What does it look like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "125": {
-  "prompt": "I enjoy work where I see a lot of people.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "233": {
+  "prompt": "Working many hours one week and few the next.",
+  "example": "Example: you get your roster for next week. What does it look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "126": {
-  "prompt": "I radiate peace and warm affordment when someone speaks to me.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "127": {
-  "prompt": "I offer to take over a task when a colleague is struggling.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "128": {
-  "prompt": "I'm looking for a solution that anyone can go on with.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "129": {
-  "prompt": "I remain polite, even if a customer is dissatisfied.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "130": {
-  "prompt": "I'm going through with it, even if it hurts the atmosphere.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "234": {
+  "prompt": "Having the same day off every week.",
+  "example": "Example: you get your roster for next week. What does it look like?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "131": {
-  "prompt": "I give honest compliments when someone does something right.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "235": {
+  "prompt": "Getting a message asking whether you want to work extra today.",
+  "example": "Example: you get your roster for next week. What does it look like?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "132": {
-  "prompt": "I'll listen carefully before I answer.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "236": {
+  "prompt": "A job in which you are always in different places.",
+  "example": "Example: you go to work. Is it the same place every day?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "133": {
-  "prompt": "I find thinking with others is usually a waste of time.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "237": {
+  "prompt": "Travelling to the same address every day.",
+  "example": "Example: you go to work. Is it the same place every day?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "134": {
-  "prompt": "I take into account the feelings of fellow Members in feedback.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "238": {
+  "prompt": "A company with several branches where you can fill in.",
+  "example": "Example: you go to work. Is it the same place every day?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "135": {
-  "prompt": "I'd be happy to help, even if it's not literally my job.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "136": {
-  "prompt": "I say bluntly what I think without paying attention to the tone.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "239": {
+  "prompt": "A desk or locker that is always yours.",
+  "example": "Example: you go to work. Is it the same place every day?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "137": {
-  "prompt": "I make peace when there is tension on the team.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "240": {
+  "prompt": "Working outdoors one day and indoors the next.",
+  "example": "Example: you go to work. Is it the same place every day?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "138": {
-  "prompt": "I'm doing my best to work well together.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "241": {
+  "prompt": "A position in which you have three or four roles.",
+  "example": "Example: another department needs help. Is that part of your job?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "139": {
-  "prompt": "I'll stay calm when the planning suddenly falls over.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "140": {
-  "prompt": "Meditating a breath and seeing what can be done when things get hectic.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "141": {
-  "prompt": "I'll respond quietly when someone's ignored.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "142": {
-  "prompt": "I get very upset with unexpected pressure.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "242": {
+  "prompt": "A position with the same tasks all the time.",
+  "example": "Example: another department needs help. Is that part of your job?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "143": {
-  "prompt": "I keep my head in tending pressure in the shop or cash.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "243": {
+  "prompt": "Helping out in another department when it is busy there.",
+  "example": "Example: another department needs help. Is that part of your job?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "144": {
-  "prompt": "I'm not gonna let a mistake bother me with the whole shift.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "145": {
-  "prompt": "I panic easily when several things go wrong at once.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "244": {
+  "prompt": "One trade in which you do the same work for years.",
+  "example": "Example: another department needs help. Is that part of your job?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "146": {
-  "prompt": "surrendered.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "245": {
+  "prompt": "Work that includes unexpected jobs.",
+  "example": "Example: another department needs help. Is that part of your job?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "147": {
-  "prompt": "I'll recover soon after a heavy criticism.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "246": {
+  "prompt": "A company that changes the plan when a customer wants something else.",
+  "example": "Example: a customer calls with an urgent request. What happens to the plan?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "148": {
-  "prompt": "I take stress from work far after my shift.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "247": {
+  "prompt": "A company that always follows the plan, even in a rush.",
+  "example": "Example: a customer calls with an urgent request. What happens to the plan?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "149": {
-  "prompt": "I will keep an overview improving my colleagues' stress.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "248": {
+  "prompt": "Starting something completely different halfway through the day.",
+  "example": "Example: a customer calls with an urgent request. What happens to the plan?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "150": {
-  "prompt": "likely to make a setback for what he is and continue to work.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "249": {
+  "prompt": "A week that goes exactly as planned.",
+  "example": "Example: a customer calls with an urgent request. What happens to the plan?",
+  "reverse": true,
+  "domain": "Flexibility"
+ },
+ "250": {
+  "prompt": "A business where summer is very different from winter.",
+  "example": "Example: a customer calls with an urgent request. What happens to the plan?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
+ },
+ "251": {
+  "prompt": "A company that tests staff ideas right away.",
+  "example": "Example: someone in the company has an idea. What happens to it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "252": {
+  "prompt": "A company that only changes when it really has to.",
+  "example": "Example: someone in the company has an idea. What happens to it?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "253": {
+  "prompt": "One afternoon a month to think up new plans together.",
+  "example": "Example: someone in the company has an idea. What happens to it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "254": {
+  "prompt": "A boss who says: this is how we always do it here.",
+  "example": "Example: someone in the company has an idea. What happens to it?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "255": {
+  "prompt": "A prize for the best idea of the year.",
+  "example": "Example: someone in the company has an idea. What happens to it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "256": {
+  "prompt": "A company that is the first to use new technology.",
+  "example": "Example: a new device comes on the market. When does your workplace get it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "257": {
+  "prompt": "Machines and software that have been the same for years.",
+  "example": "Example: a new device comes on the market. When does your workplace get it?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "258": {
+  "prompt": "Working with robots, apps or smart machines.",
+  "example": "Example: a new device comes on the market. When does your workplace get it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "259": {
+  "prompt": "A company that waits until others have tested something new.",
+  "example": "Example: a new device comes on the market. When does your workplace get it?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "260": {
+  "prompt": "A place where you get trial versions of software.",
+  "example": "Example: a new device comes on the market. When does your workplace get it?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "261": {
+  "prompt": "A company that often launches new products.",
+  "example": "Example: look at what the company sells. Is it something different every year?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "262": {
+  "prompt": "A business that has made the same thing for fifty years.",
+  "example": "Example: look at what the company sells. Is it something different every year?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "263": {
+  "prompt": "A young company that is still figuring everything out.",
+  "example": "Example: look at what the company sells. Is it something different every year?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "264": {
+  "prompt": "A well-known company with a long history.",
+  "example": "Example: look at what the company sells. Is it something different every year?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "265": {
+  "prompt": "A brand that does things differently from the rest.",
+  "example": "Example: look at what the company sells. Is it something different every year?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "266": {
+  "prompt": "A team that looks every few months at what could be better.",
+  "example": "Example: the work could perhaps be done faster. Does anyone look into that?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "267": {
+  "prompt": "Set methods that everyone knows by heart.",
+  "example": "Example: the work could perhaps be done faster. Does anyone look into that?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "268": {
+  "prompt": "A workplace where an experiment is allowed to fail.",
+  "example": "Example: the work could perhaps be done faster. Does anyone look into that?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "269": {
+  "prompt": "A trade you learn the way it has always been done.",
+  "example": "Example: the work could perhaps be done faster. Does anyone look into that?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "270": {
+  "prompt": "Visiting other companies to see something new.",
+  "example": "Example: the work could perhaps be done faster. Does anyone look into that?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "271": {
+  "prompt": "A position that changes a little every year.",
+  "example": "Example: in five years your position still exists. Does it look different then?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "272": {
+  "prompt": "An occupation that will still be exactly like this in ten years.",
+  "example": "Example: in five years your position still exists. Does it look different then?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "273": {
+  "prompt": "A company that runs trials with different working hours.",
+  "example": "Example: in five years your position still exists. Does it look different then?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "274": {
+  "prompt": "A company where old customs are kept.",
+  "example": "Example: in five years your position still exists. Does it look different then?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "275": {
+  "prompt": "Being taught a new technique every year.",
+  "example": "Example: in five years your position still exists. Does it look different then?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "276": {
+  "prompt": "A boss who asks how things are at home.",
+  "example": "Example: you start your shift. What does your boss talk about first?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "277": {
+  "prompt": "A boss who mainly looks at the figures.",
+  "example": "Example: you start your shift. What does your boss talk about first?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "278": {
+  "prompt": "A boss who knows what you do outside work.",
+  "example": "Example: you start your shift. What does your boss talk about first?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "279": {
+  "prompt": "A boss who briefly says how much must be finished today.",
+  "example": "Example: you start your shift. What does your boss talk about first?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "280": {
+  "prompt": "A talk twice a year that is only about you.",
+  "example": "Example: you start your shift. What does your boss talk about first?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "281": {
+  "prompt": "A company that values a good atmosphere as much as sales.",
+  "example": "Example: it is the end of the month. What is the conversation about?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "282": {
+  "prompt": "A screen on the wall showing today's sales.",
+  "example": "Example: it is the end of the month. What is the conversation about?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "283": {
+  "prompt": "An appraisal that also counts how you treat others.",
+  "example": "Example: it is the end of the month. What is the conversation about?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "284": {
+  "prompt": "A company where the best figures get you promoted.",
+  "example": "Example: it is the end of the month. What is the conversation about?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "285": {
+  "prompt": "A little party when someone has learned something difficult.",
+  "example": "Example: it is the end of the month. What is the conversation about?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "286": {
+  "prompt": "A company that gives you time off when something happens at home.",
+  "example": "Example: your child or your mother is ill. How does the company deal with that?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "287": {
+  "prompt": "A company where work always comes first.",
+  "example": "Example: your child or your mother is ill. How does the company deal with that?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "288": {
+  "prompt": "A roster that takes your family into account.",
+  "example": "Example: your child or your mother is ill. How does the company deal with that?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "289": {
+  "prompt": "A contract that states how much you must achieve per month.",
+  "example": "Example: your child or your mother is ill. How does the company deal with that?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "290": {
+  "prompt": "Someone at work you can go to with your worries.",
+  "example": "Example: your child or your mother is ill. How does the company deal with that?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "291": {
+  "prompt": "Being allowed to take time for a customer who wants to talk.",
+  "example": "Example: there is a queue of customers. What matters most?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "292": {
+  "prompt": "Serving as many customers per hour as possible.",
+  "example": "Example: there is a queue of customers. What matters most?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "293": {
+  "prompt": "Work that is about people and not about numbers.",
+  "example": "Example: there is a queue of customers. What matters most?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "294": {
+  "prompt": "A counter that shows how much you have already done.",
+  "example": "Example: there is a queue of customers. What matters most?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "295": {
+  "prompt": "A shop where a good conversation counts more than a quick sale.",
+  "example": "Example: there is a queue of customers. What matters most?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "296": {
+  "prompt": "A company that gives people time to learn the work.",
+  "example": "Example: someone cannot keep up with the work. What does the company do?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "297": {
+  "prompt": "A company that quickly lets go of people who achieve too little.",
+  "example": "Example: someone cannot keep up with the work. What does the company do?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "298": {
+  "prompt": "A business where people with a disability work too.",
+  "example": "Example: someone cannot keep up with the work. What does the company do?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "299": {
+  "prompt": "A company where you earn more if you sell more.",
+  "example": "Example: someone cannot keep up with the work. What does the company do?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "300": {
+  "prompt": "A boss who stands up for their people.",
+  "example": "Example: someone cannot keep up with the work. What does the company do?",
+  "reverse": false,
+  "domain": "PeopleFirst"
  }
 }
