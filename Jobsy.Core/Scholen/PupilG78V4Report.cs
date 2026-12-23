@@ -33,7 +33,7 @@ public sealed record PupilG78V4Report(
         "Je vindt veel verschillende dingen ongeveer even leuk — dat betekent dat je nog breed aan het ontdekken bent";
 
     public const string QuietTeamPlayer =
-        "Je hoeft niet de drukste in de groep te zijn om geweldig samen te werken — juist doordat je rustig luistert, werk je fijn met anderen samen.";
+        "Je hoeft niet de drukste in de groep te zijn om goed samen te werken. Rustig zijn en samenwerken passen allebei bij jou.";
 
     /// <summary>Four paragraphs: who you are, what makes you happy, what you are good at, where you feel at home.</summary>
     public string Body => string.Join(

@@ -17,18 +17,18 @@ public static partial class PupilG78Portrait
             var profile = PupilG78V4Profile.From(_result, _progress);
             var report = PupilG78V4Report.Build(profile);
             var clearInterests = report.Selection.Interests.Where(i => i.IsClear).Select(i => i.Code).ToList();
-            var leadInterest = clearInterests.Count > 0 ? PupilG78PortraitPhrases.ForInterest(clearInterests[0]) : null;
+            var leadInterest = clearInterests.Count > 0 ? PupilG78V4InterestTexts.For(clearInterests[0]) : null;
 
             var strengths = report.Selection.Strengths.Select(s => V4Strength(profile, s)).ToList();
             var growth = report.Selection.Growth.Select(g => V4Growth(profile, g)).ToList();
             var jobs = PupilG78V4Career.TopJobs(profile, _subjects).Select(V4Job).ToList();
 
             return new PupilG78PortraitDto(
-                HeroLead: leadInterest is null ? "Iemand die nog volop aan het ontdekken is" : $"Iemand {leadInterest.LeadPart}",
+                HeroLead: leadInterest is null ? "Iemand die nog volop aan het ontdekken is" : $"Iemand {leadInterest.Lead}",
                 StoryParagraphs: PupilG78FactStory.SplitParagraphs(report.Body),
                 CoachLine: leadInterest is null
                     ? "Knap gedaan! Je bent nog volop aan het ontdekken. Kijk maar eens rustig rond."
-                    : $"Knap gedaan! Kijk eens wat er allemaal in jou zit, zoals {leadInterest.CoachWord}.",
+                    : $"Knap gedaan! Kijk eens wat jij leuk vindt, zoals {leadInterest.Coach}.",
                 Themes: report.Tiles.Select(t => V4Theme(t, clearInterests)).ToList(),
                 Strengths: strengths,
                 Growth: growth,
@@ -63,7 +63,7 @@ public static partial class PupilG78Portrait
         private static PupilG78ThemeCardDto V4Theme(PupilG78V4Tile tile, IReadOnlyList<string> clearInterests) => new(
             tile.ModelKey,
             tile.Text,
-            tile.ModelKey == "riasec" ? clearInterests.Select(i => PupilG78PortraitPhrases.ForInterest(i).Tag).ToList() : [],
+            tile.ModelKey == "riasec" ? clearInterests.Select(i => PupilG78V4InterestTexts.For(i).Tag).ToList() : [],
             tile.Lines.SelectMany(l => l.EvidenceItemIds).Distinct().ToList());
 
         private static PupilG78CompetencyCardDto V4Strength(PupilG78V4Profile profile, PupilG78V4Strength strength)
@@ -87,7 +87,7 @@ public static partial class PupilG78Portrait
         {
             var phrase = PupilG78PortraitPhrases.ForInterest(interest);
             var facts = PupilG78V4Evidence.FactsFor(profile, interest).Take(2).ToList();
-            return new(phrase.Letter, phrase.Title, phrase.Text, V4Quotes(facts), facts.Select(f => f.ItemId).ToList());
+            return new(phrase.Letter, phrase.Title, PupilG78V4InterestTexts.For(interest).Text, V4Quotes(facts), facts.Select(f => f.ItemId).ToList());
         }
 
         // Without a high answer the page must not claim a match; the open reasons also switch the section titles.

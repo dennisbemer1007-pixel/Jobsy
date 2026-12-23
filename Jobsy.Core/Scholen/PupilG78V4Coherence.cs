@@ -70,18 +70,18 @@ public static class PupilG78V4Coherence
     };
 
     /// <summary>
-    /// The first sentence of a growth text says how the pupil works now ("Jij werkt nu vaak liever op je eigen manier").
-    /// It is only true when no answer says the opposite.
+    /// The first sentence of a growth text says how the pupil works now ("Soms doe je bij een groepsopdracht het liefst je eigen stuk").
+    /// It is only used when the pupil really gave that answer ("soms" or more) and no other answer says the opposite.
     /// </summary>
     public static bool GrowthOpeningFits(PupilG78V4Profile profile, string competency) => competency switch
     {
-        PupilG78V4Dimensions.Samenwerken => !(profile.Raw(9463) <= 2)
+        PupilG78V4Dimensions.Samenwerken => profile.Raw(9463) >= 3
             && !HasBand(profile, PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Left),
         PupilG78V4Dimensions.PlannenEnOrganiseren => !(profile.Raw(9446) >= 4)
-            && !(profile.Raw(9407) <= 2)
+            && profile.Raw(9407) >= 3
             && !HasBand(profile, PupilG78V4Dimensions.EnvStructuurVsVrijheid, PupilG78V4Band.Left),
-        PupilG78V4Dimensions.Communiceren => !(profile.Raw(9447) >= 4) && !(profile.Raw(9465) <= 2),
-        PupilG78V4Dimensions.CreatiefDenken => !(profile.Raw(9411) >= 4) && !(profile.Raw(9468) <= 2),
+        PupilG78V4Dimensions.Communiceren => !(profile.Raw(9447) >= 4) && profile.Raw(9465) >= 3,
+        PupilG78V4Dimensions.CreatiefDenken => !(profile.Raw(9411) >= 4) && profile.Raw(9468) >= 3,
         _ => true,
     };
 

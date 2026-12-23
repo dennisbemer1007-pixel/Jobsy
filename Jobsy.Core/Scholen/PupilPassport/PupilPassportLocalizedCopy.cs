@@ -214,18 +214,18 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Route.Goal" => "goal",
         "LeerlingPassport.G78.Page.Usage" => "How does your Lobsy Passport work?",
         "LeerlingPassport.G78.Page.Usage.Kicker" => "GOOD TO KNOW",
-        "LeerlingPassport.G78.About.Moment.Title" => "A snapshot",
+        "LeerlingPassport.G78.About.Moment.Title" => "This is how it is now",
         "LeerlingPassport.G78.About.Moment" =>
-            "This passport shows what you filled in now. You are still changing, and so is what you like and do well. It may look different a year from now.",
+            "This passport shows what you filled in now. You are still growing, and what you like and do well can change. So it may look different a year from now.",
         "LeerlingPassport.G78.About.Talk.Title" => "The start of a conversation",
         "LeerlingPassport.G78.About.Talk" =>
-            "The passport is a tool for conversation, reflection and development. It is not a label and not a final result. Is something not right? Just say so.",
-        "LeerlingPassport.G78.About.NoTest.Title" => "Not a selection test",
+            "This passport helps you talk about what you like, what you already show often and what you still want to learn. It is not a grade and it is not fixed. Is something not right? Just say so.",
+        "LeerlingPassport.G78.About.NoTest.Title" => "Not a test and not advice",
         "LeerlingPassport.G78.About.NoTest" =>
-            "Lobsy is not a COTAN-validated psychological selection test and not school advice. Nobody may decide something about you with this passport alone.",
+            "This is not a test by a psychologist and not school advice. The questions have not been officially approved. Nobody may decide something about you with this passport alone.",
         "LeerlingPassport.G78.About.Own.Title" => "From your own answers",
         "LeerlingPassport.G78.About.Own" =>
-            "What it says about you comes from the answers you gave. Lobsy does not make up hobbies or talents. When answers are close together, we say so honestly.",
+            "What it says about you comes from the answers you gave. Lobsy does not make up hobbies or talents. Are your answers close together? Then we say so honestly.",
         "LeerlingPassport.G78.Usage.Parents.Tag" => "FOR PARENTS AND CARERS",
         "LeerlingPassport.G78.Usage.Parents.Heading" => "A good talk at home",
         "LeerlingPassport.G78.Usage.Teachers.Tag" => "FOR THE TEACHER",
@@ -242,7 +242,7 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Usage.Parent.2" =>
             "Pick one thing to explore together, for example a short video about a job.",
         "LeerlingPassport.G78.Usage.Teacher.1" =>
-            "Use it to prepare for the group 8 advisory talk.",
+            "Use it to prepare for a talk about secondary school.",
         "LeerlingPassport.G78.Usage.Teacher.2" =>
             "Start with the story on the front page: do you recognise this?",
         "LeerlingPassport.G78.Footer.Page" => "page",

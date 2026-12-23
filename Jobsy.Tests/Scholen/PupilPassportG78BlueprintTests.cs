@@ -70,8 +70,12 @@ public sealed class PupilPassportG78BlueprintTests
     {
         var text = string.Concat(Pages(Model(PupilG78V3PortraitFixtures.Mockup())));
 
-        Assert.Contains(Squeeze("geen COTAN-gevalideerde psychologische selectietest"), text, StringComparison.Ordinal);
-        Assert.Contains(Squeeze("gespreks-, reflectie- en ontwikkelinstrument"), text, StringComparison.Ordinal);
+        Assert.Contains(Squeeze("Dit is geen test van een psycholoog en ook geen schooladvies."), text, StringComparison.Ordinal);
+        Assert.Contains(Squeeze("De vragen zijn niet officieel gekeurd."), text, StringComparison.Ordinal);
+        Assert.Contains(Squeeze("Niemand mag alleen met dit paspoort iets over jou beslissen."), text, StringComparison.Ordinal);
+        Assert.Contains(Squeeze("Een start voor een gesprek"), text, StringComparison.Ordinal);
+        Assert.Contains(Squeeze("Het is geen cijfer en het ligt niet vast."), text, StringComparison.Ordinal);
+        Assert.DoesNotMatch("(?i)cotan|gevalideerd|psychologische|selectietest|instrument|reflectie|momentopname", text);
         Assert.Contains(Squeeze("ouders of verzorgers"), text, StringComparison.Ordinal);
         Assert.DoesNotContain("jeouders", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("%", text, StringComparison.Ordinal);
