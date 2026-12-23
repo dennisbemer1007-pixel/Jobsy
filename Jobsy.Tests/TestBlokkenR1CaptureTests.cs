@@ -195,7 +195,7 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
         => Assert.Equal(18, TestDepthRules.FullCount(AssessmentKind.Culture));
 
     [Fact]
-    public async Task Capture_test_pages_at_390_have_translated_eyebrows_and_filled_mobhero()
+    public async Task Test_pages_at_390_have_translated_eyebrows_and_fit_the_screen()
     {
         foreach (var target in Targets)
         {
@@ -218,6 +218,9 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             page.SetDefaultTimeout(90_000);
             await page.GotoAsync(baseUrl + target.ReturnPath, new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
             await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+            // Blazor replaces the prerendered page once the circuit is up; measuring before that hits detached elements.
+            await page.WaitForFunctionAsync(
+                "() => document.documentElement.getAttribute('data-lobsy-circuit') === 'ready'");
             await page.Locator("[data-testid=test-block-stage]").WaitForAsync();
 
             var eyebrow = (await page.Locator(".test-shell__eyebrow").InnerTextAsync()).Trim();
@@ -229,25 +232,20 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
 
             var tabs = page.Locator("[data-testid=test-depth-segments]");
             await tabs.WaitForAsync();
-            var hero = page.Locator(".test-block-stage__mobile-hero--band").First;
-            await hero.WaitForAsync();
+            // The illustrated hero band belongs to the onboarding mini test; the test pages start with the depth tabs.
+            Assert.Equal(0, await page.Locator(".test-block-stage__mobile-hero").CountAsync());
             await page.WaitForFunctionAsync(
                 """
                 () => {
-                  const h = document.querySelector('.test-block-stage__mobile-hero--band, .test-block-stage__mobile-hero--compact');
-                  if (!h) return false;
-                  const bg = getComputedStyle(h).backgroundImage || '';
-                  return bg.includes('mobhero');
+                  const tabs = document.querySelector('[data-testid=test-depth-segments]');
+                  const flow = document.querySelector('.test-flow');
+                  if (!tabs || !flow) return false;
+                  const t = tabs.getBoundingClientRect();
+                  return t.height > 0 && t.bottom <= flow.getBoundingClientRect().top + 2;
                 }
                 """,
                 null,
                 new() { Timeout = 30_000 });
-            var tabsBox = await tabs.BoundingBoxAsync();
-            var heroBox = await hero.BoundingBoxAsync();
-            Assert.NotNull(tabsBox);
-            Assert.NotNull(heroBox);
-            Assert.True(tabsBox!.Y + tabsBox.Height <= heroBox!.Y + 2,
-                $"{target.FileStem}: depth tabs must sit above the mobile hero.");
 
             var scrollWidth = await page.EvaluateAsync<double>("""
                 () => {
@@ -281,15 +279,6 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             var pageWidth = await page.Locator(".test-page").EvaluateAsync<double>(
                 "el => el.getBoundingClientRect().width");
             Assert.InRange(pageWidth, 388, 392);
-
-            await page.WaitForTimeoutAsync(400);
-
-            var heroHeight = await hero.EvaluateAsync<double>("el => el.getBoundingClientRect().height");
-            Assert.True(heroHeight is >= 196 and <= 212,
-                $"{target.FileStem}: mobile hero band height drifted ({heroHeight:F1}px).");
-
-            var png = await hero.ScreenshotAsync(new() { Type = ScreenshotType.Png });
-            AssertMobHeroVisiblePixels(png, target.FileStem);
         }
     }
 
@@ -670,7 +659,7 @@ public sealed class TestBlokkenR1CaptureTests : IAsyncLifetime
             _kestrel.Start();
             var addresses = _kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
             ServerAddress = addresses!.Addresses.First(a => a.StartsWith("http://", StringComparison.Ordinal));
-            testHost.Start();
+            testHost.StartAndWait();
             return testHost;
         }
 
