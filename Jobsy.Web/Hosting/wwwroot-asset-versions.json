@@ -17,7 +17,7 @@
   },
   "css/app.min.css": {
     "sha256": "2b29c02502e160719f4deca385e2afce28ceb2b072784c71b18ebc4fa6595083",
-    "v": "20261130-01"
+    "v": "20261223-02"
   },
   "css/critical.css": {
     "sha256": "b9d2e31d51f56f7fad8d277961429f4f4f1bf39282b6e3f021721e104003fab2",
@@ -137,7 +137,7 @@
   },
   "css/features/gratis-dna.css": {
     "sha256": "e40cc09241d17a8bd208211290597642de1a0899be82972aa69be744db1d5b78",
-    "v": "20261004-10"
+    "v": "20261223-02"
   },
   "css/features/honest-advice.css": {
     "sha256": "44b1f59854e8b64c07dfc43422ff428fbd19eb076430c8443a1bab86a4e8aedd",
@@ -224,8 +224,8 @@
     "v": "20261004-10"
   },
   "css/features/mijn-paspoort.css": {
-    "sha256": "d56b7602af6b5c781c0f9e7ff311490a582a0e3fbba45ad8b8a9677610d3a837",
-    "v": "20261015-09"
+    "sha256": "b8b2dbc5c1de06a79f9a81f16761e58211d44fe69fcb9d334b4acfc7ca6373ae",
+    "v": "20261223-02"
   },
   "css/features/na-de-match.css": {
     "sha256": "cba5230e3905ed0816d93c42332e89f7d8459c5cda316eaff0c02f602d7b9f6d",
@@ -285,7 +285,7 @@
   },
   "css/features/onboarding-wizard-richting-a.css": {
     "sha256": "d13ed6623dc3e1590df0df9395b950e7dc3fab659b3d1e22694872a2df437089",
-    "v": "20261019-r25"
+    "v": "20261223-02"
   },
   "css/features/onboarding-wizard-test-journey.css": {
     "sha256": "2b7ec945ec3265ba6da25d41fb233301c7eb6799706b2c1c06aa37c28ef09c2e",
@@ -328,8 +328,8 @@
     "v": "20261016-01"
   },
   "css/features/public-theme.css": {
-    "sha256": "377587b7f7c06ae9152ee76517013e179867c9a59435aa406b57a2f0c4126c33",
-    "v": "20261018-09"
+    "sha256": "21f145b9d5a3fa85158ae680edf8da7bc4acc4da6ab1e7526a7e097415e1ca5e",
+    "v": "20261223-02"
   },
   "css/features/questionnaire.css": {
     "sha256": "098b16767133630bd1c2c4f4ffd17b7f321c9c5c718fbb5e83a6469c8def706f",
@@ -377,7 +377,7 @@
   },
   "css/features/tests.css": {
     "sha256": "23295abd5e7c966c04898c348e8b3a0a9871adf1d2c18a4c69a4c08930fa3b8f",
-    "v": "20261020-r8"
+    "v": "20261223-02"
   },
   "css/features/uwv-mockups.css": {
     "sha256": "2ef6b3208e1982de90d155e5bbb9edfa2e4f3cded9a0e607c1a2442558af844f",
@@ -424,8 +424,8 @@
     "v": "20261025-87"
   },
   "js/app-core.js": {
-    "sha256": "93c08b6603462144bcf02ba939ce9ba1e642181753c4e1e06b91f27667efc8f7",
-    "v": "20261130-03"
+    "sha256": "50bb2ef49b9f04727a0b612af8c4727bfcf47378054c7e08f4425cf474111e85",
+    "v": "20261223-02"
   },
   "js/app-extras.js": {
     "sha256": "323fc447112ffc39f9097784a8612120a0e33d30ff6e4de59970f26932405be0",
@@ -512,8 +512,8 @@
     "v": "20261002-ch10"
   },
   "js/gratis-dna.js": {
-    "sha256": "0be9ba58597ae020853db909019b10e9eaf2f0616e2c2ae7277d081e5efa31f2",
-    "v": "20261004-13"
+    "sha256": "42103d155e90b7cf9dbb2a74eb71ed64b597ccb1658275cc14ac55124325cdda",
+    "v": "20261223-02"
   },
   "js/jobMap.min.js": {
     "sha256": "cd34575cfceb683fc1dc441481c4a8c2fa24f02b25648ee1127695c79d26934f",
@@ -629,7 +629,7 @@
   },
   "js/onboarding-client-form.js": {
     "sha256": "6274b01c11ed998057c941b28084327ee0226abf811294cead00d6e24dba6585",
-    "v": "20261117-88"
+    "v": "20261223-02"
   },
   "js/onboarding-ssr-fetch-save.js": {
     "sha256": "95140f5723d0d934fda9299849cabd65e97fda0a7c0bb2e5d33bc1ca6be20585",
