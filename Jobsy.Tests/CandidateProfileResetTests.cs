@@ -193,6 +193,7 @@ public class CandidateProfileResetTests
             typeof(CandidateExternalVacancy),
             typeof(CandidateMatchSnapshot),
             typeof(CandidateOnboarding),
+            typeof(CandidatePersonalityProfile),
             typeof(CandidateProactiveMatchingSettings),
             typeof(CandidateKandidatenkaartSettings),
             typeof(KandidatenkaartInviteDelivery),

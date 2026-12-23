@@ -56,6 +56,7 @@ public class PublicPagesPlaywrightTests
         var pages = new List<(string Name, string Path, bool NeedsCandidate)>
         {
             ("hoe-werkt-lobsy", "/hoe-werkt-lobsy", false),
+            ("methodiek", "/methodiek", false),
             ("wie-zijn-wij", "/wie-zijn-wij", false),
             ("privacy", "/privacy", false),
             ("algemene-voorwaarden", "/algemene-voorwaarden", false),
@@ -138,6 +139,51 @@ public class PublicPagesPlaywrightTests
                 }
             }
         }
+    }
+
+    [Theory]
+    [InlineData(1280, 900)]
+    [InlineData(390, 844)]
+    public async Task Methodiek_is_found_from_the_footer_and_reads_well(int width, int height)
+    {
+        var baseUrl = await ResolveBaseUrlAsync();
+        if (baseUrl is null)
+        {
+            return;
+        }
+
+        Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        await using var context = await browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = width, Height = height },
+            Locale = "nl-NL"
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync(baseUrl + "/privacy", new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
+
+        var link = page.Locator("footer a[href='/methodiek']").First;
+        await Assertions.Expect(link).ToBeVisibleAsync();
+        await page.GotoAsync(baseUrl + await link.GetAttributeAsync("href"),
+            new() { WaitUntil = WaitUntilState.Load, Timeout = 90_000 });
+
+        await Assertions.Expect(page.Locator("h1")).ToHaveCountAsync(1);
+        await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("Hoe werkt Lobsy?");
+        Assert.False(await page.EvaluateAsync<bool>(
+            "() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1"));
+
+        // Dark blue is for text only on this page, never for a filled block.
+        var darkBlocks = await page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('main, main *')]
+                .filter(e => { const r = e.getBoundingClientRect(); return r.width * r.height > 12000; })
+                .filter(e => {
+                    const c = (getComputedStyle(e).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+                    return c.length >= 3 && (c.length === 3 || c[3] > 0) && c[0] + c[1] + c[2] < 300;
+                })
+                .map(e => e.className)
+            """);
+        Assert.Empty(darkBlocks);
     }
 
     [Fact]

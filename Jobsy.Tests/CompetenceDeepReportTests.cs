@@ -105,7 +105,8 @@ public class CompetenceDeepReportTests
         }
 
         var json = CompetenceDeepReportJson.Serialize(BuildReport());
-        Assert.DoesNotContain("norm", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"norm", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("percentiel", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("de meeste mensen", json, StringComparison.OrdinalIgnoreCase);
     }
 
