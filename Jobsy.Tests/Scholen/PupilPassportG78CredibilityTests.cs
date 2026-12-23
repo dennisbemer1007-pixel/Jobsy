@@ -71,7 +71,7 @@ public sealed class PupilPassportG78CredibilityTests
         using var doc = PdfDocument.Open(pdf);
         var text = string.Join('\n', doc.GetPages().Select(p => p.Text));
 
-        Assert.Contains("5 banen die bij jou passen", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("4 banen die bij jou passen", text, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Soorten werk die bij jou passen", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Nog geen werkomgeving-antwoorden", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Hier weet ik nog niet genoeg over", text, StringComparison.Ordinal);

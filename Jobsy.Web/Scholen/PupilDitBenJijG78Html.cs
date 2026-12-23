@@ -16,8 +16,6 @@ namespace Jobsy.Web.Scholen;
 /// </summary>
 internal static partial class PupilDitBenJijG78Html
 {
-    private const int JobCardCount = 4;
-
     private const string SpeakerLoud =
         """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9 9 0 0 1 0 13"/></svg>""";
 
@@ -318,7 +316,7 @@ internal static partial class PupilDitBenJijG78Html
 
     private static void AppendJobs(StringBuilder sb, PupilResultPageDto result, PupilG78PortraitDto portrait, CultureState culture)
     {
-        var jobs = portrait.Jobs.Take(JobCardCount).ToList();
+        var jobs = portrait.Jobs.Take(PupilG78Portrait.ShownJobCount).ToList();
         if (jobs.Count == 0)
         {
             return;
@@ -432,7 +430,7 @@ internal static partial class PupilDitBenJijG78Html
             .Concat(result.Story.JobIdeas)
             .Concat((result.JobSuggestions ?? []).Select(s => s.Title))
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(JobCardCount);
+            .Take(PupilG78Portrait.ShownJobCount);
         return new PupilG78PortraitDto(
             HeroLead: "",
             StoryParagraphs: PupilG78FactStory.SplitParagraphs(result.Story.Body),

@@ -196,7 +196,7 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Page.Jobs" => "Jobs to take a look at",
         "LeerlingPassport.G78.Page.Jobs.Kicker" => "INSPIRATION FOR LATER",
         "LeerlingPassport.G78.Page.Jobs.Intro" => "These are ideas, not fixed choices. See what someone does on a working day and whether it suits you.",
-        "LeerlingPassport.G78.Jobs.Title" => "5 jobs that fit you",
+        "LeerlingPassport.G78.Jobs.Title" => "4 jobs that fit you",
         "LeerlingPassport.G78.Jobs.TitleOpen" => "Jobs to discover",
         "LeerlingPassport.G78.Jobs.TitleFew" => "Jobs that fit you",
         "LeerlingPassport.G78.Jobs.WhatYouDo" => "What you often do",

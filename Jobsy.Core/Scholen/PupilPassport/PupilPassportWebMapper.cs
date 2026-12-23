@@ -55,7 +55,7 @@ public static class PupilPassportWebMapper
                 step.IsGoal);
         }).ToList();
 
-        var cards = m.OccupationCards.Select(c => new PupilG78PassportCardDto(
+        var cards = m.OccupationCards.Take(PupilG78Portrait.ShownJobCount).Select(c => new PupilG78PassportCardDto(
             c.DomainLabel,
             c.Title,
             c.Blurb,

@@ -356,11 +356,11 @@ internal static partial class PupilPassportGroep78PdfRenderer
     private static void JobsBody(IContainer c, PupilPassportPdfModel m) => c.Column(col =>
     {
         col.Spacing(8);
-        var cards = m.OccupationCards.Take(5).ToList();
+        var cards = m.OccupationCards.Take(PupilG78Portrait.ShownJobCount).ToList();
         col.Item().Text(T(m, "LeerlingPassport.G78.Page.Jobs.Intro"));
         var isOpen = cards.All(c => string.IsNullOrWhiteSpace(c.WhyFit) || c.WhyFit == PupilG78Portrait.OpenJobReason);
         SectionTitle(col, T(m, isOpen ? "LeerlingPassport.G78.Jobs.TitleOpen"
-            : cards.Count == 5 ? "LeerlingPassport.G78.Jobs.Title" : "LeerlingPassport.G78.Jobs.TitleFew"));
+            : cards.Count == PupilG78Portrait.ShownJobCount ? "LeerlingPassport.G78.Jobs.Title" : "LeerlingPassport.G78.Jobs.TitleFew"));
         for (var i = 0; i < cards.Count; i++)
         {
             var card = cards[i];

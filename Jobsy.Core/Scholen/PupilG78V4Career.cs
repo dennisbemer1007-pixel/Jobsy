@@ -56,12 +56,12 @@ public static class PupilG78V4Career
         new("creatief-design", "creatief-design", "A", [9423, 9441, 9429], [D.CreatiefDenken], [Freedom]),
         new("taal-verhalen", "taal-verhalen", "A", [9435, 9443, 9440], [D.Communiceren, D.CreatiefDenken], [Solo]),
         new("zorg-mensen", "zorg-mensen", "S", [9430, 9442, 9424], [D.Samenwerken, D.Communiceren], [Team, Meaning]),
-        new("natuur-buiten", "natuur-buiten", "R", [9433, 9439], [D.Doorzetten, D.PlannenEnOrganiseren], [Freedom]),
-        new("sport-bewegen", "sport-bewegen", "SE", [9436, 9425], [D.Doorzetten, D.Samenwerken], [Dynamic, Results]),
-        new("handel-organiseren", "handel-organiseren", "CE", [9432, 9438, 9426, 9431], [D.PlannenEnOrganiseren], [Structure, Results]),
+        new("natuur-buiten", "natuur-buiten", "R", [9433], [D.Doorzetten, D.PlannenEnOrganiseren], [Freedom]),
+        new("sport-bewegen", "sport-bewegen", "SE", [9436], [D.Doorzetten, D.Samenwerken], [Dynamic, Results]),
+        new("handel-organiseren", "handel-organiseren", "CE", [9432, 9438, 9426, 9425], [D.PlannenEnOrganiseren], [Structure, Results]),
         new("media-digital", "media-digital", "IA", [9434, 9429], [D.CreatiefDenken, D.ProblemenOplossen], [Freedom]),
-        new("dieren-leven", "dieren-leven", "RI", [9433, 9422], [D.Doorzetten, D.ProblemenOplossen], [Meaning]),
-        new("veiligheid-hulp", "veiligheid-hulp", "SR", [9437, 9430, 9439], [D.ProblemenOplossen, D.Samenwerken], [Team, Dynamic, Meaning]),
+        new("dieren-leven", "dieren-leven", "RI", [9433], [D.Doorzetten, D.ProblemenOplossen], [Meaning]),
+        new("veiligheid-hulp", "veiligheid-hulp", "SR", [9430, 9442, 9437], [D.ProblemenOplossen, D.Samenwerken], [Team, Dynamic, Meaning]),
         new("ondernemen-leiden", "ondernemen-leiden", "E", [9437, 9425, 9431, 9443], [D.Communiceren, D.PlannenEnOrganiseren], [Dynamic, Results]),
     ];
 
@@ -226,10 +226,7 @@ public static class PupilG78V4Career
 
     private static PupilG78V4CareerMatch Match(PupilG78V4Profile profile, Target target, double score)
     {
-        var interest = BestInterestFact(
-            profile,
-            target.InterestItems,
-            target.Letters.SelectMany(l => PupilG78V4Profile.ItemIds(D.InterestFor(l))));
+        var interest = BestInterestFact(profile, target.InterestItems);
         var behaviour = target.Competencies
             .Where(c => profile.Mean(c) > 3)
             .SelectMany(c => PupilG78V4Evidence.FactsFor(profile, c))
@@ -252,18 +249,20 @@ public static class PupilG78V4Career
                 HasAnswerEvidence: true);
     }
 
-    private static PupilG78V4Fact? BestInterestFact(PupilG78V4Profile profile, params IEnumerable<int>[] itemSets)
-        => itemSets
-            .Select(items => items
-                .Where(id => profile.Raw(id) >= 4)
-                .OrderByDescending(id => profile.Raw(id))
-                .Select(id => new PupilG78V4Fact(
-                    id,
-                    PupilG78V4Profile.Question(id).Category,
-                    PupilG78V4Evidence.Clause(id, profile.Raw(id)!.Value),
-                    profile.Raw(id)!.Value - 3))
-                .FirstOrDefault())
-            .FirstOrDefault(f => f is not null);
+    /// <summary>
+    /// Only the target's own activities: another activity with the same letter ("grote machines" is R, just like "buiten
+    /// werken met dieren") would explain the wrong kind of work.
+    /// </summary>
+    private static PupilG78V4Fact? BestInterestFact(PupilG78V4Profile profile, IEnumerable<int> items)
+        => items
+            .Where(id => profile.Raw(id) >= 4)
+            .OrderByDescending(id => profile.Raw(id))
+            .Select(id => new PupilG78V4Fact(
+                id,
+                PupilG78V4Profile.Question(id).Category,
+                PupilG78V4Evidence.Clause(id, profile.Raw(id)!.Value),
+                profile.Raw(id)!.Value - 3))
+            .FirstOrDefault();
 
     /// <summary>No 4 or 5 to quote: say so, or name the activity the pupil rated "wel oké".</summary>
     private static PupilG78V4CareerMatch WithoutHighAnswer(PupilG78V4Profile profile, Target target, double score)

@@ -51,14 +51,14 @@ public sealed class PupilPassportG78BlueprintTests
     }
 
     [Fact]
-    public void Passport_shows_five_jobs_with_photo_and_reason()
+    public void Passport_shows_the_four_jobs_of_the_page_with_photo_and_reason()
     {
         var model = Model(PupilG78V3PortraitFixtures.Mockup());
         using var doc = PdfDocument.Open(new PupilPassportPdfService().Render(model));
-        var page = doc.GetPages().Single(p => Squeeze(p.Text).Contains(Squeeze("5 banen die bij jou passen"), StringComparison.Ordinal));
+        var page = doc.GetPages().Single(p => Squeeze(p.Text).Contains(Squeeze("4 banen die bij jou passen"), StringComparison.Ordinal));
 
-        Assert.Equal(5, page.GetImages().Count());
-        Assert.All(model.G78Portrait!.Jobs, job =>
+        Assert.Equal(4, page.GetImages().Count());
+        Assert.All(model.G78Portrait!.Jobs.Take(4), job =>
         {
             Assert.Contains(Squeeze(job.Title), Squeeze(page.Text), StringComparison.Ordinal);
             Assert.Contains(Squeeze(job.Reason), Squeeze(page.Text), StringComparison.Ordinal);

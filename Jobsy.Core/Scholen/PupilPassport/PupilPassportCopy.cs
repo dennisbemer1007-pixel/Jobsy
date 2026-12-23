@@ -220,7 +220,7 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Page.Jobs"] = "Beroepen om eens te bekijken";
         d["LeerlingPassport.G78.Page.Jobs.Kicker"] = "INSPIRATIE VOOR LATER";
         d["LeerlingPassport.G78.Page.Jobs.Intro"] = "Dit zijn ideeën, geen keuzes die vastliggen. Kijk wat iemand op een werkdag doet en of dat bij je past.";
-        d["LeerlingPassport.G78.Jobs.Title"] = "5 banen die bij jou passen";
+        d["LeerlingPassport.G78.Jobs.Title"] = "4 banen die bij jou passen";
         d["LeerlingPassport.G78.Jobs.TitleOpen"] = "Banen om te ontdekken";
         d["LeerlingPassport.G78.Jobs.TitleFew"] = "Banen die bij jou passen";
         d["LeerlingPassport.G78.Jobs.WhatYouDo"] = "Wat je vaak doet";
