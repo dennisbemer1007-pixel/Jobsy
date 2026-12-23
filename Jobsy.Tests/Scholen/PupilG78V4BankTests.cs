@@ -144,6 +144,21 @@ public sealed partial class PupilG78V4BankTests
     }
 
     [Fact]
+    public void Interest_texts_are_literally_the_blueprint()
+    {
+        Assert.Equal(PupilG78V4Dimensions.Interests.Order(StringComparer.Ordinal), PupilG78V4InterestTexts.All.Select(t => t.Code).Order(StringComparer.Ordinal));
+        foreach (var text in PupilG78V4InterestTexts.All)
+        {
+            var title = PupilG78PortraitPhrases.ForInterest(text.Code).Title;
+            var start = Array.IndexOf(Blueprint, $"#### {title} (`{text.Code}`)");
+            Assert.True(start > 0, title);
+            Assert.Equal(
+                [$"- **Tekst:** {text.Text}", $"- **Kop:** {text.Lead}", $"- **Kreeft:** {text.Coach}", $"- **Label:** {text.Tag}"],
+                Blueprint.Skip(start + 1).Take(4));
+        }
+    }
+
+    [Fact]
     public void Slider_texts_are_literally_the_blueprint()
     {
         Assert.Equal([.. PupilG78V4Dimensions.Personality, .. PupilG78V4Dimensions.Environment], PupilG78V4ScaleTexts.All.Select(t => t.Code));

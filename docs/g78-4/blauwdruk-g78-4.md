@@ -1,6 +1,6 @@
 # Lobsy Test-Herontwerp Blauwdruk (`g78-4` & Volwassenen)
 
-**Versie:** 1.1 (15 items aangescherpt, zie *Wijzigingen*)
+**Versie:** 1.2 (vaste rapportteksten aangescherpt, zie *Wijzigingen*)
 **Datum:** 23 december 2026
 **Doelgroep:** Groep 7/8 (`PupilG78ScoringVersions.V4 = "g78-4"`, item-ID's `9401–9480`) én Volwassenen / Kandidaten (`AssessmentTestCatalog`)
 **Status:** Klaar om letterlijk over te nemen in code (PR 2, PR 3 en PR 4 op `acceptatie`)
@@ -8,6 +8,12 @@
 ---
 
 ## Wijzigingen
+
+**1.2 (23 december 2026)** — alleen vaste rapportteksten, na een onafhankelijke controle van een ingevuld Paspoort. De 80 vragen en de rekenregels zijn gelijk gebleven.
+- **Competenties (2.1):** een kracht verschijnt vanaf gemiddeld `3,75`. Eén losse vraag kan dan nog laag zijn. Daarom zegt de tekst alleen iets over de hele schaal, niet over één vraag. Weg zijn: vergelijken met anderen, claims over paniek of overzicht, en *"altijd"*-taal.
+- **Groeipunten (2.1):** de eerste zin noemt een antwoord dat de leerling echt gaf (*"Soms …"*), of zegt iets algemeens.
+- **Interesses (nieuw, 2.4):** eigen teksten voor `g78-4`. De voorbeelden komen uit de vier vragen van die interesse.
+- **Sluitpagina (2.2 B):** gewone woorden in plaats van vaktaal.
 
 **1.1 (23 december 2026)** — alleen teksten. ID's, constructen, volgorde, omgekeerde items en rekenregels zijn gelijk gebleven.
 - **Zuiverder meten:** `9409` en `9419` meten nu aandacht en hulp voor een ander (was: eerlijk zijn en willen winnen). `9468` meet nu gedrag bij het bedenken van oplossingen (was: voorkeur, dubbel met Openheid). `9480` zet betekenis tegenover zichtbaar resultaat (was: sfeer tegenover *samen* hard werken).
@@ -316,35 +322,37 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
 
 ### 2.1 De 6 competentie-bouwstenen
 
+**Schrijfregels.** De krachttekst moet kloppen bij elk antwoordpatroon met gemiddelde `≥ 3,75`: één zin over de hele schaal (*"vaak"*), daarna waar dat handig is. Wat de leerling bij losse vragen koos, staat eronder bij *"Dit koos jij zelf"*. Een groeitekst noemt alleen een antwoord als de leerling dat gaf (`GrowthOpeningFits`). Nooit vergelijken met anderen.
+
 #### 1. Samenwerken
-- **Wat is deze competentie?** Samenwerken betekent dat je goed met anderen kunt overleggen, taken verdeelt en elkaar helpt om samen een mooi resultaat te halen.
-- **Als dit een kracht van jou is:** Jij bent iemand op wie een groepje kan bouwen. Je luistert naar ideeën van anderen en zorgt ervoor dat iedereen mee kan doen. Op school of bij een club merk je dat bijvoorbeeld als jij bij een groepsopdracht helpt om de taken eerlijk te verdelen en even bijspringt als een klasgenoot vastloopt.
-- **Als je hier nog in kunt groeien:** Jij werkt nu vaak liever op je eigen manier, en dat is ook een mooie eigenschap. Door af en toe samen te sparren merk je dat twee hoofden soms nog slimmere ideeën bedenken dan één. **Oefentip voor deze week:** Vraag bij het volgende groepsproject of spelletje eerst aan één ander kind: *"Wat is jouw idee?"* en bouw daar samen op verder.
+- **Wat is deze competentie?** Samenwerken betekent dat je naar elkaar luistert, samen de taken verdeelt en elkaar helpt.
+- **Als dit een kracht van jou is:** In een groepje denk en doe jij vaak goed mee. Dat is fijn voor de hele groep, bijvoorbeeld als jullie samen een poster of presentatie maken.
+- **Als je hier nog in kunt groeien:** Soms doe je bij een groepsopdracht het liefst je eigen stuk, en dat mag. Samen overleggen kan ook helpen: dan hoor je ideeën die je zelf nog niet had. **Oefentip voor deze week:** Vraag bij een groepsopdracht of spelletje aan één ander kind: *"Wat is jouw idee?"* Bedenk daarna samen hoe jullie verdergaan.
 
 #### 2. Plannen en organiseren
-- **Wat is deze competentie?** Plannen en organiseren betekent dat je vooruitkijkt, je spullen op orde houdt en je tijd slim indeelt zodat je werk op tijd af is.
-- **Als dit een kracht van jou is:** Jij houdt goed overzicht, ook als er veel tegelijk moet gebeuren. Doordat je vooraf bedenkt welke stappen je gaat zetten, kom je minder snel in tijdnood. Op school of thuis zie je dat terug als je spullen op tijd klaarliggen en je een werkstuk rustig in stukjes afmaakt.
-- **Als je hier nog in kunt groeien:** Jij duikt vaak liever meteen enthousiast in een opdracht dan dat je eerst een schema maakt. Een klein beetje voorbereiding helpt je om nog relaxter te werken zonder last-minute stress. **Oefentip voor deze week:** Schrijf deze week voor één opdracht of huiswerktaak eerst drie korte stapjes op een briefje en streep ze één voor één af.
+- **Wat is deze competentie?** Plannen en organiseren betekent dat je eerst bedenkt wat je gaat doen, je spullen op tijd klaarlegt en op de tijd let.
+- **Als dit een kracht van jou is:** Jij bereidt je werk vaak goed voor. Dat is handig bij een werkstuk of een toets: met een goede voorbereiding hoef je minder te haasten.
+- **Als je hier nog in kunt groeien:** Soms begin je liever meteen aan een opdracht. Een klein beetje plannen kan helpen, want dan hoef je aan het eind minder te haasten. **Oefentip voor deze week:** Schrijf voor één opdracht eerst drie korte stapjes op een briefje. Streep ze daarna één voor één af.
 
 #### 3. Communiceren
-- **Wat is deze competentie?** Communiceren betekent dat je duidelijk kunt vertellen wat je denkt of voelt, vragen durft te stellen en rustig kunt luisteren naar een ander.
-- **Als dit een kracht van jou is:** Jij weet meestal goed onder woorden te brengen wat je bedoelt, waardoor anderen jou snel begrijpen. Als iets onduidelijk is, durf je een vraag te stellen of het rustig uit te praten. Dat is superhandig bij een presentatie op school, maar ook als er op het plein of thuis eens een misverstand is.
-- **Als je hier nog in kunt groeien:** Soms heb je al een heel goed idee in je hoofd, maar is het nog even zoeken naar de juiste woorden om het hardop te zeggen. Dat is heel normaal en je wordt er steeds makkelijker in door het klein te oefenen. **Oefentip voor deze week:** Stel deze week één keer een korte vraag in de klas of thuis als je iets nog niet helemaal snapt — je zult zien dat anderen daar vaak ook blij mee zijn.
+- **Wat is deze competentie?** Communiceren betekent dat je duidelijk vertelt wat je denkt of voelt, een vraag stelt als je iets niet snapt en een misverstand rustig uitpraat.
+- **Als dit een kracht van jou is:** Met praten en uitleggen kom jij vaak verder. Dat is handig in de klas, en ook als jullie elkaar thuis of op het plein even niet begrijpen.
+- **Als je hier nog in kunt groeien:** Soms is het voor jou nog zoeken naar de juiste woorden. Dat is heel normaal, en door te oefenen wordt het steeds makkelijker. **Oefentip voor deze week:** Stel één keer een vraag, in de klas of thuis, als je iets nog niet helemaal snapt.
 
 #### 4. Doorzetten
-- **Wat is deze competentie?** Doorzetten betekent dat je niet meteen opgeeft als iets moeilijk of saai is, maar blijft proberen totdat je verder komt.
-- **Als dit een kracht van jou is:** Jij laat je niet snel uit het veld slaan als iets niet in één keer lukt. Als je een fout maakt, kijk je wat je ervan kunt leren en probeer je het gewoon opnieuw. Op school, bij sport of thuis merk je dat wanneer je een lastige som, nieuwe truc of klus toch netjes afmaakt.
-- **Als je hier nog in kunt groeien:** Als iets flink tegenzit, is het heel begrijpelijk dat je zin hebt om het even weg te leggen. Toch geeft het een geweldig gevoel als je na een korte pauze ontdekt dat het tóch lukt. **Oefentip voor deze week:** Kies deze week één lastig klusje of moeilijke opdracht, spreek met jezelf af dat je het nog vijf minuten op een andere manier probeert, en vier het daarna even als je een stapje verder bent.
+- **Wat is deze competentie?** Doorzetten betekent dat je blijft proberen als iets moeilijk is, een saaie taak toch afmaakt en leert van een fout.
+- **Als dit een kracht van jou is:** Ook als iets even tegenzit, ga jij vaak door. Dat helpt bij een lastige som, en ook bij een klusje dat niet zo leuk is.
+- **Als je hier nog in kunt groeien:** Blijven proberen is best lastig als iets niet meteen lukt. Neem gerust even pauze en probeer het daarna nog een keer. Het voelt goed als het dan toch lukt. **Oefentip voor deze week:** Kies één lastige opdracht of één lastig klusje. Probeer het nog vijf minuten op een andere manier. Ben je een stapje verder? Dan mag je trots zijn.
 
 #### 5. Problemen oplossen
-- **Wat is deze competentie?** Problemen oplossen betekent dat je rustig uitzoekt wat er misgaat, een groot probleem in kleine stukjes hakt en een slim plan B bedenkt.
-- **Als dit een kracht van jou is:** Jij raakt niet snel in paniek als iets anders loopt dan gepland. Je kijkt stap voor stap waar het knoopje zit en verzint vlot een andere manier om verder te kunnen. Dat merk je op school of thuis als iets hapert bij een opdracht, spel of klus en jij met een handige oplossing komt.
-- **Als je hier nog in kunt groeien:** Wanneer er ineens iets misgaat, is het heel logisch om even te kijken hoe een ander het aanpakt. Door zelf eerst één klein stapje te bedenken, merk je hoe slim je eigen oplossingen eigenlijk al zijn. **Oefentip voor deze week:** Loop je ergens tegenaan? Stel jezelf eerst de vraag: *"Wat is één klein ding dat ik nu zelf kan proberen?"* voordat je hulp vraagt.
+- **Wat is deze competentie?** Problemen oplossen betekent dat je rustig uitzoekt wat er misgaat, een groot probleem in kleine stukjes knipt en een plan B bedenkt.
+- **Als dit een kracht van jou is:** Gaat er iets mis, dan zoek jij vaak naar een manier om verder te komen. Dat is handig bij een opdracht, een spel of iets dat het niet meer doet.
+- **Als je hier nog in kunt groeien:** Als er iets misgaat, is het heel gewoon om eerst te kijken wat een ander doet. Je kunt ook zelf met één klein stapje beginnen. Zo leer je steeds beter hoe je iets oplost. **Oefentip voor deze week:** Loop je vast? Vraag jezelf eerst af: *"Wat is één klein ding dat ik nu zelf kan proberen?"* Daarna mag je altijd hulp vragen.
 
 #### 6. Creatief denken
-- **Wat is deze competentie?** Creatief denken betekent dat je nieuwe, eigen ideeën verzint en dingen op een originele manier met elkaar kunt combineren.
-- **Als dit een kracht van jou is:** Jouw hoofd zit vol verrassende invallen. Waar anderen stoppen bij het eerste idee, denk jij al snel *"wat als we het eens heel anders doen?"*. Op school of thuis komt dat prachtig uit bij het bedenken van verhalen, ontwerpen, spelregels of originele oplossingen.
-- **Als je hier nog in kunt groeien:** Jij houdt vaak van duidelijke voorbeelden waarvan je weet dat ze goed werken — en dat geeft rust en houvast. Af en toe een beetje buiten de lijntjes denken kan daar een leuke extra draai aan geven. **Oefentip voor deze week:** Geef bij een opdracht, tekening of spelletje bewust één eigen twist aan een bestaand idee, gewoon om te zien wat er gebeurt.
+- **Wat is deze competentie?** Creatief denken betekent dat je meer dan één idee bedenkt, 'wat als'-vragen stelt en dingen op een nieuwe manier combineert.
+- **Als dit een kracht van jou is:** Jij komt vaak met nieuwe ideeën. Dat komt goed van pas als je iets mag bedenken, zoals een spel, een verhaal of een plan voor een klassenfeest.
+- **Als je hier nog in kunt groeien:** Als je iets bedenkt, houd je je soms aan de stappen die je al kent. Dat geeft houvast, en je kunt er ook eens iets nieuws bij proberen. **Oefentip voor deze week:** Verander bij een opdracht, een tekening of een spelletje één ding op jouw eigen manier. Kijk maar wat er gebeurt.
 
 ---
 
@@ -369,7 +377,7 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
    - `≥ 3,67` → duidelijke voorkeur voor de rechterpool (bijv. *"Rustig zelfstandig"*).
 6. **Samenhang & anti-tegenstrijdigheidscheck (verplichte lint-regel vóór PDF/HTML-render):**
    - *Regel 1:* Een competentie mag nooit zowel in *Krachten* als in *Groeipunten* staan.
-   - *Regel 2:* Als `BigFiveExtraversie ≤ 2,50` én `EnvSamenVsAlleen ≥ 3,67`, schrijf over *"rustig en zelfstandig werken"* en noem de leerling nergens *"een echte groepsprater"*. Als `BigFiveExtraversie ≤ 2,50` maar `Samenwerken ≥ 3,75`, benoem die combinatie positief en kloppend: *"Je hoeft niet de drukste in de groep te zijn om geweldig samen te werken — juist doordat je rustig luistert, werk je fijn met anderen samen."*
+   - *Regel 2:* Als `BigFiveExtraversie ≤ 2,50` én `EnvSamenVsAlleen ≥ 3,67`, schrijf over *"rustig en zelfstandig werken"* en noem de leerling nergens *"een echte groepsprater"*. Als `BigFiveExtraversie ≤ 2,50` maar `Samenwerken ≥ 3,75`, benoem die combinatie positief en kloppend: *"Je hoeft niet de drukste in de groep te zijn om goed samen te werken. Rustig zijn en samenwerken passen allebei bij jou."*
    - *Regel 3:* Elke bewering in het *"Dit ben jij"*-verhaal moet een `EvidenceItemId` uit de antwoorden van deze leerling hebben. Geen losse standaardzinnen die niet bij de antwoorden passen.
    - *Regel 4:* Geen enkele sectie mag leeg renderen of vervallen tot "alle 10 sectoren".
    - *Regel 5:* Een kant van een persoonlijkheidseigenschap krijgt geen eigen bewering als die botst met een sterke vaardigheid, hoofdinteresse of voorkeur. Voorbeeld: `BigFiveVriendelijkheid ≤ 2,50` botst met een sterke `Samenwerken`, met hoofdinteresse `S` en met `EnvBetekenisVsResultaat ≤ 2,33`.
@@ -381,7 +389,7 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
 - **Pagina 4 — Jouw Competenties (Deel 3):** uitgebreide kaarten voor de 2–3 **Sterke competenties** én de 1–2 **Groeicompetenties** met volledige B1-uitleg + concrete oefentip voor deze week (uit sectie 2.1).
 - **Pagina 5 — Beroepen om eens te bekijken:** 4 beroepenkaarten mét foto's (dezelfde 4 als op "Dit ben jij" en `/ouder`), korte uitleg wat je doet op een werkdag en waarom het past bij jouw antwoorden.
 - **Pagina 6 — Hier voel je je thuis & Dit vind je belangrijk (Deel 4):** de 4 werkomgeving- en waardenkaarten + concrete gesprekstips voor op school en **thuis** (met ouders of verzorgers).
-- **Pagina 7 (compacte sluitpagina) — Hoe werkt jouw Lobsy Paspoort?:** eerlijke, geruststellende uitleg voor leerling, leerkracht en thuis dat dit een momentopname en gespreksstart is (geen stempel of einduitslag).
+- **Pagina 7 (compacte sluitpagina) — Hoe werkt jouw Lobsy Paspoort?:** eerlijke, geruststellende uitleg voor leerling, leerkracht en thuis dat dit laat zien hoe het nu is en een start voor een gesprek is (geen toets, geen schooladvies, niet officieel gekeurd). In gewone woorden, zonder vaktaal.
 
 ### 2.3 Vaste teksten bij de schuifbalken
 
@@ -452,3 +460,46 @@ De balken staan op "Dit ben jij", in het Paspoort en op `/ouder`. Ze laten een p
 - **Links:** Jij vindt het vaak het fijnst om iets goeds te doen voor een ander.
 - **Midden:** Iets doen voor een ander en een mooi resultaat zijn allebei belangrijk voor jou.
 - **Rechts:** Jij vindt het vaak het fijnst als er een mooi resultaat is.
+
+### 2.4 Vaste teksten bij de 6 interesses
+
+Een interesse is duidelijk vanaf gemiddeld `3,50`. De eerste zin gaat over de hele interesse. De zin *"Daar hoort … bij"* legt uit wat eronder valt, met alleen voorbeelden uit de vier vragen. Wat de leerling zelf koos, staat eronder.
+- **Kop:** staat achter *"Iemand"* bovenaan "Dit ben jij" en op het voorblad.
+- **Kreeft:** staat in de zin van de kreeft op "Dit ben jij": *"Kijk eens wat jij leuk vindt, zoals …"*
+- **Label:** kort woord bij de interesse op "Dit ben jij". Het zegt wat iemand leuk vindt, niet wat iemand goed kan.
+
+#### Maken en repareren (`Realistic`)
+- **Tekst:** Je bent graag bezig met doen en maken. Daar hoort bouwen en repareren bij, maar ook werken met machines of buiten in de natuur.
+- **Kop:** die graag met de handen werkt
+- **Kreeft:** dingen maken
+- **Label:** Maker
+
+#### Uitzoeken en ontdekken (`Investigative`)
+- **Tekst:** Je wilt graag weten hoe iets zit. Daar horen proefjes en puzzels bij, maar ook informatie opzoeken of uitzoeken hoe een app of robot werkt.
+- **Kop:** die graag dingen uitzoekt
+- **Kreeft:** dingen uitzoeken
+- **Label:** Nieuwsgierig
+
+#### Bedenken en ontwerpen (`Artistic`)
+- **Tekst:** Je bedenkt graag zelf iets. Daar hoort ontwerpen, schrijven en inrichten bij, maar ook muziek, toneel of een filmpje.
+- **Kop:** die graag zelf iets bedenkt
+- **Kreeft:** zelf iets bedenken
+- **Label:** Bedenker
+
+#### Helpen en uitleggen (`Social`)
+- **Tekst:** Je helpt graag een ander. Daar hoort iets uitleggen bij, maar ook zorgen voor iemand, luisteren of een groep begeleiden.
+- **Kop:** die graag een ander helpt
+- **Kreeft:** een ander helpen
+- **Label:** Helper
+
+#### Regelen en het voortouw nemen (`Enterprising`)
+- **Tekst:** Je regelt graag iets met anderen. Daar hoort een actie opzetten of iets verkopen bij, maar ook de leiding nemen of vertellen waarom jouw plan goed is.
+- **Kop:** die graag iets regelt
+- **Kreeft:** iets regelen
+- **Label:** Regelaar
+
+#### Ordenen en bijhouden (`Conventional`)
+- **Tekst:** Je zorgt graag dat alles klopt. Daar hoort sorteren en een planning maken bij, maar ook bedragen bijhouden of foutjes opsporen.
+- **Kop:** die graag zorgt dat alles klopt
+- **Kreeft:** zorgen dat alles klopt
+- **Label:** Houdt van ordenen

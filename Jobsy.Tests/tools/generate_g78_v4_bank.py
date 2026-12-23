@@ -11,6 +11,7 @@ BANK = ROOT / "Jobsy.Core/Scholen/PupilQuestionBankG78V4.cs"
 STRINGS = ROOT / "Jobsy.Core/Scholen/PupilQuestionBankNlStringsG78V4.cs"
 COMPETENCIES = ROOT / "Jobsy.Core/Scholen/PupilG78V4CompetencyTexts.cs"
 SCALES = ROOT / "Jobsy.Core/Scholen/PupilG78V4ScaleTexts.cs"
+INTERESTS = ROOT / "Jobsy.Core/Scholen/PupilG78V4InterestTexts.cs"
 
 QUOTED = r'\*"(.+)"\*\s*$'
 RIASEC = {"Realistic", "Investigative", "Artistic", "Social", "Enterprising", "Conventional"}
@@ -66,11 +67,23 @@ def parse_competencies(lines: list[str]) -> list[dict]:
 def parse_scales(lines: list[str]) -> list[dict]:
     scales: list[dict] = []
     for line in lines[lines.index("### 2.3 Vaste teksten bij de schuifbalken") :]:
+        if line.startswith("### 2.4"):
+            break
         if m := re.match(r"#### (.+) \(`(\w+)`\)$", line):
             scales.append({"title": m.group(1), "code": m.group(2)})
         elif scales and (m := re.match(r"- \*\*(Uitleg|Kanten|Links|Midden|Rechts):\*\* (.+)$", line)):
             scales[-1][m.group(1)] = m.group(2)
     return scales
+
+
+def parse_interests(lines: list[str]) -> list[dict]:
+    interests: list[dict] = []
+    for line in lines[lines.index("### 2.4 Vaste teksten bij de 6 interesses") :]:
+        if m := re.match(r"#### .+ \(`(\w+)`\)$", line):
+            interests.append({"code": m.group(1)})
+        elif interests and (m := re.match(r"- \*\*(Tekst|Kop|Kreeft|Label):\*\* (.+)$", line)):
+            interests[-1][m.group(1)] = m.group(2)
+    return interests
 
 
 def model(category: str) -> str:
@@ -294,6 +307,48 @@ public static class PupilG78V4ScaleTexts
     ];
 
     public static PupilG78V4ScaleText For(string code)
+        => All.First(t => string.Equals(t.Code, code, StringComparison.Ordinal));
+}
+""",
+        encoding="utf-8",
+    )
+
+    interests = parse_interests(lines)
+    assert {i["code"] for i in interests} == RIASEC
+    rows = [
+        "        new(\n"
+        f"            {category_ref(i['code'])},\n"
+        f"            {cs(i['Tekst'])},\n"
+        f"            {cs(i['Kop'])},\n"
+        f"            {cs(i['Kreeft'])},\n"
+        f"            {cs(i['Label'])}),"
+        for i in interests
+    ]
+
+    INTERESTS.write_text(
+        """using Jobsy.Core.Rules;
+
+namespace Jobsy.Core.Scholen;
+
+/// <param name="Lead">Fits after "Iemand" in the line above the story.</param>
+/// <param name="Coach">Fits after "Kijk eens wat jij leuk vindt, zoals".</param>
+/// <param name="Tag">What the pupil likes, never what the pupil is good at.</param>
+public sealed record PupilG78V4InterestText(string Code, string Text, string Lead, string Coach, string Tag);
+
+/// <summary>
+/// Interest texts for g78-4, copied literally from docs/g78-4/blauwdruk-g78-4.md (section 2.4)
+/// by Jobsy.Tests/tools/generate_g78_v4_bank.py. Examples only name activities from the four items of that interest.
+/// </summary>
+public static class PupilG78V4InterestTexts
+{
+    public static readonly IReadOnlyList<PupilG78V4InterestText> All =
+    [
+"""
+        + "\n".join(rows)
+        + """
+    ];
+
+    public static PupilG78V4InterestText For(string code)
         => All.First(t => string.Equals(t.Code, code, StringComparison.Ordinal));
 }
 """,
