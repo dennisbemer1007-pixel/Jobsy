@@ -155,7 +155,12 @@ public class ErrorCultureRenderTests
     [Fact]
     public async Task Disabled_arabic_cookie_falls_back_to_dutch_copy()
     {
-        await using var factory = new ErrorPagesWebFactory { EmployersEnabled = true };
+        // The factory enables the full catalog by default, so "disabled" has to be asked for.
+        await using var factory = new ErrorPagesWebFactory
+        {
+            EmployersEnabled = true,
+            EnabledCultures = "nl,en"
+        };
         using var client = factory.CreateHtmlClient();
         client.DefaultRequestHeaders.Add("Cookie", $"{CultureState.CookieName}=ar");
 

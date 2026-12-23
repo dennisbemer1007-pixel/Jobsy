@@ -20,6 +20,7 @@ namespace Jobsy.Tests;
 /// and the KvK chip, vestiging tabs only for branches with a public vacancy, and a real 404 with the
 /// shared status page for every not-found case.
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class CompanyPageLayoutTests : BunitContext
 {
     private const string Kvk = "12345678";
