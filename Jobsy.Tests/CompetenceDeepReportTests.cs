@@ -93,103 +93,63 @@ public class CompetenceDeepReportTests
     }
 
     [Fact]
-    public void Norm_file_loads_and_reports_available()
+    public void No_borrowed_norm_group_is_shipped_or_reported()
     {
-        var provider = new Johnson2014NormProvider();
-        Assert.True(provider.IsAvailable);
-        Assert.NotNull(provider.Norms);
-        Assert.Equal(2707, provider.Norms!.N);
-        Assert.True(provider.Norms.Traits.ContainsKey("Conscientiousness"));
-        Assert.False(string.IsNullOrWhiteSpace(provider.SourceDisclaimer));
-    }
+        var core = typeof(CompetenceDeepReportBuilder).Assembly;
+        Assert.DoesNotContain(core.GetManifestResourceNames(), name => name.Contains("big-five-norms", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(core.GetTypes(), type => type.Name.Contains("Johnson", StringComparison.OrdinalIgnoreCase));
 
-    [Fact]
-    public void Trait_key_mapping_matches_norm_dataset_trait_names()
-    {
-        Assert.Equal("Conscientiousness", DeepAnalysisCompetenceFacets.TraitNormKey("Consciëntieusheid"));
-        Assert.Equal("Agreeableness", DeepAnalysisCompetenceFacets.TraitNormKey("Vriendelijkheid"));
-        Assert.Equal("EmotionalStability", DeepAnalysisCompetenceFacets.TraitNormKey("EmotioneleStabiliteit"));
-        Assert.Equal("Openness", DeepAnalysisCompetenceFacets.TraitNormKey("Openheid"));
-        Assert.Equal("Extraversion", DeepAnalysisCompetenceFacets.TraitNormKey("Extraversie"));
-
-        var provider = new Johnson2014NormProvider();
-        foreach (var domain in DeepAnalysisCatalog.BigFiveDomains)
+        foreach (var type in new[] { typeof(CompetenceDeepReport), typeof(CompetenceDeepTraitReport), typeof(CompetenceDeepFacetReport) })
         {
-            var key = DeepAnalysisCompetenceFacets.TraitNormKey(domain);
-            Assert.True(
-                provider.Norms!.Traits.ContainsKey(key),
-                $"Norm dataset is missing trait key '{key}' mapped from domain '{domain}'.");
+            Assert.DoesNotContain(type.GetProperties(), property => property.Name.StartsWith("Norm", StringComparison.Ordinal));
         }
+
+        var json = CompetenceDeepReportJson.Serialize(BuildReport());
+        Assert.DoesNotContain("norm", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("de meeste mensen", json, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void Band_boundaries_are_exact_at_p25_and_p75()
+    public void Report_builder_places_all_traits_and_facets_on_the_answer_scale()
     {
-        var provider = new Johnson2014NormProvider();
-        const string key = "Conscientiousness";
-        var trait = provider.Norms!.Traits[key];
-
-        // p25 itself is "similar" (not yet "lower"); just below p25 is "lower".
-        Assert.Equal("Vergelijkbaar met de meeste mensen", provider.BandLabel(trait.P25, key));
-        Assert.Equal("Lager dan de meeste mensen", provider.BandLabel(trait.P25 - 0.1, key));
-
-        // p75 itself is "similar" (not yet "higher"); just above p75 is "higher".
-        Assert.Equal("Vergelijkbaar met de meeste mensen", provider.BandLabel(trait.P75, key));
-        Assert.Equal("Hoger dan de meeste mensen", provider.BandLabel(trait.P75 + 0.1, key));
-    }
-
-    [Fact]
-    public void Report_builder_with_norms_fills_mean_and_band_for_traits_and_facets()
-    {
-        var report = CompetenceDeepReportBuilder.Build(
-            FullCompetenceAnswers(),
-            new Johnson2014NormProvider(),
-            jobTitle: null,
-            occupations: null,
-            aiSummary: null,
-            aiPlan: null,
-            fromOpenAi: false,
-            generatedAtUtc: DateTime.UtcNow);
+        var report = BuildReport();
 
         Assert.Equal(5, report.Traits.Count);
-        Assert.False(string.IsNullOrWhiteSpace(report.NormSourceLine));
         Assert.All(report.Traits, trait =>
         {
-            Assert.NotNull(trait.NormMean);
-            Assert.False(string.IsNullOrWhiteSpace(trait.NormBand));
+            Assert.Equal(CompetenceDeepReportLevels.LevelFor(trait.Score), trait.Level);
             Assert.Equal(6, trait.Facets.Count);
-            Assert.All(trait.Facets, facet =>
-            {
-                Assert.NotNull(facet.NormMean);
-                Assert.False(string.IsNullOrWhiteSpace(facet.NormBand));
-            });
         });
     }
 
     [Fact]
-    public void Report_builder_without_norms_hides_the_comparison()
+    public void Interpretation_line_is_honest_about_norms_and_COTAN()
     {
-        var report = CompetenceDeepReportBuilder.Build(
-            FullCompetenceAnswers(),
-            new FakeNormProvider(available: false),
-            jobTitle: null,
-            occupations: null,
-            aiSummary: null,
-            aiPlan: null,
-            fromOpenAi: false,
-            generatedAtUtc: DateTime.UtcNow);
+        var line = CompetenceDeepReportTexts.InterpretationLine;
 
-        Assert.Null(report.NormSourceLine);
-        Assert.All(report.Traits, trait =>
+        Assert.Contains("eigen", line, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("niet", line, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("COTAN", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("Johnson", line, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Stored_report_with_old_norm_fields_still_opens_without_them()
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(CompetenceDeepReportJson.Serialize(BuildReport()))!.AsObject();
+        var traitsKey = node.First(p => string.Equals(p.Key, "traits", StringComparison.OrdinalIgnoreCase)).Key;
+        node["normSourceLine"] = "Normgroep: Johnson (2014), N = 2707.";
+        foreach (var trait in node[traitsKey]!.AsArray())
         {
-            Assert.Null(trait.NormMean);
-            Assert.Null(trait.NormBand);
-            Assert.All(trait.Facets, facet =>
-            {
-                Assert.Null(facet.NormMean);
-                Assert.Null(facet.NormBand);
-            });
-        });
+            trait!["normMean"] = 61.5;
+            trait["normBand"] = "Lager dan de meeste mensen";
+        }
+
+        var report = CompetenceDeepReportJson.Deserialize(node.ToJsonString());
+
+        Assert.NotNull(report);
+        Assert.Equal(5, report!.Traits.Count);
+        Assert.DoesNotContain("meeste mensen", CompetenceDeepReportJson.Serialize(report), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -197,7 +157,6 @@ public class CompetenceDeepReportTests
     {
         var report = CompetenceDeepReportBuilder.Build(
             FullCompetenceAnswers(),
-            new FakeNormProvider(available: true),
             jobTitle: null,
             occupations: null,
             aiSummary: null,
@@ -228,7 +187,6 @@ public class CompetenceDeepReportTests
     {
         var report = CompetenceDeepReportBuilder.Build(
             FullCompetenceAnswers(),
-            new FakeNormProvider(available: true),
             jobTitle: null,
             occupations: null,
             aiSummary: "Een persoonlijke samenvatting van OpenAI.",
@@ -256,24 +214,16 @@ public class CompetenceDeepReportTests
         }
     }
 
+    private static CompetenceDeepReport BuildReport()
+        => CompetenceDeepReportBuilder.Build(
+            FullCompetenceAnswers(),
+            jobTitle: null,
+            occupations: null,
+            aiSummary: null,
+            aiPlan: null,
+            fromOpenAi: false,
+            generatedAtUtc: DateTime.UtcNow);
+
     private static Dictionary<int, int> FullCompetenceAnswers(int value = 4)
         => DeepAnalysisCatalog.Questions.ToDictionary(q => q.Id, _ => value);
-
-    private sealed class FakeNormProvider : INormProvider
-    {
-        private readonly bool _available;
-
-        public FakeNormProvider(bool available) => _available = available;
-
-        public bool IsAvailable => _available;
-
-        public BigFiveNormSet? Norms => null;
-
-        public string? BandLabel(double score, string traitOrFacetKey)
-            => _available ? "Vergelijkbaar met de meeste mensen" : null;
-
-        public double? Mean(string traitOrFacetKey) => _available ? 50.0 : null;
-
-        public string SourceDisclaimer => "Fake normgroep-disclaimer voor tests.";
-    }
 }

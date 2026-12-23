@@ -38,7 +38,7 @@ public sealed class AssessmentSaveGuardTests
         {
             var noOp = await guard.CommitCompleteAsync(
                 userId, AssessmentKind.Competence, AssessmentVariant.Quick,
-                edited, "{}", completed, completed, CancellationToken.None);
+                edited, "{}", completed, completed, cancellationToken: CancellationToken.None);
             Assert.False(noOp);
         }
 
@@ -46,14 +46,14 @@ public sealed class AssessmentSaveGuardTests
 
         var identical = await guard.CommitCompleteAsync(
             userId, AssessmentKind.Competence, AssessmentVariant.Quick,
-            edited, "{}", edited, edited, CancellationToken.None);
+            edited, "{}", edited, edited, cancellationToken: CancellationToken.None);
         Assert.True(identical);
         Assert.Equal(3, (await adjustments.GetAsync(userId, AssessmentKind.Competence, AssessmentVariant.Quick)).Used);
 
         await Assert.ThrowsAsync<AssessmentAdjustmentLimitException>(() =>
             guard.CommitCompleteAsync(
                 userId, AssessmentKind.Competence, AssessmentVariant.Quick,
-                completed, "{}", edited, edited, CancellationToken.None));
+                completed, "{}", edited, edited, cancellationToken: CancellationToken.None));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class AssessmentSaveGuardTests
 
         await guard.CommitCompleteAsync(
             userId, AssessmentKind.Career, AssessmentVariant.Quick,
-            """{"1":5}""", "{}", null, """{"1":4}""", CancellationToken.None);
+            """{"1":5}""", "{}", null, """{"1":4}""", cancellationToken: CancellationToken.None);
 
         Assert.Equal(1, (await adjustments.GetAsync(userId, AssessmentKind.Career, AssessmentVariant.Quick)).Used);
         var history = await retakes.ListHistoryAsync(userId, AssessmentKind.Career, AssessmentVariant.Quick);
