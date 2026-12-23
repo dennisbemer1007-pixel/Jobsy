@@ -110,5 +110,21 @@ public sealed class ParentPassportController : ControllerBase
         return File(bytes, "application/pdf", fileName);
     }
 
+    [HttpGet("~/ouder/gesprekskaart/pdf")]
+    [Authorize(Policy = JobsyPolicies.ParentPassportSession)]
+    public async Task<IActionResult> ConversationCardPdf(
+        [FromQuery] string? lang,
+        CancellationToken cancellationToken)
+    {
+        NoStore();
+        var (bytes, fileName, error, status) = await _parent.BuildConversationCardPdfAsync(User, lang, cancellationToken);
+        if (bytes is null)
+        {
+            return StatusCode(status, error);
+        }
+
+        return File(bytes, "application/pdf", fileName);
+    }
+
     private void NoStore() => Response.Headers.CacheControl = "no-store";
 }

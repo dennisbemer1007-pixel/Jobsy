@@ -37,6 +37,12 @@ public interface IParentPassportService
         string? language,
         CancellationToken cancellationToken = default);
 
+    /// <summary>The questions to talk about together; only when the parent answered the questions about the child.</summary>
+    Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildConversationCardPdfAsync(
+        ClaimsPrincipal parent,
+        string? language,
+        CancellationToken cancellationToken = default);
+
     ClaimsPrincipal CreatePrincipal(ParentPassportSessionDto session);
 }
 
@@ -52,6 +58,7 @@ public sealed class ParentPassportService : IParentPassportService
     private readonly IPupilQuestionSetRegistry _registry;
     private readonly IPlatformFeatureService _features;
     private readonly IParentPassportLoginProtection _loginProtection;
+    private readonly IParentQuestionnaireService _questionnaire;
     private readonly TimeProvider _clock;
 
     public ParentPassportService(
@@ -63,6 +70,7 @@ public sealed class ParentPassportService : IParentPassportService
         IPupilQuestionSetRegistry registry,
         IPlatformFeatureService features,
         IParentPassportLoginProtection loginProtection,
+        IParentQuestionnaireService questionnaire,
         TimeProvider? clock = null)
     {
         _db = db;
@@ -73,6 +81,7 @@ public sealed class ParentPassportService : IParentPassportService
         _registry = registry;
         _features = features;
         _loginProtection = loginProtection;
+        _questionnaire = questionnaire;
         _clock = clock ?? TimeProvider.System;
     }
 
@@ -157,17 +166,7 @@ public sealed class ParentPassportService : IParentPassportService
             return InvalidPassport();
         }
 
-        var display = _codes.Unprotect(code.CodeProtected) is { } raw
-            ? PupilCodeFormat.Display(raw)
-            : "******";
-        var schoolName = code.SchoolClass.School?.Name ?? "";
-        var passportModel = _passportModelBuilder.Build(
-            code,
-            code.SchoolClass,
-            schoolName,
-            display,
-            displayNameOnPdf: null,
-            language ?? "nl");
+        var passportModel = BuildPassportModel(code, language);
         var web = PupilPassportWebMapper.ToGroep78Web(passportModel, enabled: true);
         return (PupilPassportWebMapper.WithoutStaffMatchPercents(web), null, 200);
     }
@@ -233,20 +232,44 @@ public sealed class ParentPassportService : IParentPassportService
             return (null, null, InvalidPassport().Error, InvalidPassport().StatusCode);
         }
 
+        var comparison = await _questionnaire.FindComparisonAsync(code, language, cancellationToken);
+        var bytes = _passportPdf.Render(BuildPassportModel(code, language) with { ParentComparison = comparison });
+        var fileName = $"lobsy-dna-paspoort-{SanitizeFilePart(code.SchoolClass.Name)}.pdf";
+        return (bytes, fileName, null, 200);
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, ParentPassportErrorDto? Error, int StatusCode)> BuildConversationCardPdfAsync(
+        ClaimsPrincipal parent,
+        string? language,
+        CancellationToken cancellationToken = default)
+    {
+        var (code, error, status) = await ResolveCodeAsync(parent, cancellationToken);
+        if (code is null)
+        {
+            return (null, null, error, status);
+        }
+
+        if (await _questionnaire.FindComparisonAsync(code, language, cancellationToken) is not { } comparison)
+        {
+            return (null, null, InvalidPassport().Error, InvalidPassport().StatusCode);
+        }
+
+        var bytes = _passportPdf.RenderConversationCard(BuildPassportModel(code, language) with { ParentComparison = comparison });
+        return (bytes, PupilVerhaalLocalized.IsEnglish(language) ? "lobsy-conversation-card.pdf" : "lobsy-gesprekskaart.pdf", null, 200);
+    }
+
+    private PupilPassportPdfModel BuildPassportModel(PupilCode code, string? language)
+    {
         var display = _codes.Unprotect(code.CodeProtected) is { } raw
             ? PupilCodeFormat.Display(raw)
             : "******";
-        var schoolName = code.SchoolClass.School?.Name ?? "";
-        var passportModel = _passportModelBuilder.Build(
+        return _passportModelBuilder.Build(
             code,
-            code.SchoolClass,
-            schoolName,
+            code.SchoolClass!,
+            code.SchoolClass!.School?.Name ?? "",
             display,
             displayNameOnPdf: null,
             language ?? "nl");
-        var bytes = _passportPdf.Render(passportModel);
-        var fileName = $"lobsy-dna-paspoort-{SanitizeFilePart(code.SchoolClass.Name)}.pdf";
-        return (bytes, fileName, null, 200);
     }
 
     public ClaimsPrincipal CreatePrincipal(ParentPassportSessionDto session)
@@ -265,33 +288,39 @@ public sealed class ParentPassportService : IParentPassportService
     private async Task<(PupilCode? Code, ParentPassportErrorDto? Error, int StatusCode)> ResolveCodeAsync(
         ClaimsPrincipal parent,
         CancellationToken cancellationToken)
+        => await FindOpenCodeAsync(_db, _clock, parent, cancellationToken) is { } code
+            ? (code, null, 200)
+            : (null, Invalid().Error, Invalid().StatusCode);
+
+    /// <summary>
+    /// The code this parent session may read, or null when the session ended, the school closed it, or a newer parent
+    /// code was handed out.
+    /// </summary>
+    internal static async Task<PupilCode?> FindOpenCodeAsync(
+        JobsyDbContext db,
+        TimeProvider clock,
+        ClaimsPrincipal parent,
+        CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(parent.FindFirst(ParentPassportClaimTypes.PupilCodeId)?.Value, out var codeId)
             || !long.TryParse(parent.FindFirst(ParentPassportClaimTypes.AccessExpiresUtc)?.Value, out var expiresUnix)
-            || !int.TryParse(parent.FindFirst(ParentPassportClaimTypes.ParentCodeVersion)?.Value, out var sessionVersion))
+            || !int.TryParse(parent.FindFirst(ParentPassportClaimTypes.ParentCodeVersion)?.Value, out var sessionVersion)
+            || clock.GetUtcNow() >= DateTimeOffset.FromUnixTimeSeconds(expiresUnix))
         {
-            return (null, Invalid().Error, Invalid().StatusCode);
+            return null;
         }
 
-        if (_clock.GetUtcNow() >= DateTimeOffset.FromUnixTimeSeconds(expiresUnix))
-        {
-            return (null, Invalid().Error, Invalid().StatusCode);
-        }
-
-        var code = await _db.PupilCodes.AsNoTracking()
+        var code = await db.PupilCodes.AsNoTracking()
             .Include(c => c.Result)
             .Include(c => c.Progress)
             .Include(c => c.SchoolClass)!.ThenInclude(c => c!.School)
             .FirstOrDefaultAsync(c => c.Id == codeId, cancellationToken);
 
-        if (!IsEligible(code)
-            || _clock.GetUtcNow().UtcDateTime > AccessEndsUtc(code!)
-            || code!.ParentCodeVersion != sessionVersion)
-        {
-            return (null, Invalid().Error, Invalid().StatusCode);
-        }
-
-        return (code, null, 200);
+        return IsEligible(code)
+               && clock.GetUtcNow().UtcDateTime <= AccessEndsUtc(code!)
+               && code!.ParentCodeVersion == sessionVersion
+            ? code
+            : null;
     }
 
     private void RecordClientFailure(string? clientPartition)

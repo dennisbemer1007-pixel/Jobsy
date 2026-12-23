@@ -519,9 +519,7 @@ public static class DependencyInjection
         services.AddScoped<ITeacherPortalService, TeacherPortalService>();
         services.AddSingleton<IParentPassportLoginProtection, ParentPassportLoginProtection>();
         services.AddScoped<IParentPassportService, ParentPassportService>();
-        services.AddScoped<IParentQuestionnaireGate, ParentQuestionnaireGate>();
         services.AddScoped<IParentQuestionnaireService, ParentQuestionnaireService>();
-        services.AddSingleton<IParentConversationCardPdfService, Scholen.Passport.ParentConversationCardPdfService>();
         services.AddScoped<ISchoolAggregateSnapshotter, SchoolAggregateSnapshotter>();
         services.AddScoped<ISchoolRetentionService, SchoolRetentionService>();
         services.AddScoped<ISchoolReportingService, SchoolReportingService>();
