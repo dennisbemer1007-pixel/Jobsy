@@ -12,9 +12,14 @@ namespace Jobsy.Tests;
 /// <c>JOBSY_I18N_COPYGUARD_ALL=1</c> or enable pl/ro/ar via config to run the full guard.
 /// </summary>
 [Collection("JobsyLanguagesState")]
-public sealed class TranslationCopyGuardTests
+public sealed class TranslationCopyGuardTests : IDisposable
 {
     private static readonly string[] SecondaryCatalog = ["pl", "ro", "ar"];
+
+    // Any test that starts the web app switches on all languages for the whole process.
+    public TranslationCopyGuardTests() => JobsyLanguages.ResetEnabledForTests();
+
+    public void Dispose() => JobsyLanguages.ResetEnabledForTests();
 
     /// <summary>
     /// The everyday word is spelled the same in that language, so it is not an English copy.
