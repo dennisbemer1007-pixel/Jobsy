@@ -90,6 +90,27 @@ public class QuestionnaireAutosaveTests
     }
 
     [Fact]
+    public async Task Leaving_the_page_while_a_save_is_running_does_not_break_that_save()
+    {
+        var saving = new TaskCompletionSource();
+        var calls = 0;
+        var autosave = new QuestionnaireAutosave(
+            (_, _) => ++calls == 1 ? Task.CompletedTask : saving.Task,
+            debounceMs: 60_000);
+        // SetAnswerAsync waits for the debounce, which the first flush cancels.
+        var debounced = autosave.SetAnswerAsync(1, 4);
+        await autosave.FlushAsync();
+        await debounced;
+
+        var running = autosave.FlushAsync();
+        await autosave.DisposeAsync();
+        saving.SetResult();
+
+        await running;
+        Assert.Equal(QuestionnaireSaveStatus.Saved, autosave.Status);
+    }
+
+    [Fact]
     public async Task Initial_status_is_idle()
     {
         await using var autosave = new QuestionnaireAutosave((_, _) => Task.CompletedTask);

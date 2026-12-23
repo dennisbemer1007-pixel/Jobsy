@@ -228,7 +228,7 @@
     [Parameter] public int StartAt { get; set; }
     [Parameter] public TestDepthLevel Target { get; set; } = TestDepthLevel.Full;
     /// <summary>Runs past the free level, e.g. the extra questions that extend a module to its standard length.</summary>
-    [Parameter] public int? QuestionCount { get; set; }
+    [Parameter] public int? StopAfter { get; set; }
     [Parameter] public QuestionnaireAutosave? Autosave { get; set; }
     [Parameter] public bool Compact { get; set; }
     [Parameter] public string? QuestionTitle { get; set; }
@@ -276,7 +276,7 @@
 
     private int TargetCount => Math.Min(
         Ordered.Count,
-        QuestionCount ?? TestDepthRules.CountFor(Kind, Target, QuickScanVersion));
+        StopAfter ?? TestDepthRules.CountFor(Kind, Target, QuickScanVersion));
 
     /// <summary>Deep-analysis banks have their own ids and the older five-point scale.</summary>
     private AssessmentModuleItem? ModuleItem(int id)
@@ -518,7 +518,7 @@
     }
 
     private string BuildOrderedSignature()
-        => $"{QuickScanVersion}:{(int)Kind}:{Target}:{QuestionCount}:{string.Join(',', Ordered.Take(TargetCount).Select(q => q.Id))}";
+        => $"{QuickScanVersion}:{(int)Kind}:{Target}:{StopAfter}:{string.Join(',', Ordered.Take(TargetCount).Select(q => q.Id))}";
 
     private void ApplyFirstUnansweredIndex()
     {
@@ -620,7 +620,7 @@
     private async Task FireLevelsAsync()
     {
         // Past the free levels there is no level left to announce; only finishing counts.
-        if (QuestionCount is not null) return;
+        if (StopAfter is not null) return;
 
         var count = AnsweredInTargetCount();
         foreach (var band in TestDepthRules.Levels(Kind, QuickScanVersion))

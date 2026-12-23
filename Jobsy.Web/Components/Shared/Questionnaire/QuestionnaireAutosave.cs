@@ -1,4 +1,5 @@
 using Jobsy.Core.Rules;
+
 namespace Jobsy.Web.Components.Shared.Questionnaire;
 
 /// <summary>
@@ -211,7 +212,7 @@ public sealed class QuestionnaireAutosave : IAsyncDisposable
             }
         }
 
-        _gate.Dispose();
+        // _gate stays undisposed: a save that is still running releases it afterwards.
     }
 }
 

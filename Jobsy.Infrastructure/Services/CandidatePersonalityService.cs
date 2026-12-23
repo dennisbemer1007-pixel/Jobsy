@@ -60,6 +60,7 @@ public sealed class CandidatePersonalityService : ICandidatePersonalityService
         bool complete,
         CancellationToken cancellationToken = default)
     {
+        using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
         var row = await _db.CandidatePersonalityProfiles
             .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))

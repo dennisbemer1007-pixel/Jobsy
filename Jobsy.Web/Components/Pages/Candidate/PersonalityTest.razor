@@ -96,7 +96,7 @@ else
                                           Questions="_flowQuestions"
                                           Answers="_autosave.Answers"
                                           Target="_target"
-                                          QuestionCount="_extraCount"
+                                          StopAfter="_extraCount"
                                           Autosave="_autosave"
                                           LoadFailed="_loadFailed"
                                           ShowProgressInsight="_showProgressInsight"
@@ -218,6 +218,8 @@ else
 
     private void OnNavigationLocationChanged(object? sender, LocationChangedEventArgs e)
     {
+        // Also fires when leaving for another page; without this check the test pulled people back to its intro.
+        if (!Navigation.ToBaseRelativePath(e.Location).StartsWith("candidate/personality", StringComparison.OrdinalIgnoreCase)) return;
         ApplyShellModeFromUri(e.Location);
         _ = InvokeAsync(StateHasChanged);
     }
@@ -293,8 +295,12 @@ else
         if (level == _target) await FinishAtLevel(level, complete: level == TestDepthLevel.Full);
     }
     private async Task OnFinished() => await FinishAtLevel(_target, complete: _target == TestDepthLevel.Full);
+    private bool _finishing;
     private async Task FinishAtLevel(TestDepthLevel level, bool complete)
     {
+        // The last answer and the Next button can both finish the test.
+        if (_finishing || _mode == TestPageShell.ShellMode.Done) return;
+        _finishing = true;
         _reachedLevel = level;
         try
         {
@@ -321,6 +327,7 @@ else
             _liveSave = Culture["TestErr.Limit"];
         }
         catch { _liveSave = Culture["Common.Error"]; }
+        finally { _finishing = false; }
     }
     private async Task LaterAsync()
     {

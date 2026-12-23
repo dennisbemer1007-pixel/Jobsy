@@ -10,6 +10,19 @@ namespace Jobsy.Infrastructure.Services;
 /// <summary>What the module versions share when a candidate finishes a questionnaire.</summary>
 internal static class AssessmentModuleSession
 {
+    private static readonly SemaphoreSlim[] Turns = [.. Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1))];
+
+    /// <summary>
+    /// Lets saves by the same person run one after the other. A double click can finish a test twice at once; both
+    /// requests would then see an unfinished test and add the anonymous answers twice.
+    /// </summary>
+    public static async Task<IDisposable> TakeTurnAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var turn = Turns[(uint)userId.GetHashCode() % (uint)Turns.Length];
+        await turn.WaitAsync(cancellationToken);
+        return new Turn(turn);
+    }
+
     /// <summary>Full module scores for storage, or null for versions that only have the older columns.</summary>
     public static string? ScoresJson(AssessmentKind kind, int version, IReadOnlyDictionary<int, int> answers)
         => (kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(version))
@@ -97,4 +110,9 @@ internal static class AssessmentModuleSession
                 row.StressbestendigheidPercent,
                 row.InnovatiePercent,
                 row.ExtraversiePercent));
+
+    private sealed class Turn(SemaphoreSlim turn) : IDisposable
+    {
+        public void Dispose() => turn.Release();
+    }
 }
