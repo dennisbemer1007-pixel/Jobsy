@@ -237,7 +237,8 @@ internal static class G78ContrastScreenshotHarness
             [],
             null,
             null,
-            QuestionSet: PupilQuestionSet.Groep78);
+            QuestionSet: PupilQuestionSet.Groep78,
+            G78Portrait: PupilG78Portrait.Build(fixture.Result, fixture.Progress));
     }
 
     private static IReadOnlyList<string> ParseLikes(string? likesJson)

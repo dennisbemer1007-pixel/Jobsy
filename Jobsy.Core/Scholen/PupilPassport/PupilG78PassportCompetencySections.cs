@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Scholen;
 
@@ -10,7 +11,16 @@ public static class PupilG78PassportCompetencySections
     public const int BeroepssoortDisplayCount = 4;
 
     public static (IReadOnlyList<PupilPassportStrength> Strengths, IReadOnlyList<(string Label, string Why)> Growth)
-        FromFactStory(PupilG78StoryPackage pkg, PupilResult result, PupilProgress? progress)
+        FromPortrait(PupilG78PortraitDto portrait)
+        => (
+            PupilPassportStrengths.ForG78(portrait.Strengths),
+            portrait.Growth.Select(g => (g.Label, g.Text)).ToList());
+
+    /// <summary>Strength categories of a g78-1/g78-2 story, never overlapping with its growth block.</summary>
+    public static IReadOnlyList<string> StrengthCategories(
+        PupilG78StoryPackage pkg,
+        PupilResult result,
+        PupilProgress? progress)
     {
         var growth = pkg.GrowthCompetencies;
         var growthCategories = growth.Select(g => g.Category).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -66,22 +76,11 @@ public static class PupilG78PassportCompetencySections
             }
         }
 
-        strengthCategories = strengthCategories
+        return strengthCategories
             .Where(cat => !growthCategories.Contains(cat))
             .Where(cat => !growthLabels.Contains(PupilG78CompetencyNarrative.KidLabelTitle(cat)))
             .Take(3)
             .ToList();
-
-        var growthItems = growth
-            .Take(4)
-            .Select(g => (g.Label.Trim(), g.WhyExplanation.Trim()))
-            .Where(x => !string.IsNullOrWhiteSpace(x.Item1) && !string.IsNullOrWhiteSpace(x.Item2))
-            .ToList();
-
-        var strengths = PupilPassportStrengths.ForG78StoryCompetencies(strengthCategories)
-            .Where(s => !growthLabels.Contains(s.Title.Trim()))
-            .ToList();
-        return (strengths, growthItems);
     }
 
     public static IReadOnlyList<string> FindStrengthGrowthLabelOverlaps(

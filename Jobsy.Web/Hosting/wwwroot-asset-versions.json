@@ -171,6 +171,10 @@
     "sha256": "ded9a240e72c6957942276ba6b110e53c0cd6bcb481942285ea8fa5d6ea4cb1d",
     "v": "20261018-01"
   },
+  "css/features/leerling-dit-ben-jij.css": {
+    "sha256": "7a46585b3a2089ea4add19dbcfd657df08c33bac75ca8fbf5aed020bb654aeed",
+    "v": "20261222-01"
+  },
   "css/features/leerling-g78-lobster.css": {
     "sha256": "2b09c5d680ea242363ef96fda9057b8e3e252d3b665f57eb9748cb96a0a46528",
     "v": "20261212-01"

@@ -1,3 +1,4 @@
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Rules;
 
@@ -6,17 +7,12 @@ namespace Jobsy.Core.Scholen.PupilPassport;
 /// <summary>Top-3 competence strengths for the passport (rule-based, no scores shown).</summary>
 public static class PupilPassportStrengths
 {
-    public static IReadOnlyList<PupilPassportStrength> ForG78StoryCompetencies(
-        IReadOnlyList<string> competencyCategories)
-    {
-        return competencyCategories
+    /// <summary>Groep 7/8: the approved name and "wat is dit" of each strength, the same as on "Dit ben jij".</summary>
+    public static IReadOnlyList<PupilPassportStrength> ForG78(IReadOnlyList<PupilG78CompetencyCardDto> strengths)
+        => strengths
             .Take(3)
-            .Select(cat => new PupilPassportStrength(
-                PupilG78CompetencyNarrative.KidLabelTitle(cat),
-                "",
-                IconForCompetencyCategory(cat)))
+            .Select(s => new PupilPassportStrength(s.Label, s.WhatIs, IconForCompetencyCategory(s.Category)))
             .ToList();
-    }
 
     private static string IconForCompetencyCategory(string category) => category switch
     {
