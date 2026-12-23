@@ -1,51 +1,54 @@
 namespace Jobsy.Core.Contracts.Scholen;
 
+/// <param name="Available">False when the child's version of the questions has no parent questions.</param>
+/// <param name="NextNumber">First question without an answer; null when all are answered.</param>
 public sealed record ParentQuestionnaireStatusDto(
-    bool Enabled,
-    bool ChildEligible,
-    bool ParentCompleted,
-    int AnsweredCount,
-    string? ContinueAtItemId);
-
-public sealed record ParentQuestionnaireQuestionDto(
-    string ItemId,
-    int Index,
+    bool Available,
     int Total,
-    string SituationText,
-    string QuestionText,
+    int Answered,
+    int? NextNumber)
+{
+    public bool Completed => Available && NextNumber is null;
+}
+
+/// <param name="StatementA">Empty when the question has no two sides.</param>
+/// <param name="Options">Labels of answer 1 to 5.</param>
+public sealed record ParentQuestionnaireQuestionDto(
+    int Number,
+    int Total,
+    string Theme,
+    string Lead,
+    string Question,
     string StatementA,
     string StatementB,
-    string ThemeLabel,
-    string WorldLabel,
-    int? CurrentAnswer,
-    string ReassuranceNote);
+    IReadOnlyList<string> Options,
+    int? CurrentAnswer);
 
-public sealed record ParentQuestionnaireSaveRequest(string ItemId, int Value);
+public sealed record ParentQuestionnaireSaveRequest(int Number, int Value);
 
-public sealed record ParentQuestionnaireComparisonPickDto(
-    string WhoLabel,
-    string ChoiceLabel,
-    string Quote);
+public enum ParentComparisonKind
+{
+    Same,
+    Near,
+    Far,
+}
 
+/// <param name="Child">What the child says, in a few words.</param>
+/// <param name="ChildPosition">0 (left end) to 100 (right end). Only for drawing: never print it.</param>
 public sealed record ParentQuestionnaireComparisonItemDto(
-    string ItemId,
-    int Index,
-    string ThemeTag,
+    string Id,
+    string Theme,
     string Title,
-    ParentQuestionnaireComparisonPickDto SubjectPick,
-    ParentQuestionnaireComparisonPickDto ObserverPick,
-    string Note);
+    ParentComparisonKind Kind,
+    string Child,
+    string Parent,
+    int ChildPosition,
+    int ParentPosition,
+    string TalkQuestion);
 
+/// <summary>Every question once, in the order of the passport.</summary>
 public sealed record ParentQuestionnaireComparisonDto(
-    bool Enabled,
-    int Total,
-    int AgreementCount,
-    int DifferenceCount,
-    string SummaryHeadline,
-    string SummaryLead,
-    IReadOnlyList<ParentQuestionnaireComparisonItemDto> Agreements,
-    IReadOnlyList<ParentQuestionnaireComparisonItemDto> Differences,
-    IReadOnlyList<ParentQuestionnaireTalkStarterDto> TalkStarters,
-    string KeepPasportNote);
-
-public sealed record ParentQuestionnaireTalkStarterDto(string Topic, string Question);
+    string Headline,
+    string Lead,
+    IReadOnlyList<ParentQuestionnaireComparisonItemDto> Items,
+    string ClosingQuestion);

@@ -60,6 +60,22 @@ public sealed record PupilG78V4Selection(
         _ => PupilG78V4Band.Mix,
     };
 
+    /// <summary>How often the pupil says to do this: right is often, the middle sometimes, left now and then.</summary>
+    public static PupilG78V4Band SkillBand(double mean) => Math.Round(mean, 2) switch
+    {
+        >= 3.50 => PupilG78V4Band.Right,
+        >= 2.50 => PupilG78V4Band.Mix,
+        _ => PupilG78V4Band.Left,
+    };
+
+    /// <summary>How much fun the pupil finds this kind of work: right is fun, left is not so much.</summary>
+    public static PupilG78V4Band InterestBand(double mean) => Math.Round(mean, 2) switch
+    {
+        >= InterestMin => PupilG78V4Band.Right,
+        <= TraitLowMax => PupilG78V4Band.Left,
+        _ => PupilG78V4Band.Mix,
+    };
+
     private static List<PupilG78V4Strength> SelectStrengths(PupilG78V4Profile profile)
     {
         var ranked = Ranked(profile, PupilG78V4Dimensions.Competencies);
