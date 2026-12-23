@@ -56,9 +56,9 @@ internal static class OnboardingStartWelcomeSsrShell
         sb.Append("</div><p class=\"ob-v3-welcome__hint\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Welcome.Hint"]));
         sb.Append("</p><div class=\"ob-v3-welcome__actions ob-rustig__actions\">");
-        sb.Append("<button type=\"button\" class=\"ob-rustig__link ob-v3-welcome__later\" onclick=\"window.location.assign('/home')\">");
+        sb.Append("<a class=\"ob-rustig__link ob-v3-welcome__later\" href=\"/home\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Later"]));
-        sb.Append("</button><a class=\"ob-rustig__link ob-rustig__link--underline\" href=\"/privacy/data\" title=\"");
+        sb.Append("</a><a class=\"ob-rustig__link ob-rustig__link--underline\" href=\"/privacy/data\" title=\"");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.AccountPrivacyLink"]));
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["Onboarding.AccountPrivacyLink"]));
