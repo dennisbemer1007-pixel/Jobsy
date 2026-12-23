@@ -42,7 +42,22 @@ public static partial class PupilG78Portrait
                 Places: [],
                 Values: [],
                 SchoolTips: SchoolTips(strengths, growth, jobs),
-                HomeTips: HomeTips(strengths, growth, jobs));
+                HomeTips: HomeTips(strengths, growth, jobs),
+                Personality: report.Personality,
+                WorkPreferences: report.WorkPreferences,
+                OtherSkills: D.Competencies
+                    .Where(c => profile.Mean(c) is not null)
+                    .Where(c => strengths.Concat(growth).All(s => s.Category != c))
+                    .Select(c => V4OtherSkill(profile, c))
+                    .ToList());
+        }
+
+        private static PupilG78CompetencyCardDto V4OtherSkill(PupilG78V4Profile profile, string competency)
+        {
+            var copy = PupilG78V4CompetencyTexts.For(competency);
+            return new(
+                competency, copy.Title, copy.WhatIsIt, PupilG78V4Report.OtherSkillText(profile.Mean(competency)!.Value), WeeklyTip: null,
+                IsRelative: true, Evidence: [], EvidenceItemIds: PupilG78V4Profile.ItemIds(competency));
         }
 
         private static PupilG78ThemeCardDto V4Theme(PupilG78V4Tile tile, IReadOnlyList<string> clearInterests) => new(

@@ -166,6 +166,12 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Col.Liever" => "Rather not",
         "LeerlingPassport.G78.Col.OpSchool" => "At school",
         "LeerlingPassport.G78.Col.VrijeTijd" => "In your free time",
+        "LeerlingPassport.G78.Page.Personality" => "What you are like",
+        "LeerlingPassport.G78.Page.Personality.Kicker" => "YOUR CHARACTER",
+        "LeerlingPassport.G78.Page.Personality.Intro" =>
+            "The dot shows what you chose most often. Neither side is better than the other.",
+        "LeerlingPassport.G78.Scale.Answers" => "From your answers:",
+        "LeerlingPassport.G78.Skills.Other" => "You also show this",
         "LeerlingPassport.G78.Page.Competencies" => "Your skills",
         "LeerlingPassport.G78.Page.Competencies.Kicker" => "WHAT YOU SHOW",
         "LeerlingPassport.G78.Page.Competencies.Intro" =>

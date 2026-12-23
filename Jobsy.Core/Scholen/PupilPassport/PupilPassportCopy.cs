@@ -184,6 +184,12 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Col.Liever"] = "Liever niet";
         d["LeerlingPassport.G78.Col.OpSchool"] = "Op school";
         d["LeerlingPassport.G78.Col.VrijeTijd"] = "In je vrije tijd";
+        d["LeerlingPassport.G78.Page.Personality"] = "Hoe jij bent";
+        d["LeerlingPassport.G78.Page.Personality.Kicker"] = "JOUW KARAKTER";
+        d["LeerlingPassport.G78.Page.Personality.Intro"] =
+            "De stip laat zien wat je het vaakst koos. Geen kant is beter dan de andere.";
+        d["LeerlingPassport.G78.Scale.Answers"] = "Uit jouw antwoorden:";
+        d["LeerlingPassport.G78.Skills.Other"] = "Dit laat je ook zien";
         d["LeerlingPassport.G78.Page.Competencies"] = "Jouw vaardigheden";
         d["LeerlingPassport.G78.Page.Competencies.Kicker"] = "WAT JIJ LAAT ZIEN";
         d["LeerlingPassport.G78.Page.Competencies.Intro"] =

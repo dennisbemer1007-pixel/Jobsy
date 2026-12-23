@@ -1,3 +1,5 @@
+using Jobsy.Core.Contracts.Scholen;
+
 namespace Jobsy.Core.Scholen;
 
 /// <summary>One sentence (or two that belong together) plus the answers it is based on.</summary>
@@ -20,7 +22,9 @@ public sealed record PupilG78V4Report(
     IReadOnlyList<PupilG78V4Line> Story,
     IReadOnlyList<PupilG78V4Tile> Tiles,
     IReadOnlyList<PupilG78V4Card> StrengthCards,
-    IReadOnlyList<PupilG78V4Card> GrowthCards)
+    IReadOnlyList<PupilG78V4Card> GrowthCards,
+    IReadOnlyList<PupilG78ScaleDto> Personality,
+    IReadOnlyList<PupilG78ScaleDto> WorkPreferences)
 {
     public const string StrengthNuance = "Dit laat je het vaakst zien";
     public const string GrowthStretch = "Hier kun je nóg sterker in worden";
@@ -39,20 +43,32 @@ public sealed record PupilG78V4Report(
     public IEnumerable<string> AllTexts()
         => Story.Select(l => l.Text)
             .Concat(Tiles.Select(t => t.Text))
-            .Concat(StrengthCards.Concat(GrowthCards).Select(c => c.Text));
+            .Concat(StrengthCards.Concat(GrowthCards).Select(c => c.Text))
+            .Concat(Personality.Concat(WorkPreferences).SelectMany(s => s.Evidence.Prepend(s.Text)));
 
     public static PupilG78V4Report Build(PupilG78V4Profile profile)
     {
         var selection = PupilG78V4Selection.From(profile);
         var story = PupilG78V4StoryBuilder.Story(profile, selection);
+        var quoted = story.SelectMany(l => l.EvidenceItemIds).ToHashSet();
         return new PupilG78V4Report(
             profile,
             selection,
             story,
             PupilG78V4StoryBuilder.Tiles(profile, selection, story),
             selection.Strengths.Select(StrengthCard).ToList(),
-            selection.Growth.Select(g => GrowthCard(profile, g)).ToList());
+            selection.Growth.Select(g => GrowthCard(profile, g)).ToList(),
+            PupilG78V4Scales.Personality(profile, selection, quoted),
+            PupilG78V4Scales.WorkPreferences(profile, quoted));
     }
+
+    /// <summary>What the page says about a skill that is neither a strength nor a growth point.</summary>
+    internal static string OtherSkillText(double mean) => Math.Round(mean, 2) switch
+    {
+        >= 3.50 => "Dit doe je vaak.",
+        >= 2.50 => "Dit doe je soms.",
+        _ => "Dit doe je af en toe.",
+    };
 
     /// <summary>What the strength says about this pupil, without the explanation of the word.</summary>
     internal static string StrengthText(PupilG78V4Strength strength)

@@ -248,13 +248,16 @@ internal static class PupilG78V4StoryBuilder
         var pronounced = PronouncedTraits(profile, selection);
         var fresh = pronounced.Where(t => !PupilG78V4Profile.ItemIds(t).Any(used.Contains));
         var middle = profile.Personality.Keys.Where(t => PupilG78V4Coherence.TraitIsHigh(profile, t) is null);
-        return fresh
+        var lines = fresh
             .Concat(middle)
             .Concat(pronounced)
             .Distinct()
             .Take(2)
             .Select(t => new PupilG78V4Line(TileParagraph, TraitDescription(profile, t), Answered(profile, [t])))
             .ToList();
+        return lines.Count > 0 || profile.Personality.Count == 0
+            ? lines
+            : [new PupilG78V4Line(TileParagraph, "Je laat steeds een andere kant van jezelf zien. Dat hoort ook bij jou.", Answered(profile, profile.Personality.Keys))];
     }
 
     private static List<PupilG78V4Line> InterestTile(PupilG78V4Profile profile, PupilG78V4Selection selection)
@@ -315,8 +318,8 @@ internal static class PupilG78V4StoryBuilder
             (PupilG78V4Dimensions.Extraversie, false) => "Je bent graag rustig en luistert eerst.",
             (PupilG78V4Dimensions.Extraversie, null) => "Soms zoek je anderen op, soms ben je liever even alleen.",
             (PupilG78V4Dimensions.Vriendelijkheid, true) => "Je let goed op hoe anderen zich voelen.",
-            (PupilG78V4Dimensions.Vriendelijkheid, false) => "Je bent eerlijk en direct en gaat graag voor een goed resultaat.",
-            (PupilG78V4Dimensions.Vriendelijkheid, null) => "Je denkt aan anderen en zegt ook wat je zelf vindt.",
+            (PupilG78V4Dimensions.Vriendelijkheid, false) => "Je bent vaak eerst met je eigen dingen bezig en denkt daarna aan een ander.",
+            (PupilG78V4Dimensions.Vriendelijkheid, null) => "Vaak let je op anderen, en soms doe je eerst je eigen ding.",
             (PupilG78V4Dimensions.Stabiliteit, true) => "Je blijft meestal rustig, ook als iets tegenzit.",
             (PupilG78V4Dimensions.Stabiliteit, false) => "Je voelt spanning snel en denkt goed na over wat er gebeurt.",
             _ => "Soms blijf je rustig, soms voel je spanning.",
@@ -345,7 +348,7 @@ internal static class PupilG78V4StoryBuilder
             (PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Left) => "je houdt van rust en overzicht om je heen",
             (PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Mix) => "je vindt rust fijn, en afwisseling ook",
             (PupilG78V4Dimensions.EnvRustVsDynamiek, _) => "je houdt van afwisseling en veel om je heen",
-            (_, PupilG78V4Band.Left) => "je vindt anderen helpen en een fijne sfeer belangrijk",
+            (_, PupilG78V4Band.Left) => "je vindt het belangrijk om iets goeds te doen voor anderen",
             (_, PupilG78V4Band.Mix) => "je vindt anderen helpen en goede resultaten allebei belangrijk",
             _ => "je vindt het belangrijk om goed te worden in wat je doet",
         };
