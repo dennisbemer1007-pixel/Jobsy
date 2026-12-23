@@ -395,9 +395,7 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
 
     private static string BuildClassLabel(PupilClassContext ctx, string className, string language)
         => ctx.Set == PupilQuestionSet.Groep78
-            ? PupilVerhaalLocalized.IsEnglish(language)
-                ? $"Group {ctx.Year} · {className}"
-                : $"Groep {ctx.Year} · {className}"
+            ? PrimaryGroupLabel.For(className, ctx.Year, PupilVerhaalLocalized.IsEnglish(language))
             : $"{LevelShort(ctx.Level, ctx.Year)} · {className}";
 
     private static string LevelShort(SchoolLevel level, int year) => level switch
