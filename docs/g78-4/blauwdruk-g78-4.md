@@ -375,11 +375,11 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
    - *Regel 5:* Een kant van een persoonlijkheidseigenschap krijgt geen eigen bewering als die botst met een sterke vaardigheid, hoofdinteresse of voorkeur. Voorbeeld: `BigFiveVriendelijkheid ≤ 2,50` botst met een sterke `Samenwerken`, met hoofdinteresse `S` en met `EnvBetekenisVsResultaat ≤ 2,33`.
 
 #### B. Opbouw van het uitgebreide Paspoort (6–7 overzichtelijke pagina's) & "Dit ben jij"-blad
-- **Pagina 1 — Voorblad & "Dit ben jij"-verhaal:** warm, samenhangend persoonlijk verhaal (3 korte alinea's: wie je bent uit Deel 1, waar je blij van wordt uit Deel 2, hoe je werkt uit Deel 3 & 4) + Lobsy-kreeft als motivator.
+- **Pagina 1 — Voorblad & "Dit ben jij"-verhaal:** warm, samenhangend persoonlijk verhaal (4 korte alinea's: wie je bent uit Deel 1, waar je energie van krijgt uit Deel 2, waar je goed in bent en nog in kunt groeien uit Deel 3, waar jij je thuis voelt en wat je meeneemt uit Deel 4) + Lobsy-kreeft als motivator.
 - **Pagina 2 — Jouw Persoonlijkheid (Deel 1, Big Five):** 5 warme, visuele schuifbalken met korte B1-duiding per eigenschap.
 - **Pagina 3 — Waar jij energie van krijgt (Deel 2, RIASEC):** top 3 interesses + top 3–4 passende sectoren (met concrete reden uit jouw antwoorden).
 - **Pagina 4 — Jouw Competenties (Deel 3):** uitgebreide kaarten voor de 2–3 **Sterke competenties** én de 1–2 **Groeicompetenties** met volledige B1-uitleg + concrete oefentip voor deze week (uit sectie 2.1).
-- **Pagina 5 — Beroepen om eens te bekijken:** 5 beroepenkaarten mét foto's, korte uitleg wat je doet op een werkdag en waarom het past bij jouw antwoorden.
+- **Pagina 5 — Beroepen om eens te bekijken:** 4 beroepenkaarten mét foto's (dezelfde 4 als op "Dit ben jij" en `/ouder`), korte uitleg wat je doet op een werkdag en waarom het past bij jouw antwoorden.
 - **Pagina 6 — Hier voel je je thuis & Dit vind je belangrijk (Deel 4):** de 4 werkomgeving- en waardenkaarten + concrete gesprekstips voor op school en **thuis** (met ouders of verzorgers).
 - **Pagina 7 (compacte sluitpagina) — Hoe werkt jouw Lobsy Paspoort?:** eerlijke, geruststellende uitleg voor leerling, leerkracht en thuis dat dit een momentopname en gespreksstart is (geen stempel of einduitslag).
 
