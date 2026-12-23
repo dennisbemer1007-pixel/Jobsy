@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <EmbeddedResource Include="Data/Norms/big-five-norms.json" />
     <EmbeddedResource Include="Data/Occupations/*.json" WithCulture="false" />
     <!-- *.nl.json would otherwise become a Dutch satellite resource. -->
     <EmbeddedResource Update="Data/Occupations/occupations.nl.json" WithCulture="false" LogicalName="Jobsy.Core.Data.Occupations.occupations.nl.json" />

@@ -31,8 +31,6 @@
             <ScoreRadarChart AriaLabel="@Culture["Deep.Competence.RadarLabel"]"
                              Labels="@_traitLabels"
                              Values="@_traitScores"
-                             NormValues="@(CandidateWordsOnly ? null : _traitNorms)"
-                             NormLegendLabel="@Culture["Deep.Competence.AverageLegend"]"
                              HideNumericScores="CandidateWordsOnly" />
         </section>
 
@@ -50,34 +48,14 @@
                         </div>
                         <div class="competence-norm-bar__track" role="presentation">
                             <span class="competence-norm-bar__fill" style="width: @(trait.Score.ToString(CultureInfo.InvariantCulture))%"></span>
-                            @if (trait.NormMean is double norm)
-                            {
-                                <span class="competence-norm-bar__marker"
-                                      style="left: @(FormatPercent(norm))%"
-                                      aria-hidden="true"></span>
-                            }
                         </div>
-                        @if (trait.NormMean is double normValue)
-                        {
-                            <p class="competence-norm-bar__band muted">
-                                @Culture["Deep.Competence.AverageLegend"]: @(Math.Round(normValue))%
-                                @if (!string.IsNullOrWhiteSpace(trait.NormBand))
-                                {
-                                    <span> · @trait.NormBand</span>
-                                }
-                            </p>
-                        }
-                        else if (!string.IsNullOrWhiteSpace(trait.NormBand))
-                        {
-                            <p class="competence-norm-bar__band muted">@trait.NormBand</p>
-                        }
                     </li>
                 }
             </ul>
-            @if (!string.IsNullOrWhiteSpace(Report.NormSourceLine))
-            {
-                <p class="competence-norm-source muted">@Report.NormSourceLine</p>
-            }
+            <p class="competence-norm-source muted">
+                @Culture["Module.Result.How"]
+                <a href="/methodiek">@Culture["Module.Result.MethodLink"]</a>
+            </p>
         </section>
         }
 
@@ -111,10 +89,6 @@
                                 </div>
                                 <div class="competence-facet-bar__track" role="presentation">
                                     <span class="competence-facet-bar__fill" style="width: @(facet.Score.ToString(CultureInfo.InvariantCulture))%"></span>
-                                    @if (facet.NormMean is double facetNorm)
-                                    {
-                                        <span class="competence-facet-bar__marker" style="left: @(FormatPercent(facetNorm))%"></span>
-                                    }
                                 </div>
                             </li>
                         }
@@ -256,7 +230,6 @@
 
     private string[] _traitLabels = [];
     private int[] _traitScores = [];
-    private int[]? _traitNorms;
     private string? _selectedDomain;
     private string _workArtStyle = "";
     private string _occupationsArtStyle = "";
@@ -302,15 +275,11 @@
         {
             _traitLabels = [];
             _traitScores = [];
-            _traitNorms = null;
             return;
         }
 
         _traitLabels = Report.Traits.Select(t => t.LabelNl).ToArray();
         _traitScores = Report.Traits.Select(t => t.Score).ToArray();
-        _traitNorms = Report.Traits.All(t => t.NormMean is not null)
-            ? Report.Traits.Select(t => (int)Math.Round(t.NormMean!.Value)).ToArray()
-            : null;
 
         if (_selectedDomain is null || Report.Traits.All(t => t.Domain != _selectedDomain))
         {
@@ -337,7 +306,4 @@
     }
 
     private void SelectTrait(string domain) => _selectedDomain = domain;
-
-    private static string FormatPercent(double value)
-        => Math.Clamp(value, 0, 100).ToString("0.#", CultureInfo.InvariantCulture);
 }

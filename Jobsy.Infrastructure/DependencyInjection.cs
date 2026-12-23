@@ -679,7 +679,6 @@ public static class DependencyInjection
         services.AddScoped<Jobsy.Infrastructure.Training.TrainingPartnerFeedImporter>();
         services.AddScoped<ITrainingPartnerService, TrainingPartnerService>();
         services.AddScoped<IDeepAnalysisService, DeepAnalysisService>();
-        services.AddSingleton<INormProvider, Johnson2014NormProvider>();
         services.AddHttpClient(OpenAiCompetenceDeepReportAiService.HttpClientName, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
