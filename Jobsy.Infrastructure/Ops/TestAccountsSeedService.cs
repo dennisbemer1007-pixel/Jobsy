@@ -883,6 +883,8 @@ public sealed class TestAccountsSeedService
         }).Entity;
         row.Status = CandidateCompetencyStatuses.Completed;
         row.AnswersJson = CompetencyTestCatalog.SerializeAnswers(answers);
+        row.QuickScanVersion = AssessmentTestVersions.V1;
+        row.ModuleScoresJson = null;
         row.SamenwerkenPercent = scores.Samenwerken;
         row.ResultaatgerichtheidPercent = scores.Resultaatgerichtheid;
         row.StressbestendigheidPercent = scores.Stressbestendigheid;
@@ -923,6 +925,8 @@ public sealed class TestAccountsSeedService
         }).Entity;
         row.Status = CandidateCompetencyStatuses.Completed;
         row.AnswersJson = SchwartzValuesCatalog.SerializeAnswers(answers);
+        row.QuickScanVersion = AssessmentTestVersions.V1;
+        row.ModuleScoresJson = null;
         row.AutonomyPercent = scores.Autonomy;
         row.ConnectionPercent = scores.Connection;
         row.AchievementPercent = scores.Achievement;
@@ -970,6 +974,8 @@ public sealed class TestAccountsSeedService
         }).Entity;
         row.Status = CandidateCompetencyStatuses.Completed;
         row.AnswersJson = CulturePersonalityCatalog.SerializeAnswers(answers);
+        row.QuickScanVersion = AssessmentTestVersions.V1;
+        row.ModuleScoresJson = null;
         row.AutonomyPercent = scores.Autonomy;
         row.InformalPercent = scores.Informal;
         row.CollaborationPercent = scores.Collaboration;
@@ -1017,6 +1023,8 @@ public sealed class TestAccountsSeedService
         }).Entity;
         row.Status = CandidateCompetencyStatuses.Completed;
         row.AnswersJson = CareerTestCatalog.SerializeAnswers(answers);
+        row.QuickScanVersion = AssessmentTestVersions.V1;
+        row.ModuleScoresJson = null;
         row.RealisticPercent = scores.Realistic;
         row.InvestigativePercent = scores.Investigative;
         row.ArtisticPercent = scores.Artistic;

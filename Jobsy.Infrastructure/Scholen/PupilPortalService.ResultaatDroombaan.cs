@@ -65,9 +65,11 @@ public sealed partial class PupilPortalService
             .FirstOrDefaultAsync(cancellationToken) ?? "";
 
         IReadOnlyList<PupilG78JobSuggestionDto>? jobSuggestions = null;
+        PupilG78PortraitDto? portrait = null;
         if (def.Set == PupilQuestionSet.Groep78 && code.Result is not null)
         {
             jobSuggestions = PupilG78JobSuggestions.Build(code.Result, code.Progress);
+            portrait = PupilG78Portrait.Build(code.Result, code.Progress);
         }
 
         var flags = await _features.GetAsync(cancellationToken);
@@ -89,10 +91,11 @@ public sealed partial class PupilPortalService
             TotalItems: def.Bank.AllItems.Count,
             QuestionSet: def.Set,
             JobSuggestions: jobSuggestions,
-            G78Scoring: g78Scoring);
+            G78Scoring: g78Scoring,
+            G78Portrait: portrait);
         var jobChips = await PupilJobExploreDayLinks.BuildChipsAsync(
             partial,
-            templateKeys.JobIdeaKeys,
+            portrait is { Jobs.Count: > 0 } ? portrait.Jobs.Select(j => j.JobKey).ToList() : templateKeys.JobIdeaKeys,
             _occupationDays,
             flags.OccupationDayInLifeEnabled,
             cancellationToken);

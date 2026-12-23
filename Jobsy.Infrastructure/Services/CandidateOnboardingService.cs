@@ -417,7 +417,8 @@ public sealed class CandidateOnboardingService : ICandidateOnboardingService
             competencyRow?.ResultaatgerichtheidPercent,
             competencyRow?.StressbestendigheidPercent,
             competencyRow?.InnovatiePercent,
-            competencyRow?.ExtraversiePercent);
+            competencyRow?.ExtraversiePercent,
+            competencyRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         var career = ProvisionalAssessmentScores.ResolveCareer(
             careerRow?.Status,
             careerRow?.AnswersJson,
@@ -426,7 +427,8 @@ public sealed class CandidateOnboardingService : ICandidateOnboardingService
             careerRow?.ArtisticPercent,
             careerRow?.SocialPercent,
             careerRow?.EnterprisingPercent,
-            careerRow?.ConventionalPercent);
+            careerRow?.ConventionalPercent,
+            careerRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         CulturePersonalityScores? storedCulture = null;
         if (cultureRow is not null && CandidateCompetencyStatuses.IsCompleted(cultureRow.Status))
         {
@@ -445,7 +447,7 @@ public sealed class CandidateOnboardingService : ICandidateOnboardingService
         }
 
         var culture = ProvisionalAssessmentScores.ResolveCulture(
-            cultureRow?.Status, cultureRow?.AnswersJson, storedCulture);
+            cultureRow?.Status, cultureRow?.AnswersJson, storedCulture, cultureRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         var values = ProvisionalAssessmentScores.ResolveValues(
             valuesRow?.Status,
             valuesRow?.AnswersJson,
@@ -453,7 +455,8 @@ public sealed class CandidateOnboardingService : ICandidateOnboardingService
             valuesRow?.ConnectionPercent,
             valuesRow?.AchievementPercent,
             valuesRow?.StabilityPercent,
-            valuesRow?.ImpactPercent);
+            valuesRow?.ImpactPercent,
+            valuesRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
 
         var core = OnboardingImpressionComposer.Compose(
             competency.Scores,

@@ -92,7 +92,6 @@ public class PassportPdfV3DeepCandidateTests
         var deepAnswers = DeepAnalysisCatalog.Questions.ToDictionary(q => q.Id, _ => 4);
         var deepReport = CompetenceDeepReportBuilder.Build(
             deepAnswers,
-            new FakeNormProvider(),
             jobTitle: null,
             occupations: null,
             aiSummary: null,
@@ -158,15 +157,6 @@ public class PassportPdfV3DeepCandidateTests
         public byte[] GetBrandLogoPng() => [];
 
         public byte[] GetBrandWatermarkPng() => [];
-    }
-
-    private sealed class FakeNormProvider : INormProvider
-    {
-        public bool IsAvailable => false;
-        public BigFiveNormSet? Norms => null;
-        public string? BandLabel(double score, string traitOrFacetKey) => null;
-        public double? Mean(string traitOrFacetKey) => null;
-        public string SourceDisclaimer => "Test norms.";
     }
 
     private sealed class EmptyMatchesCompetencyService : ICandidateCompetencyService

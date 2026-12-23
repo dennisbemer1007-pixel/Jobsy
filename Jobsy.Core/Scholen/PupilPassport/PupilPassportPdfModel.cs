@@ -1,3 +1,4 @@
+using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 
@@ -105,7 +106,6 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<PupilPassportSubjectGroup>? SubjectGroups = null,
     IReadOnlyList<PupilG78BeroepssoortCard>? BeroepssoortRanks = null,
     IReadOnlyList<string>? TopJobKeys = null,
-    string? SamenAssignment = null,
     IReadOnlyList<string>? UsageParentTips = null,
     IReadOnlyList<string>? UsageTeacherTips = null,
     IReadOnlyList<PupilPassportValueBar>? ValueBars = null,
@@ -114,5 +114,9 @@ public sealed record PupilPassportPdfModel(
     IReadOnlyList<string>? G78BelangrijkItems = null,
     IReadOnlyList<(string Label, string Why)>? G78GrowthItems = null,
     bool G78RiasecPending = false,
+    bool G78MeasuresCulture = true,
+    PupilG78PortraitDto? G78Portrait = null,
+    string? G78RiasecTitle = null,
+    string? G78RiasecSubtitle = null,
     /// <summary>Red-orange VOORBEELDDATA chrome (export/mock only).</summary>
     bool G78BijlagenMockChrome = false);

@@ -59,6 +59,9 @@ public sealed class PupilPuzzelSsrHtmlTests
         Assert.Contains("data-ll-match-src", html, StringComparison.Ordinal);
         Assert.Contains("data-ll-puzzle-kind=\"schatkaart\"", html, StringComparison.Ordinal);
         Assert.Contains("/leerling/werelden/img/kreeft-kaart.png", html, StringComparison.Ordinal);
+        Assert.Equal(16, System.Text.RegularExpressions.Regex.Matches(html, "data-testid=\"ll-puzzle-card\"").Count);
+        Assert.Contains("data-ll-match-pairs=\"8\"", html, StringComparison.Ordinal);
+        Assert.Contains("Vind alle acht de paren.", html, StringComparison.Ordinal);
     }
 
     [Fact]

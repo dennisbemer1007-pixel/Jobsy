@@ -52,7 +52,7 @@ public static class PupilPassportJobCards
         foreach (var match in matches)
         {
             var key = match.JobKey;
-            var beroepKey = PupilG78CareerScoring.PrimaryBeroepssoortKey(key);
+            var beroepKey = PupilG78CareerScoring.BeroepssoortKeyFor(key, result);
             var domain = beroepKey is null
                 ? ""
                 : PupilG78BeroepssoortCatalog.Title(beroepKey, english);
@@ -62,7 +62,7 @@ public static class PupilPassportJobCards
                 ? Array.Empty<string>()
                 : new[] { domain };
             var meter = PupilG78MiniMeter.Evaluate(key, result, progress);
-            var percent = PupilG78CareerScoring.MatchPercentInt(match.MatchScore);
+            int? percent = PupilG78V4Profile.IsV4(result) ? null : PupilG78CareerScoring.MatchPercentInt(match.MatchScore);
             var why = PupilG78JobMatchExplanation.BuildHtml(key, result, progress, language);
             cards.Add(new PupilPassportOccupationCard(
                 rank,

@@ -68,11 +68,11 @@ internal static class OnboardingTestCompletion
 
     private static int ResolveQuickScanVersion(int? stored, bool testsV2Enabled)
     {
-        if (stored is int value && value is AssessmentTestVersions.V1 or AssessmentTestVersions.V2 or AssessmentTestVersions.V3)
+        if (stored is int value && value is >= AssessmentTestVersions.V1 and <= AssessmentTestVersions.V4)
         {
             return value;
         }
 
-        return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+        return AssessmentTestVersions.ForNew(testsV2Enabled);
     }
 }

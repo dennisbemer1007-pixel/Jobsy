@@ -54,7 +54,7 @@
 
 .ll-g78-shell .prev-row-box .prev-row.prev-row--cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(6px, 2vw, 10px);
   width: 100%;
   max-width: 100%;

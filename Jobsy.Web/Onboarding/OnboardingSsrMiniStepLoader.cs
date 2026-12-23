@@ -106,11 +106,13 @@ internal static class OnboardingSsrMiniStepLoader
     {
         var questionIds = OnboardingMiniBlockCompletion.MiniQuestionIds(step, version);
         var catalogById = catalog.ToDictionary(item => item.Id, item => item.TextKey);
+        var kind = OnboardingMiniBlockCompletion.AssessmentKindForWizardStep(step);
+        var isModule = TestDepthRules.IsModule(kind, version);
         var serverAnswers = new Dictionary<int, int>();
         foreach (var answer in answers ?? [])
         {
             if (int.TryParse(answer.Key, out var id)
-                && answer.Value is >= 1 and <= 5)
+                && TestDepthRules.IsValidAnswer(kind, version, id, answer.Value))
             {
                 serverAnswers[id] = answer.Value;
             }
@@ -119,7 +121,10 @@ internal static class OnboardingSsrMiniStepLoader
         var visible = OnboardingMiniBlockCompletion.MergeVisible(step, version, serverAnswers, serverAnswers);
         var questions = questionIds
             .Where(catalogById.ContainsKey)
-            .Select(id => new OnboardingClientStepSeed.MiniQuestionSeed(id, culture[catalogById[id]]))
+            .Select(id => new OnboardingClientStepSeed.MiniQuestionSeed(
+                id,
+                culture[catalogById[id]],
+                isModule ? AssessmentModuleCatalog.Find(kind, id)?.Format : null))
             .ToList();
 
         return new MiniStepData(questions, visible, version);

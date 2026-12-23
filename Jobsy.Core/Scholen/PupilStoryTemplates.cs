@@ -48,10 +48,13 @@ public static class PupilStoryTemplates
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        var competence = Deserialize<CompetencyScores>(result.CompetenceScoresJson);
+        var v4 = PupilG78V4Profile.IsV4(result);
+        var competence = v4
+            ? PupilG78V4ResultScores.LegacyCompetencies(PupilG78V4Profile.From(result, progress))
+            : Deserialize<CompetencyScores>(result.CompetenceScoresJson);
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var values = Deserialize<SchwartzValuesScores>(result.ValuesScoresJson);
-        var culture = Deserialize<CulturePersonalityScores>(result.CultureScoresJson);
+        var culture = v4 ? null : Deserialize<CulturePersonalityScores>(result.CultureScoresJson);
 
         var (bfCode, balanced) = TopCompetence(competence);
         var bfKey = balanced
@@ -66,7 +69,9 @@ public static class PupilStoryTemplates
             : result.TopValue.Trim();
         var schwartzKey = $"LeerlingStory.Val.{topValue}";
 
-        var topCulture = string.IsNullOrWhiteSpace(result.TopCulture)
+        var topCulture = v4
+            ? PupilG78V4ResultScores.LegacyCultureKey(result.TopCulture)
+            : string.IsNullOrWhiteSpace(result.TopCulture)
             ? TopByOrder(CulturePersonalityCatalog.CultureDimensionCodes, c => culture?.Get(c) ?? 0)
             : result.TopCulture.Trim();
         var cultureKey = $"LeerlingStory.Cult.{topCulture}";

@@ -12,7 +12,11 @@
         <ul class="competency-skill-list" aria-label="@Culture["Kompas.TabCulture"]">
             @foreach (var category in CulturePersonalityCatalog.CategoryCodes)
             {
-                var value = Value(complete, category) ?? 0;
+                if (Value(complete, category) is not int value)
+                {
+                    continue;
+                }
+
                 <li class="competency-skill">
                     <details class="competency-skill__details">
                         <summary>
@@ -37,16 +41,19 @@
 @code {
     [Parameter] public CulturePersonalityScoreSet? Scores { get; set; }
 
-    private static readonly string[] RadarAxes = CulturePersonalityCatalog.CultureDimensionCodes;
+    private string[] _axes = [];
     private string[] _labels = [];
 
     protected override void OnParametersSet()
     {
-        _labels = RadarAxes.Select(c => Culture[$"CultureScan.Cat.{c}"]).ToArray();
+        _axes = CulturePersonalityCatalog.CultureDimensionCodes
+            .Where(code => Scores is not null && Value(Scores, code) is not null)
+            .ToArray();
+        _labels = _axes.Select(c => Culture[$"CultureScan.Cat.{c}"]).ToArray();
     }
 
-    private static int[] ValuesOf(CulturePersonalityScoreSet scores)
-        => RadarAxes.Select(code => Value(scores, code) ?? 0).ToArray();
+    private int[] ValuesOf(CulturePersonalityScoreSet scores)
+        => _axes.Select(code => Value(scores, code) ?? 0).ToArray();
 
     private static int? Value(CulturePersonalityScoreSet scores, string category) => category switch
     {

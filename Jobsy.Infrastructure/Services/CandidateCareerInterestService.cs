@@ -52,6 +52,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
         bool complete,
         CancellationToken cancellationToken = default)
     {
+        using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
         var row = await _db.CandidateCareerInterests
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -113,8 +114,15 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
                 userId, AssessmentKind.Career, AssessmentVariant.Quick, answersJson, null,
-                previousSnapshotJson: baselineAnswersJson, completedAnswersJson: baselineAnswersJson, cancellationToken);
-            if (noOp && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCareer(answers, version)))
+                previousSnapshotJson: baselineAnswersJson, completedAnswersJson: baselineAnswersJson, cancellationToken: cancellationToken,
+                extendsScan: QuickScanAssessmentBridge.IsPureExtension(
+                    AssessmentKind.Career,
+                    QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Career, baselineAnswersJson, version),
+                    answers,
+                    version));
+            if (noOp
+                && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCareer(answers, version))
+                && row.ModuleScoresJson == AssessmentModuleSession.ScoresJson(AssessmentKind.Career, version, answers))
             {
                 return await ComposeDtoAsync(userId, row, includeMatches: true, cancellationToken);
             }
@@ -143,6 +151,10 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
             row.HollandCode = QuickScanAssessmentBridge.HollandCode(preview, version);
             row.RiasecTagsJson = CareerTestCatalog.SerializeTags(tags);
             row.MatchTagsJson = CareerTestCatalog.SerializeTags(tags);
+            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Career, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Career, version, answers);
+            await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Career, answersJson, row.ModuleScoresJson, cancellationToken);
             row.CompletedAtUtc = now;
         }
         else if (!CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -157,6 +169,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
             row.HollandCode = "";
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = "[]";
+            row.ModuleScoresJson = null;
             row.CompletedAtUtc = null;
         }
         // Completed + autosave: keep status/scores; AnswersJson above is the pending edit
@@ -170,6 +183,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
                 _research,
                 userId,
                 AssessmentKind.Career,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -335,7 +349,10 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
             insightsStatus,
             version,
             fullCount,
-            depthCount < fullCount);
+            depthCount < fullCount,
+            CandidateCompetencyStatuses.IsCompleted(row?.Status)
+                ? AssessmentModuleScorer.Deserialize(row?.ModuleScoresJson)
+                : null);
     }
 
     /// <summary>

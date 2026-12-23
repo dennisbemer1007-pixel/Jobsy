@@ -1,4 +1,5 @@
 using Jobsy.Core.Entities;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -14,7 +15,8 @@ internal static class CompetencyTagBackfillSeeder
     public static async Task BackfillAsync(JobsyDbContext db, ILogger logger)
     {
         var rows = await db.CandidateCompetencies
-            .Where(c => c.Status == CandidateCompetencyStatuses.Completed)
+            .Where(c => c.Status == CandidateCompetencyStatuses.Completed
+                        && c.QuickScanVersion < AssessmentTestVersions.V4)
             .ToListAsync();
 
         var existingCareer = await db.CandidateCareerInterests.Select(c => c.UserId).ToListAsync();

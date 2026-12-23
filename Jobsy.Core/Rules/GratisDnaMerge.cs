@@ -1,4 +1,5 @@
 using Jobsy.Core.Entities;
+using Jobsy.Core.Enums;
 
 namespace Jobsy.Core.Rules;
 
@@ -12,7 +13,8 @@ public enum GratisDnaTestKind
 
 public sealed record GratisDnaServerTestState(
     string? Status,
-    IReadOnlyDictionary<int, int> ServerAnswers);
+    IReadOnlyDictionary<int, int> ServerAnswers,
+    int TestVersion = AssessmentTestVersions.V1);
 
 public sealed record GratisDnaTestMergeAction(
     GratisDnaTestKind Test,
@@ -82,6 +84,11 @@ public static class GratisDnaMerge
         if (CandidateCompetencyStatuses.IsCompleted(server.Status))
         {
             return new GratisDnaTestMergeAction(kind, SkipBecauseCompleted: true, AnswersToSave: null);
+        }
+
+        if (AssessmentTestVersions.Normalize(server.TestVersion) != AssessmentTestVersions.Normalize(stored.TestVersion))
+        {
+            return new GratisDnaTestMergeAction(kind, SkipBecauseCompleted: false, AnswersToSave: null);
         }
 
         var storedAnswers = StoredAnswersFor(stored, kind);

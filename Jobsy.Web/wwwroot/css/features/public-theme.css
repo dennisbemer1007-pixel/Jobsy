@@ -861,7 +861,7 @@ html[data-header-menu="account"] .pub-theme .account-menu > .account-menu__panel
     gap: 0.15rem 0.35rem;
   }
 
-  .pub-theme .pub-footer__col--legal .pub-footer__list li:nth-child(n + 4) {
+  .pub-theme .pub-footer__col--legal .pub-footer__list li:nth-child(n + 4):not(:has(a[href="/methodiek"])) {
     display: none;
   }
 

@@ -29,9 +29,8 @@ public static class PupilWereldSsrHtml
         IPupilQuestionSetRegistry registry,
         PupilProgressStateDto progress)
     {
-        var (totalQuestions, perPart, durationKey) = PupilG78WelcomeCopy.Metrics(registry, progress);
-        var duration = PupilG78WelcomeCopy.WelcomeDurationPhrase(culture, durationKey);
-        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, totalQuestions, perPart, duration);
+        var def = PupilG78WelcomeCopy.ResolveQuestionSet(registry, progress);
+        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, def);
     }
 
     public static string BuildBody(
@@ -42,9 +41,8 @@ public static class PupilWereldSsrHtml
         IPupilQuestionSetRegistry registry,
         string? questionScoringVersion)
     {
-        var (totalQuestions, perPart, durationKey) = PupilG78WelcomeCopy.Metrics(registry, questionScoringVersion);
-        var duration = PupilG78WelcomeCopy.WelcomeDurationPhrase(culture, durationKey);
-        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, totalQuestions, perPart, duration);
+        var def = PupilG78WelcomeCopy.ResolveQuestionSet(registry, questionScoringVersion);
+        return BuildBodyCore(culture, antiforgeryHtml, savedTheme, savePath, def);
     }
 
     private static string BuildBodyCore(
@@ -52,10 +50,10 @@ public static class PupilWereldSsrHtml
         string antiforgeryHtml,
         string? savedTheme,
         string savePath,
-        int totalQuestions,
-        int perPart,
-        string duration)
+        PupilQuestionSetDef def)
     {
+        var totalQuestions = def.Bank.AllItems.Count;
+        var duration = PupilG78WelcomeCopy.WelcomeDurationPhrase(culture, def.StartTimeKey);
         var partsSub = string.Format(CultureInfo.InvariantCulture, culture["Leerling.Welkom.Parts.Sub"], totalQuestions);
         var nickPrivacyBlock = PupilLeerlingSsrParts.E(culture["Leerling.Welkom.Nick.Hint"])
             + " "
@@ -78,7 +76,7 @@ public static class PupilWereldSsrHtml
         AppendNicknameSet(sb, culture);
 
         AppendWhySection(sb, culture);
-        AppendPartsSection(sb, culture, partsSub, perPart, duration);
+        AppendPartsSection(sb, culture, partsSub, def, duration);
 
         sb.Append("<section class=\"wk-sec\" aria-labelledby=\"wkWorld\"><h2 id=\"wkWorld\">");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.Title"]));
@@ -164,7 +162,7 @@ public static class PupilWereldSsrHtml
         StringBuilder sb,
         CultureState culture,
         string partsSub,
-        int perPart,
+        PupilQuestionSetDef def,
         string duration)
     {
         sb.Append("<section class=\"wk-sec\" aria-labelledby=\"wkParts\"><h2 id=\"wkParts\">");
@@ -180,12 +178,12 @@ public static class PupilWereldSsrHtml
             sb.Append("</i>");
             sb.Append(PupilLeerlingSsrParts.E(label));
             sb.Append("</span><h3>");
-            sb.Append(PupilLeerlingSsrParts.E(culture[$"Leerling.Welkom.Part.{i}.Title"]));
+            sb.Append(PupilLeerlingSsrParts.E(PupilG78WelcomeCopy.PartText(culture, def, i, "Title")));
             sb.Append("</h3><p>");
-            sb.Append(PupilLeerlingSsrParts.E(culture[$"Leerling.Welkom.Part.{i}.Body"]));
+            sb.Append(PupilLeerlingSsrParts.E(PupilG78WelcomeCopy.PartText(culture, def, i, "Body")));
             sb.Append("</p><small>");
             sb.Append(PupilLeerlingSsrParts.E(
-                string.Format(CultureInfo.InvariantCulture, culture["Leerling.Welkom.Part.Count"], perPart)));
+                string.Format(CultureInfo.InvariantCulture, culture["Leerling.Welkom.Part.Count"], def.Worlds[i - 1].ItemCount)));
             sb.Append("</small></li>");
         }
 

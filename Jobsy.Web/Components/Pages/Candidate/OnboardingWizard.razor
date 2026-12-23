@@ -1847,7 +1847,7 @@
         {
             if (int.TryParse(answer.Key, out var id)
                 && questionIds.Contains(id)
-                && answer.Value is >= 1 and <= 5)
+                && AssessmentModuleCatalog.IsPossibleAnswer(answer.Value))
             {
                 _serverAnswers[id] = answer.Value;
             }
@@ -2391,6 +2391,14 @@
         }
     }
 
+    private AssessmentItemFormat? MiniFormat(int id)
+    {
+        var kind = OnboardingMiniBlockCompletion.AssessmentKindForWizardStep(_step);
+        return TestDepthRules.IsModule(kind, _miniQuickScanVersion)
+            ? AssessmentModuleCatalog.Find(kind, id)?.Format
+            : null;
+    }
+
     private OnboardingClientStepSeed ClientStepSeed => new()
     {
         DreamTitles = DreamStepRegionalTitles,
@@ -2398,7 +2406,7 @@
         ConsentRequested = Draft.ConsentRequested,
         HasConsent = Draft.HasConsent,
         MiniQuestions = _miniQuestions
-            .Select(q => new OnboardingClientStepSeed.MiniQuestionSeed(q.Id, QuestionText(q)))
+            .Select(q => new OnboardingClientStepSeed.MiniQuestionSeed(q.Id, QuestionText(q), MiniFormat(q.Id)))
             .ToList(),
         MiniAnswers = MiniVisibleAnswers.ToDictionary(static pair => pair.Key, static pair => pair.Value),
     };
@@ -2634,7 +2642,8 @@
         var version = ResolveQuickScanVersion(competency.QuickScanVersion, testsV2);
         var miniIds = TestDepthRules.MiniIds(AssessmentKind.Competence, version);
         return miniIds.All(id =>
-            competency.Answers.TryGetValue(id.ToString(), out var value) && value is >= 1 and <= 5);
+            competency.Answers.TryGetValue(id.ToString(), out var value)
+            && TestDepthRules.IsValidAnswer(AssessmentKind.Competence, version, id, value));
     }
 
     private static Dictionary<int, int> ParseMiniAnswers(Dictionary<string, int>? answers)
@@ -2642,7 +2651,7 @@
         var result = new Dictionary<int, int>();
         foreach (var pair in answers ?? [])
         {
-            if (int.TryParse(pair.Key, out var id) && pair.Value is >= 1 and <= 5)
+            if (int.TryParse(pair.Key, out var id) && AssessmentModuleCatalog.IsPossibleAnswer(pair.Value))
             {
                 result[id] = pair.Value;
             }
@@ -2779,7 +2788,7 @@
             return AssessmentTestVersions.Normalize(v);
         }
 
-        return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+        return AssessmentTestVersions.ForNew(testsV2Enabled);
     }
 
     /// <summary>Pinned at mini-block prepare time so debounced autosave cannot write to the wrong assessment store after step changes.</summary>

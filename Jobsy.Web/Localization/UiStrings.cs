@@ -3922,6 +3922,7 @@ public static class UiStrings
         UiStringsFutureJobs.MergeAll(nl, en, pl, ro, ar);
         UiStringsOccupationDay.MergeAll(nl, en, pl, ro, ar);
         UiStringsPublicInfo.MergeAll(nl, en, pl, ro, ar);
+        UiStringsMethodiek.MergeAll(nl, en, pl, ro, ar);
         UiStringsComeback.MergeAll(nl, en, pl, ro, ar);
         UiStringsReadAloud.MergeAll(nl, en, pl, ro, ar);
         UiStringsReferee.MergeAll(nl, en, pl, ro, ar);
@@ -3934,6 +3935,7 @@ public static class UiStrings
         UiStringsAfterMatch.MergeAll(nl, en, pl, ro, ar);
         UiStringsCandidateHub.MergeAll(nl, en, pl, ro, ar);
         UiStringsProfileReset.MergeAll(nl, en, pl, ro, ar);
+        UiStringsModules.MergeAll(nl, en, pl, ro, ar);
 
         return new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
         {

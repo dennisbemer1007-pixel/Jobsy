@@ -30,7 +30,7 @@ public static class OuderSsrHtml
             sb.Append("\" />");
         }
 
-        sb.Append("</head><body><div class=\"ll-shell\" lang=\"");
+        sb.Append("</head><body><div class=\"ll-shell ll-shell--ouder\" lang=\"");
         sb.Append(WebUtility.HtmlEncode(lang));
         sb.Append("\"><header class=\"ll-topbar\"><a class=\"ll-topbar__brand\" href=\"");
         sb.Append(PagePath);
@@ -42,6 +42,10 @@ public static class OuderSsrHtml
         sb.Append(PublicRoutes.Privacy);
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["Footer.Privacy"]));
+        sb.Append("</a><a href=\"");
+        sb.Append(PublicRoutes.Method);
+        sb.Append("\">");
+        sb.Append(WebUtility.HtmlEncode(culture["Footer.Method"]));
         sb.Append("</a><a href=\"");
         sb.Append(PublicRoutes.Accessibility);
         sb.Append("\">");

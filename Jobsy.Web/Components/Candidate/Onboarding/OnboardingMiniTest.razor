@@ -50,7 +50,7 @@
     {
         <h1 tabindex="-1">@(string.IsNullOrWhiteSpace(TitleKey) ? Culture[$"Onboarding.Step{Step}.Title"] : Culture[TitleKey])</h1>
     }
-    <p class="ob-wizard__lead">@(string.IsNullOrWhiteSpace(LeadKey) ? Culture["Onboarding.Test.Lead"] : Culture[LeadKey])</p>
+    <p class="ob-wizard__lead">@(string.IsNullOrWhiteSpace(LeadKey) ? FlowLead : Culture[LeadKey])</p>
 }
 @if (Questions.Count == 0)
 {
@@ -65,6 +65,7 @@ else
         <CascadingValue Name="TestBlockStageActive" Value="true">
             <TestQuestionFlow @key="FlowEpoch"
                               Kind="_kind"
+                              QuickScanVersion="QuickScanVersion"
                               Questions="_flowQuestions"
                               Answers="Answers"
                               Autosave="Autosave"
@@ -73,7 +74,7 @@ else
                               Target="Depth"
                               Compact="true"
                               QuestionTitle="@(JourneyShell ? (string.IsNullOrWhiteSpace(TitleKey) ? Culture[$"Onboarding.Step{Step}.Title"] : Culture[TitleKey]) : null)"
-                              QuestionLead="@Culture["Onboarding.Test.Lead"]"
+                              QuestionLead="@FlowLead"
                               PartIndex="@(JourneyShell ? Step - 6 : 0)"
                               PartTotal="@(JourneyShell ? 4 : 0)"
                               FinishLabel="@Culture["Onboarding.NextTest"]"
@@ -94,6 +95,7 @@ else
     {
         <TestQuestionFlow @key="FlowEpoch"
                           Kind="_kind"
+                          QuickScanVersion="QuickScanVersion"
                           Questions="_flowQuestions"
                           Answers="Answers"
                           Autosave="Autosave"
@@ -102,7 +104,7 @@ else
                           Target="Depth"
                           Compact="true"
                           QuestionTitle="@(JourneyShell ? (string.IsNullOrWhiteSpace(TitleKey) ? Culture[$"Onboarding.Step{Step}.Title"] : Culture[TitleKey]) : null)"
-                          QuestionLead="@(JourneyShell ? Culture["Onboarding.Test.Lead"] : null)"
+                          QuestionLead="@(JourneyShell ? FlowLead : null)"
                           PartIndex="@(JourneyShell ? Step - 6 : 0)"
                           PartTotal="@(JourneyShell ? 4 : 0)"
                           FinishLabel="@Culture["Onboarding.NextTest"]"
@@ -131,6 +133,7 @@ else
     public sealed record MiniQuestion(int Id, string TextKey);
 
     [Parameter] public int Step { get; set; }
+    [Parameter] public int QuickScanVersion { get; set; } = AssessmentTestVersions.V1;
     [Parameter] public int FlowEpoch { get; set; }
     [Parameter] public int CurrentQuestion { get; set; }
     [Parameter] public IReadOnlyList<TestTab> TestTabs { get; set; } = [];
@@ -173,7 +176,8 @@ else
             _ => AssessmentKind.Competence
         };
         _blockArtSlug = TestBlockArt.SlugForAssessment(_kind);
-        _showExamples = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestItemExamples);
+        _showExamples = !TestDepthRules.IsModule(_kind, QuickScanVersion)
+            && await FeatureFlags.IsEnabledAsync(PlatformFeature.TestItemExamples);
         var lang = Culture.Language;
         _flowQuestions = Questions
             .Select(q =>
@@ -189,6 +193,11 @@ else
             })
             .ToList();
     }
+
+    /// <summary>Module questions carry their own question line, so the intro only reassures.</summary>
+    private string FlowLead => Culture[TestDepthRules.IsModule(_kind, QuickScanVersion)
+        ? "TestFlow.QuestionLead.Module"
+        : "Onboarding.Test.Lead"];
 
     private string QuestionText(MiniQuestion question)
         => ResolveQuestionText?.Invoke(question) ?? Culture[question.TextKey];

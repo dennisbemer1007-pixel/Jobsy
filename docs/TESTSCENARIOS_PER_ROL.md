@@ -1,6 +1,6 @@
 # Testscenario’s per rol (UAT-catalogus)
 
-Aantal rijen: **821**. Handmatige testdekking van **elke rol**, **elke primaire knop/link/nav-item**, plus **unhappy paths** (validatie, 401/403, lege staten, tokens tekort, AVG, IDOR, timeouts). Kolommen: **Rol** · **Testscenario** · **Verwacht resultaat**.
+Aantal rijen: **823**. Handmatige testdekking van **elke rol**, **elke primaire knop/link/nav-item**, plus **unhappy paths** (validatie, 401/403, lege staten, tokens tekort, AVG, IDOR, timeouts). Kolommen: **Rol** · **Testscenario** · **Verwacht resultaat**.
 
 Bronnen: `ROLES_AND_VIEWS.md`, `REQUIREMENTS.md`, `SECURITY.md`, Blazor-pagina’s onder `Jobsy.Web/Components`, `RoleNavCatalog`, functionele specs in `docs/`.
 
@@ -8,9 +8,9 @@ Bronnen: `ROLES_AND_VIEWS.md`, `REQUIREMENTS.md`, `SECURITY.md`, Blazor-pagina�
 
 ## Inhoud
 
-- [1. Gast (niet ingelogd)](#1-gast-niet-ingelogd) — 147 scenario’s
+- [1. Gast (niet ingelogd)](#1-gast-niet-ingelogd) — 148 scenario’s
 - [2. Alle ingelogde rollen (cross-cutting chrome)](#2-alle-ingelogde-rollen-cross-cutting-chrome) — 33 scenario’s
-- [3. Kandidaat](#3-kandidaat) — 125 scenario’s
+- [3. Kandidaat](#3-kandidaat) — 126 scenario’s
 - [4. Filiaalmanager (BranchManager)](#4-filiaalmanager-branchmanager) — 101 scenario’s
 - [5. Regiomanager (RegionalManager)](#5-regiomanager-regionalmanager) — 22 scenario’s
 - [6. Bedrijfsmanager (EnterpriseManager)](#6-bedrijfsmanager-enterprisemanager) — 55 scenario’s
@@ -68,6 +68,7 @@ Start in een private window. Cookie-banner nog niet beantwoord. Geen bottom-navi
 | Gast | Klik footer **Algemene voorwaarden**. | `/algemene-voorwaarden` toont voorwaarden. |
 | Gast | Klik footer **Gebruiksvoorwaarden**. | `/gebruiksvoorwaarden` toont gebruiksvoorwaarden. |
 | Gast | Klik footer **Wie zijn wij**. | `/wie-zijn-wij` toont About-CMS-content (of leeg/placeholder als niet gevuld). |
+| Gast | Klik footer **Onze methodiek**. | `/methodiek` toont "Hoe werkt Lobsy? Onze methodiek in het kort": vier bouwstenen, wat Lobsy wel en niet is, en een contactlink. |
 | Gast | Klik footer **Westland**. | Teaser `/westland` in teaser-layout (livedatum 18 nov, tarieven, CTA’s). |
 | Gast | Open `/lancering`. | Zelfde teaser als `/westland`. |
 | Gast | Cookie-banner: **Alleen noodzakelijk**. | Banner verdwijnt. Geen analytics-POST. Keuze onthouden (localStorage + cookie). |
@@ -402,6 +403,7 @@ Account: `kandidaat@jobsy.local` / `Jobsy123!`. Bottom-nav: Zoeken · Bewaard ·
 | Kandidaat | Zet in het systeem “verminder beweging” aan en rond een stap af. | Het groeimoment is er wel, maar zonder animatie van de kreeft of de vallende schaal. |
 | Kandidaat | Werkgevers-feature UIT: open carrière, contactverzoeken en de how-to. | Geen vacature- of banenkaartlinks meer op deze pagina’s; de rest van het plan blijft werken. |
 | Kandidaat | Navigeer met de muis en daarna met Tab over carrière, contactverzoeken en de how-to. | Muisklik op de titel geeft geen focuskader; de eerste Tab landt zichtbaar op een element. |
+| Kandidaat | Open `/candidate/personality`. | Persoonlijkheidstest laadt los van de competentietest, met eigen vragen en een eigen uitslag. |
 
 
 ---

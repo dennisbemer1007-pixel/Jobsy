@@ -62,6 +62,8 @@ public class JobsyDbContext : DbContext
     public DbSet<CandidateCompetency> CandidateCompetencies => Set<CandidateCompetency>();
     public DbSet<CandidateCulturePersonalityProfile> CandidateCulturePersonalityProfiles => Set<CandidateCulturePersonalityProfile>();
     public DbSet<CandidateValuesProfile> CandidateValuesProfiles => Set<CandidateValuesProfile>();
+    public DbSet<CandidatePersonalityProfile> CandidatePersonalityProfiles => Set<CandidatePersonalityProfile>();
+    public DbSet<PsychometricResponse> PsychometricResponses => Set<PsychometricResponse>();
     public DbSet<CompanyCultureProfile> CompanyCultureProfiles => Set<CompanyCultureProfile>();
     public DbSet<CompanyValuesProfile> CompanyValuesProfiles => Set<CompanyValuesProfile>();
     public DbSet<CompanyEngagementClaim> CompanyEngagementClaims => Set<CompanyEngagementClaim>();
@@ -1061,6 +1063,7 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.AnswersJson).HasMaxLength(4000).IsRequired();
             entity.Property(e => e.RiasecTagsJson).HasMaxLength(500).IsRequired();
             entity.Property(e => e.MatchTagsJson).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.ModuleScoresJson).HasMaxLength(2000);
             entity.HasIndex(e => e.UserId).IsUnique();
             entity.HasOne(e => e.User)
                 .WithMany()
@@ -1075,6 +1078,7 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.Status).HasMaxLength(16).IsRequired();
             entity.Property(e => e.AnswersJson).HasMaxLength(4000).IsRequired();
             entity.Property(e => e.MatchTagsJson).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.ModuleScoresJson).HasMaxLength(2000);
             entity.HasIndex(e => e.UserId).IsUnique();
             entity.HasOne(e => e.User)
                 .WithMany()
@@ -1089,11 +1093,37 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.Status).HasMaxLength(16).IsRequired();
             entity.Property(e => e.AnswersJson).HasMaxLength(4000).IsRequired();
             entity.Property(e => e.MatchTagsJson).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.ModuleScoresJson).HasMaxLength(2000);
             entity.HasIndex(e => e.UserId).IsUnique();
             entity.HasOne(e => e.User)
                 .WithMany()
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CandidatePersonalityProfile>(entity =>
+        {
+            entity.ToTable("CandidatePersonalityProfiles");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Status).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.AnswersJson).HasMaxLength(4000).IsRequired();
+            entity.Property(e => e.ModuleScoresJson).HasMaxLength(2000);
+            entity.HasIndex(e => e.UserId).IsUnique();
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // No relations and no person columns: this table must stay anonymous.
+        modelBuilder.Entity<PsychometricResponse>(entity =>
+        {
+            entity.ToTable("PsychometricResponses");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.SessionHash).HasMaxLength(64).IsRequired();
+            entity.Property(e => e.AgeBand).HasMaxLength(16).IsRequired();
+            entity.HasIndex(e => new { e.Module, e.TestVersion, e.IsStandardLength, e.ItemId });
+            entity.HasIndex(e => new { e.SessionHash, e.ItemId }).IsUnique();
         });
 
         modelBuilder.Entity<CompanyCultureProfile>(entity =>
@@ -1316,6 +1346,7 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.HollandCode).HasMaxLength(8).IsRequired();
             entity.Property(e => e.RiasecTagsJson).HasMaxLength(500).IsRequired();
             entity.Property(e => e.MatchTagsJson).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.ModuleScoresJson).HasMaxLength(2000);
             entity.Property(e => e.CompassJson).HasColumnType("text").IsRequired();
             entity.HasIndex(e => e.UserId).IsUnique();
             entity.HasOne(e => e.User)
@@ -2340,7 +2371,7 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.PupilPassportV2Enabled).HasDefaultValue(false);
             entity.Property(e => e.StudentPassportEnabled).HasDefaultValue(false);
             entity.Property(e => e.PassportPdfDnaBlocksEnabled).HasDefaultValue(true);
-            entity.Property(e => e.TestsV2Enabled).HasDefaultValue(false);
+            entity.Property(e => e.TestsV2Enabled).HasDefaultValue(true);
             entity.Property(e => e.TestItemExamplesEnabled).HasDefaultValue(false);
             entity.Property(e => e.TestProgressInsightEnabled).HasDefaultValue(false);
             entity.Property(e => e.PhoneVerificationEnabled).HasDefaultValue(false);

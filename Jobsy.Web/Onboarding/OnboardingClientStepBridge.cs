@@ -68,7 +68,7 @@ public static class OnboardingClientStepBridge
 
         foreach (var (key, value) in payload.Answers)
         {
-            if (value is >= 1 and <= 5)
+            if (AssessmentModuleCatalog.IsPossibleAnswer(value))
             {
                 map[key] = value;
             }

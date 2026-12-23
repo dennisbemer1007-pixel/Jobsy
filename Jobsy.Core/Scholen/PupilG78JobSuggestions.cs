@@ -21,11 +21,12 @@ public static class PupilG78JobSuggestions
         }
 
         var english = PupilVerhaalLocalized.IsEnglish(language);
+        var v4 = PupilG78V4Profile.IsV4(result) ? PupilG78V4Profile.From(result, progress) : null;
         var list = new List<PupilG78JobSuggestionDto>(matches.Count);
         foreach (var match in matches)
         {
             var key = match.JobKey;
-            var beroepKey = PupilG78CareerScoring.PrimaryBeroepssoortKey(key);
+            var beroepKey = PupilG78CareerScoring.BeroepssoortKeyFor(key, result);
             var domain = beroepKey is null
                 ? ""
                 : PupilG78BeroepssoortCatalog.Title(beroepKey, english);
@@ -37,7 +38,8 @@ public static class PupilG78JobSuggestions
                 PupilPassportLocalizedCopy.JobBlurb(key, PupilQuestionSet.Groep78, language),
                 PupilG78JobMatchExplanation.BuildHtml(key, result, progress, language),
                 meter.MatchParts,
-                meter.Label));
+                meter.Label,
+                v4 is not null && PupilG78V4Career.ForJob(v4, key)?.HasAnswerEvidence == true));
         }
 
         return list;

@@ -33,6 +33,9 @@ public class CandidateCareerInterest
     /// <summary>JSON array of match tags for talent-pool search and vacancy ranking.</summary>
     public string MatchTagsJson { get; set; } = "[]";
 
+    /// <summary>All scales of the separate module (v4). Null for results made with an older version.</summary>
+    public string? ModuleScoresJson { get; set; }
+
     /// <summary>Persisted OpenAI (or local fallback) compass JSON for Mijn Beroepen-kompas.</summary>
     public string CompassJson { get; set; } = "";
 

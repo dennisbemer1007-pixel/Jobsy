@@ -6,7 +6,7 @@ namespace Jobsy.Core.Reports.Competence;
 
 /// <summary>
 /// Pure builder that turns 150 raw competence-deep-analysis Likert answers into a complete
-/// <see cref="CompetenceDeepReport"/>: trait/facet scores, Big Five norm comparison, fixed
+/// <see cref="CompetenceDeepReport"/>: trait/facet scores read against the answer scale, fixed
 /// Dutch copy per level, occupation suggestions, and an AI or template summary/action plan.
 /// </summary>
 public static class CompetenceDeepReportBuilder
@@ -15,7 +15,6 @@ public static class CompetenceDeepReportBuilder
 
     public static CompetenceDeepReport Build(
         IReadOnlyDictionary<int, int> answers,
-        INormProvider norms,
         string? jobTitle,
         IReadOnlyList<(string Title, decimal MatchPercent, string Reason)>? occupations,
         string? aiSummary,
@@ -38,7 +37,6 @@ public static class CompetenceDeepReportBuilder
             var score = domainScores.TryGetValue(domain, out var s) ? s : 0;
             var level = CompetenceDeepReportLevels.LevelFor(score);
             var texts = CompetenceDeepReportTexts.For(domain, level);
-            var normKey = DeepAnalysisCompetenceFacets.TraitNormKey(domain);
 
             var traitReport = new CompetenceDeepTraitReport
             {
@@ -46,8 +44,6 @@ public static class CompetenceDeepReportBuilder
                 LabelNl = CompetenceDeepReportTexts.LabelNl(domain),
                 Score = score,
                 Level = level,
-                NormMean = norms.IsAvailable ? norms.Mean(normKey) : null,
-                NormBand = norms.IsAvailable ? norms.BandLabel(score, normKey) : null,
                 Meaning = texts?.Meaning ?? "",
                 WorkQuote = texts?.WorkQuote ?? "",
                 Pitfall = texts?.Pitfall ?? "",
@@ -70,9 +66,7 @@ public static class CompetenceDeepReportBuilder
                     {
                         Code = facetCode,
                         LabelNl = DeepAnalysisCompetenceFacets.LabelNl(facetCode),
-                        Score = facetScore,
-                        NormMean = norms.IsAvailable ? norms.Mean(facetCode) : null,
-                        NormBand = norms.IsAvailable ? norms.BandLabel(facetScore, facetCode) : null
+                        Score = facetScore
                     });
                 }
             }
@@ -107,8 +101,7 @@ public static class CompetenceDeepReportBuilder
             Summary = summary,
             Traits = traits,
             Occupations = resolvedOccupations,
-            ActionPlan = actionPlan,
-            NormSourceLine = norms.IsAvailable ? norms.SourceDisclaimer : null
+            ActionPlan = actionPlan
         };
     }
 

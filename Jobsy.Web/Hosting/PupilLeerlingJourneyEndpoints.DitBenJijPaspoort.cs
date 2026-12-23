@@ -99,7 +99,7 @@ public static partial class PupilLeerlingJourneyEndpoints
         var body = PupilDitBenJijSsrHtml.BuildBody(
             result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref, progress);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
-        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress, hasLobsterCoach: groep78);
+        return Html(http, culture["LeerlingStory.Title"], body, "/leerling/dit-ben-jij", groep78, progress?.JourneyThemeKey, afHtml, progress: progress);
     }
 
     private static async Task<IResult> GetLeerlingOccupationDayAsync(

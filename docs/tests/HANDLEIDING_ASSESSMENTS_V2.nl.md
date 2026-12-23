@@ -2,7 +2,7 @@
 
 **Versie:** v2 itembank + **v3 tier** (`QuickScanVersion` 1 / 2 / 3)  
 **Status:** interne handleiding — **geen COTAN-registratie**, geen normtabellen tot validatiestudie is afgerond.  
-**Feature flag:** `TestsV2Enabled` (standaard uit). Nieuwe kandidaten krijgen bij flag **aan** `QuickScanVersion = 3` (25 free items). Legacy v2 (`= 2`) en v1 blijven geldig.
+**Feature flag:** `TestsV2Enabled` (standaard **aan**). Nieuwe kandidaten krijgen `QuickScanVersion = 4`: vijf losse modules (§3.4). Met de flag uit starten ze op v1. Afgeronde resultaten uit v1, v2 en v3 houden hun eigen vragen, scoring en percentages.
 
 ---
 
@@ -80,6 +80,21 @@ v3-id’s: `docs/psychometrie/QUICKSCAN_V3_FREE_TIER_MATRIX.md`.
 - Itemteksten: waarden + RIASEC + cultuur Q20-fix in `UiStringsAssessmentV2ValuesCareerBank.cs`; overige v2 in supplement; parity gecontroleerd door `AssessmentV2TranslationGuardTests`. Construct→item matrices: `docs/psychometrie/VALUES_V2_CONSTRUCT_MATRIX.md`, `COMPETENCE_V2_CONSTRUCT_MATRIX.md`, `CULTURE_V2_CONSTRUCT_MATRIX.md`, `RIASEC_V2_CONSTRUCT_MATRIX.md`.
 
 Korte vormen (5/10 items): **indicatief** — `IsIndicativeDepth` en UI-banner `AssessmentV2.Transparency.ShortDepth`.
+
+### 3.4 Vijf losse modules (v4)
+
+| Module | Snel | Standaard | Antwoordvorm |
+|--------|------|-----------|--------------|
+| Persoonlijkheid (Big Five) | 25 | 50 | past bij mij, 5 stappen |
+| Competenties (gedrag en werksituaties) | 24 | 40 | hoe vaak (5 stappen) of wat doe je (4 keuzes) |
+| Interesses (RIASEC) | 30 | 48 | hoe leuk, 5 stappen |
+| Werkcultuur | 24 | 36 | voorkeur, 5 stappen |
+| Waarden | 20 | 40 | lijkt op mij, 6 stappen, gecorrigeerd voor het eigen gemiddelde |
+
+- Bron van de vragen: `AssessmentModuleCatalog`; scoring: `AssessmentModuleScorer`.
+- Persoonlijkheid is geen competentie. De oude competentiescan mat Big Five. Die uitslag blijft bewaard en komt bij Persoonlijkheid te staan zodra iemand de nieuwe competentietest afrondt.
+- De uitslag gebruikt *Laag / Gemiddeld / Uitgesproken* op de antwoordschaal plus een persoonlijke top 3. Er is **geen** vergelijkingsgroep: de geleende Amerikaanse IPIP-NEO-120-referentie is verwijderd.
+- Afgeronde tests worden anoniem gelogd (`PsychometricResponse`) voor α/ω, item-restcorrelaties en later Nederlandse normen. Zie `/methodiek` voor de publieke uitleg.
 
 ---
 

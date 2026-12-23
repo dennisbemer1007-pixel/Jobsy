@@ -36,7 +36,7 @@ public static class DeepReportCatalog
         ["pdf.sources"] = ("Bronnen & toelichting", "Sources & notes"),
 
         // Titles
-        ["title.competence"] = ("Jouw competentierapport", "Your competency report"),
+        ["title.competence"] = ("Jouw persoonlijkheidsrapport", "Your personality report"),
         ["title.career"] = ("Jouw loopbaanrapport", "Your career report"),
         ["title.culture"] = ("Jouw cultuur- & persoonlijkheidsrapport", "Your culture & personality report"),
         ["title.values"] = ("Jouw waardenrapport", "Your work values report"),

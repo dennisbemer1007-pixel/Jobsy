@@ -36,7 +36,8 @@ public sealed record CandidateCompetencyStateDto(
     string DeepAnalysisUpsellCopy,
     int QuickScanVersion = AssessmentTestVersions.V1,
     int QuickScanFullCount = 0,
-    bool IsIndicativeDepth = false);
+    bool IsIndicativeDepth = false,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CompetencyQuestionDto(
     int Id,

@@ -18,6 +18,7 @@
                 <li>@Culture["AssessmentV2.Transparency.MatchIndicative"]</li>
             </ul>
         }
+        <p><a href="/methodiek">@Culture["Module.Result.MethodLink"]</a></p>
     </div>
 </details>
 
@@ -25,8 +26,16 @@
     [Parameter] public AssessmentKind? Kind { get; set; }
     [Parameter] public bool ShowTransparency { get; set; } = true;
 
+    /// <summary>The older culture scan also measured personality, so its explanation differs from the module.</summary>
+    [Parameter] public int QuickScanVersion { get; set; } = AssessmentTestVersions.V1;
+
+    private bool IsModule => AssessmentTestVersions.UsesModules(QuickScanVersion);
+
     private string? MeasuresKey => Kind switch
     {
+        AssessmentKind.Personality => "TestFlow.Measures.Personality",
+        AssessmentKind.Competence when IsModule => "TestFlow.Measures.Module.Competence",
+        AssessmentKind.Culture when IsModule => "TestFlow.Measures.Module.Culture",
         AssessmentKind.Competence => "TestFlow.Measures.Competence",
         AssessmentKind.Career => "TestFlow.Measures.Career",
         AssessmentKind.Culture => "TestFlow.Measures.Culture",

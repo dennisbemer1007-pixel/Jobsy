@@ -52,6 +52,7 @@ public sealed class CandidateValuesService : ICandidateValuesService
         bool complete,
         CancellationToken cancellationToken = default)
     {
+        using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
         var row = await _db.CandidateValuesProfiles
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -116,8 +117,15 @@ public sealed class CandidateValuesService : ICandidateValuesService
         else if (wasCompleted && complete)
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
-                userId, AssessmentKind.Values, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken);
-            if (noOp && ScoresMatch(row, QuickScanAssessmentBridge.ScoreValues(answers, version)))
+                userId, AssessmentKind.Values, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken: cancellationToken,
+                extendsScan: QuickScanAssessmentBridge.IsPureExtension(
+                    AssessmentKind.Values,
+                    QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Values, baselineAnswersJson, version),
+                    answers,
+                    version));
+            if (noOp
+                && ScoresMatch(row, QuickScanAssessmentBridge.ScoreValues(answers, version))
+                && row.ModuleScoresJson == AssessmentModuleSession.ScoresJson(AssessmentKind.Values, version, answers))
             {
                 var priceNoOp = DeepAnalysisPricing.For(await _commercial.GetAsync(cancellationToken), AssessmentKind.Values);
                 return ToDto(row, priceNoOp);
@@ -139,6 +147,10 @@ public sealed class CandidateValuesService : ICandidateValuesService
             row.Status = CandidateCompetencyStatuses.Completed;
             row.MatchTagsJson = SchwartzValuesCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveValuesTags(preview, version));
+            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Values, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Values, version, answers);
+            await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Values, answersJson, row.ModuleScoresJson, cancellationToken);
             row.CompletedAtUtc = now;
         }
         else if (!CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -146,6 +158,7 @@ public sealed class CandidateValuesService : ICandidateValuesService
             ClearScores(row);
             row.Status = CandidateCompetencyStatuses.Draft;
             row.MatchTagsJson = "[]";
+            row.ModuleScoresJson = null;
             row.CompletedAtUtc = null;
         }
         // Completed + autosave: keep status/scores; AnswersJson above is the pending edit
@@ -159,6 +172,7 @@ public sealed class CandidateValuesService : ICandidateValuesService
                 _research,
                 userId,
                 AssessmentKind.Values,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -249,6 +263,9 @@ public sealed class CandidateValuesService : ICandidateValuesService
             preview,
             version,
             fullCount,
-            depthCount < fullCount);
+            depthCount < fullCount,
+            CandidateCompetencyStatuses.IsCompleted(row.Status)
+                ? AssessmentModuleScorer.Deserialize(row.ModuleScoresJson)
+                : null);
     }
 }

@@ -71,7 +71,7 @@ public sealed class WebFeatureFlags : IFeatureFlags
                 dto?.EmployerPhase2Enabled ?? false,
                 dto?.CandidateExternalVacanciesEnabled ?? false,
                 dto?.ProactiveMatchingEnabled ?? false,
-                dto?.TestsV2Enabled ?? false,
+                dto?.TestsV2Enabled ?? true,
                 TestItemExamplesEnabled: dto?.TestItemExamplesEnabled ?? false,
                 TestProgressInsightEnabled: dto?.TestProgressInsightEnabled ?? false,
                 dto?.EmployerFitQuestionnairesEnabled ?? false,
@@ -187,7 +187,7 @@ public sealed class WebFeatureFlags : IFeatureFlags
         public bool ProactiveMatchingEnabled { get; set; }
 
         [JsonPropertyName("testsV2Enabled")]
-        public bool TestsV2Enabled { get; set; }
+        public bool TestsV2Enabled { get; set; } = true;
 
         [JsonPropertyName("testItemExamplesEnabled")]
         public bool TestItemExamplesEnabled { get; set; }

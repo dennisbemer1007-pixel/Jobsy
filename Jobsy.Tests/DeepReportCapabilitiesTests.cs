@@ -6,14 +6,14 @@ namespace Jobsy.Tests;
 public class DeepReportCapabilitiesTests
 {
     [Theory]
-    [InlineData(AssessmentKind.Competence)]
-    [InlineData(AssessmentKind.Career)]
-    [InlineData(AssessmentKind.Culture)]
-    [InlineData(AssessmentKind.Values)]
-    public void Each_kind_exposes_six_paid_cards(AssessmentKind kind)
+    [InlineData(AssessmentKind.Competence, 5)]
+    [InlineData(AssessmentKind.Career, 6)]
+    [InlineData(AssessmentKind.Culture, 6)]
+    [InlineData(AssessmentKind.Values, 6)]
+    public void Each_kind_exposes_its_paid_cards(AssessmentKind kind, int cards)
     {
         var keys = DeepReportCapabilities.CardKeys(kind);
-        Assert.Equal(6, keys.Count);
+        Assert.Equal(cards, keys.Count);
         Assert.True(DeepReportCapabilities.For(kind).PdfPageCount >= 7);
     }
 
@@ -26,11 +26,13 @@ public class DeepReportCapabilitiesTests
             c => c.Key == DeepReportCardKey.Comparison);
     }
 
-    [Fact]
-    public void Competence_keeps_comparison_without_lobsy_norms()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Personality_report_has_no_comparison_group(bool lobsyNormsReady)
     {
-        var visible = DeepReportCapabilities.VisibleCards(AssessmentKind.Competence, lobsyNormsReady: false);
-        Assert.Contains(visible, c => c.Key == DeepReportCardKey.Comparison);
+        var visible = DeepReportCapabilities.VisibleCards(AssessmentKind.Competence, lobsyNormsReady);
+        Assert.DoesNotContain(visible, c => c.Key == DeepReportCardKey.Comparison);
     }
 
     [Fact]

@@ -18,14 +18,15 @@ public sealed class G78ReisImaginePlaywrightTests
 {
     [Theory]
     [InlineData(1440, 900, "desktop")]
+    [InlineData(1280, 900, "desktop-1280")]
     [InlineData(390, 844, "mobile")]
-    public async Task Groep78_imagine_panel_opens_from_info_button(int width, int height, string label)
+    public async Task Groep78_imagine_text_in_lobster_bubble_without_info_button(int width, int height, string label)
     {
         var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
         Assert.Equal(0, exit);
 
         var repoRoot = RepoRoot();
-        var artifactDir = Path.Combine("/opt/cursor/artifacts", "g78-reis-imagine", label);
+        var artifactDir = Path.Combine("/opt/cursor/artifacts", "g78-reis-imagine-lobster", label);
         Directory.CreateDirectory(artifactDir);
 
         var culture = NlCulture();
@@ -70,7 +71,6 @@ public sealed class G78ReisImaginePlaywrightTests
             true,
             PupilJourneyTheme.ZeeExpeditie);
 
-        var jsPath = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js");
         var html = $"""
             <!DOCTYPE html>
             <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="http://127.0.0.1/"></head>
@@ -83,6 +83,28 @@ public sealed class G78ReisImaginePlaywrightTests
         {
             ViewportSize = new ViewportSize { Width = width, Height = height }
         });
+        await InstallWwwrootRoutingAsync(page, repoRoot);
+        await page.SetContentAsync(html);
+        await AddPupilReisStylesAsync(page, repoRoot);
+
+        Assert.Equal(0, await page.Locator(".ll-question__head .ll-info-btn").CountAsync());
+        Assert.Equal(0, await page.Locator("[data-testid=ll-question-imagine]").CountAsync());
+
+        var coachBubble = page.Locator("[data-testid=ll-g78-coach-imagine]:visible, [data-testid=ll-g78-coach-mobile] [data-testid=ll-g78-coach-imagine]");
+        await coachBubble.First.WaitForAsync();
+        var bubbleText = await coachBubble.First.InnerTextAsync();
+        Assert.Contains(imagineBody, bubbleText, StringComparison.Ordinal);
+        Assert.Contains(culture["Leerling.Reis.Imagine"].TrimEnd('…', '.'), bubbleText, StringComparison.OrdinalIgnoreCase);
+
+        await page.ScreenshotAsync(new PageScreenshotOptions
+        {
+            Path = Path.Combine(artifactDir, $"g78-reis-lobster-{width}.png"),
+            FullPage = true
+        });
+    }
+
+    private static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)
+    {
         var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
         await page.RouteAsync("**/*", async route =>
         {
@@ -94,6 +116,17 @@ public sealed class G78ReisImaginePlaywrightTests
             }
 
             var relative = uri.AbsolutePath.TrimStart('/');
+            if (string.Equals(relative, "leerling/werelden/img/kreeft-welkom.png", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(relative, "leerling/werelden/img/kreeft-portret.png", StringComparison.OrdinalIgnoreCase))
+            {
+                var placeholder = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "images", "brand", "lobsy-coach-b-avatar.png");
+                if (File.Exists(placeholder))
+                {
+                    await route.FulfillAsync(new RouteFulfillOptions { Path = placeholder });
+                    return;
+                }
+            }
+
             if (string.IsNullOrEmpty(relative))
             {
                 await route.FallbackAsync();
@@ -109,7 +142,11 @@ public sealed class G78ReisImaginePlaywrightTests
 
             await route.FallbackAsync();
         });
-        await page.SetContentAsync(html);
+    }
+
+    private static async Task AddPupilReisStylesAsync(IPage page, string repoRoot)
+    {
+        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
         foreach (var url in PageAssetCatalog.StylesheetsForPupilSsr("/leerling/reis")
                      .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/reis")))
         {
@@ -119,27 +156,6 @@ public sealed class G78ReisImaginePlaywrightTests
                 await page.AddStyleTagAsync(new PageAddStyleTagOptions { Path = path });
             }
         }
-
-        await page.AddScriptTagAsync(new PageAddScriptTagOptions { Path = jsPath });
-
-        var info = page.Locator(".ll-question__head .ll-info-btn");
-        await info.WaitForAsync();
-        Assert.Equal("false", await info.GetAttributeAsync("aria-expanded"));
-        Assert.Equal(0, await page.Locator("#ll-imagine-9001:not([hidden])").CountAsync());
-
-        await info.ClickAsync();
-        Assert.Equal("true", await info.GetAttributeAsync("aria-expanded"));
-        var panel = page.Locator("#ll-imagine-9001");
-        await panel.WaitForAsync();
-        await page.WaitForTimeoutAsync(280);
-        Assert.DoesNotContain("hidden", await panel.EvaluateAsync<string>("el => el.getAttribute('hidden')") ?? "", StringComparison.Ordinal);
-        Assert.Contains(imagineBody, await panel.InnerTextAsync(), StringComparison.Ordinal);
-
-        await page.ScreenshotAsync(new PageScreenshotOptions
-        {
-            Path = Path.Combine(artifactDir, "g78-reis-imagine-open.png"),
-            FullPage = true
-        });
     }
 
     private static string RepoRoot()

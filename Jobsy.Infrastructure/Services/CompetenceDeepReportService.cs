@@ -24,20 +24,17 @@ public sealed class CompetenceDeepReportService : ICompetenceDeepReportService
     };
 
     private readonly JobsyDbContext _db;
-    private readonly INormProvider _norms;
     private readonly ICompetenceDeepReportAiService _ai;
     private readonly ICandidateInsightsQueue _queue;
     private readonly ILogger<CompetenceDeepReportService> _logger;
 
     public CompetenceDeepReportService(
         JobsyDbContext db,
-        INormProvider norms,
         ICompetenceDeepReportAiService ai,
         ICandidateInsightsQueue queue,
         ILogger<CompetenceDeepReportService> logger)
     {
         _db = db;
-        _norms = norms;
         _ai = ai;
         _queue = queue;
         _logger = logger;
@@ -92,7 +89,7 @@ public sealed class CompetenceDeepReportService : ICompetenceDeepReportService
             try
             {
                 var draft = CompetenceDeepReportBuilder.Build(
-                    answers, _norms, jobTitle, occupations, null, null, false, now);
+                    answers, jobTitle, occupations, null, null, false, now);
                 var generated = await _ai.TryGenerateAsync(draft, jobTitle, ct);
                 if (generated is not null)
                 {
@@ -108,7 +105,7 @@ public sealed class CompetenceDeepReportService : ICompetenceDeepReportService
         }
 
         var report = CompetenceDeepReportBuilder.Build(
-            answers, _norms, jobTitle, occupations, aiSummary, aiPlan, fromOpenAi, now);
+            answers, jobTitle, occupations, aiSummary, aiPlan, fromOpenAi, now);
 
         row.ReportJson = CompetenceDeepReportJson.Serialize(report);
         row.ReportVersion = CompetenceDeepReportJson.CurrentReportVersion;

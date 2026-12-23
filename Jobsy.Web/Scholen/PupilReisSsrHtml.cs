@@ -25,7 +25,9 @@ public static class PupilReisSsrHtml
         var item = state.CurrentItemId is null ? null : def.Bank.GetById(state.CurrentItemId);
         if (item is null)
         {
-            return StateCard(culture["Leerling.Reis.ResultPending"], culture);
+            return groep78
+                ? PupilDitBenJijSsrHtml.BuildPending(culture, true, themeKey)
+                : StateCard(culture["Leerling.Reis.ResultPending"], culture);
         }
 
         var worldKey = item.WorldKey ?? state.CurrentWorldKey ?? "koraalrif";
@@ -34,9 +36,14 @@ public static class PupilReisSsrHtml
             && item.IsContrast
             && (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V2, StringComparison.Ordinal)
                 || string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal));
+        var scale = def.AnswerScaleFor(worldKey);
+        var scalePrompt = scale.PromptKey is { } promptKey ? culture[promptKey] : null;
+        var preference = scale.Kind == PupilAnswerScaleKind.Preference;
         var qLabel = culture[item.TextKey];
-        var qLabelB = contrast && !string.IsNullOrEmpty(item.TextKeyB) ? culture[item.TextKeyB!] : null;
-        var speakLabel = qLabelB is not null ? $"{qLabel} {culture["Leerling.G78.Contrast.Or"]} {qLabelB}" : qLabel;
+        var qLabelB = (contrast || preference) && !string.IsNullOrEmpty(item.TextKeyB) ? culture[item.TextKeyB!] : null;
+        var speakLabel = preference && qLabelB is not null
+            ? $"{scalePrompt} {culture["Leerling.G78V4.Side.Left"]}: {qLabel} {culture["Leerling.G78V4.Side.Right"]}: {qLabelB}"
+            : qLabelB is not null ? $"{qLabel} {culture["Leerling.G78.Contrast.Or"]} {qLabelB}" : qLabel;
         var imagine = culture[item.ImagineKey];
         var imagineLead = culture["Leerling.Reis.Imagine"];
         var imagineBody = SpokenText.CapitalizeFirstSentence(SpokenText.WithoutRepeatedLead(imagineLead, imagine));
@@ -99,7 +106,11 @@ public static class PupilReisSsrHtml
         var hasImagine = PupilLeerlingSsrParts.HasImagineText(imagine);
         var titleClass = groep78 ? "qtitle" : "ll-question__text";
         sb.Append("""<div class="ll-question__head">""");
-        if (contrast && qLabelB is not null)
+        if (preference && qLabelB is not null)
+        {
+            sb.Append(PupilGroep78SsrParts.Groep78PreferenceQuestion(culture, scalePrompt!, qLabel, qLabelB));
+        }
+        else if (contrast && qLabelB is not null)
         {
             sb.Append("""<div class="ll-g78-contrast" role="group" aria-labelledby="ll-q-title">""");
             sb.Append("<p id=\"ll-q-title\" class=\"ll-g78-contrast__intro\">");
@@ -116,7 +127,7 @@ public static class PupilReisSsrHtml
             sb.Append("<h1 id=\"ll-q-title\" class=\"").Append(titleClass).Append("\">");
             sb.Append(PupilLeerlingSsrParts.E(qLabel)).Append("</h1>");
         }
-        if (hasImagine)
+        if (hasImagine && !groep78)
         {
             sb.Append(PupilLeerlingSsrParts.QuestionImagineButton(culture, item.Id));
         }
@@ -125,16 +136,14 @@ public static class PupilReisSsrHtml
         if (groep78)
         {
             sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(speakLabel, $"ll-q-{item.Id}", culture, "Leerling.G78.ReadQuestion"));
-            if (hasImagine)
+
+            if (scalePrompt is not null && !preference)
             {
-                sb.Append(PupilLeerlingSsrParts.QuestionImaginePanelBody(
-                    culture,
-                    item.Id,
-                    imagineBody,
-                    PupilGroep78SsrParts.Groep78SpeakButton(imagineSpeak, $"ll-imagine-{item.Id}", culture)));
+                sb.Append("<p class=\"ll-g78-scale-prompt\" data-testid=\"ll-g78-scale-prompt\">")
+                    .Append(PupilLeerlingSsrParts.E(scalePrompt)).Append("</p>");
             }
 
-            sb.Append(PupilGroep78SsrParts.Groep78AnswerScaleForm(def, culture, antiforgeryHtml, answerSavePath, item.Id, selected, error, qLabel));
+            sb.Append(PupilGroep78SsrParts.Groep78AnswerScaleForm(def, culture, antiforgeryHtml, answerSavePath, item.Id, selected, error, preference ? scalePrompt : qLabel, scale));
             var prevAt = state.CurrentIndex > 0 ? state.CurrentIndex - 1 : (int?)null;
             sb.Append(PupilGroep78SsrParts.Groep78PrevFoot(culture, state.CurrentIndex > 0, prevAt));
         }
@@ -161,11 +170,25 @@ public static class PupilReisSsrHtml
         sb.Append("</section>");
         if (groep78)
         {
-            sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
-                culture,
-                culture["Leerling.G78.Coach.Question"],
-                qLabel,
-                $"ll-q-{item.Id}"));
+            if (hasImagine)
+            {
+                var coachBubble = PupilGroep78SsrParts.Groep78CoachImagineBubble(imagineLead, imagineBody);
+                sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
+                    culture,
+                    coachBubble,
+                    imagineSpeak,
+                    $"ll-imagine-{item.Id}",
+                    bubbleIsHtml: true));
+            }
+            else
+            {
+                sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
+                    culture,
+                    culture["Leerling.G78.Coach.Question"],
+                    qLabel,
+                    $"ll-q-{item.Id}"));
+            }
+
             sb.Append("</div>");
         }
 

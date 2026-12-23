@@ -270,7 +270,7 @@ public static class DiscoveryClientFormEndpoints
             OnboardingWizardCatalog.OnboardingTestKind.Culture => (await api.GetMyCultureAsync(cancellationToken))?.Answers,
             _ => (await api.GetMyValuesAsync(cancellationToken))?.Answers
         };
-        return answers?.Count(a => a.Value is >= 1 and <= 5) ?? 0;
+        return answers?.Count(a => AssessmentModuleCatalog.IsPossibleAnswer(a.Value)) ?? 0;
     }
 
     private static IResult SeeOther(string url) => new SeeOtherRedirectResult(url);

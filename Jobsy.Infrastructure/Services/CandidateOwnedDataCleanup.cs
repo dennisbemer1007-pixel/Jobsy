@@ -208,6 +208,7 @@ internal static class CandidateOwnedDataCleanup
         await RemoveRangeAsync(db, db.CandidateCompetencies.Where(c => c.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateCulturePersonalityProfiles.Where(c => c.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateValuesProfiles.Where(v => v.UserId == user.Id), cancellationToken);
+        await RemoveRangeAsync(db, db.CandidatePersonalityProfiles.Where(p => p.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateWhoAmIProfiles.Where(c => c.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateTestReflections.Where(r => r.UserId == user.Id), cancellationToken);
         await RemoveRangeAsync(db, db.CandidateUwvToolkitStates.Where(r => r.UserId == user.Id), cancellationToken);

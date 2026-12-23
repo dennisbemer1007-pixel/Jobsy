@@ -134,7 +134,8 @@ public sealed class G78ResultPagePlaywrightTests : BunitContext
             [],
             null,
             null,
-            QuestionSet: PupilQuestionSet.Groep78);
+            QuestionSet: PupilQuestionSet.Groep78,
+            G78Portrait: PupilG78Portrait.Build(fixture.Result, fixture.Progress));
         var registry = Services.GetRequiredService<IPupilQuestionSetRegistry>();
         return WrapHtml(PupilDitBenJijSsrHtml.BuildBody(
             dto, culture, groep78: true, "koraalrif", registry, passportV2: true, "/leerling/pdf"));
@@ -143,8 +144,8 @@ public sealed class G78ResultPagePlaywrightTests : BunitContext
     private static string WrapHtml(string body)
     {
         var webRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Jobsy.Web", "wwwroot"));
-        var cssPath = Path.Combine(webRoot, "css", "features", "leerling-werelden-kies.css");
-        var css = File.Exists(cssPath) ? File.ReadAllText(cssPath) : "";
+        var css = string.Concat(new[] { "leerling-werelden-kies.css", "leerling-dit-ben-jij.css" }
+            .Select(file => File.ReadAllText(Path.Combine(webRoot, "css", "features", file))));
         var jsPath = Path.Combine(webRoot, "js", "leerling-journey-ssr.js");
         var js = File.Exists(jsPath) ? File.ReadAllText(jsPath) : "";
         return $"""

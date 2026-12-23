@@ -180,7 +180,6 @@ public class CandidateRun15Tests
                     LabelNl = "Nieuwe dingen proberen",
                     Score = 43,
                     Level = "Gemiddeld",
-                    NormBand = "Lager dan de meeste mensen",
                     Meaning = "Je probeert nieuwe dingen.",
                     WorkQuote = "Op het werk.",
                     Pitfall = "Te veel tegelijk.",
@@ -198,8 +197,8 @@ public class CandidateRun15Tests
         var pdf = CompactDeepReportPdf.Competence("Lobsy", [], "Test", "4 okt 2026", report, "nl");
         using var doc = PdfDocument.Open(pdf);
         var text = string.Join("\n", doc.GetPages().Select(page => page.Text));
-        Assert.Contains("Lager dan de meeste mensen", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("43/100 · Gemiddeld", text, StringComparison.Ordinal);
+        Assert.Contains("43/100 · Gemiddeld", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("de meeste mensen", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Kok —", text, StringComparison.Ordinal);
         Assert.Contains("Kok", text, StringComparison.Ordinal);
         Assert.DoesNotContain("69%", text, StringComparison.Ordinal);

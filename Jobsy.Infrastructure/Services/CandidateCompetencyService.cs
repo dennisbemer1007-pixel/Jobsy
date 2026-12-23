@@ -50,6 +50,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
         bool complete,
         CancellationToken cancellationToken = default)
     {
+        using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
         var row = await _db.CandidateCompetencies
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -186,8 +187,15 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
                 scoresJson,
                 previousSnapshot,
                 baselineAnswers,
-                cancellationToken);
-            if (noOp && ScoresMatch(row, previewComplete))
+                cancellationToken: cancellationToken,
+                extendsScan: QuickScanAssessmentBridge.IsPureExtension(
+                    AssessmentKind.Competence,
+                    QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Competence, baselineAnswers, version),
+                    answers,
+                    version));
+            if (noOp
+                && ScoresMatch(row, previewComplete)
+                && row.ModuleScoresJson == AssessmentModuleSession.ScoresJson(AssessmentKind.Competence, version, answers))
             {
                 var priceNoOp = DeepAnalysisPricing.For(await _commercial.GetAsync(cancellationToken), AssessmentKind.Competence);
                 return ToDto(row, priceNoOp);
@@ -204,6 +212,9 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = CompetencyTestCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCompetencyTags(previewComplete, version));
+            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Competence, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Competence, version, answers);
             row.CompletedAtUtc = now;
             await _db.SaveChangesAsync(cancellationToken);
             await _matchSnapshots.MarkInputsStaleAsync(userId, cancellationToken);
@@ -211,6 +222,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
                 _research,
                 userId,
                 AssessmentKind.Competence,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -232,6 +244,11 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
                     $"Beantwoord alle {QuickScanAssessmentBridge.FullCount(AssessmentKind.Competence, version)} vragen om de Quick-Scan af te ronden.");
             }
 
+            if (AssessmentTestVersions.UsesModules(version))
+            {
+                await AssessmentModuleSession.KeepLegacyPersonalityAsync(_db, row, cancellationToken);
+            }
+
             row.Status = CandidateCompetencyStatuses.Completed;
             row.SamenwerkenPercent = preview.Samenwerken;
             row.ResultaatgerichtheidPercent = preview.Resultaatgerichtheid;
@@ -241,6 +258,10 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = CompetencyTestCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCompetencyTags(preview, version));
+            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Competence, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Competence, version, answers);
+            await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Competence, answersJson, row.ModuleScoresJson, cancellationToken);
             row.CompletedAtUtc = now;
         }
         else if (!CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -253,6 +274,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             row.ExtraversiePercent = null;
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = "[]";
+            row.ModuleScoresJson = null;
             row.CompletedAtUtc = null;
         }
 
@@ -264,6 +286,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
                 _research,
                 userId,
                 AssessmentKind.Competence,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -342,6 +365,9 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             DeepAnalysisService.FormatUpsellCopy(deepAnalysisPriceEuro, AssessmentKind.Competence),
             version,
             fullCount,
-            depthCount < fullCount);
+            depthCount < fullCount,
+            CandidateCompetencyStatuses.IsCompleted(row?.Status)
+                ? AssessmentModuleScorer.Deserialize(row?.ModuleScoresJson)
+                : null);
     }
 }

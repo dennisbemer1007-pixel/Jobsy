@@ -8,6 +8,12 @@ namespace Jobsy.Core.Scholen;
 public static class PupilG78SessionCopy
 {
     private static readonly IPupilQuestionSetRegistry BankRegistry = new PupilQuestionSetRegistry();
+    public static bool IsV4(string? scoringVersion)
+        => string.Equals(scoringVersion, PupilG78ScoringVersions.V4, StringComparison.Ordinal);
+
+    /// <summary>Both 80-question sets (g78-3 and g78-4) share duration and label.</summary>
+    private static bool Has80Questions(string? scoringVersion) => IsV3(scoringVersion) || IsV4(scoringVersion);
+
     public static bool IsV3(string? scoringVersion)
         => string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
 
@@ -29,25 +35,28 @@ public static class PupilG78SessionCopy
         => TotalQuestions(scoringVersion) / 4;
 
     public static int IslandCheckpointAnswered(string? scoringVersion)
-        => IsV3(scoringVersion) ? 40 : 30;
+        => IsV4(scoringVersion) ? 44 : IsV3(scoringVersion) ? 40 : 30;
 
     public static string DurationPhrase(string? scoringVersion)
-        => IsV3(scoringVersion) ? PupilSessionDuration.Groep78V3 : PupilSessionDuration.Groep78;
+        => Has80Questions(scoringVersion) ? PupilSessionDuration.Groep78V3 : PupilSessionDuration.Groep78;
 
     public static string QuestionSetLabelKey(string? scoringVersion)
-        => IsV3(scoringVersion) ? "School.QuestionSet.Groep78" : "School.QuestionSet.Groep78.V2";
+        => Has80Questions(scoringVersion) ? "School.QuestionSet.Groep78" : "School.QuestionSet.Groep78.V2";
 
     public static string ClassSetNoteBodyKey(string? scoringVersion)
-        => IsV3(scoringVersion) ? "School.Class.SetNote.G78.Body" : "School.Class.SetNote.G78.Body.V2";
+        => IsV4(scoringVersion) ? "School.Class.SetNote.G78.Body.G78V4"
+            : IsV3(scoringVersion) ? "School.Class.SetNote.G78.Body" : "School.Class.SetNote.G78.Body.V2";
 
     public static string IslandMetaProgressKey(string? scoringVersion)
-        => IsV3(scoringVersion) ? "Leerling.G78.Island.MetaProgress.G78V3" : "Leerling.G78.Island.MetaProgress";
+        => IsV4(scoringVersion) ? "Leerling.G78.Island.MetaProgress.G78V4"
+            : IsV3(scoringVersion) ? "Leerling.G78.Island.MetaProgress.G78V3" : "Leerling.G78.Island.MetaProgress";
 
     public static string IslandJourneyMetaKey(string? scoringVersion)
-        => IsV3(scoringVersion) ? "Leerling.G78.Island.JourneyMeta.G78V3" : "Leerling.G78.Island.JourneyMeta";
+        => IsV4(scoringVersion) ? "Leerling.G78.Island.JourneyMeta.G78V4"
+            : IsV3(scoringVersion) ? "Leerling.G78.Island.JourneyMeta.G78V3" : "Leerling.G78.Island.JourneyMeta";
 
     public static string ResultJourneyMetaKey(string? scoringVersion)
-        => IsV3(scoringVersion) ? "Leerling.G78.Result.JourneyMeta.G78V3" : "Leerling.G78.Result.JourneyMeta";
+        => Has80Questions(scoringVersion) ? "Leerling.G78.Result.JourneyMeta.G78V3" : "Leerling.G78.Result.JourneyMeta";
 
     public static string FormatResultJourneyMeta(string template, string? scoringVersion)
         => string.Format(CultureInfo.InvariantCulture, template, TotalQuestions(scoringVersion));
@@ -91,12 +100,29 @@ public static class PupilG78SessionCopy
             return LagoonSubtitleKey(scoringVersion);
         }
 
+        if (IsV4(scoringVersion)
+            && string.Equals(worldKey, "vuurtoren", StringComparison.OrdinalIgnoreCase)
+            && PupilJourneyTheme.WorldSubtitleKey(themeKey, worldKey) == "Leerling.World.Lighthouse.Sub")
+        {
+            return "Leerling.World.Lighthouse.Sub.G78V4";
+        }
+
         return PupilJourneyTheme.WorldSubtitleKey(themeKey, worldKey);
     }
 
     public static int PuzzleGateQuestion(string puzzleKey, string? scoringVersion)
     {
         var key = puzzleKey.Trim().ToLowerInvariant();
+        if (IsV4(scoringVersion))
+        {
+            return key switch
+            {
+                "schatkaart" => 44,
+                "vuurtorenlampen" => 68,
+                _ => 20,
+            };
+        }
+
         if (IsV3(scoringVersion))
         {
             return key switch

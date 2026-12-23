@@ -13,9 +13,15 @@ public static class LikertAnswerJson
         PropertyNameCaseInsensitive = true
     };
 
+    /// <summary>Widest answer scale in use (values, 1–6). Transport code checks this; services check the scale per item.</summary>
+    public const int AnyScaleMax = 6;
+
     public static bool IsValidAnswer(int value) => value is >= LikertMin and <= LikertMax;
 
-    public static Dictionary<int, int> Parse(string? json, int maxQuestionId)
+    /// <summary>Value fits some answer scale. Whether it fits this question is decided per module version.</summary>
+    public static bool IsStorableAnswer(int value) => value is >= LikertMin and <= AnyScaleMax;
+
+    public static Dictionary<int, int> Parse(string? json, int maxQuestionId, int maxValue = LikertMax)
     {
         var result = new Dictionary<int, int>();
         if (string.IsNullOrWhiteSpace(json))
@@ -44,7 +50,7 @@ public static class LikertAnswerJson
                     JsonValueKind.String when int.TryParse(prop.Value.GetString(), out var parsed) => parsed,
                     _ => 0
                 };
-                if (IsValidAnswer(value))
+                if (value >= LikertMin && value <= maxValue)
                 {
                     result[id] = value;
                 }
@@ -58,10 +64,10 @@ public static class LikertAnswerJson
         return result;
     }
 
-    public static string Serialize(IReadOnlyDictionary<int, int> answers, int maxQuestionId)
+    public static string Serialize(IReadOnlyDictionary<int, int> answers, int maxQuestionId, int maxValue = LikertMax)
     {
         var ordered = answers
-            .Where(kv => kv.Key is >= 1 && kv.Key <= maxQuestionId && IsValidAnswer(kv.Value))
+            .Where(kv => kv.Key is >= 1 && kv.Key <= maxQuestionId && kv.Value >= LikertMin && kv.Value <= maxValue)
             .OrderBy(kv => kv.Key)
             .ToDictionary(kv => kv.Key.ToString(), kv => kv.Value);
         return JsonSerializer.Serialize(ordered, JsonOptions);

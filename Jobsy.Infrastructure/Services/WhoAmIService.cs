@@ -290,7 +290,7 @@ public sealed class WhoAmIService : IWhoAmIService
             CompetencyTestCatalog.CategoryCodes
                 .Select(code => new LobsyCvScoreBar(WhoAmIKeywords.EverydayCompetency(code), competency.Get(code)))
                 .ToList(),
-            CulturePersonalityCatalog.CategoryCodes
+            culture.Known(CulturePersonalityCatalog.CategoryCodes)
                 .Select(code => new LobsyCvScoreBar(CulturePersonalityCatalog.EverydayLabel(code), culture.Get(code)))
                 .ToList());
 

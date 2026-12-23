@@ -624,6 +624,7 @@ public static class DependencyInjection
         services.AddScoped<ICandidateCompetencyService, CandidateCompetencyService>();
         services.AddScoped<ICandidateCulturePersonalityService, CandidateCulturePersonalityService>();
         services.AddScoped<ICandidateValuesService, CandidateValuesService>();
+        services.AddScoped<ICandidatePersonalityService, CandidatePersonalityService>();
         services.AddScoped<IAssessmentAdjustmentService, AssessmentAdjustmentService>();
         services.AddScoped<IAssessmentRetakeService, AssessmentRetakeService>();
         services.AddScoped<AssessmentSaveGuard>();
@@ -681,7 +682,6 @@ public static class DependencyInjection
         services.AddScoped<Jobsy.Infrastructure.Training.TrainingPartnerFeedImporter>();
         services.AddScoped<ITrainingPartnerService, TrainingPartnerService>();
         services.AddScoped<IDeepAnalysisService, DeepAnalysisService>();
-        services.AddSingleton<INormProvider, Johnson2014NormProvider>();
         services.AddHttpClient(OpenAiCompetenceDeepReportAiService.HttpClientName, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
