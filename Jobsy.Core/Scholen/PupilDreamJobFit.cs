@@ -39,7 +39,7 @@ public static class PupilDreamJobFit
             return null;
         }
 
-        var competence = Deserialize<CompetencyScores>(result.CompetenceScoresJson);
+        var competence = CompetenciesOf(result, progress);
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var values = Deserialize<SchwartzValuesScores>(result.ValuesScoresJson);
         var likes = ParseChips(progress?.LikesJson);
@@ -124,12 +124,17 @@ public static class PupilDreamJobFit
     {
         ArgumentNullException.ThrowIfNull(result);
         return new DreamJobScoringState(
-            Deserialize<CompetencyScores>(result.CompetenceScoresJson),
+            CompetenciesOf(result, progress),
             Deserialize<RiasecScores>(result.RiasecScoresJson),
             Deserialize<SchwartzValuesScores>(result.ValuesScoresJson),
             ParseChips(progress?.LikesJson),
             PupilVakScores.Parse(progress?.VakScoresJson));
     }
+
+    private static CompetencyScores? CompetenciesOf(PupilResult result, PupilProgress? progress)
+        => PupilG78V4Profile.IsV4(result)
+            ? PupilG78V4ResultScores.LegacyCompetencies(PupilG78V4Profile.From(result, progress))
+            : Deserialize<CompetencyScores>(result.CompetenceScoresJson);
 
     public static bool IsNeedMet(
         PupilDreamJobNeed need,

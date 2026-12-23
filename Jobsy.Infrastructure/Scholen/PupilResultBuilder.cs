@@ -82,11 +82,16 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
             }
         }
 
+        var v4 = def.Bank is PupilQuestionBankG78V4 ? PupilG78V4Profile.FromAnswers(answers) : null;
         CompetencyScores? competence;
         RiasecScores? riasec;
         SchwartzValuesScores? values;
         CulturePersonalityScores? culture;
-        if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
+        if (v4 is not null)
+        {
+            (competence, riasec, values, culture) = (null, null, null, null);
+        }
+        else if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
             && bank is PupilQuestionBankG78V3 g78V3)
         {
             var items = g78V3.Questions;
@@ -151,7 +156,8 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
         result.HollandCode = string.IsNullOrEmpty(holland) ? null : holland;
         result.ValuesScoresJson = SerializeScores(values);
         result.TopValue = topValue;
-        if (string.Equals(def.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal))
+        result.PersonalityScoresJson = null;
+        if (PupilG78V3FlowState.TracksSession(def.ScoringVersion))
         {
             result.CultureScoresJson = null;
             result.TopCulture = null;
@@ -170,6 +176,12 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
             result.TopCulture = topCulture;
             result.ConsistencyFlagsJson = null;
         }
+
+        if (v4 is not null)
+        {
+            PupilG78V4ResultScores.Apply(result, v4);
+        }
+
         // Per-test scoring version (G78 → "g78-1"; VO → "vo-1").
         result.ScoringVersion = def.ScoringVersion;
         result.DreamJobKey = progress.DreamJobKey;
@@ -188,7 +200,7 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
             progress.CompletedAtUtc = now;
         }
 
-        if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+        if (PupilG78V3FlowState.TracksSession(def.ScoringVersion))
         {
             var flow = PupilG78V3FlowState.Parse(progress.G78V3FlowJson);
             if (flow.ResultBuildFailed)

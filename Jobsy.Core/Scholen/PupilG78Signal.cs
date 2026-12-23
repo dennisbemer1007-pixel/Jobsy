@@ -36,6 +36,14 @@ public static class PupilG78Signal
     public static bool TryWinningHollandLetters(PupilResult result, PupilProgress? progress, out string letters)
     {
         letters = "";
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            letters = string.Concat(PupilG78V4Selection.From(PupilG78V4Profile.From(result, progress)).Interests
+                .Where(i => i.IsClear)
+                .Select(i => PupilG78V4Dimensions.LetterOf(i.Code)));
+            return letters.Length > 0;
+        }
+
         var riasec = DeserializeRiasec(result.RiasecScoresJson);
         if (riasec is null)
         {
@@ -74,6 +82,12 @@ public static class PupilG78Signal
     public static bool TryWinningValueKey(PupilResult result, PupilProgress? progress, out string key)
     {
         key = "";
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            key = PupilG78V4ResultScores.TopValue(PupilG78V4Profile.From(result, progress)) ?? "";
+            return key.Length > 0;
+        }
+
         var values = DeserializeValues(result.ValuesScoresJson);
         if (values is null)
         {
@@ -105,6 +119,12 @@ public static class PupilG78Signal
     public static bool TryWinningCultureKey(PupilResult result, PupilProgress? progress, out string key)
     {
         key = "";
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            key = PupilG78V4ResultScores.TopWorkplace(PupilG78V4Profile.From(result, progress));
+            return key != PupilG78V4ResultScores.EnvMix;
+        }
+
         var culture = DeserializeCulture(result.CultureScoresJson);
         if (culture is null)
         {

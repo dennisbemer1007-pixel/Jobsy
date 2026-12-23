@@ -146,6 +146,8 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         var g78RiasecPending = false;
         var g78MeasuresCulture = true;
         PupilG78PortraitDto? portrait = null;
+        string? g78RiasecTitle = null;
+        string? g78RiasecSubtitle = null;
 
         if (variant == PupilPassportVariant.Groep78)
         {
@@ -210,6 +212,17 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.1", lang),
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.2", lang),
             ];
+            if (PupilG78V4Profile.IsV4(result))
+            {
+                var v4 = PupilG78V4PassportSections.Build(result, progress, lang);
+                strengths = v4.Strengths;
+                g78GrowthItems = v4.Growth;
+                cultureSliders = v4.WorkEnvironment;
+                riasecBars = v4.Interests;
+                g78RiasecTitle = v4.InterestsTitle;
+                g78RiasecSubtitle = v4.InterestsSubtitle;
+            }
+
             dnaTiles = storyView.Tiles
                 .Where(t => g78MeasuresCulture || !string.Equals(t.ModelKey, "culture", StringComparison.OrdinalIgnoreCase))
                 .Where(t => !IsApologeticEmptyTile(t.Explanation, lang))
@@ -287,7 +300,9 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             G78GrowthItems: g78GrowthItems,
             G78RiasecPending: g78RiasecPending,
             G78MeasuresCulture: g78MeasuresCulture,
-            G78Portrait: portrait);
+            G78Portrait: portrait,
+            G78RiasecTitle: g78RiasecTitle,
+            G78RiasecSubtitle: g78RiasecSubtitle);
     }
 
     private static IReadOnlyList<PupilPassportCultureSlider> BuildCultureSliders(PupilResult result, string language)

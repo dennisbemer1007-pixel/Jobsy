@@ -40,6 +40,10 @@ public static class PupilG78V3FlowState
 
     public static string Serialize(Model model) => JsonSerializer.Serialize(model, JsonOptions);
 
+    /// <summary>g78-3 and g78-4 record answer times and remember a failed result build; only g78-3 offers a second look.</summary>
+    public static bool TracksSession(string? scoringVersion)
+        => IsG78V3(scoringVersion) || PupilG78SessionCopy.IsV4(scoringVersion);
+
     public static bool IsG78V3(string? scoringVersion)
         => string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
 }

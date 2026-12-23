@@ -17,7 +17,11 @@ public static class PupilG78ScoringSnapshot
             result.RiasecScoresJson,
             result.ValuesScoresJson,
             progress?.LikesJson,
-            progress?.VakScoresJson);
+            progress?.VakScoresJson,
+            result.ScoringVersion,
+            result.CultureScoresJson,
+            result.PersonalityScoresJson,
+            PupilG78V4Profile.IsV4(result) ? progress?.AnswersJson : null);
     }
 
     public static (PupilResult Result, PupilProgress? Progress) ToEntities(PupilG78ScoringSnapshotDto snapshot)
@@ -26,15 +30,19 @@ public static class PupilG78ScoringSnapshot
         {
             CompetenceScoresJson = snapshot.CompetenceScoresJson,
             RiasecScoresJson = snapshot.RiasecScoresJson,
-            ValuesScoresJson = snapshot.ValuesScoresJson
+            ValuesScoresJson = snapshot.ValuesScoresJson,
+            ScoringVersion = snapshot.ScoringVersion ?? "",
+            CultureScoresJson = snapshot.CultureScoresJson,
+            PersonalityScoresJson = snapshot.PersonalityScoresJson
         };
         PupilProgress? progress = null;
-        if (snapshot.LikesJson is not null || snapshot.VakScoresJson is not null)
+        if (snapshot.LikesJson is not null || snapshot.VakScoresJson is not null || snapshot.AnswersJson is not null)
         {
             progress = new PupilProgress
             {
                 LikesJson = snapshot.LikesJson ?? "[]",
-                VakScoresJson = snapshot.VakScoresJson
+                VakScoresJson = snapshot.VakScoresJson,
+                AnswersJson = snapshot.AnswersJson ?? "{}"
             };
         }
 

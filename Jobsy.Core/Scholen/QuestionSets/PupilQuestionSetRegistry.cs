@@ -14,6 +14,7 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
     private readonly PupilQuestionSetDef _g78V1;
     private readonly PupilQuestionSetDef _g78V2;
     private readonly PupilQuestionSetDef _g78V3;
+    private readonly PupilQuestionSetDef _g78V4;
 
     public PupilQuestionSetRegistry()
     {
@@ -133,6 +134,41 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
             StartTimeKey: "Leerling.Start.NoteTime.G78V3",
             LabelKey: "School.QuestionSet.Groep78");
 
+        _g78V4 = new PupilQuestionSetDef(
+            Set: PupilQuestionSet.Groep78,
+            Key: "g78",
+            ScoringVersion: PupilG78ScoringVersions.V4,
+            Bank: new PupilQuestionBankG78V4(),
+            Worlds:
+            [
+                new("koraalrif", 20),
+                new("schatgrot", 24),
+                new("vuurtoren", 24),
+                new("lagune", 12),
+            ],
+            IslandAfter: 44,
+            PuzzleSlots:
+            [
+                new PupilPuzzleSlot(20, "schelpenrij"),
+                new PupilPuzzleSlot(44, "schatkaart"),
+                new PupilPuzzleSlot(68, "vuurtorenlampen"),
+            ],
+            AnswerLabels: ScaleV4(PupilAnswerScaleKind.Agreement).Labels,
+            ItemsPerPlate: 8,
+            PlateCount: 10,
+            CheerKeyPrefix: "LeerlingQ.Cheer.",
+            CheerCount: 12,
+            PartBreakAfterIsland: false,
+            StartTimeKey: "Leerling.Start.NoteTime.G78V3",
+            LabelKey: "School.QuestionSet.Groep78",
+            WorldAnswerScales: new Dictionary<string, PupilAnswerScale>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["koraalrif"] = ScaleV4(PupilAnswerScaleKind.Agreement),
+                ["schatgrot"] = ScaleV4(PupilAnswerScaleKind.Interest),
+                ["vuurtoren"] = ScaleV4(PupilAnswerScaleKind.Frequency),
+                ["lagune"] = ScaleV4(PupilAnswerScaleKind.Preference),
+            });
+
         var vo = new PupilQuestionSetDef(
             Set: PupilQuestionSet.Vo,
             Key: "vo",
@@ -186,6 +222,11 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
 
     public IReadOnlyList<PupilQuestionSetDef> All { get; }
 
+    private static PupilAnswerScale ScaleV4(PupilAnswerScaleKind kind) => new(
+        kind,
+        $"Leerling.G78V4.Scale.{kind}.Prompt",
+        Enumerable.Range(1, 5).Select(value => (value, $"Leerling.G78V4.Scale.{kind}.{value}")).ToList());
+
     public PupilQuestionSetDef ForClass(SchoolClass schoolClass, string? g78ScoringVersion = null)
     {
         ArgumentNullException.ThrowIfNull(schoolClass);
@@ -199,6 +240,11 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
 
     public PupilQuestionSetDef GetGroep78(string scoringVersion)
     {
+        if (string.Equals(scoringVersion, PupilG78ScoringVersions.V4, StringComparison.Ordinal))
+        {
+            return _g78V4;
+        }
+
         if (string.Equals(scoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal))
         {
             return _g78V3;
@@ -254,6 +300,11 @@ public sealed class PupilQuestionSetRegistry : IPupilQuestionSetRegistry
         if (_g78V3.Bank.GetById(itemId) is not null)
         {
             return _g78V3;
+        }
+
+        if (_g78V4.Bank.GetById(itemId) is not null)
+        {
+            return _g78V4;
         }
 
         return null;

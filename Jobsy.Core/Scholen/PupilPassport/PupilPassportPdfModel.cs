@@ -116,5 +116,7 @@ public sealed record PupilPassportPdfModel(
     bool G78RiasecPending = false,
     bool G78MeasuresCulture = true,
     PupilG78PortraitDto? G78Portrait = null,
+    string? G78RiasecTitle = null,
+    string? G78RiasecSubtitle = null,
     /// <summary>Red-orange VOORBEELDDATA chrome (export/mock only).</summary>
     bool G78BijlagenMockChrome = false);

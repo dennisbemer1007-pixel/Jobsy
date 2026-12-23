@@ -12,7 +12,7 @@ namespace Jobsy.Core.Scholen;
 /// Builds the one groep 7/8 profile behind "Dit ben jij" and the passport. Deterministic: fixed B1 phrases plus
 /// the pupil's own answers, never generated text and never a score or percentage.
 /// </summary>
-public static class PupilG78Portrait
+public static partial class PupilG78Portrait
 {
     public const double StrengthMin = 3.75;
     public const double GrowthMax = 3.25;
@@ -38,7 +38,7 @@ public static class PupilG78Portrait
 
     public static string WithoutEmphasis(string text) => text.Replace("**", "", StringComparison.Ordinal);
 
-    private sealed class Composer
+    private sealed partial class Composer
     {
         private readonly PupilResult _result;
         private readonly PupilProgress? _progress;
@@ -68,6 +68,11 @@ public static class PupilG78Portrait
 
         public PupilG78PortraitDto Compose()
         {
+            if (PupilG78V4Profile.IsV4(_result))
+            {
+                return ComposeG78V4();
+            }
+
             // The legacy banks keep the story teachers and parents already know; only g78-3 gets the new one.
             var legacy = _isV3 ? null : PupilG78FactStory.Build(_result, _progress);
             var (strengthPicks, growthPicks) = legacy is null ? PickCompetencies() : LegacyCompetencies(legacy);

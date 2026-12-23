@@ -42,8 +42,8 @@ internal static partial class PupilPassportGroep78PdfRenderer
         {
             col.Item().ShowEntire().Element(x => Panel(x, Warm, Line, panel =>
             {
-                CardTitle(panel, T(m, "LeerlingPassport.G78.Riasec.Title"));
-                panel.Item().Text(T(m, "LeerlingPassport.G78.Riasec.Sub")).FontSize(9f).FontColor(Muted);
+                CardTitle(panel, m.G78RiasecTitle ?? T(m, "LeerlingPassport.G78.Riasec.Title"));
+                panel.Item().Text(m.G78RiasecSubtitle ?? T(m, "LeerlingPassport.G78.Riasec.Sub")).FontSize(9f).FontColor(Muted);
                 foreach (var bar in bars)
                 {
                     panel.Item().Element(b => InterestBar(b, m, bar));

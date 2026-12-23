@@ -50,6 +50,7 @@ public static class ParentPassportAnswersPdfModelBuilder
         }
 
         var contrast = ParentPassportAnswersPdfCopy.IsContrastCopy(def);
+        var twoSided = PupilG78SessionCopy.IsV4(def.ScoringVersion);
         var sections = new List<ParentPassportAnswersPdfSection>();
         foreach (var world in def.Worlds)
         {
@@ -72,7 +73,7 @@ public static class ParentPassportAnswersPdfModelBuilder
                     continue;
                 }
 
-                var labelKey = LabelKeyFor(def, value);
+                var labelKey = LabelKeyFor(def, world.WorldKey, value);
                 if (labelKey is null)
                 {
                     log?.LogWarning("Parent answers PDF: skip item {ItemId}, unknown label", item.Id);
@@ -86,7 +87,7 @@ public static class ParentPassportAnswersPdfModelBuilder
                     continue;
                 }
 
-                if (contrast && item.IsContrast)
+                if ((contrast || twoSided) && item.IsContrast)
                 {
                     var lineA = LocalizeOrSkip(item.TextKey, lang, log, item.Id, contrast);
                     var lineB = item.TextKeyB is null ? null : LocalizeOrSkip(item.TextKeyB, lang, log, item.Id, contrast);
@@ -98,8 +99,8 @@ public static class ParentPassportAnswersPdfModelBuilder
                     items.Add(new ParentPassportAnswersPdfItem(
                         "",
                         answerLabel,
-                        $"A: {lineA}",
-                        $"B: {lineB}"));
+                        $"{(twoSided ? PupilLeerlingScholenLocalized.Get("Leerling.G78V4.Side.Left", lang) : "A")}: {lineA}",
+                        $"{(twoSided ? PupilLeerlingScholenLocalized.Get("Leerling.G78V4.Side.Right", lang) : "B")}: {lineB}"));
                 }
                 else
                 {
@@ -181,9 +182,9 @@ public static class ParentPassportAnswersPdfModelBuilder
         return text;
     }
 
-    private static string? LabelKeyFor(PupilQuestionSetDef def, int value)
+    private static string? LabelKeyFor(PupilQuestionSetDef def, string worldKey, int value)
     {
-        foreach (var (v, key) in def.AnswerLabels)
+        foreach (var (v, key) in def.AnswerScaleFor(worldKey).Labels)
         {
             if (v == value)
             {

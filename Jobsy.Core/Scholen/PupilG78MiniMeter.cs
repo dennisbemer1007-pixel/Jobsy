@@ -25,6 +25,12 @@ public static class PupilG78MiniMeter
             return new Result(0, null);
         }
 
+        if (PupilG78V4Profile.IsV4(result))
+        {
+            var v4Parts = PupilG78V4Career.MatchParts(PupilG78V4Profile.From(result, progress), jobKey);
+            return new Result(v4Parts, LabelFor(v4Parts));
+        }
+
         var scoring = PupilDreamJobFit.LoadScoring(result, progress);
 
         var parts = 0;
@@ -43,21 +49,16 @@ public static class PupilG78MiniMeter
             parts++;
         }
 
-        if (parts == 0)
-        {
-            return new Result(0, null);
-        }
-
-        var label = parts switch
-        {
-            1 => LabelEenBeetje,
-            2 => LabelGoed,
-            3 => LabelEcht,
-            _ => null
-        };
-
-        return new Result(parts, label);
+        return new Result(parts, LabelFor(parts));
     }
+
+    private static string? LabelFor(int parts) => parts switch
+    {
+        1 => LabelEenBeetje,
+        2 => LabelGoed,
+        3 => LabelEcht,
+        _ => null
+    };
 
     public static string? CoachLinePlain(
         string jobKey,

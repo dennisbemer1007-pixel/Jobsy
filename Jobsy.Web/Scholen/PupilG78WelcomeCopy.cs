@@ -10,6 +10,16 @@ namespace Jobsy.Web.Scholen;
 /// <summary>Welcome-screen counts and duration from the pinned groep 7/8 question set (not hard-coded).</summary>
 internal static class PupilG78WelcomeCopy
 {
+    /// <summary>Card text of one part; g78-4 measures other things in some parts, so those cards have their own text.</summary>
+    public static string PartText(CultureState culture, PupilQuestionSetDef def, int part, string field)
+    {
+        var key = $"Leerling.Welkom.Part.{part}.{field}";
+        var versionKey = $"{key}.G78V4";
+        return PupilG78SessionCopy.IsV4(def.ScoringVersion) && PupilG78V4UiStrings.Nl.ContainsKey(versionKey)
+            ? culture[versionKey]
+            : culture[key];
+    }
+
     public static PupilQuestionSetDef ResolveQuestionSet(IPupilQuestionSetRegistry registry, PupilProgressStateDto progress)
     {
         if (progress.QuestionSet != PupilQuestionSet.Groep78)
@@ -35,6 +45,11 @@ internal static class PupilG78WelcomeCopy
         return registry.GetGroep78(PupilG78ScoringVersions.NormalizeOrDefault(null, contrastEnabledForNewSessions: false));
     }
 
+    public static PupilQuestionSetDef ResolveQuestionSet(IPupilQuestionSetRegistry registry, string? questionScoringVersion)
+        => registry.GetGroep78(string.IsNullOrEmpty(questionScoringVersion)
+            ? PupilG78ScoringVersions.V2
+            : PupilG78ScoringVersions.NormalizeOrDefault(questionScoringVersion, contrastEnabledForNewSessions: true));
+
     public static (int TotalQuestions, int QuestionsPerPart, string DurationTimeKey) Metrics(
         IPupilQuestionSetRegistry registry,
         PupilProgressStateDto progress)
@@ -48,10 +63,7 @@ internal static class PupilG78WelcomeCopy
         IPupilQuestionSetRegistry registry,
         string? questionScoringVersion)
     {
-        var version = string.IsNullOrEmpty(questionScoringVersion)
-            ? PupilG78ScoringVersions.V2
-            : PupilG78ScoringVersions.NormalizeOrDefault(questionScoringVersion, contrastEnabledForNewSessions: true);
-        var def = registry.GetGroep78(version);
+        var def = ResolveQuestionSet(registry, questionScoringVersion);
         var perPart = def.Worlds.Count > 0 ? def.Worlds[0].ItemCount : def.PuzzleInterval;
         return (def.Bank.AllItems.Count, perPart, def.StartTimeKey);
     }

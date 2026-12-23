@@ -18,7 +18,8 @@ public static class PupilQuestionBankNlStrings
             return true;
         }
 
-        return PupilQuestionBankNlStringsG78V2.TryGet(key, out value);
+        return PupilQuestionBankNlStringsG78V2.TryGet(key, out value)
+               || PupilQuestionBankNlStringsG78V4.TryGet(key, out value);
     }
 
     public static string Get(string key) => TryGet(key, out var v) ? v : key;

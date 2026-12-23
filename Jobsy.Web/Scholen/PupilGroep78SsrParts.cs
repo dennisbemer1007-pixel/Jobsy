@@ -137,6 +137,23 @@ public static class PupilGroep78SsrParts
         return sb.ToString();
     }
 
+    /// <summary>g78-4 preference question: two equal statements, left and right, also side by side on a phone.</summary>
+    public static string Groep78PreferenceQuestion(CultureState culture, string prompt, string left, string right)
+    {
+        var sb = new StringBuilder("""<div class="ll-g78-contrast ll-g78-contrast--sides" role="group" aria-labelledby="ll-q-title">""");
+        sb.Append("<h1 id=\"ll-q-title\" class=\"qtitle\">").Append(PupilLeerlingSsrParts.E(prompt)).Append("</h1>");
+        sb.Append("<div class=\"ll-g78-contrast__options\">");
+        Side("left", "Leerling.G78V4.Side.Left", left);
+        Side("right", "Leerling.G78V4.Side.Right", right);
+        sb.Append("</div></div>");
+        return sb.ToString();
+
+        void Side(string side, string labelKey, string statement)
+            => sb.Append("<div class=\"ll-g78-contrast__opt\" data-testid=\"ll-g78-side-").Append(side)
+                .Append("\"><span class=\"ll-g78-contrast__tag\">").Append(PupilLeerlingSsrParts.E(culture[labelKey]))
+                .Append("</span><p>").Append(PupilLeerlingSsrParts.E(statement)).Append("</p></div>");
+    }
+
     public static string Groep78AnswerScaleForm(
         PupilQuestionSetDef def,
         CultureState culture,
@@ -145,7 +162,8 @@ public static class PupilGroep78SsrParts
         string? itemId,
         int? selected,
         string? error,
-        string? questionText = null)
+        string? questionText = null,
+        PupilAnswerScale? scale = null)
     {
         var sb = new StringBuilder();
         sb.Append($"""<form method="post" action="{PupilLeerlingSsrParts.E(saveAction)}" class="ll-answers-form" data-ll-answer-scale="1">""");
@@ -162,10 +180,16 @@ public static class PupilGroep78SsrParts
             sb.Append(" answers--contrast");
         }
 
+        var scaleKind = scale?.Kind ?? PupilAnswerScaleKind.Default;
+        if (scaleKind != PupilAnswerScaleKind.Default)
+        {
+            sb.Append(" answers--words answers--").Append(scaleKind.ToString().ToLowerInvariant());
+        }
+
         sb.Append("\" role=\"radiogroup\" aria-label=\"");
         sb.Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Answers"]));
         sb.Append("\" data-testid=\"ll-g78-answers\">");
-        foreach (var (value, key) in def.AnswerLabels)
+        foreach (var (value, key) in scale?.Labels ?? def.AnswerLabels)
         {
             var label = culture[key];
             var isSel = selected == value;
@@ -185,9 +209,18 @@ public static class PupilGroep78SsrParts
                 string.IsNullOrWhiteSpace(questionText) ? culture["Leerling.Reis.Answers"] : questionText,
                 label,
                 value)));
-            sb.Append("\"><span class=\"lvl\"><i style=\"height:");
-            sb.Append(AnswerFillPercent(value).ToString(CultureInfo.InvariantCulture));
-            sb.Append("%\"></i></span>");
+            if (scaleKind == PupilAnswerScaleKind.Preference)
+            {
+                sb.Append("\"><span class=\"side-track side-track--").Append(value.ToString(CultureInfo.InvariantCulture));
+                sb.Append("\" aria-hidden=\"true\"><i></i></span>");
+            }
+            else
+            {
+                sb.Append("\"><span class=\"lvl\"><i style=\"height:");
+                sb.Append(AnswerFillPercent(value).ToString(CultureInfo.InvariantCulture));
+                sb.Append("%\"></i></span>");
+            }
+
             sb.Append(PupilLeerlingSsrParts.E(label));
             sb.Append("</button>");
         }
