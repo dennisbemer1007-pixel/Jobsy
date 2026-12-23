@@ -2,7 +2,7 @@ namespace Jobsy.Core.Scholen.ParentQuestionnaire;
 
 /// <summary>
 /// Screen and PDF words around the parent questions. Dutch and English, like the g78 passport itself; other languages
-/// read the Dutch text.
+/// read the Dutch text here. The web catalog adds its own Polish, Romanian and Arabic screen words.
 /// </summary>
 public static class ParentQuestionnaireUi
 {
