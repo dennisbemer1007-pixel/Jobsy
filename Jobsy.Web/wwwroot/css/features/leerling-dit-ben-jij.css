@@ -429,6 +429,12 @@ body:has(.dbj) {
   gap: 18px;
 }
 
+/* An opened explanation must not stretch the card next to it into an empty box. */
+.dbj-theme-card:has(+ .dbj-theme-card .dbj-more[aria-expanded="true"]),
+.dbj-theme-card:has(.dbj-more[aria-expanded="true"]) + .dbj-theme-card {
+  align-self: start;
+}
+
 .dbj-theme-card {
   background: var(--dbj-card);
   border: 1px solid var(--dbj-line);

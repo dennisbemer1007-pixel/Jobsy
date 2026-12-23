@@ -102,9 +102,12 @@ public sealed partial class PupilCircuitPlaywrightTests
         // Closed at first, like the mockup; one press shows the approved explanation per competency.
         var strengths = page.Locator("[data-testid=ll-g78-strengths-more]");
         await Assertions.Expect(strengths).ToBeHiddenAsync();
+        var neighbour = page.Locator(".dbj-theme-card").Nth(1);
+        var neighbourHeight = (await neighbour.BoundingBoxAsync())!.Height;
         await page.Locator("[aria-controls=ll-g78-strengths-more]").ClickAsync();
         await Assertions.Expect(strengths).ToBeVisibleAsync();
         await Assertions.Expect(strengths).ToContainTextAsync(PupilG78CompetencyCopyCatalog.ForCategory("Samenwerken")!.WhatIs);
+        Assert.True((await neighbour.BoundingBoxAsync())!.Height <= neighbourHeight + 1, "opening one explanation stretches the card next to it");
         await page.Locator("[aria-controls=ll-g78-growth-more]").ClickAsync();
         await Assertions.Expect(page.Locator("#ll-g78-growth-more")).ToBeVisibleAsync();
         await Assertions.Expect(strengths).ToBeHiddenAsync();
