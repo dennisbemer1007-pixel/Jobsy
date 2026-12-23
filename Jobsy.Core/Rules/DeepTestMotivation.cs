@@ -10,8 +10,13 @@ public static class DeepTestMotivation
     public const string LastPart = TestProgressMotivation.LastPart;
     public const string BeforePause = TestProgressMotivation.BeforePause;
 
-    public static string? ForProgress(AssessmentKind kind, int answered, int total, int partIndex)
-        => TestProgressMotivation.ForProgress(kind, answered, total, partIndex);
+    public static string? ForProgress(
+        AssessmentKind kind,
+        int answered,
+        int total,
+        int partIndex,
+        IReadOnlyList<TestDepthPart>? parts = null)
+        => TestProgressMotivation.ForProgress(kind, answered, total, partIndex, parts);
 
     public static string? ForQuickScan(AssessmentKind kind, int answered, int total, int questionIndex)
         => TestProgressMotivation.ForQuickScan(kind, answered, total, questionIndex);

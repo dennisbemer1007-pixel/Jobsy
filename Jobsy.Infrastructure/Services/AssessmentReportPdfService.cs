@@ -232,6 +232,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                     .Select(t => DeepReportCatalog.CultureLabel(t, reportLang))
                     .Where(t => !string.IsNullOrWhiteSpace(t))
                     .ToList();
+                // Only results from before stored reports get here, and those all used the first culture bank.
                 // Never use CareerAdviceParagraphs here (prints "Werk dat bij je past").
                 var advice = CultureLegacyAdvice(domainScores, reportLang);
                 bytes = RenderCulture(brand, logo, user.FullName, generated, scoreLines, tags, advice, reportLang);
@@ -820,7 +821,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
             logo,
             fullName,
             generated,
-            DeepReportCatalog.Get("title.culture", lang),
+            DeepReportCatalog.Get("title.culture.v1", lang),
             ReportLanguage.IsEnglish(lang)
                 ? "This report summarises your 150 answers: how you like to work (culture fit) and how you show up in a team — without jargon."
                 : "Dit rapport vat je 150 antwoorden samen: hoe jij graag werkt (cultuurfit) en hoe jij in een team past — zonder moeilijke testtaal.",
@@ -954,7 +955,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
             return CompactDeepReportPdf.Culture(brand, logo, fullName, generated, report, lang, uiLang, employersOn);
         }
 
-        var title = DeepReportCatalog.Get("title.culture", lang);
+        var title = DeepReportCatalog.CultureTitle(report, lang);
         var en = ReportLanguage.IsEnglish(lang);
         var cultureAxes = report.Domains
             .Where(d => CulturePersonalityCatalog.CultureDimensionCodes.Contains(d.Domain, StringComparer.OrdinalIgnoreCase))
@@ -980,7 +981,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         foreach (var e in report.Employers.Take(6))
                         {
                             col.Item().Text(DeepReportCatalog.Get($"org.{e.OrgTypeKey}", lang)).SemiBold();
-                            col.Item().Text(DeepReportCatalog.Get($"org.{e.OrgTypeKey}.why", lang)).FontSize(9).FontColor(Muted);
+                            col.Item().Text(DeepReportCatalog.CultureOrgReason(report, e.OrgTypeKey, lang)).FontSize(9).FontColor(Muted);
                         }
                     }
                     else
@@ -997,6 +998,18 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                 },
                 col =>
                 {
+                    if (!report.HasPersonalityFacets)
+                    {
+                        Heading(col, en ? "What this looks like at work" : "Hoe dat er op een werkplek uitziet");
+                        foreach (var d in cultureAxes.OrderByDescending(d => d.Score))
+                        {
+                            col.Item().Text($"{DeepReportCatalog.CultureLabel(d.Domain, lang)} — {d.Score}%").SemiBold();
+                            col.Item().Text(DeepReportCatalog.WorkplaceMeaning(d.Domain, d.Score, lang)).FontSize(9).FontColor(Muted);
+                        }
+
+                        return;
+                    }
+
                     Heading(col, en ? "How you show up in a team" : "Hoe jij in een team past");
                     foreach (var d in facets)
                     {

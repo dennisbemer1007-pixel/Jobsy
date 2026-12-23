@@ -5,7 +5,24 @@ namespace Jobsy.Core.Reports.Culture;
 
 public static class CultureDeepReportBuilder
 {
-    private static readonly (string Key, string[] Axes)[] OrgProfiles =
+    private sealed record WorkplaceProfile(string Key, string[] High, string[] Low);
+
+    /// <summary>
+    /// Read from the workplace dimensions only. A low score counts as a wish for the other side, for example for
+    /// structure when somebody does not look for much autonomy.
+    /// </summary>
+    private static readonly WorkplaceProfile[] WorkplaceProfiles =
+    [
+        new("startup", [CulturePersonalityCatalog.Autonomy, CulturePersonalityCatalog.Innovation, CulturePersonalityCatalog.Informal], []),
+        new("family", [CulturePersonalityCatalog.PeopleFirst, CulturePersonalityCatalog.Collaboration, CulturePersonalityCatalog.Informal], []),
+        new("project", [CulturePersonalityCatalog.Flexibility, CulturePersonalityCatalog.Collaboration, CulturePersonalityCatalog.Innovation], []),
+        new("corporate", [], [CulturePersonalityCatalog.Autonomy, CulturePersonalityCatalog.Informal, CulturePersonalityCatalog.Flexibility]),
+        new("government", [CulturePersonalityCatalog.PeopleFirst, CulturePersonalityCatalog.Collaboration], [CulturePersonalityCatalog.Flexibility]),
+        new("care", [CulturePersonalityCatalog.PeopleFirst, CulturePersonalityCatalog.Collaboration, CulturePersonalityCatalog.Flexibility], []),
+    ];
+
+    /// <summary>Only for answers on the first culture bank, which also measured personality at work.</summary>
+    private static readonly (string Key, string[] Axes)[] LegacyOrgProfiles =
     [
         ("startup", [CulturePersonalityCatalog.Autonomy, CulturePersonalityCatalog.Innovation, CulturePersonalityCatalog.Informal]),
         ("family", [CulturePersonalityCatalog.PeopleFirst, CulturePersonalityCatalog.Collaboration, CulturePersonalityCatalog.Agreeableness]),
@@ -21,7 +38,8 @@ public static class CultureDeepReportBuilder
         DateTime utcNow)
     {
         var byDomain = domainScores.ToDictionary(d => d.Domain, d => d.Percent, StringComparer.OrdinalIgnoreCase);
-        var domains = CulturePersonalityCatalog.CategoryCodes
+        var withFacets = CulturePersonalityCatalog.PersonalityFacetCodes.Any(byDomain.ContainsKey);
+        var domains = (withFacets ? CulturePersonalityCatalog.CategoryCodes : CulturePersonalityCatalog.CultureDimensionCodes)
             .Select(code =>
             {
                 byDomain.TryGetValue(code, out var score);
@@ -42,12 +60,15 @@ public static class CultureDeepReportBuilder
         var top = cultureAxes.Take(2).ToList();
         var bottom = cultureAxes.TakeLast(1).ToList();
 
-        var employers = OrgProfiles
-            .Select(p =>
+        int ScoreOf(string code) => byDomain.TryGetValue(code, out var s) ? s : 50;
+        var fits = withFacets
+            ? LegacyOrgProfiles.Select(p => (p.Key, Scores: p.Axes.Select(ScoreOf)))
+            : WorkplaceProfiles.Select(p => (p.Key, Scores: p.High.Select(ScoreOf).Concat(p.Low.Select(a => 100 - ScoreOf(a)))));
+        var employers = fits
+            .Select(p => new DeepEmployerFit
             {
-                var scores = p.Axes.Select(a => byDomain.TryGetValue(a, out var s) ? s : 50).ToList();
-                var match = (int)Math.Clamp(Math.Round(scores.Average()), 0, 100);
-                return new DeepEmployerFit { OrgTypeKey = p.Key, MatchPercent = match };
+                OrgTypeKey = p.Key,
+                MatchPercent = (int)Math.Clamp(Math.Round(p.Scores.Average()), 0, 100)
             })
             .OrderByDescending(e => e.MatchPercent)
             .ToList();
@@ -56,9 +77,9 @@ public static class CultureDeepReportBuilder
         {
             ReportVersion = CultureDeepReportJson.CurrentReportVersion,
             GeneratedAtUtc = utcNow,
-            Summary = LocalizedReportText.FromPair(
-                "Dit rapport laat zien hoe jij graag werkt (werkcultuur) en hoe jij in een team past (persoonlijkheid op het werk).",
-                "This report shows how you like to work (culture fit) and how you show up in a team (workplace personality)."),
+            Summary = withFacets ? LegacySummary() : LocalizedReportText.FromPair(
+                "Dit rapport laat zien op wat voor werkplek jij graag werkt. Het gaat over de organisatie en de sfeer, niet over je persoonlijkheid.",
+                "This report shows the kind of workplace you like to work in. It is about the organisation and its atmosphere, not about your personality."),
             Domains = domains,
             Employers = employers,
             ActionPlan = BuildPlan(top, bottom),
@@ -67,6 +88,11 @@ public static class CultureDeepReportBuilder
             ComparisonAvailable = normMeans is { Count: > 0 }
         };
     }
+
+    private static LocalizedReportText LegacySummary()
+        => LocalizedReportText.FromPair(
+            "Dit rapport laat zien hoe jij graag werkt (werkcultuur) en hoe jij in een team past (persoonlijkheid op het werk).",
+            "This report shows how you like to work (culture fit) and how you show up in a team (workplace personality).");
 
     private static List<DeepActionStep> BuildPlan(List<DeepDomainScore> top, List<DeepDomainScore> bottom)
     {

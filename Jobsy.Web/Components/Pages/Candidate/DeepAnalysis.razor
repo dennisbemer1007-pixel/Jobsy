@@ -163,14 +163,14 @@ else
                 var partName = part is null ? "" : DeepTestMotivation.PartDisplayName(_kind, part);
                 var motivationKey = part is null
                     ? null
-                    : DeepTestMotivation.ForProgress(_kind, _answered, _questionCount, part.Index);
+                    : DeepTestMotivation.ForProgress(_kind, _answered, _questionCount, part.Index, _parts);
                 <TestPageShell Kind="_kind"
                                ShowDepthSegments="false"
                                Mode="TestPageShell.ShellMode.Question"
                                Deep="true"
                                Eyebrow="@ChromeEyebrow(part)"
                                H1="@partName"
-                               Lead="@Culture["TestFlow.QuestionLead"]"
+                               Lead="@Culture[_describesWorkplaces ? "Deep.CultureQuestionLead" : "TestFlow.QuestionLead"]"
                                TestName="@Culture[_titleKey]"
                                LevelName="@Culture["TestDepth.Bottom"]"
                                Answered="_answered"
@@ -207,6 +207,8 @@ else
                                           InputPrefix="@($"d{_slug}")"
                                           ShowProgressInsight="_showProgressInsight"
                                           DomainForQuestionId="DeepDomainFor"
+                                          LowLabel="@(_describesWorkplaces ? Culture["Module.Format.Preference.Low"] : null)"
+                                          HighLabel="@(_describesWorkplaces ? Culture["Module.Format.Preference.High"] : null)"
                                           ProgressInsightChanged="OnProgressInsightAsync"
                                           OnFinished="OnFinishedAsync"
                                           OnLater="LaterAsync"
@@ -246,6 +248,7 @@ else
     private QuestionnaireAutosave? _autosave;
     private List<TestQuestionFlow.FlowQuestion> _flowQuestions = [];
     private IReadOnlyList<TestDepthPart> _parts = [];
+    private bool _describesWorkplaces;
     private bool _showProgressInsight;
     private IReadOnlyList<string> _progressInsightLines = [];
     private int _progressInsightNew;
@@ -381,7 +384,8 @@ else
 
             var kind = _kind;
             var lang = Culture.Language;
-            var built = await Task.Run(() => BuildFlow(kind, lang), ct);
+            var answeredIds = answers.Keys.ToList();
+            var built = await Task.Run(() => BuildFlow(kind, lang, answeredIds), ct);
             if (generation != _loadGeneration)
             {
                 return;
@@ -394,6 +398,9 @@ else
             }
 
             _flowQuestions = built.Questions;
+            _parts = built.Parts;
+            _describesWorkplaces = kind == AssessmentKind.Culture
+                && !DeepAnalysisCatalog.UsesLegacyCultureBank(kind, answeredIds);
 
             try
             {
@@ -430,15 +437,19 @@ else
         }
     }
 
-    private static (List<TestQuestionFlow.FlowQuestion> Questions, Dictionary<int, string> Domains) BuildFlow(
-        AssessmentKind kind,
-        string? lang)
+    private sealed record DeepFlow(
+        List<TestQuestionFlow.FlowQuestion> Questions,
+        Dictionary<int, string> Domains,
+        IReadOnlyList<TestDepthPart> Parts);
+
+    private static DeepFlow BuildFlow(AssessmentKind kind, string? lang, IReadOnlyCollection<int> answeredIds)
     {
-        var ordered = DeepAnalysisScreenOrder.For(kind);
+        var ordered = DeepAnalysisScreenOrder.For(kind, answeredIds);
+        var parts = TestDepthRules.Parts(kind, answeredIds);
         var byId = ordered.ToDictionary(q => q.Id);
         var domains = new Dictionary<int, string>();
         var questions = new List<TestQuestionFlow.FlowQuestion>();
-        foreach (var id in TestDepthRules.Parts(kind).SelectMany(p => p.QuestionIds))
+        foreach (var id in parts.SelectMany(p => p.QuestionIds))
         {
             if (!byId.TryGetValue(id, out var q))
             {
@@ -449,7 +460,7 @@ else
             questions.Add(new TestQuestionFlow.FlowQuestion(q.Id, q.Prompt(lang ?? "nl"), q.Example(lang ?? "nl")));
         }
 
-        return (questions, domains);
+        return new DeepFlow(questions, domains, parts);
     }
 
     private void OnGateChanged(bool open) => _gateOpen = open;

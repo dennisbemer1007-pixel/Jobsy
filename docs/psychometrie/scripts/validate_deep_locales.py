@@ -12,10 +12,10 @@ import argostranslate.translate
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "Jobsy.Core" / "Data" / "DeepItems"
 CORE = ROOT / "Jobsy.Core" / "Rules"
+# Culture is left out on purpose: its texts are written per language and must not be replaced by machine translation.
 KIND_FILES = {
     "competence": CORE / "DeepAnalysisCompetenceItems.cs",
     "career": CORE / "DeepAnalysisCareerItems.cs",
-    "culture": CORE / "DeepAnalysisCultureItems.cs",
     "values": CORE / "DeepAnalysisValuesItems.cs",
 }
 ITEM_RE = re.compile(r"\(\s*(?:[\w.\"]+)\s*,\s*(true|false)\s*,\s*\"([^\"]+)\"\s*\)")

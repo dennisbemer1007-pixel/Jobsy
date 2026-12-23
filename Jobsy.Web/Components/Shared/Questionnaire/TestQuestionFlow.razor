@@ -142,8 +142,8 @@
                           Value="@(FlowAnswers.TryGetValue(question.Id, out var saved) ? saved : null)"
                           Interactive="true"
                           Max="@(module?.MaxAnswer ?? 5)"
-                          LowLabel="@(module is null ? null : Culture[$"Module.Format.{module.Format}.Low"])"
-                          HighLabel="@(module is null ? null : Culture[$"Module.Format.{module.Format}.High"])"
+                          LowLabel="@(module is null ? LowLabel : Culture[$"Module.Format.{module.Format}.Low"])"
+                          HighLabel="@(module is null ? HighLabel : Culture[$"Module.Format.{module.Format}.High"])"
                           Options="@options"
                           InputPrefix="@InputPrefix"
                           StatementId="@($"tf-stmt-{question.Id}")"
@@ -230,6 +230,9 @@
     /// <summary>Runs past the free level, e.g. the extra questions that extend a module to its standard length.</summary>
     [Parameter] public int? StopAfter { get; set; }
     [Parameter] public QuestionnaireAutosave? Autosave { get; set; }
+    /// <summary>Scale ends for a questionnaire that is not a module; the general "fits me" ends when empty.</summary>
+    [Parameter] public string? LowLabel { get; set; }
+    [Parameter] public string? HighLabel { get; set; }
     [Parameter] public bool Compact { get; set; }
     [Parameter] public string? QuestionTitle { get; set; }
     [Parameter] public string? QuestionLead { get; set; }

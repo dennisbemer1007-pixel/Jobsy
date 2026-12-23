@@ -1,902 +1,902 @@
 {
- "1": {
-  "prompt": "Prefer să ridic sarcini eu, fără ca cineva să verifice constant.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "151": {
+  "prompt": "Un șef care spune ce trebuie terminat și îți lasă ție modul de lucru.",
+  "example": "Exemplu: primești o sarcină nouă. Cine hotărăște cum o faci?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "2": {
-  "prompt": "Aş vrea să-mi planific personal ordinea îndatoririlor.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "3": {
-  "prompt": "Mă simt mai puternic când pot alege cum să fac o treabă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "4": {
-  "prompt": "Prefer să aştept instrucţiuni înainte să încep ceva.ignic.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "152": {
+  "prompt": "Un plan pe pași, afișat pe perete, pe care toți îl urmează întocmai.",
+  "example": "Exemplu: primești o sarcină nouă. Cine hotărăște cum o faci?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "5": {
-  "prompt": "O să găsesc eu o soluţie dacă nu e niciun supraveghetor pe aici.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "153": {
+  "prompt": "O echipă în care fiecare poate avea propriul mod de lucru.",
+  "example": "Exemplu: primești o sarcină nouă. Cine hotărăște cum o faci?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "6": {
-  "prompt": "Îmi place când ajung să-mi ofer ziua de muncă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "7": {
-  "prompt": "Îmi place să-mi asum responsabilitatea pentru multă muncă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "8": {
-  "prompt": "Voi fi nesigur dacă va trebui să lucrez fără o listă strânsă pas cu pas.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "154": {
+  "prompt": "Un șef care arată cum trebuie făcută fiecare sarcină.",
+  "example": "Exemplu: primești o sarcină nouă. Cine hotărăște cum o faci?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "9": {
-  "prompt": "Îmi pun întrebări când ceva nu e clar, în loc să stau liniştit.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "155": {
+  "prompt": "Un post cu mult spațiu de mișcare și puține instrucțiuni.",
+  "example": "Exemplu: primești o sarcină nouă. Cine hotărăște cum o faci?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "10": {
-  "prompt": "Aş prefera să îmbunătăţesc şi eu o metodă decât să las totul aşa cum este.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "156": {
+  "prompt": "O zi de lucru pe care o poți organiza în întregime tu.",
+  "example": "Exemplu: te așteaptă cinci sarcini. Cine alege cu care începi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "11": {
-  "prompt": "Prefer să returnez sarcini când nimeni nu a spus exact cum.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "157": {
+  "prompt": "Un program în care scrie, oră de oră, ce faci.",
+  "example": "Exemplu: te așteaptă cinci sarcini. Cine alege cu care începi?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "12": {
-  "prompt": "Pot merge mai departe dacă obiectivele sunt clare, chiar și fără monitorizare constantă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "158": {
+  "prompt": "Pauză în momentul pe care îl alegi tu.",
+  "example": "Exemplu: te așteaptă cinci sarcini. Cine alege cu care începi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "13": {
-  "prompt": "Aleg ce unelte să fiu gata mai repede.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "14": {
-  "prompt": "Aş vrea să cer permisiunea pentru fiecare decizie.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "159": {
+  "prompt": "Un planificator care împarte sarcinile în fiecare dimineață.",
+  "example": "Exemplu: te așteaptă cinci sarcini. Cine alege cu care începi?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "15": {
-  "prompt": "Mă simt mândru că am rezolvat o problemă singură.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "160": {
+  "prompt": "Să hotărăști tu dacă lucrezi de acasă sau la firmă.",
+  "example": "Exemplu: te așteaptă cinci sarcini. Cine alege cu care începi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "16": {
-  "prompt": "Mă simt ca acasă într-o echipă unde ne spunem pe nume.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "161": {
+  "prompt": "O firmă în care ai voie să rezolvi pe loc problemele mici.",
+  "example": "Exemplu: un client își vrea banii înapoi. Ai voie să rezolvi tu asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "17": {
-  "prompt": "De obicei îmi place o glumă uşoară la locul de muncă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "18": {
-  "prompt": "Vorbesc despre lucruri obişnuite cu colegii, nu doar despre muncă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "19": {
-  "prompt": "-C s-o s-o s-o s-o s-o s-o s-o s-o s-o s-o s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s s cu s cu s cu s cu s cu s cu s cu s cu s cu s cu s s cu s cu s cu s s s s cu s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s cu s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s c s s s s s s s s s s s s s",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "162": {
+  "prompt": "Să ai nevoie de aprobare înainte să faci ceva altfel decât de obicei.",
+  "example": "Exemplu: un client își vrea banii înapoi. Ai voie să rezolvi tu asta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "20": {
-  "prompt": "Mai degrabă aş trimite un mesaj scurt decât un e-mail oficial.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "163": {
+  "prompt": "Un mic buget propriu pentru cumpărături mărunte.",
+  "example": "Exemplu: un client își vrea banii înapoi. Ai voie să rezolvi tu asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "21": {
-  "prompt": "Îmi place când supraveghetorul doar merge pe podea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "22": {
-  "prompt": "Îmi place să lucrez într-o atmosferă în care poţi numi greşelile cu voce tare.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "23": {
-  "prompt": "Devin tensionat de la prea multă vorbărie informală în timpul serviciului.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "164": {
+  "prompt": "Un șef care ia personal fiecare decizie.",
+  "example": "Exemplu: un client își vrea banii înapoi. Ai voie să rezolvi tu asta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "24": {
-  "prompt": "Cred că ierarhia e mai puţin importantă decât să ne ajutăm reciproc rapid.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "165": {
+  "prompt": "Să poți oferi clientului o soluție imediat, fără să suni la birou.",
+  "example": "Exemplu: un client își vrea banii înapoi. Ai voie să rezolvi tu asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "25": {
-  "prompt": "Vorbesc cu uşurinţă cu un coleg consumă un grad mai înalt.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "166": {
+  "prompt": "Un manager care trece pe la tine doar când îl chemi.",
+  "example": "Exemplu: lucrezi o după-amiază la ceva. Cât de des vine cineva să verifice?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "26": {
-  "prompt": "Aştept pe altcineva să înceapă o conversaţie, rareori o fac şi eu.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "167": {
+  "prompt": "Un manager care se uită la munca ta de câteva ori pe zi.",
+  "example": "Exemplu: lucrezi o după-amiază la ceva. Cât de des vine cineva să verifice?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "27": {
-  "prompt": "Îmi plac uşile deschise şi liniile scurte mai mult decât procedurile fixe pentru orice.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "168": {
+  "prompt": "O firmă care merge pe încredere, fără liste de verificare.",
+  "example": "Exemplu: lucrezi o după-amiază la ceva. Cât de des vine cineva să verifice?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "28": {
-  "prompt": "Aș dori să împărtășesc un sfat cu un coleg fără consultare formală.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "29": {
-  "prompt": "Aş vrea o întâlnire oficială înainte să aranjez ceva cu un coleg.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "169": {
+  "prompt": "Un control fix la sfârșitul fiecărei ture.",
+  "example": "Exemplu: lucrezi o după-amiază la ceva. Cât de des vine cineva să verifice?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "30": {
-  "prompt": "Mă simt confortabil când echipa comunică informal şi direct.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "170": {
+  "prompt": "O săptămână întreagă de lucru fără raport intermediar.",
+  "example": "Exemplu: lucrezi o după-amiază la ceva. Cât de des vine cineva să verifice?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "31": {
-  "prompt": "Primesc energie de la finalizarea unui loc de muncă împreună.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "171": {
+  "prompt": "Un proiect care este al tău de la început până la sfârșit.",
+  "example": "Exemplu: există un proiect de o lună. Cine îl conduce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "32": {
-  "prompt": "Voi vedea dacă cineva poate gândi de-a lungul atunci când sunt blocat.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "33": {
-  "prompt": "S-ar putea s-o s-o ia si s-o s-o s-o s-o s-o s-o s-o s-o s-o s-o s s-o s-o s-o s-o s-o s-o s s s-o s-o s-o s s-o s-o s s s-o s s-o s s s Party s s-o s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s  s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s s",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "34": {
-  "prompt": "Prefer să lucrez singur şi să mă întorc când totul e gata.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "172": {
+  "prompt": "Un post în care scrie exact ce ține și ce nu ține de sarcina ta.",
+  "example": "Exemplu: există un proiect de o lună. Cine îl conduce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "35": {
-  "prompt": "Aș dori să fiu de acord cu colegii înainte de a intra într-un vârf.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "173": {
+  "prompt": "Să îți poți stabili tu obiectivele pentru anul acesta.",
+  "example": "Exemplu: există un proiect de o lună. Cine îl conduce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "36": {
-  "prompt": "Sunt fericit să ajut un nou coleg pe drum.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "37": {
-  "prompt": "Cred că merită să discutăm despre diviziunea muncii.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "38": {
-  "prompt": "Evit întâlnirile de echipă; Durează prea mult.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "174": {
+  "prompt": "Un manual cu reguli pentru fiecare situație.",
+  "example": "Exemplu: există un proiect de o lună. Cine îl conduce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "39": {
-  "prompt": "Îmi place să sărbătoresc un mic succes cu echipa.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "175": {
+  "prompt": "Să alegi tu cu ce unelte sau programe lucrezi.",
+  "example": "Exemplu: există un proiect de o lună. Cine îl conduce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "40": {
-  "prompt": "Sunt pe un b, pentru că eu sunt, pentru că redactează, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, pentru că sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt, sunt,",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "176": {
+  "prompt": "O firmă în care toți se tutuiesc, inclusiv cu directorii.",
+  "example": "Exemplu: îi pui șefului o întrebare. Cum vorbiți unul cu altul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "41": {
-  "prompt": "Mi-e greu să împart munca cu alţii.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "177": {
+  "prompt": "Un loc de muncă unde te adresezi conducerii cu „dumneavoastră”.",
+  "example": "Exemplu: îi pui șefului o întrebare. Cum vorbiți unul cu altul?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "42": {
-  "prompt": "Îmi reglez ritmul ca să rămânem pe program.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "178": {
+  "prompt": "Un șef cu care vorbești și despre weekend.",
+  "example": "Exemplu: îi pui șefului o întrebare. Cum vorbiți unul cu altul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "43": {
-  "prompt": "Mă ofer să preiau o piesă atunci când un coleg se luptă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "44": {
-  "prompt": "Aş prefera să-mi păstrez abordarea până la sfârşit.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "179": {
+  "prompt": "Discuții care sunt doar despre muncă.",
+  "example": "Exemplu: îi pui șefului o întrebare. Cum vorbiți unul cu altul?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "45": {
-  "prompt": "Văd lucrând împreună ca o putere, nu o întârziere.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "180": {
+  "prompt": "O echipă în care se fac multe glume.",
+  "example": "Exemplu: îi pui șefului o întrebare. Cum vorbiți unul cu altul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "46": {
-  "prompt": "Schimb uşor atunci când planificarea se schimbă brusc.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "181": {
+  "prompt": "Să poți merge la muncă în hainele tale obișnuite.",
+  "example": "Exemplu: este luni dimineață. Ce porți și cum arată locul de muncă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "47": {
-  "prompt": "De obicei îmi plac schimbările.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "48": {
-  "prompt": "Pot trece repede de la o slujbă la alta.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "49": {
-  "prompt": "Mă supăr când mi se rupe runda obişnuită.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "182": {
+  "prompt": "O firmă cu reguli stricte de îmbrăcăminte.",
+  "example": "Exemplu: este luni dimineață. Ce porți și cum arată locul de muncă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "50": {
-  "prompt": "Aș fi fericit să ajute cu un loc de muncă de urgență care nu a fost pe lista mea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "183": {
+  "prompt": "O cantină în care directorii și angajații mănâncă la aceeași masă.",
+  "example": "Exemplu: este luni dimineață. Ce porți și cum arată locul de muncă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "51": {
-  "prompt": "Îmi reglez munca dacă clientul sau sezonul întreabă altceva.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "52": {
-  "prompt": "Voi rămâne calm când o nouă prioritate vine la 10:30.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "53": {
-  "prompt": "Vreau aceleaşi sarcini în fiecare zi în aceeaşi ordine.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "184": {
+  "prompt": "Un birou care arată mereu îngrijit și oficial.",
+  "example": "Exemplu: este luni dimineață. Ce porți și cum arată locul de muncă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "54": {
-  "prompt": "Omit un pic mai mult decât totul.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "185": {
+  "prompt": "Un colț pe care îl poți decora cu fotografii și plante de-ale tale.",
+  "example": "Exemplu: este luni dimineață. Ce porți și cum arată locul de muncă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "55": {
-  "prompt": "Cred că e în regulă să faci ceva diferit astăzi decât ieri.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "186": {
+  "prompt": "Să schimbi o zi printr-un mesaj scurt pe telefon.",
+  "example": "Exemplu: vrei să schimbi o zi. Cum rezolvi asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "56": {
-  "prompt": "Mă opun schimbărilor de ultim moment, chiar dacă sunt necesare.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "187": {
+  "prompt": "Să ceri liber printr-un formular oficial.",
+  "example": "Exemplu: vrei să schimbi o zi. Cum rezolvi asta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "57": {
-  "prompt": "Pot lucra rapid la o sarcină suplimentară temporară.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "188": {
+  "prompt": "Un director la care poți intra fără programare.",
+  "example": "Exemplu: vrei să schimbi o zi. Cum rezolvi asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "58": {
-  "prompt": "Văd schimbarea pe podea ca pe ceva ce mă pot descurca.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "59": {
-  "prompt": "Devin agitată când nu e program fix pentru toată săptămâna.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "189": {
+  "prompt": "Să îți faci programare dacă vrei să vorbești cu cineva din conducere.",
+  "example": "Exemplu: vrei să schimbi o zi. Cum rezolvi asta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "60": {
-  "prompt": "Voi fi util dacă echipa trebuie să se aplece cu mulțimile.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "190": {
+  "prompt": "Să rezolvi lucrurile repede, la automatul de cafea.",
+  "example": "Exemplu: vrei să schimbi o zi. Cum rezolvi asta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "61": {
-  "prompt": "Îmi place să mă gândesc la un mod mai inteligent de a face aceeaşi treabă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "191": {
+  "prompt": "O discuție la masa din bucătărie, nu într-o sală de ședințe.",
+  "example": "Exemplu: este o ședință. Cum decurge?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "62": {
-  "prompt": "Încerc o unealtă nouă dacă poate economisi timp.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "63": {
-  "prompt": "Sugerez idei de îmbunătăţire, chiar şi atunci când îşi susţin micimea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "64": {
-  "prompt": "Mă ţin de vechea metodă, chiar dacă e lentă.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "192": {
+  "prompt": "Ședințe cu ordine de zi fixă și proces-verbal.",
+  "example": "Exemplu: este o ședință. Cum decurge?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "65": {
-  "prompt": "Devin curios când se introduce o nouă metodă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "193": {
+  "prompt": "Să poți spune cu voce tare că un plan este prost.",
+  "example": "Exemplu: este o ședință. Cum decurge?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "66": {
-  "prompt": "Voi verifica cu alte echipe pentru a vedea cum rezolvă o problemă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "67": {
-  "prompt": "Îndrăznesc să fac o propunere care nu este încă în manual.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "68": {
-  "prompt": "Sunt suspicios de idei noi până când toată lumea le foloseşte de mult timp.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "194": {
+  "prompt": "Înțelegeri care se pun mereu pe hârtie.",
+  "example": "Exemplu: este o ședință. Cum decurge?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "69": {
-  "prompt": "Prefer să experimentez puţin decât să aştept un plan perfect.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "195": {
+  "prompt": "Să afli noutățile de la colegi, nu dintr-o scrisoare oficială.",
+  "example": "Exemplu: este o ședință. Cum decurge?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "70": {
-  "prompt": "Am observat repede când un proces a devenit inutil de greoi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "196": {
+  "prompt": "O firmă care sărbătorește zilele de naștere cu tort.",
+  "example": "Exemplu: cineva din echipă își serbează ziua. Ce se întâmplă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "71": {
-  "prompt": "Spune-mi ce să fac.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "197": {
+  "prompt": "O firmă în care munca și viața personală rămân complet separate.",
+  "example": "Exemplu: cineva din echipă își serbează ziua. Ce se întâmplă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "72": {
-  "prompt": "Îmi place să învăţ dintr-o greşeală uitându-mă la ce altceva putem face.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "198": {
+  "prompt": "Să ieșiți împreună la un suc în fiecare vineri, după tură.",
+  "example": "Exemplu: cineva din echipă își serbează ziua. Ce se întâmplă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "73": {
-  "prompt": "Văd oportunităţi în produse sau servicii noi de la instituţie.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "74": {
-  "prompt": "Mă simt inconfortabil cu sarcini fără un exemplu clar.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "199": {
+  "prompt": "Un loc de muncă unde colegii nu te întreabă nimic despre casă.",
+  "example": "Exemplu: cineva din echipă își serbează ziua. Ce se întâmplă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "75": {
-  "prompt": "Mă tot gândesc cum calitatea şi ritmul pot fi combinate mai bine.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "200": {
+  "prompt": "Un grup de chat plin de poze și glume.",
+  "example": "Exemplu: cineva din echipă își serbează ziua. Ce se întâmplă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "76": {
-  "prompt": "Prefer să aleg omul decât figura când e şlefuit.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "201": {
+  "prompt": "O treabă pe care o faceți mai mulți deodată.",
+  "example": "Exemplu: trebuie trimisă o comandă mare. Cum este împărțită munca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "77": {
-  "prompt": "Observ când un coleg are o zi grea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "78": {
-  "prompt": "Îmi fac timp să ajut un client sau un coleg.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "79": {
-  "prompt": "Întotdeauna pun rezultate înainte de a simţi cineva.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "202": {
+  "prompt": "O parte din muncă de care nu se atinge nimeni altcineva.",
+  "example": "Exemplu: trebuie trimisă o comandă mare. Cum este împărțită munca?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "80": {
-  "prompt": "Întreb cum merge treaba, nu doar dacă treaba se face.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "203": {
+  "prompt": "O echipă care începe împreună și pleacă acasă împreună.",
+  "example": "Exemplu: trebuie trimisă o comandă mare. Cum este împărțită munca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "81": {
-  "prompt": "Găsesc o atmosferă primită cel puţin la fel de importantă ca şi ieşirea rapidă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "82": {
-  "prompt": "Protejez un coleg de presiunile inutile dacă pot.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "83": {
-  "prompt": "Nu cred că problemele personale ale colegilor mei deputaţi sunt o chestiune de muncă.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "204": {
+  "prompt": "Să lucrezi fără alții cea mai mare parte a zilei.",
+  "example": "Exemplu: trebuie trimisă o comandă mare. Cum este împărțită munca?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "84": {
-  "prompt": "O să las pe cineva să respire.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "205": {
+  "prompt": "O muncă ce reușește doar dacă participă toți.",
+  "example": "Exemplu: trebuie trimisă o comandă mare. Cum este împărțită munca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "85": {
-  "prompt": "Voi explica ceva cu răbdare dacă cineva nu-l obține încă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "206": {
+  "prompt": "O încăpere în care stă toată echipa la un loc.",
+  "example": "Exemplu: ajungi la muncă. Unde este locul tău?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "86": {
-  "prompt": "Am împinge pe, chiar dacă cineva este în mod clar suprasolicitat.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "207": {
+  "prompt": "O cameră a ta, cu ușa închisă.",
+  "example": "Exemplu: ajungi la muncă. Unde este locul tău?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "87": {
-  "prompt": "Mă gândesc la modul în care o decizie afectează colegii.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "208": {
+  "prompt": "O masă mare la care lucrezi cu alții.",
+  "example": "Exemplu: ajungi la muncă. Unde este locul tău?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "88": {
-  "prompt": "Aş prefera să sărbătoresc pe cineva în creştere decât să obţin ţinta.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "89": {
-  "prompt": "Măsor succesul în mare parte în numere, nu în modul în care echipa este.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "209": {
+  "prompt": "Un loc de muncă fără nimeni în jurul tău.",
+  "example": "Exemplu: ajungi la muncă. Unde este locul tău?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "90": {
-  "prompt": "Mă voi asigura că nimeni nu rămâne singur într-o slujbă grea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "210": {
+  "prompt": "Un spațiu de lucru unde ai mereu pe cineva lângă tine.",
+  "example": "Exemplu: ajungi la muncă. Unde este locul tău?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "91": {
-  "prompt": "Îmi place să învăţ ceva nou despre cum funcţionează profesia noastră.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "211": {
+  "prompt": "Să începeți fiecare zi cu o scurtă discuție cu toată echipa.",
+  "example": "Exemplu: începe ziua. Este întâi o discuție sau se apucă fiecare de treabă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "92": {
-  "prompt": "Voi încerca un mod de operare necunoscut mai întâi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "93": {
-  "prompt": "Văd repede conexiuni între detalii pe podea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "94": {
-  "prompt": "Prefer să rămân cu ceea ce ştiu deja.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "212": {
+  "prompt": "Un loc de muncă cu cât mai puține ședințe.",
+  "example": "Exemplu: începe ziua. Este întâi o discuție sau se apucă fiecare de treabă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "95": {
-  "prompt": "Pun întrebări dacă încă nu înţeleg trecutul unei sarcini.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "213": {
+  "prompt": "Un coleg permanent cu care discuți totul.",
+  "example": "Exemplu: începe ziua. Este întâi o discuție sau se apucă fiecare de treabă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "96": {
-  "prompt": "Mă inspiră modul în care alte echipe fac același lucru.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "97": {
-  "prompt": "De obicei resping idei noi din partea colegilor.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "214": {
+  "prompt": "Un manual în care cauți tu răspunsul.",
+  "example": "Exemplu: începe ziua. Este întâi o discuție sau se apucă fiecare de treabă?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "98": {
-  "prompt": "Îmi place varietatea sarcinilor, aşa că rămân în alertă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "215": {
+  "prompt": "Planuri pe care echipa le face împreună.",
+  "example": "Exemplu: începe ziua. Este întâi o discuție sau se apucă fiecare de treabă?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "99": {
-  "prompt": "Devin curios când altceva funcţionează mai mult decât mă aşteptam.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "216": {
+  "prompt": "Un bonus pe care îl împarte tot grupul.",
+  "example": "Exemplu: obiectivul lunii a fost atins. Cine primește recompensa?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "100": {
-  "prompt": "Evit sarcinile în care trebuie să învăţ ceva ce n-am mai făcut până acum.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "217": {
+  "prompt": "Un bonus pentru ce ai obținut pe cont propriu.",
+  "example": "Exemplu: obiectivul lunii a fost atins. Cine primește recompensa?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "101": {
-  "prompt": "Îmbin cunoştinţele de la diferite locuri de muncă la o abordare mai bună.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "218": {
+  "prompt": "Obiective valabile pentru toată echipa.",
+  "example": "Exemplu: obiectivul lunii a fost atins. Cine primește recompensa?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "102": {
-  "prompt": "Îmi adaptez abordarea dacă presiunea sezonieră e diferită faţă de cea de anul trecut.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "103": {
-  "prompt": "Îmi termin treaba aşa cum ne-am înţeles, şi în zilele aglomerate.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "104": {
-  "prompt": "O să verific detaliile înainteelelalte.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "105": {
-  "prompt": "Îmi planific munca astfel încât termenele să rămână accesibile.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "106": {
-  "prompt": "Las pe jumătate terminat de lucru ușor.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "219": {
+  "prompt": "O listă cu rezultatul fiecăruia în parte.",
+  "example": "Exemplu: obiectivul lunii a fost atins. Cine primește recompensa?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "107": {
-  "prompt": "Voi fi la timp și transmite-l pe dacă am ajuns prea târziu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "220": {
+  "prompt": "O firmă în care departamentele fac multe lucruri împreună.",
+  "example": "Exemplu: obiectivul lunii a fost atins. Cine primește recompensa?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "108": {
-  "prompt": "Ţin evidenţa a ceea ce e încă deschis, fără să întrebe nimeni.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "221": {
+  "prompt": "O echipă în care oamenii își pot prelua munca unii altora.",
+  "example": "Exemplu: un coleg s-a îmbolnăvit. Cine îi face treaba?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "109": {
-  "prompt": "Voi amâna locurile de muncă dificile până când nu există nici o altă cale.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "222": {
+  "prompt": "O sarcină care așteaptă până te întorci tu.",
+  "example": "Exemplu: un coleg s-a îmbolnăvit. Cine îi face treaba?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "110": {
-  "prompt": "Lucrez cum trebuie conform siguranţei sau calităţii convenite.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "223": {
+  "prompt": "Să înveți o meserie lucrând alături de altcineva.",
+  "example": "Exemplu: un coleg s-a îmbolnăvit. Cine îi face treaba?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "111": {
-  "prompt": "Voi curăţa locul meu de muncă ca următorul echipaj să poată merge mai departe.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "112": {
-  "prompt": "Dacă nu se uită nimenitrek, sar peste cecuri sau paşi.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "224": {
+  "prompt": "Să înveți dintr-un curs urmat pe cont propriu, în fața ecranului.",
+  "example": "Exemplu: un coleg s-a îmbolnăvit. Cine îi face treaba?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "113": {
-  "prompt": "O să ţi-o dau ţie dictată spontan, făcând o greşeală.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "225": {
+  "prompt": "Un program pe care îl împărțiți între voi.",
+  "example": "Exemplu: un coleg s-a îmbolnăvit. Cine îi face treaba?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "114": {
-  "prompt": "Împărtesc sarcini mari în bucăţi pe care le pot face.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "226": {
+  "prompt": "Un loc de muncă în care nicio zi nu seamănă cu alta.",
+  "example": "Exemplu: este ora opt dimineața. Știi deja cum va arăta ziua ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "115": {
-  "prompt": "E uşor să vorbeşti cu noi colegi sau clienţi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "116": {
-  "prompt": "Aş vrea să iau cuvântul într-o şedinţă scurtă a echipei.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "117": {
-  "prompt": "Primesc energie de la un birou ocupat sau podea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "118": {
-  "prompt": "Prefer să evit contactul şi să lucrez în linişte.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "227": {
+  "prompt": "Să începi și să termini mereu la aceeași oră.",
+  "example": "Exemplu: este ora opt dimineața. Știi deja cum va arăta ziua ta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "119": {
-  "prompt": "Mă prezint dacă se alătură cineva echipei.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "228": {
+  "prompt": "Să afli abia dimineața ce este de făcut în ziua aceea.",
+  "example": "Exemplu: este ora opt dimineața. Știi deja cum va arăta ziua ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "120": {
-  "prompt": "Îmi place să aduc un grup într-un plan.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "121": {
-  "prompt": "După o mulţime de oameni de contact, trebuie să fiu singur.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "229": {
+  "prompt": "O listă fixă de sarcini pentru fiecare zi.",
+  "example": "Exemplu: este ora opt dimineața. Știi deja cum va arăta ziua ta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "122": {
-  "prompt": "E uşor pentru mine să încep o discuţie în timpul unei pauze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "230": {
+  "prompt": "O planificare care se mai poate schimba pe parcursul zilei.",
+  "example": "Exemplu: este ora opt dimineața. Știi deja cum va arăta ziua ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "123": {
-  "prompt": "Mă simt confortabil atunci când există o mulțime de mișcare și sunet.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "231": {
+  "prompt": "Ture variabile în loc de zile fixe.",
+  "example": "Exemplu: primești programul pentru săptămâna viitoare. Cum arată?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "124": {
-  "prompt": "- S-au în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în de în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în în",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "232": {
+  "prompt": "Un program cunoscut cu luni înainte.",
+  "example": "Exemplu: primești programul pentru săptămâna viitoare. Cum arată?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "125": {
-  "prompt": "Îmi place să lucrez în care văd mulţi oameni.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "233": {
+  "prompt": "Într-o săptămână multe ore, în alta puține.",
+  "example": "Exemplu: primești programul pentru săptămâna viitoare. Cum arată?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "126": {
-  "prompt": "Am emis un semnal de alarmă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "127": {
-  "prompt": "Mă ofer să preiau o sarcină atunci când un coleg se luptă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "128": {
-  "prompt": "Caut o soluţie cu care oricine poate continua.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "129": {
-  "prompt": "Îmi place să fiu politicos, chiar dacă un client e nemulţumit.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "130": {
-  "prompt": "Trec prin asta, chiar dacă doare atmosfera.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "234": {
+  "prompt": "Aceeași zi liberă în fiecare săptămână.",
+  "example": "Exemplu: primești programul pentru săptămâna viitoare. Cum arată?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "131": {
-  "prompt": "Fac complimente sincere când cineva face ceva corect.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "235": {
+  "prompt": "Un mesaj cu întrebarea dacă vrei să vii azi în plus la lucru.",
+  "example": "Exemplu: primești programul pentru săptămâna viitoare. Cum arată?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "132": {
-  "prompt": "Voi asculta cu atenţie înainte să răspund.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "236": {
+  "prompt": "Un loc de muncă unde ești mereu în alte locuri.",
+  "example": "Exemplu: mergi la muncă. Este același loc în fiecare zi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "133": {
-  "prompt": "Cred că e o pierdere de timp.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "237": {
+  "prompt": "Să mergi în fiecare zi la aceeași adresă.",
+  "example": "Exemplu: mergi la muncă. Este același loc în fiecare zi?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "134": {
-  "prompt": "Iau în considerare sentimentele colegilor deputați în feedback.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "238": {
+  "prompt": "O firmă cu mai multe filiale unde poți ține locul cuiva.",
+  "example": "Exemplu: mergi la muncă. Este același loc în fiecare zi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "135": {
-  "prompt": "Aș fi fericit să ajute, chiar dacă nu e literalmente treaba mea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "136": {
-  "prompt": "Spun sincer ce gândesc fără să fiu atent la ton.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "239": {
+  "prompt": "Un birou sau un dulăpior care este mereu al tău.",
+  "example": "Exemplu: mergi la muncă. Este același loc în fiecare zi?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "137": {
-  "prompt": "Eu fac pace atunci când există tensiune în echipă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "240": {
+  "prompt": "Într-o zi lucru afară, în alta înăuntru.",
+  "example": "Exemplu: mergi la muncă. Este același loc în fiecare zi?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "138": {
-  "prompt": "Fac tot ce pot ca să lucrez bine kit.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "241": {
+  "prompt": "Un post în care ai trei sau patru roluri.",
+  "example": "Exemplu: alt departament are nevoie de ajutor. Ține asta de munca ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "139": {
-  "prompt": "Voi rămâne calm când planul festiv cade peste.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "140": {
-  "prompt": "ites will'll' will will will will will will will will will will will will will will will will will will will will will will will will will will will will will va recupera.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "141": {
-  "prompt": "Voi răspunde în linişte când cineva va fi scund.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "142": {
-  "prompt": "Sunt foarte supărată de presiunea neaşteptat încadrate.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "242": {
+  "prompt": "Un post cu mereu aceleași sarcini.",
+  "example": "Exemplu: alt departament are nevoie de ajutor. Ține asta de munca ta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "143": {
-  "prompt": "Îmi ţin capul sus la presiune maximă în magazin sau bani gheaţă.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "243": {
+  "prompt": "Să ajuți în alt departament când este aglomerat acolo.",
+  "example": "Exemplu: alt departament are nevoie de ajutor. Ține asta de munca ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "144": {
-  "prompt": "Nu voi lăsa o greşeală să mă deranjeze cu toată tura.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "145": {
-  "prompt": "Mă panichez uşor când mai multe lucruri merg prost în acelaşi timp.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "244": {
+  "prompt": "O singură meserie în care faci ani de zile aceeași muncă.",
+  "example": "Exemplu: alt departament are nevoie de ajutor. Ține asta de munca ta?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "146": {
-  "prompt": "Voi fi politicos sub presiunea timpului.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "245": {
+  "prompt": "O muncă din care fac parte și treburi neașteptate.",
+  "example": "Exemplu: alt departament are nevoie de ajutor. Ține asta de munca ta?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "147": {
-  "prompt": "O să-mi revin imediat după o critică grea.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "246": {
+  "prompt": "O firmă care schimbă planul când un client vrea altceva.",
+  "example": "Exemplu: un client sună cu o urgență. Ce se întâmplă cu planul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "148": {
-  "prompt": "Iau stres de la locul de muncă departe după tura mea.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "247": {
+  "prompt": "O firmă care urmează mereu planul, chiar și la urgențe.",
+  "example": "Exemplu: un client sună cu o urgență. Ce se întâmplă cu planul?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "149": {
-  "prompt": "Țin o prezentare generală atunci când colegii deputați sunt stresați.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "248": {
+  "prompt": "Să începi ceva cu totul diferit la jumătatea zilei.",
+  "example": "Exemplu: un client sună cu o urgență. Ce se întâmplă cu planul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "150": {
-  "prompt": "care se încadrează în dragoste cu el. Pot face un pas înapoi pentru ceea ce este și să continue să lucreze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "249": {
+  "prompt": "O săptămână care decurge exact cum a fost planificată.",
+  "example": "Exemplu: un client sună cu o urgență. Ce se întâmplă cu planul?",
+  "reverse": true,
+  "domain": "Flexibility"
+ },
+ "250": {
+  "prompt": "O firmă unde vara este cu totul altfel decât iarna.",
+  "example": "Exemplu: un client sună cu o urgență. Ce se întâmplă cu planul?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
+ },
+ "251": {
+  "prompt": "O firmă care testează imediat ideile angajaților.",
+  "example": "Exemplu: cineva din firmă are o idee. Ce se întâmplă cu ea?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "252": {
+  "prompt": "O firmă care se schimbă doar când chiar trebuie.",
+  "example": "Exemplu: cineva din firmă are o idee. Ce se întâmplă cu ea?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "253": {
+  "prompt": "O după-amiază pe lună pentru a gândi împreună planuri noi.",
+  "example": "Exemplu: cineva din firmă are o idee. Ce se întâmplă cu ea?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "254": {
+  "prompt": "Un șef care spune: așa facem noi aici întotdeauna.",
+  "example": "Exemplu: cineva din firmă are o idee. Ce se întâmplă cu ea?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "255": {
+  "prompt": "Un premiu pentru cea mai bună idee a anului.",
+  "example": "Exemplu: cineva din firmă are o idee. Ce se întâmplă cu ea?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "256": {
+  "prompt": "O firmă care folosește prima tehnica nouă.",
+  "example": "Exemplu: apare un aparat nou pe piață. Când ajunge și la voi?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "257": {
+  "prompt": "Mașini și programe care sunt aceleași de ani de zile.",
+  "example": "Exemplu: apare un aparat nou pe piață. Când ajunge și la voi?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "258": {
+  "prompt": "Să lucrezi cu roboți, aplicații sau mașini inteligente.",
+  "example": "Exemplu: apare un aparat nou pe piață. Când ajunge și la voi?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "259": {
+  "prompt": "O firmă care așteaptă până când alții au testat noutatea.",
+  "example": "Exemplu: apare un aparat nou pe piață. Când ajunge și la voi?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "260": {
+  "prompt": "Un loc unde primești versiuni de probă ale programelor.",
+  "example": "Exemplu: apare un aparat nou pe piață. Când ajunge și la voi?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "261": {
+  "prompt": "O firmă care lansează des produse noi.",
+  "example": "Exemplu: uită-te la ce vinde firma. Este altceva în fiecare an?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "262": {
+  "prompt": "Un atelier care face același lucru de cincizeci de ani.",
+  "example": "Exemplu: uită-te la ce vinde firma. Este altceva în fiecare an?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "263": {
+  "prompt": "O firmă tânără care încă încearcă de toate.",
+  "example": "Exemplu: uită-te la ce vinde firma. Este altceva în fiecare an?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "264": {
+  "prompt": "O firmă cunoscută, cu o istorie lungă.",
+  "example": "Exemplu: uită-te la ce vinde firma. Este altceva în fiecare an?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "265": {
+  "prompt": "Un brand care face lucrurile altfel decât restul.",
+  "example": "Exemplu: uită-te la ce vinde firma. Este altceva în fiecare an?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "266": {
+  "prompt": "O echipă care verifică la câteva luni ce se poate îmbunătăți.",
+  "example": "Exemplu: poate că munca s-ar putea face mai repede. Se verifică asta?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "267": {
+  "prompt": "Metode fixe pe care toți le știu pe de rost.",
+  "example": "Exemplu: poate că munca s-ar putea face mai repede. Se verifică asta?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "268": {
+  "prompt": "Un loc de muncă unde un experiment poate să și eșueze.",
+  "example": "Exemplu: poate că munca s-ar putea face mai repede. Se verifică asta?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "269": {
+  "prompt": "O meserie pe care o înveți așa cum s-a făcut dintotdeauna.",
+  "example": "Exemplu: poate că munca s-ar putea face mai repede. Se verifică asta?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "270": {
+  "prompt": "Vizite la alte firme pentru a vedea ceva nou.",
+  "example": "Exemplu: poate că munca s-ar putea face mai repede. Se verifică asta?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "271": {
+  "prompt": "Un post care se schimbă puțin în fiecare an.",
+  "example": "Exemplu: peste cinci ani postul tău încă există. Arată altfel atunci?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "272": {
+  "prompt": "O profesie care va fi exact la fel și peste zece ani.",
+  "example": "Exemplu: peste cinci ani postul tău încă există. Arată altfel atunci?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "273": {
+  "prompt": "O firmă care face probe cu alte ore de lucru.",
+  "example": "Exemplu: peste cinci ani postul tău încă există. Arată altfel atunci?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "274": {
+  "prompt": "O firmă în care se păstrează vechile obiceiuri.",
+  "example": "Exemplu: peste cinci ani postul tău încă există. Arată altfel atunci?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "275": {
+  "prompt": "În fiecare an un curs despre o tehnică nouă.",
+  "example": "Exemplu: peste cinci ani postul tău încă există. Arată altfel atunci?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "276": {
+  "prompt": "Un șef care întreabă cum merge acasă.",
+  "example": "Exemplu: îți începi tura. Despre ce vorbește întâi șeful?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "277": {
+  "prompt": "Un șef care se uită mai ales la cifre.",
+  "example": "Exemplu: îți începi tura. Despre ce vorbește întâi șeful?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "278": {
+  "prompt": "Un șef care știe ce faci în afara serviciului.",
+  "example": "Exemplu: îți începi tura. Despre ce vorbește întâi șeful?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "279": {
+  "prompt": "Un șef care spune scurt cât trebuie terminat azi.",
+  "example": "Exemplu: îți începi tura. Despre ce vorbește întâi șeful?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "280": {
+  "prompt": "De două ori pe an o discuție doar despre tine.",
+  "example": "Exemplu: îți începi tura. Despre ce vorbește întâi șeful?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "281": {
+  "prompt": "O firmă pentru care atmosfera bună contează la fel de mult ca vânzările.",
+  "example": "Exemplu: este sfârșitul lunii. Despre ce se vorbește?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "282": {
+  "prompt": "Un ecran pe perete cu vânzările de azi.",
+  "example": "Exemplu: este sfârșitul lunii. Despre ce se vorbește?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "283": {
+  "prompt": "O evaluare în care contează și cum te porți cu ceilalți.",
+  "example": "Exemplu: este sfârșitul lunii. Despre ce se vorbește?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "284": {
+  "prompt": "O firmă în care avansezi datorită celor mai bune cifre.",
+  "example": "Exemplu: este sfârșitul lunii. Despre ce se vorbește?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "285": {
+  "prompt": "O mică petrecere când cineva a învățat ceva greu.",
+  "example": "Exemplu: este sfârșitul lunii. Despre ce se vorbește?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "286": {
+  "prompt": "O firmă care îți dă liber când se întâmplă ceva acasă.",
+  "example": "Exemplu: copilul sau mama ta s-a îmbolnăvit. Cum reacționează firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "287": {
+  "prompt": "O firmă în care munca are mereu prioritate.",
+  "example": "Exemplu: copilul sau mama ta s-a îmbolnăvit. Cum reacționează firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "288": {
+  "prompt": "Un program care ține cont de familia ta.",
+  "example": "Exemplu: copilul sau mama ta s-a îmbolnăvit. Cum reacționează firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "289": {
+  "prompt": "Un contract în care scrie cât trebuie să realizezi pe lună.",
+  "example": "Exemplu: copilul sau mama ta s-a îmbolnăvit. Cum reacționează firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "290": {
+  "prompt": "Cineva la muncă la care poți merge cu grijile tale.",
+  "example": "Exemplu: copilul sau mama ta s-a îmbolnăvit. Cum reacționează firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "291": {
+  "prompt": "Să ai voie să îți faci timp pentru un client care vrea să vorbească.",
+  "example": "Exemplu: este coadă de clienți. Ce contează cel mai mult?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "292": {
+  "prompt": "Să servești cât mai mulți clienți pe oră.",
+  "example": "Exemplu: este coadă de clienți. Ce contează cel mai mult?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "293": {
+  "prompt": "O muncă în care contează oamenii, nu numărul lor.",
+  "example": "Exemplu: este coadă de clienți. Ce contează cel mai mult?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "294": {
+  "prompt": "Un contor care arată cât ai făcut deja.",
+  "example": "Exemplu: este coadă de clienți. Ce contează cel mai mult?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "295": {
+  "prompt": "Un magazin în care o discuție bună contează mai mult decât o vânzare rapidă.",
+  "example": "Exemplu: este coadă de clienți. Ce contează cel mai mult?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "296": {
+  "prompt": "O firmă care le dă oamenilor timp să învețe munca.",
+  "example": "Exemplu: cineva nu face față muncii. Ce face firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "297": {
+  "prompt": "O firmă care se desparte repede de cei care realizează prea puțin.",
+  "example": "Exemplu: cineva nu face față muncii. Ce face firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "298": {
+  "prompt": "O firmă în care lucrează și persoane cu dizabilități.",
+  "example": "Exemplu: cineva nu face față muncii. Ce face firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "299": {
+  "prompt": "O firmă în care câștigi mai mult dacă vinzi mai mult.",
+  "example": "Exemplu: cineva nu face față muncii. Ce face firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "300": {
+  "prompt": "Un șef care le ia apărarea oamenilor săi.",
+  "example": "Exemplu: cineva nu face față muncii. Ce face firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
  }
 }

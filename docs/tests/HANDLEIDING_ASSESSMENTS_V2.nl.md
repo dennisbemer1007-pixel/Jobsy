@@ -58,9 +58,10 @@ Minderjarigen: extra ouder/voogd-consent volgens platformregels.
 | Competentie | 150 | Big Five / IPIP-NEO facetten (werk-B1) | **Pilot n≈300** |
 | RIASEC | 200 | Holland | **Pilot n≈300** |
 | Waarden | 150 | Schwartz workplace drivers | **Pilot n≈300** |
-| Cultuur & persoonlijkheid | 150 | OCP-achtig + Big Five werkfacetten | **Pilot n≈300** |
+| Werkcultuur | 150 | OCP-achtig, 6 dimensies × 25; geen persoonlijkheid | **Pilot n≈300** |
 
 - NL-stems: `DeepAnalysis*Items.cs`; en/pl/ro/ar: embedded JSON (`DeepItemLocalizations`).
+- Werkcultuur heeft twee versies. Id 1–150 (met Big Five-facetten) is er alleen nog voor wie daarop begon of klaar is; nieuwe tests gebruiken id 151–300. Scores van de twee versies tellen nooit samen in een normgemiddelde.
 - UI: `DeepAnalysis.razor` — `TestQuestionFlow`, voortgang via `TestPageShell` / `TestDiveScene`, **pauze** tussen parts (`Deep.Pause.*`).
 - Geen wijziging betaalflow; alleen itemkoppeling via bestaande `DeepAnalysisCatalog`.
 

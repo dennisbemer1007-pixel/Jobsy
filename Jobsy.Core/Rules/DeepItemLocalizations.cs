@@ -30,7 +30,7 @@ public static class DeepItemLocalizations
             return new DeepItemText(promptNl, exampleNl);
         }
 
-        var map = Load(kind, normalized);
+        var map = Load(kind, normalized, DeepAnalysisCatalog.UsesLegacyCultureBank(kind, [id]));
         if (map.TryGetValue(id, out var text)
             && !string.IsNullOrWhiteSpace(text.Prompt)
             && !string.IsNullOrWhiteSpace(text.Example))
@@ -51,12 +51,12 @@ public static class DeepItemLocalizations
 
     public static void ResetFallbackCountsForTests() => FallbackCounts.Clear();
 
-    public static IReadOnlyDictionary<int, DeepItemText> Load(AssessmentKind kind, string lang)
+    public static IReadOnlyDictionary<int, DeepItemText> Load(AssessmentKind kind, string lang, bool legacyCulture = false)
     {
         var slug = kind switch
         {
             AssessmentKind.Career => "career",
-            AssessmentKind.Culture => "culture",
+            AssessmentKind.Culture => legacyCulture ? "culture-v1" : "culture",
             AssessmentKind.Values => "values",
             _ => "competence"
         };
