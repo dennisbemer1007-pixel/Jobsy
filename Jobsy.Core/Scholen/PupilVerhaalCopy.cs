@@ -531,7 +531,7 @@ public static class PupilVerhaalCopy
         d["LeerlingStory.Class.RE.2"] = "Welk vak voelt als maken én het voortouw?";
         d["LeerlingStory.Class.RE.3"] = "Deel iets dat je maakte terwijl jij de leiding had.";
         d["LeerlingStory.Class.SE.2"] = "Welk vak voelt helpend én als leiding geven?";
-        d["LeerlingStory.Class.SE.3"] = "Deel hoe je hielp door te starten.";
+        d["LeerlingStory.Class.SE.3"] = "Vertel hoe jij anderen op weg hielp door iets te beginnen.";
         d["LeerlingStory.Class.RI.2"] = "Welk vak voelt als zelf maken én uitzoeken?";
         d["LeerlingStory.Class.RI.3"] = "Deel iets dat je in elkaar zette om het te begrijpen.";
         d["LeerlingStory.Class.SI.2"] = "Welk vak voelt helpend én als uitzoeken?";

@@ -60,6 +60,16 @@ public static class PupilG78PageTextDedupe
             {
                 AddNorm(tileNorms, jeB);
             }
+
+            if (PupilQuestionBankJeFormsG78V3.TryGet(id, towardB: false, out var jeV3A))
+            {
+                AddNorm(tileNorms, jeV3A);
+            }
+
+            if (PupilQuestionBankJeFormsG78V3.TryGet(id, towardB: true, out var jeV3B))
+            {
+                AddNorm(tileNorms, jeV3B);
+            }
         }
 
         foreach (var tile in tiles)
