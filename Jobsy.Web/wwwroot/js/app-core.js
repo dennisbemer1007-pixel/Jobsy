@@ -1394,7 +1394,7 @@ window.jobsyEnsureGratisDna = function () {
             return;
         }
         var s = document.createElement("script");
-        s.src = "/js/gratis-dna.js?v=20261004-13";
+        s.src = "/js/gratis-dna.js?v=20261223-02";
         s.defer = true;
         s.dataset.gratisDna = "true";
         s.onload = function () { resolve(); };
