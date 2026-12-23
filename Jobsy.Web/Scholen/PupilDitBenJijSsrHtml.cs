@@ -50,15 +50,18 @@ public static class PupilDitBenJijSsrHtml
         }
 
         var sb = new StringBuilder();
-        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-result--g78" data-testid="leerling-dit-ben-jij-pending" data-ll-theme=""");
+        sb.Append("""<div class="wrap ll-g78-overlap ll-g78-overlap--below-journey ll-result--g78 ll-result-pending" data-testid="leerling-dit-ben-jij-pending" data-ll-result-pending-poll="/leerling/dit-ben-jij" data-ll-theme=""");
         sb.Append(PupilLeerlingSsrParts.E(themeKey ?? ""));
         sb.Append("""><div class="q-layout">""");
         sb.Append("""<div class="card ll-result-story"><header class="ll-result-head">""");
         sb.Append("<h1 class=\"island-lead rs-h serif\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Result.Title"])).Append("</h1></header>");
-        sb.Append("<p class=\"ll-vt-error\" role=\"status\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])).Append("</p>");
-        sb.Append("""<div class="qfoot res-foot"><a class="btn btn-ghost" href="/leerling/reis">""")
-            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.BackReis"])).Append("</a>");
-        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij">""")
+        sb.Append("<p class=\"ll-result-pending__lead\" role=\"status\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending"])).Append("</p>");
+        sb.Append("<p class=\"ll-result-pending__hint\" aria-live=\"polite\" data-ll-result-pending-status data-ll-pending-timeout-text=\"")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending.Timeout"]))
+            .Append("\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending.Wait"])).Append("</p>");
+        sb.Append("""<div class="qfoot res-foot ll-result-pending__actions"><a class="btn btn-ghost" href="/leerling/wereld">""")
+            .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.ResultPending.Overview"])).Append("</a>");
+        sb.Append("""<a class="btn btn-main" href="/leerling/dit-ben-jij" data-testid="leerling-result-retry">""")
             .Append(PupilLeerlingSsrParts.E(culture["Leerling.Reis.Retry"])).Append("</a></div></div>");
         var coach = culture["Leerling.G78.Result.Coach"];
         PupilGroep78SsrParts.AppendG78LobsterCoach(sb, culture, coach);

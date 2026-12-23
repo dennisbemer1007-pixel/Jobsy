@@ -75,4 +75,18 @@ public sealed class PupilJourneyThemeTests
         Assert.Equal(expectedKey, PupilJourneyTheme.PuzzleIntroSubKey(theme, "schatkaart"));
     }
 
+    [Fact]
+    public void Schatkaart_memory_has_sixteen_cards_and_eight_unique_faces()
+    {
+        var cards = PupilJourneyTheme.PuzzleMatchPairIds(PupilJourneyTheme.ZeeExpeditie);
+        Assert.Equal(16, cards.Count);
+        Assert.Equal(8, cards.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(cards, id => Assert.True(int.Parse(id, System.Globalization.CultureInfo.InvariantCulture) is >= 1 and <= 8));
+
+        foreach (var id in PupilJourneyTheme.PuzzleMatchUniqueFaceIds())
+        {
+            Assert.Contains("/puzzles/zee/", PupilJourneyTheme.PuzzleMatchAsset(PupilJourneyTheme.ZeeExpeditie, id), StringComparison.Ordinal);
+        }
+    }
+
 }

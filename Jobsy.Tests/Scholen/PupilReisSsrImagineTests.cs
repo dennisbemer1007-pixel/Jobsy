@@ -14,7 +14,7 @@ namespace Jobsy.Tests.Scholen;
 public sealed class PupilReisSsrImagineTests
 {
     [Fact]
-    public void Groep78_reis_renders_imagine_panel_for_current_item()
+    public void Groep78_reis_puts_imagine_in_coach_bubble_not_yellow_panel()
     {
         var culture = NlCulture();
         var registry = new PupilQuestionSetRegistry();
@@ -33,17 +33,15 @@ public sealed class PupilReisSsrImagineTests
             groep78: true,
             themeKey: PupilJourneyTheme.ZeeExpeditie);
 
-        Assert.Contains("id=\"ll-imagine-9001\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-testid=\"ll-question-imagine\"", html, StringComparison.Ordinal);
-        Assert.Contains("ll-question__head", html, StringComparison.Ordinal);
-        Assert.Contains("data-ll-imagine-toggle", html, StringComparison.Ordinal);
         var imagineBody = SpokenText.CapitalizeFirstSentence(
             SpokenText.WithoutRepeatedLead(culture["Leerling.Reis.Imagine"], imagine));
+        Assert.Contains("data-testid=\"ll-g78-coach-imagine\"", html, StringComparison.Ordinal);
         Assert.Contains(imagineBody, html, StringComparison.Ordinal);
-        Assert.StartsWith("Een", imagineBody, StringComparison.Ordinal);
-        Assert.Contains("ll-info__top", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("ll-info__text\">Stel je voor:", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(culture["Leerling.Reis.Imagine"], html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"ll-question-imagine\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-ll-imagine-toggle", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"ll-info\"", html, StringComparison.Ordinal);
+        Assert.StartsWith("Een", imagineBody, StringComparison.Ordinal);
     }
 
     [Fact]
