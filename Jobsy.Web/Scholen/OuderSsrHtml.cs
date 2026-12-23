@@ -12,9 +12,14 @@ public static class OuderSsrHtml
 {
     public const string PagePath = "/ouder";
 
-    public static string RenderDocument(CultureState culture, string pageTitle, string bodyHtml)
+    public static string RenderDocument(
+        CultureState culture,
+        string pageTitle,
+        string bodyHtml,
+        bool ouderPortalPill = false,
+        string? stylesheetPath = null)
     {
-        var styles = PageAssetCatalog.StylesheetsForPupilSsr(PagePath);
+        var styles = PageAssetCatalog.StylesheetsForPupilSsr(stylesheetPath ?? PagePath);
         var lang = culture.Language;
         var sb = new StringBuilder();
         sb.Append("<!DOCTYPE html><html lang=\"");
@@ -36,7 +41,13 @@ public static class OuderSsrHtml
         sb.Append(PagePath);
         sb.Append("\"><img class=\"ll-topbar__logo\" src=\"/");
         sb.Append(Jobsy.Web.Media.BrandImages.Webp64);
-        sb.Append("\" width=\"28\" height=\"28\" alt=\"\" /><span>Lobsy</span></a></header><main class=\"ll-main\">");
+        sb.Append("\" width=\"28\" height=\"28\" alt=\"\" /><span>Lobsy</span></a>");
+        if (ouderPortalPill)
+        {
+            sb.Append("<span class=\"ll-topbar__pill\">Ouderportaal</span>");
+        }
+
+        sb.Append("</header><main class=\"ll-main\">");
         sb.Append(bodyHtml);
         sb.Append("</main><footer class=\"ll-legal\"><a href=\"");
         sb.Append(PublicRoutes.Privacy);
@@ -104,9 +115,17 @@ public static class OuderSsrHtml
         return sb.ToString();
     }
 
-    public static string RenderPassport(CultureState culture, PupilG78PassportWebDto passport, string? languageQuery)
+    public static string RenderPassport(
+        CultureState culture,
+        PupilG78PassportWebDto passport,
+        string? languageQuery,
+        string? inviteCardHtml = null)
     {
         var passportHtml = PupilG78PassportSsrHtml.Render(passport, culture);
+        if (!string.IsNullOrEmpty(inviteCardHtml))
+        {
+            passportHtml = inviteCardHtml + passportHtml;
+        }
         var passportPdf = PdfHref("/ouder/pdf", languageQuery);
         var answersPdf = PdfHref("/ouder/antwoorden/pdf", languageQuery);
         return $"""

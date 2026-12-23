@@ -6328,6 +6328,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<bool>("OnboardingFinaleV2Enabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("ParentQuestionnaireEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("PassportPartnersEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -7820,6 +7823,29 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("PupilCodes", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilParentObserverAnswers", b =>
+                {
+                    b.Property<Guid>("PupilCodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AnswersJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ParentCodeVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("PupilCodeId");
+
+                    b.ToTable("PupilParentObserverAnswers", (string)null);
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilProgress", b =>
@@ -12775,6 +12801,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("SchoolClass");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilParentObserverAnswers", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Scholen.PupilCode", "PupilCode")
+                        .WithOne()
+                        .HasForeignKey("Jobsy.Core.Entities.Scholen.PupilParentObserverAnswers", "PupilCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PupilCode");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilProgress", b =>

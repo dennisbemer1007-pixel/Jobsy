@@ -281,8 +281,18 @@ public static partial class PageAssetCatalog
             }
         }
 
+        var path = PageSeoCatalog.Normalize(rawPath);
+        if (path.StartsWith("/ouder", StringComparison.OrdinalIgnoreCase)
+            && !list.Contains(OuderQuestionnaireStylesheet, StringComparer.Ordinal))
+        {
+            list.Add(OuderQuestionnaireStylesheet);
+        }
+
         return list;
     }
+
+    private const string OuderQuestionnaireStylesheet =
+        "/css/features/ouder-questionnaire.css";
 
     public static IReadOnlyList<string> StylesheetsForSchoolSsr(string? rawPath = null)
     {
