@@ -1,9 +1,19 @@
 # Lobsy Test-Herontwerp Blauwdruk (`g78-4` & Volwassenen)
 
-**Versie:** 1.0 (definitieve tekst- en psychometrische blauwdruk voor directe implementatie)
-**Datum:** 22 december 2026
+**Versie:** 1.1 (15 items aangescherpt, zie *Wijzigingen*)
+**Datum:** 23 december 2026
 **Doelgroep:** Groep 7/8 (`PupilG78ScoringVersions.V4 = "g78-4"`, item-ID's `9401–9480`) én Volwassenen / Kandidaten (`AssessmentTestCatalog`)
 **Status:** Klaar om letterlijk over te nemen in code (PR 2, PR 3 en PR 4 op `acceptatie`)
+
+---
+
+## Wijzigingen
+
+**1.1 (23 december 2026)** — alleen teksten. ID's, constructen, volgorde, omgekeerde items en rekenregels zijn gelijk gebleven.
+- **Zuiverder meten:** `9409` en `9419` meten nu aandacht en hulp voor een ander (was: eerlijk zijn en willen winnen). `9468` meet nu gedrag bij het bedenken van oplossingen (was: voorkeur, dubbel met Openheid). `9480` zet betekenis tegenover zichtbaar resultaat (was: sfeer tegenover *samen* hard werken).
+- **Eén idee per vraag:** `9402`, `9403`, `9407`, `9416`, `9425`, `9443`, `9453`, `9475`.
+- **Gewone woorden in plaats van uitdrukkingen:** `9415`, `9432`, `9437`, en de kreeft-uitleg van `9401`, `9448` en `9466`.
+- **Nieuw:** sectie 2.3 met de vaste teksten bij de negen schuifbalken (persoonlijkheid en werkomgeving).
 
 ---
 
@@ -47,27 +57,27 @@
 
 #### 1A. Openheid & Nieuwsgierigheid (`BigFiveOpenheid`)
 - **9401** (`+`): *"Ik vind het leuk om nieuwe dingen uit te proberen, ook als ik nog niet precies weet hoe het werkt."*
-  - **Kreeft-uitleg:** *"Stel je voor dat er een nieuw spel of een nieuwe opdracht is die je nog nooit hebt gedaan. Word je daar nieuwsgierig van, of kijk je liever eerst even de kat uit de boom?"*
+  - **Kreeft-uitleg:** *"Stel je voor dat er een nieuw spel of een nieuwe opdracht is die je nog nooit hebt gedaan. Word je daar nieuwsgierig van, of kijk je liever eerst even hoe anderen het doen?"*
 - **9406** (`-`, omgekeerd): *"Ik houd het liefst vast aan een manier die ik al ken en waarvan ik weet dat die werkt."*
   - **Kreeft-uitleg:** *"Stel je voor dat je een werkstuk maakt. Kies je graag een vaste aanpak die altijd goed gaat, of probeer je liever steeds iets nieuws?"*
 - **9411** (`+`): *"Ik verzin graag eigen ideeën, verhalen of oplossingen die anders zijn dan bij anderen."*
   - **Kreeft-uitleg:** *"Stel je voor dat de klas een poster maakt. Bedenk jij dan graag iets heel eigens wat niemand anders heeft?"*
-- **9416** (`-`, omgekeerd): *"Ik vind opdrachten met één duidelijk goed antwoord fijner dan open opdrachten waar je zelf iets moet verzinnen."*
+- **9416** (`-`, omgekeerd): *"Ik vind een opdracht met één goed antwoord fijner dan een opdracht waarbij alles mag."*
   - **Kreeft-uitleg:** *"Stel je voor dat je mag kiezen tussen een rekenblad met vaste antwoorden of een leeg vel om zelf iets te maken. Wat past beter bij jou?"*
 
 #### 1B. Zorgvuldigheid & Structuur (`BigFiveZorgvuldigheid`)
-- **9402** (`+`): *"Ik maak mijn spullen en schoolwerk graag netjes en op tijd af."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je op vrijdag een opdracht moet inleveren. Zorg je er meestal voor dat hij ruim op tijd en verzorgd klaar is?"*
-- **9407** (`-`, omgekeerd): *"Ik begin vaak liever meteen met doen dan dat ik eerst alles precies op een rij zet."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je een grote bouwdoos openmaakt. Ga je liever direct lekker aan de slag, of sorteer je eerst rustig alle stukjes?"*
+- **9402** (`+`): *"Ik maak mijn schoolwerk graag netjes en precies."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je een tekening of verslag maakt voor school. Werk je graag door tot alles er netjes uitziet en goed klopt?"*
+- **9407** (`-`, omgekeerd): *"Ik begin liever meteen dan dat ik eerst de hele uitleg lees."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je een grote bouwdoos openmaakt. Ga je direct aan de slag, of lees je eerst rustig alle stappen?"*
 - **9412** (`+`): *"Als ik een afspraak maak met iemand, zorg ik ervoor dat ik die echt nakom."*
   - **Kreeft-uitleg:** *"Stel je voor dat je hebt beloofd iets mee te nemen voor een groepsopdracht. Kunnen anderen erop rekenen dat jij eraan denkt?"*
 - **9417** (`-`, omgekeerd): *"Mijn tas, bureau of kamer wordt snel een gezellige rommel als ik druk bezig ben."*
   - **Kreeft-uitleg:** *"Stel je voor dat je lekker aan het tekenen, bouwen of leren bent. Blijft alles netjes op zijn plek, of ligt al snel alles door elkaar?"*
 
 #### 1C. Extraversie & Energie (`BigFiveExtraversie`)
-- **9403** (`+`): *"Ik krijg energie van veel mensen om mij heen en praat makkelijk met nieuwe kinderen."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je op een sportdag of feestje bent waar je nog niet iedereen kent. Stap je makkelijk op iemand af voor een praatje?"*
+- **9403** (`+`): *"Ik word vrolijk van veel kinderen om mij heen."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je op een feestje of sportdag bent met heel veel kinderen. Krijg je daar zin in, of word je er juist moe van?"*
 - **9408** (`-`, omgekeerd): *"Na een drukke schooldag vind ik het heel fijn om even rustig alleen te zijn."*
   - **Kreeft-uitleg:** *"Stel je voor dat de bel gaat na een drukke dag op school. Laad je liever op in alle rust op je eigen plek, of zoek je meteen weer vrienden op?"*
 - **9413** (`+`): *"In een groep zeg ik vaak als een van de eersten hardop wat ik denk."*
@@ -78,20 +88,20 @@
 #### 1D. Vriendelijkheid & Meedenken (`BigFiveVriendelijkheid`)
 - **9404** (`+`): *"Ik merk het snel als iemand zich alleen of verdrietig voelt en probeer diegene te helpen."*
   - **Kreeft-uitleg:** *"Stel je voor dat een klasgenoot stil aan de kant zit in de pauze. Valt jou dat snel op en ga je er graag even bij zitten?"*
-- **9409** (`-`, omgekeerd): *"Ik zeg liever direct en eerlijk wat ik ergens van vind, ook als iemand het daar niet meteen mee eens is."*
-  - **Kreeft-uitleg:** *"Stel je voor dat iemand een plan heeft dat volgens jou niet gaat werken. Zeg je dat liever recht voor zijn raap, of verpak je het heel voorzichtig?"*
+- **9409** (`-`, omgekeerd): *"Ik let meer op mijn eigen dingen dan op hoe een ander zich voelt."*
+  - **Kreeft-uitleg:** *"Stel je voor dat een klasgenoot ziek was en vandaag weer op school is. Ben je vooral met je eigen dingen bezig, of vraag je hoe het gaat?"*
 - **9414** (`+`): *"Ik vind het belangrijk dat iedereen in een groepje zich prettig voelt en mee kan doen."*
   - **Kreeft-uitleg:** *"Stel je voor dat jullie een spel kiezen op het plein. Let je erop dat het een spel is waar iedereen aan mee kan doen?"*
-- **9419** (`-`, omgekeerd): *"Bij een spel of wedstrijd wil ik vooral graag winnen en ga ik vol voor het beste resultaat."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je een potje voetbal of een bordspel speelt. Ga je er helemaal voor om eerste te worden, of maakt winnen jou minder uit?"*
+- **9419** (`-`, omgekeerd): *"Als iemand hulp nodig heeft, maak ik liever eerst mijn eigen dingen af."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je lekker aan het tekenen bent en iemand laat zijn tas met spullen vallen. Teken je eerst rustig verder, of ga je meteen helpen?"*
 
 #### 1E. Rust & Veerkracht (`BigFiveStabiliteit`)
 - **9405** (`+`): *"Als er iets onverwachts gebeurt, blijf ik meestal rustig en kijk ik wat ik kan doen."*
   - **Kreeft-uitleg:** *"Stel je voor dat het rooster op school ineens verandert of iets anders loopt dan gedacht. Blijf je meestal kalm en pas je je makkelijk aan?"*
 - **9410** (`-`, omgekeerd): *"Voor een spreekbeurt, toets of nieuwe situatie merk ik dat ik snel zenuwachtig word."*
   - **Kreeft-uitleg:** *"Stel je voor dat je morgen iets spannends moet doen voor de klas. Krijg je daar snel kriebels of spanning van in je buik?"*
-- **9415** (`+`): *"Als iets een keer mislukt, ben ik dat meestal snel weer te boven."*
-  - **Kreeft-uitleg:** *"Stel je voor dat een tekening mislukt of een toets tegenviel. Lukt het je meestal om na even balen weer vrolijk verder te gaan?"*
+- **9415** (`+`): *"Als iets mislukt, voel ik me meestal snel weer goed."*
+  - **Kreeft-uitleg:** *"Stel je voor dat een tekening mislukt of een toets tegenvalt. Baal je even en ga je daarna weer vrolijk verder, of blijf je er langer mee zitten?"*
 - **9420** (`-`, omgekeerd): *"Ik kan na school nog lang nadenken over iets vervelends dat die dag is gebeurd."*
   - **Kreeft-uitleg:** *"Stel je voor dat je een klein meningsverschil had op het schoolplein. Blijft dat nog een tijdje door je hoofd spoken, of laat je het snel los?"*
 
@@ -145,19 +155,19 @@
   - **Kreeft-uitleg:** *"Stel je voor dat een vriend of klasgenoot ergens mee zit en bij jou komt om erover te praten."*
 
 #### 2E. `Enterprising` — Regelen & Ondernemen
-- **9425**: *"Een actie, marktje of toernooi bedenken en zorgen dat alles goed geregeld is."*
-  - **Kreeft-uitleg:** *"Stel je voor dat jullie geld ophalen voor een goed doel of een schooltoernooi organiseren, en jij regelt wie wat doet."*
+- **9425**: *"Een actie of marktje opzetten en anderen vragen om mee te doen."*
+  - **Kreeft-uitleg:** *"Stel je voor dat jullie geld ophalen voor een goed doel. Lijkt het je leuk om met het plan te komen en anderen mee te krijgen?"*
 - **9431**: *"Anderen enthousiast maken voor jouw idee of iets verkopen op een markt."*
   - **Kreeft-uitleg:** *"Stel je voor dat je op Koningsdag of op een schoolmarkt staat en mensen overtuigt om bij jouw kraampje te kijken."*
-- **9437**: *"De leiding nemen in een groepje en knopen doorhakken als niemand kan kiezen."*
-  - **Kreeft-uitleg:** *"Stel je voor dat een groepje twijfelt wat de volgende stap is. Lijkt het jou leuk om de knoop door te hakken en de groep op gang te helpen?"*
-- **9443**: *"Voor een groep staan om een presentatie te geven of een debat te voeren."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je jouw plan of mening met pit mag presenteren voor een zaal of klas."*
+- **9437**: *"De leiding nemen in een groepje en een keuze maken als niemand kan kiezen."*
+  - **Kreeft-uitleg:** *"Stel je voor dat een groepje maar blijft twijfelen. Lijkt het jou leuk om dan te zeggen wat jullie gaan doen en iedereen op gang te helpen?"*
+- **9443**: *"Voor een groep staan en vertellen waarom jouw plan goed is."*
+  - **Kreeft-uitleg:** *"Stel je voor dat jij een leuk plan hebt voor de klas. Lijkt het je leuk om voor de groep te gaan staan en iedereen te vertellen waarom het een goed plan is?"*
 
 #### 2F. `Conventional` — Ordenen & Precies werken
 - **9426**: *"Spullen, lijstjes of gegevens heel netjes sorteren zodat alles direct te vinden is."*
   - **Kreeft-uitleg:** *"Stel je voor dat je een volle kast, boekenhoek of map helemaal logisch op kleur, naam of nummer mag indelen."*
-- **9432**: *"Een planning of tijdschema maken zodat een dag of project op rolletjes loopt."*
+- **9432**: *"Een planning of tijdschema maken zodat iedereen weet wat er wanneer gebeurt."*
   - **Kreeft-uitleg:** *"Stel je voor dat jij voor een schoolreisje of project precies opschrijft hoe laat wat gebeurt en wat er mee moet."*
 - **9438**: *"Bedragen bijhouden, uitrekenen en controleren of alles precies klopt."*
   - **Kreeft-uitleg:** *"Stel je voor dat jij de kas van een clubje of actie bijhoudt en narekent of elk eurocentje klopt."*
@@ -196,8 +206,8 @@
 #### 3C. Communiceren (`Communiceren`)
 - **9447** (`+`): *"Ik kan in duidelijke woorden uitleggen wat ik bedoel, zodat anderen mij goed begrijpen."*
   - **Kreeft-uitleg:** *"Stel je voor dat je de spelregels van een nieuw spel uitlegt aan een vriend. Snappen anderen meteen hoe het werkt?"*
-- **9453** (`+`): *"Als ik een opdracht niet goed snap, stel ik een vraag aan de juf, meester of iemand thuis."*
-  - **Kreeft-uitleg:** *"Stel je voor dat een uitleg iets te snel ging. Durf je dan je vinger op te steken of om extra uitleg te vragen?"*
+- **9453** (`+`): *"Als ik iets niet snap, stel ik er een vraag over."*
+  - **Kreeft-uitleg:** *"Stel je voor dat een uitleg te snel ging. Vraag je dan om extra uitleg, op school of thuis?"*
 - **9459** (`+`): *"Als er een misverstand is, praat ik het rustig uit zodat we weer verder kunnen."*
   - **Kreeft-uitleg:** *"Stel je voor dat een vriend boos is omdat die iets verkeerd heeft begrepen. Lukt het jou om dat rustig met elkaar te bespreken?"*
 - **9465** (`-`, omgekeerd): *"Ik vind het lastig om onder woorden te brengen wat ik precies denk of voel."*
@@ -205,13 +215,13 @@
 
 #### 3D. Doorzetten (`Doorzetten`)
 - **9448** (`+`): *"Als een opdracht moeilijk is, blijf ik het op verschillende manieren proberen totdat het lukt."*
-  - **Kreeft-uitleg:** *"Stel je voor dat een moeilijke rekensom of lastige truc met sport niet in één keer lukt. Blijf je oefenen totdat je het onder de knie hebt?"*
+  - **Kreeft-uitleg:** *"Stel je voor dat een moeilijke rekensom of lastige truc met sport niet in één keer lukt. Blijf je oefenen totdat je het kunt?"*
 - **9454** (`+`): *"Ook als een taak een beetje saai is, maak ik hem toch netjes af."*
   - **Kreeft-uitleg:** *"Stel je voor dat je een stukje huiswerk of klusje moet doen waar je niet zoveel zin in hebt. Zet je toch even door tot het klaar is?"*
 - **9460** (`+`): *"Als ik een fout maak, gebruik ik die om het de volgende keer beter te doen."*
   - **Kreeft-uitleg:** *"Stel je voor dat je een foutje ontdekt in je toets of bouwproject. Kijk je wat je ervan kunt leren voor de volgende keer?"*
 - **9466** (`-`, omgekeerd): *"Als iets na twee keer proberen nog niet lukt, leg ik het meestal snel aan de kant."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je ergens flink op vastloopt. Stop je er dan liever mee om iets anders te doen, of bijt je je erin vast?"*
+  - **Kreeft-uitleg:** *"Stel je voor dat je ergens niet verder mee komt. Ga je dan liever iets anders doen, of blijf je het proberen?"*
 
 #### 3E. Problemen oplossen (`ProblemenOplossen`)
 - **9449** (`+`): *"Als iets vastloopt, zoek ik rustig uit waar het probleem precies zit voordat ik iets verander."*
@@ -230,8 +240,8 @@
   - **Kreeft-uitleg:** *"Stel je voor dat je van simpele spullen zoals karton, touw en stiften iets heel verrassends maakt."*
 - **9462** (`+`): *"Ik stel graag 'wat als...'-vragen om nieuwe mogelijkheden te ontdekken."*
   - **Kreeft-uitleg:** *"Stel je voor dat jullie een bekend spel spelen. Denk je dan weleens: wat als we een nieuwe regel verzinnen waardoor het nóg leuker wordt?"*
-- **9468** (`-`, omgekeerd): *"Ik kies bij een opdracht meestal liever voor een bestaand voorbeeld dan dat ik zelf iets nieuws bedenk."*
-  - **Kreeft-uitleg:** *"Stel je voor dat er een mooi voorbeeld op het bord hangt. Maak je dat liever precies zo na, of geef je er je eigen draai aan?"*
+- **9468** (`-`, omgekeerd): *"Als ik iets moet bedenken of oplossen, houd ik me aan de stappen die ik al ken."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je een brug van papier moet bouwen. Doe je het zoals je het al eens hebt geleerd, of probeer je een heel nieuwe manier?"*
 
 ---
 
@@ -276,9 +286,9 @@
   - **Rechts (5):** *"Ik voel me het best op een levendige plek waar veel gebeurt."*
   - **Kreeft-uitleg:** *"Stel je voor dat je ergens aan werkt. Werk je fijner in een rustige ruimte, of juist op een bruisende plek met beweging om je heen?"*
 - **9475**:
-  - **Links (1):** *"Ik werk liever één taak helemaal af voordat ik aan iets nieuws begin."*
-  - **Rechts (5):** *"Ik vind het leuk om veel verschillende dingen door elkaar te doen."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je een dag mag indelen. Focus je liever op één groot project, of wissel je graag vaak af tussen allerlei kleine dingen?"*
+  - **Links (1):** *"Ik vind een dag fijn waarop ik rustig met één ding bezig ben."*
+  - **Rechts (5):** *"Ik vind een dag fijn waarop ik veel verschillende dingen doe."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je een dag mag indelen. Kies je één ding waar je rustig de tijd voor hebt, of doe je liever van alles achter elkaar?"*
 - **9479**:
   - **Links (1):** *"Ik vind het fijn als een dag ongeveer loopt zoals ik vooraf wist."*
   - **Rechts (5):** *"Ik vind het leuk als een dag vol verrassingen en onverwachte dingen zit."*
@@ -294,9 +304,9 @@
   - **Rechts (5):** *"Ik kies liever een uitdaging waarbij je kunt laten zien hoe goed je bent en een doel kunt halen."*
   - **Kreeft-uitleg:** *"Stel je voor dat je mag kiezen uit twee projecten: iets nuttigs voor de buurt of school maken, of een spannende uitdaging om een record te breken?"*
 - **9480**:
-  - **Links (1):** *"Een fijne sfeer waarin iedereen aardig voor elkaar is, vind ik het allerbelangrijkst."*
-  - **Rechts (5):** *"Samen hard werken om het beste resultaat neer te zetten, vind ik het allerbelangrijkst."*
-  - **Kreeft-uitleg:** *"Stel je voor dat je in een team zit. Wat geeft jou het beste gevoel: een supergezellige sfeer, of samen een topprestatie neerzetten?"*
+  - **Links (1):** *"Ik word blij als mijn werk iets goeds doet voor een ander."*
+  - **Rechts (5):** *"Ik word blij als mijn werk een mooi resultaat geeft dat je kunt zien."*
+  - **Kreeft-uitleg:** *"Stel je voor dat je iets hebt gemaakt. Word je het blijst als iemand er echt mee geholpen is, of als je ziet hoe mooi het is geworden?"*
 
 ---
 
@@ -362,6 +372,7 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
    - *Regel 2:* Als `BigFiveExtraversie ≤ 2,50` én `EnvSamenVsAlleen ≥ 3,67`, schrijf over *"rustig en zelfstandig werken"* en noem de leerling nergens *"een echte groepsprater"*. Als `BigFiveExtraversie ≤ 2,50` maar `Samenwerken ≥ 3,75`, benoem die combinatie positief en kloppend: *"Je hoeft niet de drukste in de groep te zijn om geweldig samen te werken — juist doordat je rustig luistert, werk je fijn met anderen samen."*
    - *Regel 3:* Elke bewering in het *"Dit ben jij"*-verhaal moet een `EvidenceItemId` uit de antwoorden van deze leerling hebben. Geen losse standaardzinnen die niet bij de antwoorden passen.
    - *Regel 4:* Geen enkele sectie mag leeg renderen of vervallen tot "alle 10 sectoren".
+   - *Regel 5:* Een kant van een persoonlijkheidseigenschap krijgt geen eigen bewering als die botst met een sterke vaardigheid, hoofdinteresse of voorkeur. Voorbeeld: `BigFiveVriendelijkheid ≤ 2,50` botst met een sterke `Samenwerken`, met hoofdinteresse `S` en met `EnvBetekenisVsResultaat ≤ 2,33`.
 
 #### B. Opbouw van het uitgebreide Paspoort (6–7 overzichtelijke pagina's) & "Dit ben jij"-blad
 - **Pagina 1 — Voorblad & "Dit ben jij"-verhaal:** warm, samenhangend persoonlijk verhaal (3 korte alinea's: wie je bent uit Deel 1, waar je blij van wordt uit Deel 2, hoe je werkt uit Deel 3 & 4) + Lobsy-kreeft als motivator.
@@ -371,3 +382,73 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
 - **Pagina 5 — Beroepen om eens te bekijken:** 5 beroepenkaarten mét foto's, korte uitleg wat je doet op een werkdag en waarom het past bij jouw antwoorden.
 - **Pagina 6 — Hier voel je je thuis & Dit vind je belangrijk (Deel 4):** de 4 werkomgeving- en waardenkaarten + concrete gesprekstips voor op school en **thuis** (met ouders of verzorgers).
 - **Pagina 7 (compacte sluitpagina) — Hoe werkt jouw Lobsy Paspoort?:** eerlijke, geruststellende uitleg voor leerling, leerkracht en thuis dat dit een momentopname en gespreksstart is (geen stempel of einduitslag).
+
+### 2.3 Vaste teksten bij de schuifbalken
+
+De balken staan op "Dit ben jij", in het Paspoort en op `/ouder`. Ze laten een plek zien, nooit een getal. Beide kanten zijn even goed.
+- **Persoonlijkheid:** links = gemiddelde `≤ 2,50`, rechts = `≥ 3,50`, anders midden. Botst een kant met een vaardigheid of voorkeur uit sectie 2.2 A6, dan staat er: *"Bij deze vragen koos je vaker voor deze kant: … In je andere antwoorden zie je ook iets anders. Dat kan allebei."*
+- **Werkomgeving:** links, midden en rechts volgen sectie 2.2 A5.
+- Onder elke balk staan alleen antwoorden die de leerling zelf gaf.
+
+#### Openheid (`BigFiveOpenheid`)
+- **Uitleg:** Hoe graag je iets nieuws probeert.
+- **Kanten:** wat ik al ken ↔ iets nieuws
+- **Links:** Je kiest vaak voor wat je al kent. Dat geeft houvast.
+- **Midden:** Je houdt van wat je kent, en iets nieuws mag er ook bij.
+- **Rechts:** Je staat open voor iets nieuws. Dingen uitproberen of zelf bedenken past bij jou.
+
+#### Zorgvuldigheid (`BigFiveZorgvuldigheid`)
+- **Uitleg:** Hoe netjes en precies je werkt.
+- **Kanten:** meteen beginnen ↔ netjes en precies
+- **Links:** Je begint graag snel. Heel precies werken hoeft voor jou niet altijd.
+- **Midden:** De ene keer neem je de tijd om precies te werken, de andere keer begin je snel.
+- **Rechts:** Je doet dingen graag goed en precies. Daar neem je de tijd voor.
+
+#### Extraversie (`BigFiveExtraversie`)
+- **Uitleg:** Hoe je omgaat met drukte en andere kinderen.
+- **Kanten:** liever rustig ↔ graag veel kinderen
+- **Links:** Rust past goed bij jou. Je hoeft niet altijd midden in de drukte te staan.
+- **Midden:** Drukte is soms leuk, en rust is soms fijn. Allebei past bij jou.
+- **Rechts:** Je vindt het leuk als er veel kinderen om je heen zijn. Je laat ook graag van je horen.
+
+#### Vriendelijkheid (`BigFiveVriendelijkheid`)
+- **Uitleg:** Hoe je op anderen let.
+- **Kanten:** eerst mijn eigen dingen ↔ eerst de ander
+- **Links:** Je eigen dingen gaan bij jou vaak voor. Daarna kijk je naar een ander.
+- **Midden:** Je hebt oog voor anderen, en je eigen dingen zijn ook belangrijk voor je.
+- **Rechts:** Je hebt oog voor anderen. Je wilt graag dat iedereen zich fijn voelt.
+
+#### Rust in je hoofd (`BigFiveStabiliteit`)
+- **Uitleg:** Hoe je omgaat met spanning.
+- **Kanten:** snel spanning ↔ vaak rustig
+- **Links:** Iets spannends voel je snel, en het blijft soms even in je hoofd. Dat hebben veel kinderen.
+- **Midden:** Soms blijf je kalm, en soms voel je iets spannends wat langer.
+- **Rechts:** Spannende dingen kun je meestal goed aan. Daarna ga je weer gewoon verder.
+
+#### Samen of zelfstandig (`EnvSamenVsAlleen`)
+- **Uitleg:** Met wie je graag werkt.
+- **Kanten:** samen ↔ zelfstandig
+- **Links:** Jij kiest vaak voor samen werken.
+- **Midden:** Samen en zelfstandig werken passen allebei bij jou.
+- **Rechts:** Jij kiest vaak voor zelfstandig werken.
+
+#### Duidelijke regels of vrijheid (`EnvStructuurVsVrijheid`)
+- **Uitleg:** Hoeveel je zelf wilt kiezen.
+- **Kanten:** duidelijke regels ↔ vrijheid
+- **Links:** Jij kiest vaak voor duidelijke regels.
+- **Midden:** Duidelijke regels zijn fijn voor jou, en zelf kiezen ook.
+- **Rechts:** Jij kiest graag zelf hoe je iets doet.
+
+#### Rustig of druk (`EnvRustVsDynamiek`)
+- **Uitleg:** Hoe het om je heen mag zijn.
+- **Kanten:** rustig ↔ druk
+- **Links:** Jij kiest vaak voor rust.
+- **Midden:** Rust en drukte passen allebei bij jou.
+- **Rechts:** Jij kiest vaak voor drukte en afwisseling.
+
+#### Betekenis of resultaat (`EnvBetekenisVsResultaat`)
+- **Uitleg:** Waar je blij van wordt als je werkt.
+- **Kanten:** iets doen voor een ander ↔ een mooi resultaat
+- **Links:** Jij vindt het vaak het fijnst om iets goeds te doen voor een ander.
+- **Midden:** Iets doen voor een ander en een mooi resultaat zijn allebei belangrijk voor jou.
+- **Rechts:** Jij vindt het vaak het fijnst als er een mooi resultaat is.

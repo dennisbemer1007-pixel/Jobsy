@@ -20,19 +20,27 @@ public static class PupilG78V4Evidence
             return [];
         }
 
-        var interest = PupilG78V4Dimensions.Interests.Contains(dimension);
-        var bipolar = PupilG78V4Dimensions.Environment.Contains(dimension);
+        var facts = AllFactsFor(profile, dimension);
+        if (PupilG78V4Dimensions.Interests.Contains(dimension))
+        {
+            return facts;
+        }
+
         var direction = Math.Sign(Math.Round(mean, 2) - 3);
+        return facts
+            .Where(f => Math.Sign(PupilG78V4Profile.ItemScore(PupilG78V4Profile.Question(f.ItemId), profile.Raw(f.ItemId)!.Value) - 3) == direction)
+            .ToList();
+    }
+
+    /// <summary>All facts of one dimension, also the ones that point the other way than the mean. Strongest first.</summary>
+    public static IReadOnlyList<PupilG78V4Fact> AllFactsFor(PupilG78V4Profile profile, string dimension)
+    {
+        var bipolar = PupilG78V4Dimensions.Environment.Contains(dimension);
         return PupilG78V4Profile.ItemIds(dimension)
-            .Select(id => (Question: PupilG78V4Profile.Question(id), Raw: profile.Raw(id)))
+            .Select(id => (Id: id, Raw: profile.Raw(id)))
             .Where(x => x.Raw is not null)
             .Where(x => bipolar ? x.Raw != 3 : x.Raw >= 4)
-            .Where(x => interest || Math.Sign(PupilG78V4Profile.ItemScore(x.Question, x.Raw!.Value) - 3) == direction)
-            .Select(x => new PupilG78V4Fact(
-                x.Question.Id,
-                dimension,
-                Clause(x.Question.Id, x.Raw!.Value),
-                Math.Abs(x.Raw!.Value - 3)))
+            .Select(x => new PupilG78V4Fact(x.Id, dimension, Clause(x.Id, x.Raw!.Value), Math.Abs(x.Raw!.Value - 3)))
             .OrderByDescending(f => f.Strength)
             .ThenBy(f => f.ItemId)
             .ToList();
@@ -103,22 +111,22 @@ public static class PupilG78V4Evidence
         [9401] = "je vindt het leuk om nieuwe dingen uit te proberen",
         [9406] = "je houdt graag vast aan een manier die je al kent",
         [9411] = "je verzint graag eigen ideeën die anders zijn dan bij anderen",
-        [9416] = "je vindt opdrachten met één duidelijk goed antwoord fijn",
-        [9402] = "je maakt je spullen en schoolwerk graag netjes en op tijd af",
-        [9407] = "je begint vaak liever meteen met doen",
+        [9416] = "je vindt een opdracht met één goed antwoord fijner dan een opdracht waarbij alles mag",
+        [9402] = "je maakt je schoolwerk graag netjes en precies",
+        [9407] = "je begint liever meteen dan dat je eerst de hele uitleg leest",
         [9412] = "je zorgt ervoor dat je afspraken nakomt",
         [9417] = "je maakt er snel een gezellige rommel van als je druk bezig bent",
-        [9403] = "je krijgt energie van veel mensen om je heen",
+        [9403] = "je wordt vrolijk van veel kinderen om je heen",
         [9408] = "je vindt het na een drukke schooldag fijn om even rustig alleen te zijn",
         [9413] = "je zegt in een groep vaak als een van de eersten wat je denkt",
         [9418] = "je luistert in een nieuw groepje meestal eerst rustig mee",
         [9404] = "je merkt het snel als iemand zich alleen of verdrietig voelt",
-        [9409] = "je zegt liever direct en eerlijk wat je ergens van vindt",
+        [9409] = "je let vooral op je eigen dingen",
         [9414] = "je vindt het belangrijk dat iedereen in een groepje mee kan doen",
-        [9419] = "je gaat bij een spel of wedstrijd vol voor het beste resultaat",
+        [9419] = "je maakt liever eerst je eigen dingen af voordat je een ander helpt",
         [9405] = "je blijft meestal rustig als er iets onverwachts gebeurt",
         [9410] = "je merkt dat je snel zenuwachtig wordt voor iets spannends",
-        [9415] = "je bent er meestal snel weer bovenop als iets mislukt",
+        [9415] = "je voelt je meestal snel weer goed als iets mislukt",
         [9420] = "je kunt na school nog lang nadenken over iets vervelends",
     };
 
@@ -140,10 +148,10 @@ public static class PupilG78V4Evidence
         [9430] = "zorgen voor mensen die ziek zijn of steun nodig hebben",
         [9436] = "een training, spelletjesmiddag of workshop begeleiden",
         [9442] = "luisteren naar iemand met een probleem",
-        [9425] = "een actie, marktje of toernooi regelen",
+        [9425] = "een actie of marktje opzetten",
         [9431] = "anderen enthousiast maken voor jouw idee of iets verkopen",
         [9437] = "de leiding nemen in een groepje",
-        [9443] = "een presentatie of debat voor een groep",
+        [9443] = "voor een groep vertellen waarom jouw plan goed is",
         [9426] = "spullen, lijstjes of gegevens heel netjes sorteren",
         [9432] = "een planning of tijdschema maken",
         [9438] = "bedragen bijhouden en controleren of alles klopt",
@@ -161,7 +169,7 @@ public static class PupilG78V4Evidence
         [9458] = "je legt je spullen {0} van tevoren klaar",
         [9464] = "je merkt {0} pas op het laatste moment dat iets nog af moet",
         [9447] = "je kunt {0} in duidelijke woorden uitleggen wat je bedoelt",
-        [9453] = "je stelt {0} een vraag als je een opdracht niet goed snapt",
+        [9453] = "je stelt {0} een vraag als je iets niet snapt",
         [9459] = "je praat een misverstand {0} rustig uit",
         [9465] = "je vindt het {0} lastig om te zeggen wat je precies denkt of voelt",
         [9448] = "je blijft {0} op verschillende manieren proberen tot het lukt",
@@ -175,7 +183,7 @@ public static class PupilG78V4Evidence
         [9450] = "je bedenkt {0} meerdere ideeën voor één opdracht",
         [9456] = "je combineert {0} spullen of ideeën op een nieuwe manier",
         [9462] = "je stelt {0} 'wat als'-vragen",
-        [9468] = "je kiest bij een opdracht {0} liever voor een bestaand voorbeeld",
+        [9468] = "je houdt je {0} aan de stappen die je al kent",
     };
 
     private static readonly Dictionary<int, (string Left, string Right)> Sides = new()
@@ -187,11 +195,11 @@ public static class PupilG78V4Evidence
         [9474] = ("je vindt het fijn als iemand duidelijk zegt wat er van je verwacht wordt", "je vogelt graag zelf uit wat de beste aanpak is"),
         [9478] = ("je houdt van vaste tijden en een overzichtelijk rooster", "je schuift graag zelf met wanneer je wat doet"),
         [9471] = ("je voelt je het best op een rustige plek", "je voelt je het best op een levendige plek"),
-        [9475] = ("je maakt liever eerst één taak helemaal af", "je vindt het leuk om veel verschillende dingen door elkaar te doen"),
+        [9475] = ("je vindt een dag fijn waarop je rustig met één ding bezig bent", "je vindt een dag fijn waarop je veel verschillende dingen doet"),
         [9479] = ("je vindt het fijn als een dag loopt zoals je vooraf wist", "je vindt een dag vol verrassingen leuk"),
         [9472] = ("je vindt het belangrijk om andere mensen of dieren te helpen", "je vindt het belangrijk om ergens heel goed in te worden"),
         [9476] = ("je kiest liever een opdracht waar iedereen iets aan heeft", "je kiest liever een uitdaging waarin je een doel kunt halen"),
-        [9480] = ("je vindt een fijne sfeer het allerbelangrijkst", "je vindt samen hard werken voor het beste resultaat het allerbelangrijkst"),
+        [9480] = ("je wordt blij als je werk iets goeds doet voor een ander", "je wordt blij als je werk een mooi resultaat geeft dat je kunt zien"),
     };
 
     private static readonly Dictionary<int, (string Left, string Right)> SideLabels = new()
@@ -203,10 +211,10 @@ public static class PupilG78V4Evidence
         [9474] = ("Weten wat er van je verwacht wordt", "Zelf de beste aanpak vinden"),
         [9478] = ("Vaste tijden en overzicht", "Zelf je tijd indelen"),
         [9471] = ("Een rustige plek", "Een levendige plek"),
-        [9475] = ("Eén taak tegelijk", "Veel afwisseling"),
+        [9475] = ("Rustig met één ding bezig zijn", "Veel verschillende dingen doen"),
         [9479] = ("Weten hoe de dag loopt", "Een dag vol verrassingen"),
         [9472] = ("Mensen of dieren helpen", "Ergens heel goed in worden"),
         [9476] = ("Iets doen waar iedereen iets aan heeft", "Een uitdaging met een doel"),
-        [9480] = ("Een fijne sfeer", "Samen het beste resultaat halen"),
+        [9480] = ("Iets goeds doen voor een ander", "Een mooi resultaat zien"),
     };
 }

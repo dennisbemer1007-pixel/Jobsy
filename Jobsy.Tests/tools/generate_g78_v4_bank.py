@@ -10,6 +10,7 @@ SOURCE = ROOT / "docs/g78-4/blauwdruk-g78-4.md"
 BANK = ROOT / "Jobsy.Core/Scholen/PupilQuestionBankG78V4.cs"
 STRINGS = ROOT / "Jobsy.Core/Scholen/PupilQuestionBankNlStringsG78V4.cs"
 COMPETENCIES = ROOT / "Jobsy.Core/Scholen/PupilG78V4CompetencyTexts.cs"
+SCALES = ROOT / "Jobsy.Core/Scholen/PupilG78V4ScaleTexts.cs"
 
 QUOTED = r'\*"(.+)"\*\s*$'
 RIASEC = {"Realistic", "Investigative", "Artistic", "Social", "Enterprising", "Conventional"}
@@ -60,6 +61,16 @@ def parse_competencies(lines: list[str]) -> list[dict]:
         opening, rest = re.match(r"(.+?[.!?]) (.+)$", growth).groups()
         block.update(opening=opening, rest=rest, tip=tip)
     return blocks
+
+
+def parse_scales(lines: list[str]) -> list[dict]:
+    scales: list[dict] = []
+    for line in lines[lines.index("### 2.3 Vaste teksten bij de schuifbalken") :]:
+        if m := re.match(r"#### (.+) \(`(\w+)`\)$", line):
+            scales.append({"title": m.group(1), "code": m.group(2)})
+        elif scales and (m := re.match(r"- \*\*(Uitleg|Kanten|Links|Midden|Rechts):\*\* (.+)$", line)):
+            scales[-1][m.group(1)] = m.group(2)
+    return scales
 
 
 def model(category: str) -> str:
@@ -232,6 +243,57 @@ public static class PupilG78V4CompetencyTexts
     ];
 
     public static PupilG78V4CompetencyText For(string code)
+        => All.First(t => string.Equals(t.Code, code, StringComparison.Ordinal));
+}
+""",
+        encoding="utf-8",
+    )
+
+    scales = parse_scales(lines)
+    assert len(scales) == 9
+    rows = []
+    for scale in scales:
+        left, right = scale["Kanten"].split(" ↔ ")
+        rows.append(
+            "        new(\n"
+            f"            {category_ref(scale['code'])},\n"
+            f"            {cs(scale['title'])},\n"
+            f"            {cs(scale['Uitleg'])},\n"
+            f"            {cs(left)},\n"
+            f"            {cs(right)},\n"
+            f"            {cs(scale['Links'])},\n"
+            f"            {cs(scale['Midden'])},\n"
+            f"            {cs(scale['Rechts'])}),"
+        )
+
+    SCALES.write_text(
+        """namespace Jobsy.Core.Scholen;
+
+/// <summary>Fixed B1 texts of one slider: the two ends, and one sentence for left, the middle and right.</summary>
+public sealed record PupilG78V4ScaleText(
+    string Code,
+    string Title,
+    string Explains,
+    string LeftEnd,
+    string RightEnd,
+    string Left,
+    string Middle,
+    string Right);
+
+/// <summary>
+/// Slider texts for g78-4, copied literally from docs/g78-4/blauwdruk-g78-4.md (section 2.3)
+/// by Jobsy.Tests/tools/generate_g78_v4_bank.py.
+/// </summary>
+public static class PupilG78V4ScaleTexts
+{
+    public static readonly IReadOnlyList<PupilG78V4ScaleText> All =
+    [
+"""
+        + "\n".join(rows)
+        + """
+    ];
+
+    public static PupilG78V4ScaleText For(string code)
         => All.First(t => string.Equals(t.Code, code, StringComparison.Ordinal));
 }
 """,
