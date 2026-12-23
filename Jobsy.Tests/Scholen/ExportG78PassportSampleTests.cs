@@ -168,7 +168,7 @@ public class ExportG78PassportSampleTests
             var competencies = string.Join('\n', docCheck.GetPages()
                 .Skip(1)
                 .Select(p => p.Text)
-                .Where(t => t.Contains("Jouw competenties", StringComparison.Ordinal)));
+                .Where(t => t.Contains("Jouw vaardigheden", StringComparison.Ordinal)));
             Assert.Contains("Hier ben je sterk in", competencies, StringComparison.Ordinal);
             Assert.Contains("Hier kun je nog in groeien", competencies, StringComparison.Ordinal);
             Assert.Contains("Oefentip voor deze week", competencies, StringComparison.Ordinal);
@@ -194,7 +194,7 @@ doc = fitz.open(sys.argv[1])
 out_dir = sys.argv[2]
 for i, page in enumerate(doc):
     t = page.get_text()
-    if i > 0 and ("Waar jij energie van krijgt" in t or "Jouw competenties" in t):
+    if i > 0 and ("Waar jij energie van krijgt" in t or "Jouw vaardigheden" in t):
         pix = page.get_pixmap(matrix=fitz.Matrix(120/72, 120/72))
         pix.save(f"{out_dir}/g78-pdf-section-page-{i}.png")
 print("ok", doc.page_count)

@@ -184,10 +184,10 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Col.Liever"] = "Liever niet";
         d["LeerlingPassport.G78.Col.OpSchool"] = "Op school";
         d["LeerlingPassport.G78.Col.VrijeTijd"] = "In je vrije tijd";
-        d["LeerlingPassport.G78.Page.Competencies"] = "Jouw competenties";
+        d["LeerlingPassport.G78.Page.Competencies"] = "Jouw vaardigheden";
         d["LeerlingPassport.G78.Page.Competencies.Kicker"] = "WAT JIJ LAAT ZIEN";
         d["LeerlingPassport.G78.Page.Competencies.Intro"] =
-            "Een competentie is iets wat je doet, en wat je kunt leren. Hier lees je wat jij al vaak laat zien en waar je nog in kunt groeien.";
+            "Een vaardigheid is iets wat je doet, en wat je kunt leren. Hier lees je wat jij al vaak laat zien en waar je nog in kunt groeien.";
         d["LeerlingPassport.G78.Competency.WhatIs"] = "Wat is dit?";
         d["LeerlingPassport.G78.Competency.YourAnswers"] = "Dit koos jij zelf";
         d["LeerlingPassport.G78.Strengths.Title"] = "Hier ben je sterk in";

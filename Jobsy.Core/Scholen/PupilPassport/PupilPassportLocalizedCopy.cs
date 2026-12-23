@@ -166,10 +166,10 @@ public static class PupilPassportLocalizedCopy
         "LeerlingPassport.G78.Col.Liever" => "Rather not",
         "LeerlingPassport.G78.Col.OpSchool" => "At school",
         "LeerlingPassport.G78.Col.VrijeTijd" => "In your free time",
-        "LeerlingPassport.G78.Page.Competencies" => "Your competencies",
+        "LeerlingPassport.G78.Page.Competencies" => "Your skills",
         "LeerlingPassport.G78.Page.Competencies.Kicker" => "WHAT YOU SHOW",
         "LeerlingPassport.G78.Page.Competencies.Intro" =>
-            "A competency is something you do, and something you can learn. Here you read what you often show already and where you can still grow.",
+            "A skill is something you do, and something you can learn. Here you read what you often show already and where you can still grow.",
         "LeerlingPassport.G78.Competency.WhatIs" => "What is this?",
         "LeerlingPassport.G78.Competency.YourAnswers" => "You chose this yourself",
         "LeerlingPassport.G78.Strengths.Title" => "Your strengths",

@@ -22,7 +22,7 @@ public sealed class PupilPassportG78BlueprintTests
         Assert.Equal(7, pages.Count);
         string[] titles =
         [
-            "Dit ben jij", "Waar jij energie van krijgt", "Wat ik leuk vind en belangrijk vind", "Jouw competenties",
+            "Dit ben jij", "Waar jij energie van krijgt", "Wat ik leuk vind en belangrijk vind", "Jouw vaardigheden",
             "Beroepen om eens te bekijken", "Hier voel je je thuis", "Hoe werkt jouw Lobsy Paspoort?",
         ];
         for (var i = 0; i < titles.Length; i++)
@@ -85,7 +85,7 @@ public sealed class PupilPassportG78BlueprintTests
         var text = string.Concat(pages);
 
         Assert.Equal(5, pages.Count);
-        Assert.DoesNotContain(Squeeze("Jouw competenties"), text, StringComparison.Ordinal);
+        Assert.DoesNotContain(Squeeze("Jouw vaardigheden"), text, StringComparison.Ordinal);
         Assert.DoesNotContain(Squeeze("Hier ben je sterk in"), text, StringComparison.Ordinal);
         Assert.DoesNotContain(Squeeze("Hier kun je nog in groeien"), text, StringComparison.Ordinal);
         Assert.DoesNotContain(Squeeze("die bij jou passen"), text, StringComparison.Ordinal);
