@@ -142,7 +142,7 @@ public static class PupilPassportCopy
         d["LeerlingPassport.Section.Discover"] = "Dit wil ik nog ontdekken";
         d["LeerlingPassport.Section.Tip"] = "Tip voor thuis en in de klas";
         d["LeerlingPassport.Footer.G78"] =
-            "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken, voor jou, je ouders en je leraar.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
+            "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken, voor jou, thuis en op school.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
         d["LeerlingPassport.Footer.Vo"] =
             "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
 
@@ -229,7 +229,7 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Talk.Empty"] = "Kies samen een vraag om over te praten.";
         d["LeerlingPassport.G78.Where.Intro"] =
             "Dit zijn ideeën om eens te bekijken, gebaseerd op wat jij leuk vindt en goed kunt. Jij kiest zelf.";
-        d["LeerlingPassport.G78.Beroep.Title"] = "10 soorten werk om te ontdekken";
+        d["LeerlingPassport.G78.Beroep.Title"] = "Soorten werk die bij jou passen";
         d["LeerlingPassport.G78.School.Title"] = "Schoolrichtingen om eens te bekijken";
         d["LeerlingPassport.G78.School.Sub"] = "Geen advies, wel een idee om over te praten";
         d["LeerlingPassport.G78.Jobs.Title"] = "5 banen die bij jou passen";

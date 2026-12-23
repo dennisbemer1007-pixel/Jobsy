@@ -1,5 +1,6 @@
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Web.Scholen;
 
@@ -63,5 +64,41 @@ public sealed class PupilReisReviewTests
 
         Assert.Null(PupilReisReview.WithAtGlobalIndex(deeper, def, tenth.GlobalIndex + 1));
         Assert.Null(PupilReisReview.WithPrevSteps(deeper, def, 99));
+    }
+
+    [Fact]
+    public void G78V3_review_at_global_index_works_without_current_item_anchor()
+    {
+        var def = new PupilQuestionSetRegistry().GetGroep78(PupilG78ScoringVersions.V3);
+        var flagged = def.Bank.AllItems[5];
+        var progress = new PupilProgressStateDto(
+            Guid.NewGuid(),
+            "7A",
+            "ABC-DEF",
+            PupilCodeStatus.InProgress,
+            def.Bank.AllItems.Count,
+            def.Bank.AllItems.Count,
+            def.Bank.AllItems.Count,
+            0,
+            false,
+            CurrentItemId: null,
+            CurrentWorldKey: "koraalrif",
+            Answers: new Dictionary<string, int>(),
+            WindowOpen: true,
+            Completed: false,
+            NeedsIsland: false,
+            IslandDone: true,
+            VakkenDone: true,
+            Likes: [],
+            Dislikes: [],
+            null,
+            null,
+            PupilQuestionSet.Groep78,
+            G78V3ReviewActive: true,
+            G78V3FlaggedGlobalIndices: [flagged.GlobalIndex]);
+
+        var review = PupilReisReview.WithAtGlobalIndex(progress, def, flagged.GlobalIndex);
+        Assert.NotNull(review);
+        Assert.Equal(flagged.Id, review!.CurrentItemId);
     }
 }

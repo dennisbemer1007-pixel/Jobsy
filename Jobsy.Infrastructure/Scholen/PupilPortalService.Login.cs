@@ -301,9 +301,18 @@ public sealed partial class PupilPortalService
         var currentIndex = step.Kind == PupilFlowStepKind.Done
             ? total
             : step.Index;
-        var item = step.Kind == PupilFlowStepKind.Question
-            ? def.Bank.GetByGlobalIndex(step.Index)
-            : null;
+        PupilQuestionItem? item = null;
+        if (g78Ui.FlaggedReviewMode && g78Ui.Flagged.Count > 0 && code.Progress is not null)
+        {
+            var reviewFlow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+            var reviewAt = PupilG78V3SessionFlow.FirstUnvisitedFlaggedIndex(reviewFlow) ?? g78Ui.Flagged[0];
+            currentIndex = reviewAt;
+            item = def.Bank.GetByGlobalIndex(reviewAt);
+        }
+        else if (step.Kind == PupilFlowStepKind.Question)
+        {
+            item = def.Bank.GetByGlobalIndex(step.Index);
+        }
         var plates = def.PlatesShed(answered);
         var likes = ParseTagList(code.Progress?.LikesJson);
         var dislikes = ParseTagList(code.Progress?.DislikesJson);

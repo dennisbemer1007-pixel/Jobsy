@@ -334,7 +334,7 @@ public static class PupilVerhaalEnglish
         ["LeerlingStory.Class.RE.2"] = "Which subject feels like making and taking charge?",
         ["LeerlingStory.Class.RE.3"] = "Share something you made while you were in charge.",
         ["LeerlingStory.Class.SE.2"] = "Which subject feels helpful and like leading?",
-        ["LeerlingStory.Class.SE.3"] = "Share how you helped by getting things started.",
+        ["LeerlingStory.Class.SE.3"] = "Tell how you helped others by starting something.",
         ["LeerlingStory.Class.RI.2"] = "Which subject feels like making things yourself and exploring?",
         ["LeerlingStory.Class.RI.3"] = "Share something you built to understand it.",
         ["LeerlingStory.Class.SI.2"] = "Which subject feels helpful and like exploring?",

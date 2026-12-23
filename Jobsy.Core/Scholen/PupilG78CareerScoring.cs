@@ -32,19 +32,34 @@ public static class PupilG78CareerScoring
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var likes = ParseChips(progress?.LikesJson);
         var threshold = Math.Clamp(minMatch, 0, 1);
-        var ranked = CandidateJobKeys(likes)
+        var allRanked = CandidateJobKeys(likes)
             .Select(key => (Key: key, Score: ScoreJob(key, riasec, likes, vakScores)))
-            .Where(x => x.Score >= threshold)
             .OrderByDescending(x => x.Score)
             .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
             .Select(x => new PupilG78JobMatch(x.Key, x.Score))
             .ToList();
 
-        return PupilCareerMatchSelection.SelectTop(
-            ranked,
+        var selected = PupilCareerMatchSelection.SelectTop(
+            allRanked,
             m => m.MatchScore,
             m => PrimaryBeroepssoortKey(m.JobKey) ?? "",
             threshold,
+            maxCount,
+            PupilCareerMatchWeights.MaxPerGroup);
+
+        if (selected.Count >= Math.Min(maxCount, 4) || allRanked.Count == 0)
+        {
+            return selected;
+        }
+
+        var fallbackMin = string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
+            ? 0
+            : Math.Max(0, threshold - 0.15);
+        return PupilCareerMatchSelection.SelectTop(
+            allRanked,
+            m => m.MatchScore,
+            m => PrimaryBeroepssoortKey(m.JobKey) ?? "",
+            fallbackMin,
             maxCount,
             PupilCareerMatchWeights.MaxPerGroup);
     }

@@ -61,15 +61,17 @@ public sealed class PupilPassportG78FactsGuardTests
     }
 
     [Fact]
-    public void G78_passport_pdf_beroep_list_shows_title_without_invented_omdat_copy()
+    public void G78_passport_pdf_beroep_list_shows_top_sectors_with_omdat()
     {
         var model = BuildSampleModel();
+        Assert.NotNull(model.BeroepssoortRanks);
+        Assert.InRange(model.BeroepssoortRanks!.Count, 1, 4);
+        Assert.All(model.BeroepssoortRanks, b => Assert.False(string.IsNullOrWhiteSpace(b.Omdat)));
         var pdf = new PupilPassportPdfService().Render(model);
         using var doc = PdfDocument.Open(pdf);
         var text = string.Join('\n', doc.GetPages().Select(p => p.Text));
-        Assert.DoesNotContain("Je bent graag bezig met bouwen", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("Je wilt graag weten hoe dingen werken", text, StringComparison.Ordinal);
         Assert.Contains("Techniek en maken", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Soorten werk die bij jou passen", text, StringComparison.Ordinal);
     }
 
     [Fact]
