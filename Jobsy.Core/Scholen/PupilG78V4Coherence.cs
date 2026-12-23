@@ -142,7 +142,7 @@ public static class PupilG78V4Coherence
 
         issues.AddRange(report.AllTexts().Where(t => t.Contains('%')).Select(t => $"percent sign: {t}"));
         issues.AddRange(report.AllTexts().Where(string.IsNullOrWhiteSpace).Select(_ => "empty text"));
-        issues.AddRange(Enumerable.Range(1, 3).Where(p => report.Story.All(l => l.Paragraph != p)).Select(p => $"empty paragraph {p}"));
+        issues.AddRange(Enumerable.Range(1, PupilG78V4StoryBuilder.ParagraphCount).Where(p => report.Story.All(l => l.Paragraph != p)).Select(p => $"empty paragraph {p}"));
 
         if (IsQuiet(report.Profile)
             && lines.Any(l => l.Text.Contains("groepsprater", StringComparison.OrdinalIgnoreCase)))

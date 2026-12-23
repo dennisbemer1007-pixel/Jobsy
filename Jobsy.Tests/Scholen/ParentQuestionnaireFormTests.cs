@@ -80,6 +80,28 @@ public sealed class ParentQuestionnaireFormTests
     }
 
     [Theory]
+    [InlineData("nl")]
+    [InlineData("en")]
+    public void A_question_that_only_one_of_the_two_answered_is_left_out(string language)
+    {
+        foreach (var form in Forms)
+        {
+            var ids = form.Questions.Select(q => q.Id).ToList();
+            var child = ids.Skip(2).ToDictionary(id => id, _ => new ParentQuestionnaireChildAnswer(ParentQuestionSide.High, 75));
+            var parent = ids.SkipLast(3).ToDictionary(id => id, _ => 4);
+
+            var some = ParentQuestionnaireComparisonBuilder.Build(form, child, parent, language);
+            Assert.Equal(ids.Count - 5, some.Items.Count);
+            Assert.Contains((ids.Count - 5).ToString(), some.Headline, StringComparison.Ordinal);
+
+            var none = ParentQuestionnaireComparisonBuilder.Build(form, child, new Dictionary<string, int>(), language);
+            Assert.Empty(none.Items);
+            Assert.DoesNotContain("0", none.Headline, StringComparison.Ordinal);
+            Assert.NotEqual(some.Headline, none.Headline);
+        }
+    }
+
+    [Theory]
     [InlineData(0, "Jullie zien alle 21 dingen hetzelfde")]
     [InlineData(5, "Jullie zien 16 van de 21 dingen hetzelfde")]
     [InlineData(20, "Jullie zien 1 van de 21 dingen hetzelfde")]

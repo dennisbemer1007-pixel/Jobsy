@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- Groep 7/8 `g78-4`: the "Dit ben jij" story has a fourth paragraph. Who you are, what gives you energy, what you are good at (with one point to grow), and where you feel at home with something to take along. Every sentence still comes from the pupil's own answers, and the story still fits on passport page 1.
+- Groep 7/8: 21 jobs that had no "Wat je vaak doet" and no "Een dag als …" (installateur, loodgieter, arts, piloot and others) now have both, so every job in the catalogue is complete.
 - Parent questions on `/ouder` (behind `ParentQuestionnaireEnabled`, default off): a parent answers one question for everything in the `g78-4` passport (five traits, six interests, all six skills, four work-environment sliders; 21 in total) and sees what parent and child see the same way or differently, with a question to talk about per difference. The comparison is on `/ouder`, on one extra page in the passport PDF the parent downloads, and on a separate conversation card; never in the PDF of the pupil or the teacher. `g78-3` has its own 20 questions. Answers (`PupilParentObserverAnswers`) go when the parent erases them, gets a new code, the pupil starts over, or the pupil code is removed.
 - Groep 7/8 `g78-4`: "Dit ben jij", the passport PDF and `/ouder` show five personality traits, all six skills (with `Problemen oplossen`) and four work-environment sliders, without numbers. Fifteen questions are sharper (blueprint 1.1). `/ouder` now loads the passport stylesheet. `g78-1` and `g78-3` results are unchanged.
 - Candidate CV upload (`POST /api/me/cv`) checks PDF/DOCX magic bytes before save and AI extract, and can call a self-hosted ClamAV (`UploadScan`, off by default, fail-closed outside Development when enabled). Infected files are not stored. See `docs/cv-upload-malware-scan.md`.
@@ -27,6 +29,11 @@
 - Scholen vragensets 02: class level picks the question set. `SchoolLevel.Groep78`, `PupilQuestionSet` on `SchoolClass` (never on pupil codes), `SchoolLevelRules`, migration `AddClassQuestionSet` (existing classes → VO), school portal create/edit form with Basisschool/VO picker and lock rule once codes have started (`409 level_locked`), readable labels everywhere, seed class `7A`.
 
 ### Fixed
+- Groep 7/8 passport: one group label. A class called "Groep 8A" that was saved as groep 7 showed "Groep 7" and "Groep 7 · Groep 8A"; the class name now decides, also for "Nu: groep …" in the dream route.
+- Groep 7/8 `g78-4`: a kind of work or job is only explained by an activity that belongs to it. "Natuur en buiten" no longer quotes "werken met grote machines, voertuigen of techniek".
+- Groep 7/8 passport PDF, `/ouder` and "Dit ben jij" show the same four jobs (the PDF and `/ouder` showed five).
+- Parent comparison: a question that only the child or only the parent answered is left out instead of failing the whole comparison.
+
 - Scholen hotfix (vragensets 01): never leave a pupil `Completed` without a `PupilResult` when the result builder fails after the last answer. `SaveAnswerAsync` builds first (status stays `InProgress` + `ResultPending` on failure); login/progress/result self-heal via `EnsureResultAsync`; pupil UI shows “We maken je verhaal klaar” with retry; teacher detail shows “Bezig met afronden”. Group results still read `PupilResult` rows only.
 
 - Carrière 05 (Web): the candidate how-to guide no longer renders the literal `_message`, is `[Authorize(Roles = "Candidate")]` instead of also allowing employer roles and Admin (other roles already land on `/hoe-werkt-lobsy` via `RoleNavCatalog.HowLobsyHrefFor`), and a failed save now keeps you on the page with "Dat lukte niet. Probeer het straks opnieuw." in a `role="alert"` line instead of navigating away with raw exception text. The shared `HowLobsyGuidePanel` CTA dropped its inline `style` for a `how-lobsy-cta` class, and `HowLobsy.*` lost the "Lik" typo and the stale question counts ("korte vragenlijsten" in all five languages).

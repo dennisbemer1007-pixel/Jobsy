@@ -62,7 +62,7 @@ public static class PupilG78V4Evidence
 
         if (Activities.TryGetValue(itemId, out var activity))
         {
-            return $"je vindt {activity} {(raw == 5 ? "superleuk" : "leuk")}";
+            return $"je vindt {activity} {LikingWord(raw)}";
         }
 
         if (Behaviours.TryGetValue(itemId, out var behaviour))
@@ -88,16 +88,17 @@ public static class PupilG78V4Evidence
             .Where(id => profile.Raw(id) is not null)
             .OrderByDescending(id => profile.Raw(id))
             .First();
-        var word = profile.Raw(best) switch
-        {
-            5 => "superleuk",
-            4 => "leuk",
-            3 => "wel oké",
-            2 => "niet zo leuk",
-            _ => "helemaal niet leuk",
-        };
-        return $"Je vindt {Activity(best)} {word}.";
+        return $"Je vindt {Activity(best)} {LikingWord(profile.Raw(best)!.Value)}.";
     }
+
+    public static string LikingWord(int raw) => raw switch
+    {
+        5 => "superleuk",
+        4 => "leuk",
+        3 => "wel oké",
+        2 => "niet zo leuk",
+        _ => "helemaal niet leuk",
+    };
 
     /// <summary>The interest item as an activity: fits in "je vindt … leuk".</summary>
     public static string Activity(int itemId) => Activities[itemId];

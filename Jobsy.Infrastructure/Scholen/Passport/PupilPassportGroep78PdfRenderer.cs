@@ -177,10 +177,12 @@ internal static partial class PupilPassportGroep78PdfRenderer
             row.RelativeItem().AlignMiddle().Element(c => CodeLines(c, m));
         });
         page.Footer().Element(c => PageFooter(c, m, T(m, "LeerlingPassport.G78.Cover.Kicker")));
-        page.Content().Column(col =>
+        // Four paragraphs fit for every g78-4 pupil; the longest ones shrink a little instead of moving a card to page 2.
+        var onOnePage = m.G78Portrait is { Personality.Count: > 0 };
+        (onOnePage ? page.Content().ScaleToFit() : page.Content()).Column(col =>
         {
-            col.Spacing(Gap + 4);
-            col.Item().Element(c => StoryHero(c, m));
+            col.Spacing(onOnePage ? Gap : Gap + 4);
+            col.Item().Element(c => StoryHero(c, m, compact: onOnePage));
             col.Item().Row(row =>
             {
                 row.Spacing(Gap);
@@ -194,10 +196,10 @@ internal static partial class PupilPassportGroep78PdfRenderer
         });
     }
 
-    private static void StoryHero(IContainer c, PupilPassportPdfModel m)
+    private static void StoryHero(IContainer c, PupilPassportPdfModel m, bool compact)
         => c.CornerRadius(16).Border(0.75f).BorderColor(LineGold)
             .BackgroundLinearGradient(135, [Color.FromHex("#fffdf8"), Color.FromHex("#fbf0d8")])
-            .Padding(Mm(8)).Column(col =>
+            .Padding(Mm(compact ? 6 : 8)).Column(col =>
             {
                 col.Item().Row(row =>
                 {
@@ -207,7 +209,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
                             .PaddingHorizontal(9).PaddingVertical(3)
                             .Text(T(m, "LeerlingPassport.G78.Cover.Kicker"))
                             .FontSize(8f).Bold().FontColor(GoldText).LetterSpacing(0.05f);
-                        title.Item().PaddingTop(8).Text(text => Heading(text, T(m, "LeerlingPassport.G78.Cover.Title"), 34f));
+                        title.Item().PaddingTop(8).Text(text => Heading(text, T(m, "LeerlingPassport.G78.Cover.Title"), compact ? 30f : 34f));
                         var lead = m.G78Portrait?.HeroLead;
                         if (!string.IsNullOrWhiteSpace(lead))
                         {
@@ -219,7 +221,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
                     var lobster = PupilPassportAssets.Groep78ArtPng(PupilPassportG78Art.KreeftKijker);
                     if (lobster.Length > 0)
                     {
-                        row.ConstantItem(Mm(44)).PaddingLeft(Mm(4)).AlignMiddle().Image(lobster).FitWidth();
+                        row.ConstantItem(Mm(compact ? 36 : 44)).PaddingLeft(Mm(4)).AlignMiddle().Image(lobster).FitWidth();
                     }
                 });
 
@@ -229,7 +231,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
                     return;
                 }
 
-                col.Item().PaddingTop(Mm(6)).CornerRadius(12).Border(0.75f).BorderColor(LineGold).Background(Colors.White)
+                col.Item().PaddingTop(Mm(compact ? 4 : 6)).CornerRadius(12).Border(0.75f).BorderColor(LineGold).Background(Colors.White)
                     .Padding(Mm(5)).Column(story =>
                     {
                         story.Spacing(7);
@@ -237,7 +239,7 @@ internal static partial class PupilPassportGroep78PdfRenderer
                         {
                             story.Item().Text(text =>
                             {
-                                text.DefaultTextStyle(x => x.FontSize(11f).LineHeight(1.5f));
+                                text.DefaultTextStyle(x => x.FontSize(compact ? 10.5f : 11f).LineHeight(compact ? 1.4f : 1.5f));
                                 Emphasized(text, m, paragraph);
                             });
                         }

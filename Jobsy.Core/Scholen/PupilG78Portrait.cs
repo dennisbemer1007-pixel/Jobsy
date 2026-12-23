@@ -28,6 +28,9 @@ public static partial class PupilG78Portrait
     public const string OpenSectorReason =
         "Hier weet je misschien nog weinig van. Kijk eens rond of het iets voor jou is.";
 
+    /// <summary>The same first four on "Dit ben jij", in the PDF and on the page for home, so child and parent talk about the same jobs.</summary>
+    public const int ShownJobCount = 4;
+
     private const int MaxJobReasonWords = 26;
 
     public static PupilG78PortraitDto Build(PupilResult result, PupilProgress? progress)

@@ -6,27 +6,37 @@ namespace Jobsy.Core.Scholen.ParentQuestionnaire;
 /// <summary>Lays the parent's answers next to the child's. Same answers, same text; nothing is made up.</summary>
 public static class ParentQuestionnaireComparisonBuilder
 {
+    /// <summary>Questions that only one of the two answered are left out; the counts are about what is left.</summary>
     public static ParentQuestionnaireComparisonDto Build(
         ParentQuestionnaireForm form,
         IReadOnlyDictionary<string, ParentQuestionnaireChildAnswer> child,
         IReadOnlyDictionary<string, int> parent,
         string? language)
     {
-        var items = form.Questions.Select(q => Item(q, child[q.Id], parent[q.Id], language)).ToList();
+        var items = new List<ParentQuestionnaireComparisonItemDto>(form.Questions.Count);
+        foreach (var question in form.Questions)
+        {
+            if (child.TryGetValue(question.Id, out var childAnswer) && parent.TryGetValue(question.Id, out var parentAnswer))
+            {
+                items.Add(Item(question, childAnswer, parentAnswer, language));
+            }
+        }
+
         var same = items.Count(i => i.Kind == ParentComparisonKind.Same);
+        var allSame = items.Count > 0 && same == items.Count;
         var headline = same switch
         {
             0 => "Ouder.PQ.Result.Headline.None",
-            _ when same == items.Count => "Ouder.PQ.Result.Headline.All",
+            _ when allSame => "Ouder.PQ.Result.Headline.All",
             1 => "Ouder.PQ.Result.Headline.One",
             _ => "Ouder.PQ.Result.Headline.Some",
         };
 
         return new ParentQuestionnaireComparisonDto(
             string.Format(CultureInfo.InvariantCulture, T(headline), same, items.Count),
-            T(same == items.Count ? "Ouder.PQ.Result.Lead.All" : "Ouder.PQ.Result.Lead"),
+            T(allSame ? "Ouder.PQ.Result.Lead.All" : "Ouder.PQ.Result.Lead"),
             items,
-            T(same == items.Count ? "Ouder.PQ.Talk.Closing.All" : "Ouder.PQ.Talk.Closing"));
+            T(allSame ? "Ouder.PQ.Talk.Closing.All" : "Ouder.PQ.Talk.Closing"));
 
         string T(string key) => ParentQuestionnaireUi.Get(key, language);
     }

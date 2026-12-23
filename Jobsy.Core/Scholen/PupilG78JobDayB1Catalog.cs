@@ -1,4 +1,3 @@
-// Generated from docs/scholen-review-fixes/dag-als-b1.json — do not edit by hand.
 namespace Jobsy.Core.Scholen;
 
 public sealed record PupilG78JobDayPageTexts(
@@ -555,6 +554,300 @@ public static class PupilG78JobDayB1Catalog
             new("13:00", "Je zoekt uit wat de wet zegt."),
             new("14:30", "In de rechtbank vertel je het verhaal van je klant."),
             new("16:30", "Je schrijft een brief voor je klant.")
+            }),
+        ["accountant"] = new(
+            new[] {
+            "Je kijkt of de cijfers van een bedrijf kloppen.",
+            "Je rekent uit hoeveel geld erin komt en eruit gaat.",
+            "Je legt uit wat er slimmer kan met het geld."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:30", "Je zet je computer aan en bekijkt de cijfers van een winkel."),
+            new("10:00", "Je ziet een getal dat niet klopt. Je zoekt uit hoe dat komt."),
+            new("12:30", "Pauze. Je luncht met je collega's."),
+            new("13:30", "Je gaat langs bij een bedrijf en stelt vragen."),
+            new("16:00", "Je schrijft op wat je hebt gevonden.")
+            }),
+        ["apotheker"] = new(
+            new[] {
+            "Je zorgt dat mensen het goede medicijn krijgen.",
+            "Je kijkt of medicijnen veilig samen kunnen.",
+            "Je legt uit hoe je een medicijn gebruikt."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:30", "De apotheek gaat open. Je bekijkt de nieuwe recepten."),
+            new("10:00", "Je kijkt of twee medicijnen veilig samen kunnen."),
+            new("11:30", "Je belt met een arts over een recept."),
+            new("14:00", "Je legt een vader uit hoe hij het drankje moet geven."),
+            new("16:30", "Je telt welke medicijnen bijna op zijn en bestelt nieuwe.")
+            }),
+        ["architect"] = new(
+            new[] {
+            "Je bedenkt hoe een nieuw gebouw eruit gaat zien.",
+            "Je tekent op papier en op de computer.",
+            "Je maakt soms een klein model van het gebouw."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je tekent een plan voor een nieuwe school."),
+            new("10:30", "Je vraagt aan de juffen en meesters wat zij nodig hebben."),
+            new("13:00", "Je maakt een klein model van karton."),
+            new("14:30", "Je past je tekening aan. Er moet meer licht naar binnen."),
+            new("16:00", "Je kijkt op de bouwplaats hoe een ander gebouw groeit.")
+            }),
+        ["arts"] = new(
+            new[] {
+            "Je onderzoekt mensen die ziek zijn of pijn hebben.",
+            "Je zoekt uit wat er aan de hand is.",
+            "Je vertelt wat iemand kan helpen om beter te worden."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:00", "Je praat met je collega's over de patiënten van vandaag."),
+            new("09:00", "Je luistert naar het hart van een patiënt."),
+            new("11:00", "Je bekijkt een foto van een gebroken arm."),
+            new("14:00", "Je legt een kind rustig uit wat er gaat gebeuren."),
+            new("16:30", "Je schrijft op wat je hebt gezien en gedaan.")
+            }),
+        ["astronaut"] = new(
+            new[] {
+            "Je doet proefjes in de ruimte.",
+            "Je oefent jarenlang voordat je de ruimte in gaat.",
+            "Je werkt met een klein team en helpt elkaar."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("06:00", "Je wordt wakker in het ruimtestation. Je zweeft uit je slaapzak."),
+            new("08:00", "Je praat via de radio met het team op aarde."),
+            new("10:00", "Je doet een proefje met plantjes in de ruimte."),
+            new("14:00", "Je sport twee uur. Zo blijven je spieren sterk."),
+            new("19:00", "Je eet met je team en kijkt naar de aarde.")
+            }),
+        ["beveiliger"] = new(
+            new[] {
+            "Je zorgt dat een gebouw of feest veilig is.",
+            "Je loopt rondes en let goed op.",
+            "Je helpt mensen die de weg zoeken of zich zorgen maken."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("14:00", "Je begint. Je hoort van je collega wat er vandaag is gebeurd."),
+            new("15:00", "Je loopt een ronde en kijkt of alle deuren goed dicht zijn."),
+            new("17:00", "Je wijst een bezoeker de weg."),
+            new("19:30", "Er gaat een alarm af. Je gaat rustig kijken wat er is."),
+            new("22:00", "Je schrijft op wat je hebt gezien. Een collega neemt het over.")
+            }),
+        ["cabinepersoneel"] = new(
+            new[] {
+            "Je helpt reizigers in het vliegtuig.",
+            "Je legt uit wat iedereen moet doen om veilig te vliegen.",
+            "Je deelt eten en drinken uit."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("07:00", "Je ontmoet je team. Samen bespreek je de vlucht."),
+            new("08:00", "De reizigers stappen in. Je helpt met de koffers."),
+            new("08:45", "Je laat zien hoe je de gordel vastmaakt."),
+            new("10:00", "Je loopt met een karretje eten en drinken door het vliegtuig."),
+            new("12:00", "Je bent geland. Je zegt iedereen gedag.")
+            }),
+        ["data-scientist"] = new(
+            new[] {
+            "Je zoekt met de computer naar patronen in heel veel cijfers.",
+            "Je maakt grafieken, zodat anderen het snappen.",
+            "Je helpt mensen slim te kiezen met cijfers."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je krijgt een vraag: wanneer is het druk in de trein?"),
+            new("10:00", "Je haalt heel veel cijfers op met je computer."),
+            new("13:00", "Je schrijft een programma dat in de cijfers zoekt."),
+            new("15:00", "Je ziet een patroon! Je maakt er een grafiek van."),
+            new("16:30", "Je laat je collega's zien wat je hebt ontdekt.")
+            }),
+        ["horecamedewerker"] = new(
+            new[] {
+            "Je zorgt dat gasten het fijn hebben.",
+            "Je brengt eten en drinken naar de tafel.",
+            "Je werkt samen met de keuken en je team."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("11:00", "Je zet de tafels klaar voor de lunch."),
+            new("12:00", "De eerste gasten komen. Je wijst ze een tafel."),
+            new("13:00", "Het is druk! Je brengt borden en glazen rond."),
+            new("15:30", "Een gast wil betalen. Je rekent af."),
+            new("17:00", "Je maakt de tafels schoon. Een collega neemt het over.")
+            }),
+        ["installateur"] = new(
+            new[] {
+            "Je maakt verwarming, water en zonnepanelen in huizen.",
+            "Je zoekt uit waarom iets het niet meer doet.",
+            "Je sluit buizen en draden veilig aan."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("07:30", "Je laadt je bus in met buizen en gereedschap."),
+            new("08:30", "Bij een gezin is het koud. Je zoekt uit wat er stuk is."),
+            new("10:30", "De verwarming doet het weer. Iedereen is blij!"),
+            new("13:00", "Je legt met een collega zonnepanelen op een dak."),
+            new("16:00", "Je test of alles goed en veilig werkt.")
+            }),
+        ["loodgieter"] = new(
+            new[] {
+            "Je maakt kranen, wc's en waterleidingen.",
+            "Je zoekt waar een lek zit en maakt het dicht.",
+            "Je zorgt dat water goed wegloopt."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("07:30", "Je kijkt in je bus of je alle spullen hebt."),
+            new("08:30", "Er drupt water door een plafond. Jij zoekt het lek."),
+            new("10:00", "Je zet een nieuw stuk buis in de leiding."),
+            new("13:00", "Je maakt een nieuwe wc en wastafel vast."),
+            new("15:30", "Je zet de kraan open en kijkt of alles droog blijft.")
+            }),
+        ["makelaar"] = new(
+            new[] {
+            "Je helpt mensen een huis te kopen of te verkopen.",
+            "Je laat mensen een huis van binnen zien.",
+            "Je praat met kopers en verkopers over de prijs."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je leest berichten van mensen die een huis zoeken."),
+            new("10:30", "Je bekijkt een huis en meet de kamers op."),
+            new("13:00", "Je leidt een gezin rond in een huis met een tuin."),
+            new("15:00", "Je belt met de verkoper over de prijs."),
+            new("16:30", "Een huis is verkocht! Je zet alles netjes op papier.")
+            }),
+        ["marketeer"] = new(
+            new[] {
+            "Je bedenkt hoe je iets bekend maakt.",
+            "Je maakt plannen voor reclame en filmpjes.",
+            "Je kijkt of mensen je reclame leuk vinden."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je bedenkt met je team een plan voor een nieuw drankje."),
+            new("10:30", "Je schrijft een korte zin die mensen onthouden."),
+            new("13:00", "Je kiest de mooiste foto voor een poster."),
+            new("14:30", "Je bekijkt hoeveel mensen het filmpje hebben gezien."),
+            new("16:00", "Je vertelt je team wat goed werkt en wat beter kan.")
+            }),
+        ["militair"] = new(
+            new[] {
+            "Je oefent veel, zodat je klaar bent om te helpen.",
+            "Je werkt in een hecht team.",
+            "Je helpt mensen veilig te houden, in Nederland en ver weg."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("06:30", "Je staat op en maakt je bed netjes op."),
+            new("07:30", "Je sport buiten met je team."),
+            new("10:00", "Je oefent hoe je de weg vindt met kaart en kompas."),
+            new("13:30", "Je controleert je spullen en maakt ze schoon."),
+            new("16:00", "Je bespreekt met je team wat goed ging.")
+            }),
+        ["notaris"] = new(
+            new[] {
+            "Je legt belangrijke afspraken vast op papier.",
+            "Je leest heel precies of alles klopt.",
+            "Je legt moeilijke regels in gewone taal uit."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je leest de papieren voor een huis dat is verkocht."),
+            new("10:30", "Je ziet een foutje in een naam en maakt het goed."),
+            new("11:30", "Twee mensen kopen samen een huis. Je leest de afspraken voor."),
+            new("14:00", "Je praat met een oma over wat zij later wil geven aan haar familie."),
+            new("16:00", "Je bergt alle papieren veilig op.")
+            }),
+        ["piloot"] = new(
+            new[] {
+            "Je bestuurt een vliegtuig.",
+            "Je kijkt vooraf naar het weer en de route.",
+            "Je werkt samen met een tweede piloot."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("07:00", "Je bekijkt het weer en de route van vandaag."),
+            new("08:00", "Je loopt om het vliegtuig heen en kijkt of alles goed is."),
+            new("09:00", "Je stijgt op. Beneden worden de huizen heel klein."),
+            new("11:00", "Je praat via de radio met mensen op de grond."),
+            new("12:00", "Je zet het vliegtuig rustig aan de grond.")
+            }),
+        ["psycholoog"] = new(
+            new[] {
+            "Je praat met mensen die ergens mee zitten.",
+            "Je luistert goed en stelt vragen.",
+            "Je zoekt samen naar wat kan helpen."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("09:00", "Je leest wat je vorige week hebt opgeschreven."),
+            new("09:30", "Je praat met een jongen die vaak bang is."),
+            new("11:00", "Je oefent met iemand hoe je rustig wordt."),
+            new("14:00", "Je bespreekt met collega's wat goed kan helpen."),
+            new("16:00", "Je schrijft op wat je vandaag hebt gehoord.")
+            }),
+        ["rechter"] = new(
+            new[] {
+            "Je luistert naar twee kanten van een verhaal.",
+            "Je kijkt wat er in de wet staat.",
+            "Je beslist wat eerlijk is volgens de regels."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:30", "Je leest de papieren van de zaak van vandaag."),
+            new("10:00", "De zitting begint. Je stelt vragen aan alle mensen."),
+            new("12:30", "Pauze. Je denkt na over wat je hebt gehoord."),
+            new("14:00", "Je overlegt met andere rechters."),
+            new("16:00", "Je schrijft op wat je beslist en waarom.")
+            }),
+        ["tandarts"] = new(
+            new[] {
+            "Je kijkt of tanden en kiezen gezond zijn.",
+            "Je maakt gaatjes heel precies dicht.",
+            "Je vertelt hoe je je tanden goed poetst."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:30", "Je zet je spullen klaar. Alles is heel schoon."),
+            new("09:00", "Je bekijkt de tanden van een meisje met een spiegeltje."),
+            new("10:30", "Je maakt een gaatje dicht."),
+            new("13:30", "Iemand vindt het spannend. Je vertelt rustig wat je doet."),
+            new("16:00", "Je bekijkt foto's van kiezen voor morgen.")
+            }),
+        ["verloskundige"] = new(
+            new[] {
+            "Je helpt als er een baby wordt geboren.",
+            "Je kijkt of het goed gaat met moeder en baby.",
+            "Je beantwoordt vragen van ouders die een baby krijgen."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("08:30", "Je luistert naar het hartje van een baby in de buik."),
+            new("10:00", "Je beantwoordt vragen van een vader en moeder."),
+            new("12:00", "De telefoon gaat: er komt een baby! Je gaat er snel heen."),
+            new("15:30", "De baby is er. Je kijkt of alles goed gaat."),
+            new("17:00", "Je gaat langs bij een baby van drie dagen oud.")
+            }),
+        ["verzorgende-ig"] = new(
+            new[] {
+            "Je helpt mensen die niet alles meer zelf kunnen.",
+            "Je helpt met wassen, aankleden en eten.",
+            "Je maakt tijd voor een praatje."
+            },
+            new PupilG78JobDaySlot[]
+            {
+            new("07:30", "Je hoort van een collega hoe de nacht was."),
+            new("08:00", "Je helpt een mevrouw met wassen en aankleden."),
+            new("10:30", "Je drinkt koffie met de bewoners en maakt een praatje."),
+            new("13:00", "Je geeft medicijnen op de goede tijd."),
+            new("15:00", "Je schrijft op hoe het vandaag met iedereen ging.")
             }),
     };
 
