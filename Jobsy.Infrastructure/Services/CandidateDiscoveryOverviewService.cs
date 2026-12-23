@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Contracts;
 using Jobsy.Core.Features;
 using Jobsy.Core.Interfaces;
@@ -47,10 +48,10 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db, IFeatur
 
         return new CandidateDiscoveryOverviewPanelDto(
             revision,
-            CountValidAnswers(competency?.AnswersJson),
-            CountValidAnswers(career?.AnswersJson),
-            CountValidAnswers(culture?.AnswersJson),
-            CountValidAnswers(values?.AnswersJson),
+            CountValidAnswers(competency?.AnswersJson, HighestAnswer(competency?.QuickScanVersion)),
+            CountValidAnswers(career?.AnswersJson, HighestAnswer(career?.QuickScanVersion)),
+            CountValidAnswers(culture?.AnswersJson, HighestAnswer(culture?.QuickScanVersion)),
+            CountValidAnswers(values?.AnswersJson, HighestAnswer(values?.QuickScanVersion)),
             QuickScanVersionPolicy.ResolveVersionForNew(competency?.QuickScanVersion, testsV2),
             QuickScanVersionPolicy.ResolveVersionForNew(career?.QuickScanVersion, testsV2),
             QuickScanVersionPolicy.ResolveVersionForNew(culture?.QuickScanVersion, testsV2),
@@ -68,7 +69,11 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db, IFeatur
         return sb.ToString();
     }
 
-    internal static int CountValidAnswers(string? answersJson)
+    /// <summary>Only the modules have six answer steps (values); the older tests stop at five.</summary>
+    private static int HighestAnswer(int? quickScanVersion)
+        => AssessmentTestVersions.UsesModules(AssessmentTestVersions.Normalize(quickScanVersion)) ? 6 : 5;
+
+    internal static int CountValidAnswers(string? answersJson, int highestAnswer = 5)
     {
         if (string.IsNullOrWhiteSpace(answersJson) || answersJson == "{}")
         {
@@ -88,7 +93,7 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db, IFeatur
             {
                 if (prop.Value.ValueKind == JsonValueKind.Number
                     && prop.Value.TryGetInt32(out var n)
-                    && LikertAnswerJson.IsStorableAnswer(n))
+                    && n >= 1 && n <= highestAnswer)
                 {
                     count++;
                 }
