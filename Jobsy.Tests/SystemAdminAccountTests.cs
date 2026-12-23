@@ -247,7 +247,6 @@ public class SystemAdminAccountTests
     {
         var services = new ServiceCollection();
         services.AddSingleton(db);
-        services.AddSingleton<JobsyDbContext>(sp => sp.GetRequiredService<JobsyDbContext>());
         return services.BuildServiceProvider();
     }
 
