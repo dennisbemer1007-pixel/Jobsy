@@ -26,7 +26,7 @@
 
 ## Feature flag & rollout
 
-- `PlatformFeature.TestsV2` / admin toggle; default **uit**.
+- `PlatformFeature.TestsV2` / admin toggle; default **aan** sinds de losse testmodules (V4).
 - Geen merge naar productie-main via agent; acceptatie-PR voor review.
 
 ## Diepteanalyse (Bottom tier)

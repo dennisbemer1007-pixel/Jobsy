@@ -2370,7 +2370,7 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.PupilPassportV2Enabled).HasDefaultValue(false);
             entity.Property(e => e.StudentPassportEnabled).HasDefaultValue(false);
             entity.Property(e => e.PassportPdfDnaBlocksEnabled).HasDefaultValue(true);
-            entity.Property(e => e.TestsV2Enabled).HasDefaultValue(false);
+            entity.Property(e => e.TestsV2Enabled).HasDefaultValue(true);
             entity.Property(e => e.TestItemExamplesEnabled).HasDefaultValue(false);
             entity.Property(e => e.TestProgressInsightEnabled).HasDefaultValue(false);
             entity.Property(e => e.PhoneVerificationEnabled).HasDefaultValue(false);
