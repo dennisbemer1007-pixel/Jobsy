@@ -23,7 +23,7 @@ internal static class OnboardingSsrMiniNavigation
         for (var i = 0; i < questions.Count; i++)
         {
             var id = questions[i].Id;
-            if (!answers.TryGetValue(id, out var score) || score is < 1 or > 5)
+            if (!answers.TryGetValue(id, out var score) || !questions[i].IsAnswered(score))
             {
                 return i;
             }

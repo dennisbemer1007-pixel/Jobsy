@@ -174,7 +174,7 @@ internal static class OnboardingClientStepInitialState
         {
             consentRequested = draft.ConsentRequested || seed.ConsentRequested,
             hasConsent = draft.HasConsent || seed.HasConsent,
-            questions = seed.MiniQuestions.Select(q => new { id = q.Id, text = q.Text }).ToList(),
+            questions = seed.MiniQuestions.Select(q => new { id = q.Id, text = q.Text, max = q.MaxAnswer }).ToList(),
             answers = seed.MiniAnswers,
         };
     }
@@ -183,7 +183,7 @@ internal static class OnboardingClientStepInitialState
     {
         return new
         {
-            questions = seed.MiniQuestions.Select(q => new { id = q.Id, text = q.Text }).ToList(),
+            questions = seed.MiniQuestions.Select(q => new { id = q.Id, text = q.Text, max = q.MaxAnswer }).ToList(),
             answers = seed.MiniAnswers,
         };
     }

@@ -632,6 +632,7 @@
                         <span class="journey-only-mobile"> · @Culture.Format("Discovery.TestOf", _countedStep - 6)</span>
                     </p>
                     <OnboardingMiniTest Step="_countedStep"
+                                        QuickScanVersion="_quickScanVersion"
                                         FlowEpoch="_miniFlowEpoch"
                                         CurrentQuestion="_currentQuestion"
                                         TestTabs="MiniTestTabs"
@@ -1581,7 +1582,7 @@
         var result = new Dictionary<int, int>();
         foreach (var pair in answers ?? [])
         {
-            if (int.TryParse(pair.Key, out var id) && pair.Value is >= 1 and <= 5)
+            if (int.TryParse(pair.Key, out var id) && AssessmentModuleCatalog.IsPossibleAnswer(pair.Value))
             {
                 result[id] = pair.Value;
             }
@@ -2094,7 +2095,7 @@
             OnboardingWizardCatalog.OnboardingTestKind.Culture => (await Api.GetMyCultureAsync())?.Answers,
             _ => (await Api.GetMyValuesAsync())?.Answers
         };
-        return answers?.Count(a => a.Value is >= 1 and <= 5) ?? 0;
+        return answers?.Count(a => AssessmentModuleCatalog.IsPossibleAnswer(a.Value)) ?? 0;
     }
 
     private async Task FlushTestSaveAsync(bool completed)
@@ -2139,7 +2140,7 @@
         var merged = new Dictionary<int, int>();
         foreach (var answer in answers ?? [])
         {
-            if (int.TryParse(answer.Key, out var id) && answer.Value is >= 1 and <= 5)
+            if (int.TryParse(answer.Key, out var id) && AssessmentModuleCatalog.IsPossibleAnswer(answer.Value))
             {
                 merged[id] = answer.Value;
             }
@@ -2900,7 +2901,7 @@
         {
             if (int.TryParse(answer.Key, out var id)
                 && questionIds.Contains(id)
-                && answer.Value is >= 1 and <= 5)
+                && AssessmentModuleCatalog.IsPossibleAnswer(answer.Value))
             {
                 _serverAnswers[id] = answer.Value;
             }

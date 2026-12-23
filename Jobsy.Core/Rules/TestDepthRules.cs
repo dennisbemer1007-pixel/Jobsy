@@ -328,8 +328,15 @@ public static class TestDepthRules
             _ => OnboardingWizardCatalog.AllCatalogIds(ToOnboardingKind(kind))
         };
 
-    private static bool IsModule(AssessmentKind kind, int quickScanVersion)
+    /// <summary>True when this kind and version use the separate module bank (<see cref="AssessmentModuleCatalog"/>).</summary>
+    public static bool IsModule(AssessmentKind kind, int quickScanVersion)
         => kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(quickScanVersion);
+
+    /// <summary>True when the value fits the answer scale of this question in the stored test version.</summary>
+    public static bool IsValidAnswer(AssessmentKind kind, int quickScanVersion, int questionId, int value)
+        => IsModule(kind, quickScanVersion)
+            ? AssessmentModuleCatalog.Find(kind, questionId)?.IsValidAnswer(value) == true
+            : value is >= 1 and <= 5;
 
     /// <summary>Scene depth token: 8 at First, 9 at Deeper/Full, 10 at Bottom.</summary>
     public static int SceneDepth(TestDepthLevel level) => level switch

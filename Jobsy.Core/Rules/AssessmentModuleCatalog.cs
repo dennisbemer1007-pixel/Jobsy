@@ -243,12 +243,27 @@ public static class AssessmentModuleCatalog
     public static string ScaleTextKey(AssessmentKind kind, string scale)
         => kind == AssessmentKind.Career ? $"Career.Riasec.{scale}" : $"Module.Scale.{scale}";
 
+    /// <summary>
+    /// Text key for a characteristic scale. Culture scales have two poles, so the preferred side is named.
+    /// </summary>
+    public static string TopTextKey(AssessmentKind kind, ModuleScaleScore score)
+        => kind == AssessmentKind.Culture ? PoleTextKey(score) : ScaleTextKey(kind, score.Scale);
+
+    public static string PoleTextKey(ModuleScaleScore score)
+        => $"Module.Pole.{score.Scale}.{(score.Percent >= 50 ? "High" : "Low")}";
+
     public static int MaxAnswer(AssessmentItemFormat format) => format switch
     {
         AssessmentItemFormat.Situation => 4,
         AssessmentItemFormat.Likeness => 6,
         _ => 5
     };
+
+    /// <summary>
+    /// Loose check for places that do not know the question's scale yet (form posts, autosave buffers).
+    /// The services check every answer against its own item before saving.
+    /// </summary>
+    public static bool IsPossibleAnswer(int value) => value is >= 1 and <= 6;
 
     public static bool HasAll(AssessmentKind kind, IReadOnlyDictionary<int, int> answers, int count)
     {
