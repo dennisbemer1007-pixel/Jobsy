@@ -94,7 +94,7 @@ Korte vormen (5/10 items): **indicatief** — `IsIndicativeDepth` en UI-banner `
 - Bron van de vragen: `AssessmentModuleCatalog`; scoring: `AssessmentModuleScorer`.
 - Persoonlijkheid is geen competentie. De oude competentiescan mat Big Five. Die uitslag blijft bewaard en komt bij Persoonlijkheid te staan zodra iemand de nieuwe competentietest afrondt.
 - De uitslag gebruikt *Laag / Gemiddeld / Uitgesproken* op de antwoordschaal plus een persoonlijke top 3. Er is **geen** vergelijkingsgroep: de geleende Amerikaanse IPIP-NEO-120-referentie is verwijderd.
-- Afgeronde tests worden anoniem gelogd (`PsychometricResponse`) voor α/ω, item-restcorrelaties en later Nederlandse normen. Zie `/methodiek` voor de publieke uitleg.
+- Afgeronde tests worden anoniem gelogd (`PsychometricResponse`) voor α/ω, item-restcorrelaties en later Nederlandse normen, los per schaal en in gemengde groepen (`docs/security/anoniem-antwoordenlogboek.md`). Zie `/methodiek` voor de publieke uitleg.
 
 ---
 

@@ -18,12 +18,15 @@ public sealed class CandidatePersonalityService : ICandidatePersonalityService
     private readonly JobsyDbContext _db;
     private readonly IAssessmentResearchService _research;
     private readonly AssessmentSaveGuard _saveGuard;
+    private readonly PsychometricResponseBuffer _anonymousAnswers;
 
     public CandidatePersonalityService(
         JobsyDbContext db,
         IAssessmentResearchService research,
-        AssessmentSaveGuard saveGuard)
+        AssessmentSaveGuard saveGuard,
+        PsychometricResponseBuffer anonymousAnswers)
     {
+        _anonymousAnswers = anonymousAnswers;
         _db = db;
         _research = research;
         _saveGuard = saveGuard;
@@ -61,6 +64,7 @@ public sealed class CandidatePersonalityService : ICandidatePersonalityService
         CancellationToken cancellationToken = default)
     {
         using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
+        IReadOnlyList<PsychometricResponse> anonymous = [];
         var row = await _db.CandidatePersonalityProfiles
             .FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -118,7 +122,7 @@ public sealed class CandidatePersonalityService : ICandidatePersonalityService
         row.UpdatedAtUtc = now;
         if (complete)
         {
-            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+            anonymous = await AssessmentModuleSession.AnonymousAnswersAsync(
                 _db, userId, Kind, AssessmentTestVersions.V4, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
             row.Status = CandidateCompetencyStatuses.Completed;
             row.ModuleScoresJson = scoresJson;
@@ -127,6 +131,7 @@ public sealed class CandidatePersonalityService : ICandidatePersonalityService
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+        _anonymousAnswers.Add(anonymous);
         if (complete)
         {
             await ResearchQuickScanSync.AfterCompleteAsync(

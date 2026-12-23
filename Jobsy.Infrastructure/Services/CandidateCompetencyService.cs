@@ -16,6 +16,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
     private readonly ICandidateInsightsQueue _queue;
     private readonly IAssessmentResearchService _research;
     private readonly AssessmentSaveGuard _saveGuard;
+    private readonly PsychometricResponseBuffer _anonymousAnswers;
     private readonly IFeatureFlags _flags;
 
     public CandidateCompetencyService(
@@ -25,8 +26,10 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
         ICandidateInsightsQueue queue,
         IAssessmentResearchService research,
         AssessmentSaveGuard saveGuard,
-        IFeatureFlags flags)
+        IFeatureFlags flags,
+        PsychometricResponseBuffer anonymousAnswers)
     {
+        _anonymousAnswers = anonymousAnswers;
         _db = db;
         _commercial = commercial;
         _matchSnapshots = matchSnapshots;
@@ -51,6 +54,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
         CancellationToken cancellationToken = default)
     {
         using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
+        IReadOnlyList<PsychometricResponse> anonymous = [];
         var row = await _db.CandidateCompetencies
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -212,11 +216,12 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = CompetencyTestCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCompetencyTags(previewComplete, version));
-            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+            anonymous = await AssessmentModuleSession.AnonymousAnswersAsync(
                 _db, userId, AssessmentKind.Competence, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
             row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Competence, version, answers);
             row.CompletedAtUtc = now;
             await _db.SaveChangesAsync(cancellationToken);
+            _anonymousAnswers.Add(anonymous);
             await _matchSnapshots.MarkInputsStaleAsync(userId, cancellationToken);
             await ResearchQuickScanSync.AfterCompleteAsync(
                 _research,
@@ -258,7 +263,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
             row.RiasecTagsJson = "[]";
             row.MatchTagsJson = CompetencyTestCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCompetencyTags(preview, version));
-            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+            anonymous = await AssessmentModuleSession.AnonymousAnswersAsync(
                 _db, userId, AssessmentKind.Competence, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
             row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Competence, version, answers);
             await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Competence, answersJson, row.ModuleScoresJson, cancellationToken);
@@ -279,6 +284,7 @@ public sealed class CandidateCompetencyService : ICandidateCompetencyService
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+        _anonymousAnswers.Add(anonymous);
         await _matchSnapshots.MarkInputsStaleAsync(userId, cancellationToken);
         if (complete)
         {

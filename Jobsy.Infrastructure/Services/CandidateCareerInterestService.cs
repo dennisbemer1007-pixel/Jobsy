@@ -16,6 +16,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
     private readonly ICandidateInsightsQueue _queue;
     private readonly IAssessmentResearchService _research;
     private readonly AssessmentSaveGuard _saveGuard;
+    private readonly PsychometricResponseBuffer _anonymousAnswers;
     private readonly IFeatureFlags _flags;
 
     public CandidateCareerInterestService(
@@ -25,8 +26,10 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
         ICandidateInsightsQueue queue,
         IAssessmentResearchService research,
         AssessmentSaveGuard saveGuard,
-        IFeatureFlags flags)
+        IFeatureFlags flags,
+        PsychometricResponseBuffer anonymousAnswers)
     {
+        _anonymousAnswers = anonymousAnswers;
         _db = db;
         _commercial = commercial;
         _matchSnapshots = matchSnapshots;
@@ -53,6 +56,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
         CancellationToken cancellationToken = default)
     {
         using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
+        IReadOnlyList<PsychometricResponse> anonymous = [];
         var row = await _db.CandidateCareerInterests
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -151,7 +155,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
             row.HollandCode = QuickScanAssessmentBridge.HollandCode(preview, version);
             row.RiasecTagsJson = CareerTestCatalog.SerializeTags(tags);
             row.MatchTagsJson = CareerTestCatalog.SerializeTags(tags);
-            await AssessmentModuleSession.AddAnonymousAnswersAsync(
+            anonymous = await AssessmentModuleSession.AnonymousAnswersAsync(
                 _db, userId, AssessmentKind.Career, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
             row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Career, version, answers);
             await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Career, answersJson, row.ModuleScoresJson, cancellationToken);
@@ -176,6 +180,7 @@ public sealed class CandidateCareerInterestService : ICandidateCareerInterestSer
         // until the candidate finishes again with complete:true (rescore).
 
         await _db.SaveChangesAsync(cancellationToken);
+        _anonymousAnswers.Add(anonymous);
         await _matchSnapshots.MarkInputsStaleAsync(userId, cancellationToken);
         if (complete)
         {

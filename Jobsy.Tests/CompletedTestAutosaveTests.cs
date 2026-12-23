@@ -49,7 +49,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         var dto = await sut.SaveAsync(userId, edited, complete: false);
 
         Assert.Equal(CandidateCompetencyStatuses.Completed, dto.Status);
@@ -96,7 +97,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
 
         // Autosave writes the full answers onto the completed row and leaves the old percents.
         await sut.SaveAsync(userId, answers, complete: false);
@@ -151,7 +153,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, edited, complete: false);
 
         var row = await db.CandidateCareerInterests.SingleAsync();
@@ -176,7 +179,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var before = await db.CandidateCulturePersonalityProfiles.AsNoTracking().SingleAsync();
         Assert.Equal(CandidateCompetencyStatuses.Completed, before.Status);
@@ -205,7 +209,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var before = await db.CandidateValuesProfiles.AsNoTracking().SingleAsync();
         Assert.Equal(CandidateCompetencyStatuses.Completed, before.Status);
@@ -270,7 +275,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var first = await db.CandidateCompetencies.AsNoTracking().SingleAsync();
 
