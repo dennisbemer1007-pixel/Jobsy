@@ -303,6 +303,31 @@ public class CompletedTestAutosaveTests
     }
 
     [Fact]
+    public async Task Paid_culture_test_without_the_free_one_leaves_no_older_result()
+    {
+        await using var db = CreateDb();
+        var userId = Guid.NewGuid();
+        var kind = AssessmentKind.Culture;
+        db.CandidateDeepAnalyses.Add(new CandidateDeepAnalysis
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Kind = kind,
+            Status = CandidateDeepAnalysisStatuses.Draft,
+            UnlockedAtUtc = DateTime.UtcNow.AddDays(-1)
+        });
+        await db.SaveChangesAsync();
+
+        var answers = DeepAnalysisCatalog.QuestionsFor(kind).ToDictionary(q => q.Id, _ => 4);
+        await CreateDeepSut(db).SaveAsync(userId, kind, answers, complete: true);
+
+        var profile = await db.CandidateCulturePersonalityProfiles.SingleAsync();
+        Assert.Equal(CandidateCompetencyStatuses.Completed, profile.Status);
+        var answered = DeepAnalysisCatalog.ParseAnswersJson(profile.AnswersJson, kind).Count;
+        Assert.False(AssessmentTestVersions.HasOlderResult(profile.QuickScanVersion, answered));
+    }
+
+    [Fact]
     public async Task Completing_again_rescores_after_pending_edit()
     {
         await using var db = CreateDb();
