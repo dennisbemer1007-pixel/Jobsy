@@ -8,12 +8,12 @@ namespace Jobsy.Web.Components.Candidate.Onboarding;
 /// </summary>
 internal static class OnboardingMiniBlockCompletion
 {
-    /// <summary>Unset or 0 stored version uses tier default (V3 when TestsV2); otherwise normalize stored version.</summary>
+    /// <summary>Unset or 0 stored version uses tier default (V4 when TestsV2); otherwise normalize stored version.</summary>
     public static int ResolveQuickScanVersion(int? storedVersion, bool testsV2Enabled)
     {
         if (storedVersion is not int v || v <= 0)
         {
-            return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+            return AssessmentTestVersions.ForNew(testsV2Enabled);
         }
 
         return AssessmentTestVersions.Normalize(v);
@@ -36,8 +36,9 @@ internal static class OnboardingMiniBlockCompletion
         IReadOnlyDictionary<int, int> answers)
     {
         var miniIds = MiniQuestionIds(wizardStep, quickScanVersion);
+        var kind = AssessmentKindForWizardStep(wizardStep);
         return miniIds.All(id =>
-            answers.TryGetValue(id, out var value) && value is >= 1 and <= 5);
+            answers.TryGetValue(id, out var value) && TestDepthRules.IsValidAnswer(kind, quickScanVersion, id, value));
     }
 
     public static bool IsMiniBlockComplete(
@@ -52,7 +53,8 @@ internal static class OnboardingMiniBlockCompletion
 
         var miniIds = TestDepthRules.MiniIds(kind, quickScanVersion);
         return miniIds.All(id =>
-            answers.TryGetValue(id.ToString(), out var value) && value is >= 1 and <= 5);
+            answers.TryGetValue(id.ToString(), out var value)
+            && TestDepthRules.IsValidAnswer(kind, quickScanVersion, id, value));
     }
 
     public static int FirstUnansweredMiniIndex(
@@ -61,9 +63,11 @@ internal static class OnboardingMiniBlockCompletion
         IReadOnlyDictionary<int, int> answers)
     {
         var miniIds = MiniQuestionIds(wizardStep, quickScanVersion);
+        var kind = AssessmentKindForWizardStep(wizardStep);
         for (var i = 0; i < miniIds.Length; i++)
         {
-            if (!answers.TryGetValue(miniIds[i], out var value) || value is < 1 or > 5)
+            if (!answers.TryGetValue(miniIds[i], out var value)
+                || !TestDepthRules.IsValidAnswer(kind, quickScanVersion, miniIds[i], value))
             {
                 return i;
             }
@@ -81,7 +85,7 @@ internal static class OnboardingMiniBlockCompletion
         var scoped = new Dictionary<int, int>();
         foreach (var (id, value) in source)
         {
-            if (allowed.Contains(id) && value is >= 1 and <= 5)
+            if (allowed.Contains(id) && TestDepthRules.IsValidAnswer(kind, quickScanVersion, id, value))
             {
                 scoped[id] = value;
             }

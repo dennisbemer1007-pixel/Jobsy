@@ -145,7 +145,7 @@ public sealed partial class PupilG78V4OutputTests
         var html = Reis(def.Bank.AllItems[0].Id, PupilG78ScoringVersions.V3);
         Assert.DoesNotContain("answers--words", html, StringComparison.Ordinal);
         Assert.DoesNotContain("ll-g78-scale-prompt", html, StringComparison.Ordinal);
-        Assert.Contains("ll-info-btn", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ll-info-btn", html, StringComparison.Ordinal);
     }
 
     private static string Reis(string itemId, string version = PupilG78ScoringVersions.V4)

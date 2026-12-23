@@ -1,3 +1,4 @@
+using Jobsy.Core.Rules;
 using System.Text.Json;
 using Jobsy.Core.Features;
 using Jobsy.Web.Components.Candidate.Onboarding;
@@ -578,7 +579,7 @@ public static class OnboardingStartFormEndpoints
             if (parts.Length == 2
                 && int.TryParse(parts[0], out var qid)
                 && int.TryParse(parts[1], out var score)
-                && score is >= 1 and <= 5)
+                && AssessmentModuleCatalog.IsPossibleAnswer(score))
             {
                 answers[qid] = score;
             }
@@ -653,7 +654,7 @@ public static class OnboardingStartFormEndpoints
             }
 
             var raw = form[key].ToString();
-            if (int.TryParse(raw, out var score) && score is >= 1 and <= 5)
+            if (int.TryParse(raw, out var score) && AssessmentModuleCatalog.IsPossibleAnswer(score))
             {
                 answers[qid] = score;
             }

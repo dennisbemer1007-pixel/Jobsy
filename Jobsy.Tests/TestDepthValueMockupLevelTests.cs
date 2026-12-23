@@ -98,7 +98,6 @@ public sealed class TestDepthValueMockupLevelTests
 
         var report = CompetenceDeepReportBuilder.Build(
             deepAnswers,
-            new FakeNormProvider(available: true),
             jobTitle: null,
             occupations: null,
             aiSummary: null,
@@ -234,13 +233,4 @@ public sealed class TestDepthValueMockupLevelTests
                 ["PublicWebBaseUrl"] = "http://localhost:5201",
                 ["TestDepthValueMockupEnabled"] = "true"
             }).Build());
-
-    private sealed class FakeNormProvider(bool available) : INormProvider
-    {
-        public bool IsAvailable => available;
-        public BigFiveNormSet? Norms => null;
-        public string? BandLabel(double score, string traitOrFacetKey) => "Vergelijkbaar";
-        public double? Mean(string traitOrFacetKey) => 50.0;
-        public string SourceDisclaimer => "Test.";
-    }
 }

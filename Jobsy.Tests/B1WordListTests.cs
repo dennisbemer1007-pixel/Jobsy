@@ -32,6 +32,9 @@ public sealed class B1WordListTests
         ["WhoAmI.OpenCompetency"] = "Unused who-am-I step label; not rendered on the passport or test screens.",
         ["Discovery.Intro.Lobsy"] = "Discovery intro; competenties is intentional product vocabulary on that screen.",
         ["Profile.Reset.Dialog.Lead"] = "Reset dialog lists data categories; matchscore is a user-facing label in that list.",
+        ["Method.Block2.Title"] = "Public /methodiek page; the approved method text is shown literally.",
+        ["Method.Block3.Title"] = "Public /methodiek page; the approved method text is shown literally.",
+        ["Method.Block3.Body"] = "Public /methodiek page; the approved method text is shown literally.",
         ["AfterMatch.Employer.Share.Passport"] = "Employer after-match share panel; passport is intentional product vocabulary."
     };
 

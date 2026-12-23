@@ -35,7 +35,7 @@
 
 .ll-g78-shell .prev-row--cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(6px, 2vw, 10px);
   justify-content: center;
   width: 100%;
@@ -80,7 +80,10 @@
 }
 
 .ll-g78-shell .ll-puzzle__cards--g78 {
-  max-width: min(100%, 420px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 10px);
+  max-width: min(100%, 440px);
   margin-left: auto;
   margin-right: auto;
 }
@@ -906,14 +909,19 @@
 
   .ll-g78-shell .prev-row-box .prev-row.prev-row--cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
     width: 100%;
     max-width: 100%;
   }
 
   .ll-g78-shell .prev-row-box .prev-row.prev-row--cards .slot--card {
-    max-width: 56px;
+    max-width: 48px;
+  }
+
+  .ll-g78-shell .ll-puzzle__cards--g78 {
+    gap: 6px;
+    max-width: min(100%, 360px);
   }
 
   .ll-g78-shell .prev-row-box .slot:not(.slot--card):not(.slot--lamp):not(.slot--beacon) {

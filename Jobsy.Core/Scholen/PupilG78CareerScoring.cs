@@ -39,19 +39,36 @@ public static class PupilG78CareerScoring
         var riasec = Deserialize<RiasecScores>(result.RiasecScoresJson);
         var likes = ParseChips(progress?.LikesJson);
         var threshold = Math.Clamp(minMatch, 0, 1);
-        var ranked = CandidateJobKeys(likes)
+        var ownAnswers = OwnV3Answers(result, progress);
+        var allRanked = CandidateJobKeys(likes)
             .Select(key => (Key: key, Score: ScoreJob(key, riasec, likes, vakScores)))
-            .Where(x => x.Score >= threshold)
             .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => PupilG78JobProfileCatalog.TryGet(x.Key)?.Answers.Count(ownAnswers.Contains) ?? 0)
             .ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
             .Select(x => new PupilG78JobMatch(x.Key, x.Score))
             .ToList();
 
-        return PupilCareerMatchSelection.SelectTop(
-            ranked,
+        var selected = PupilCareerMatchSelection.SelectTop(
+            allRanked,
             m => m.MatchScore,
             m => PrimaryBeroepssoortKey(m.JobKey) ?? "",
             threshold,
+            maxCount,
+            PupilCareerMatchWeights.MaxPerGroup);
+
+        if (selected.Count >= Math.Min(maxCount, 4) || allRanked.Count == 0)
+        {
+            return selected;
+        }
+
+        var fallbackMin = string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
+            ? 0
+            : Math.Max(0, threshold - 0.15);
+        return PupilCareerMatchSelection.SelectTop(
+            allRanked,
+            m => m.MatchScore,
+            m => PrimaryBeroepssoortKey(m.JobKey) ?? "",
+            fallbackMin,
             maxCount,
             PupilCareerMatchWeights.MaxPerGroup);
     }
@@ -164,6 +181,15 @@ public static class PupilG78CareerScoring
             .Select(x => new PupilG78BeroepssoortRank(x.Key, x.Value))
             .ToList();
     }
+
+    /// <summary>Breaks ties: many jobs share one interest letter, so the pupil's own answers about the work decide.</summary>
+    private static HashSet<string> OwnV3Answers(PupilResult result, PupilProgress? progress)
+        => string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal)
+            ? PupilG78EvidenceReader.Read(result.ScoringVersion, PupilG78EvidenceReader.Answers(progress))
+                .Where(e => e.IsHigh)
+                .Select(e => e.Token)
+                .ToHashSet(StringComparer.Ordinal)
+            : [];
 
     private static double ScoreJob(
         string jobKey,
@@ -343,7 +369,8 @@ public static class PupilG78CareerScoring
             }
         }
 
-        return ['S'];
+        // Not in a letter pool: without this every such job counted as "helpen", so a helper was shown "accountant".
+        return PupilG78JobProfileCatalog.TryGet(jobKey) is { Letters.Length: > 0 } profile ? [profile.Letters[0]] : ['S'];
     }
 
     private static HashSet<string> ParseChips(string? json)

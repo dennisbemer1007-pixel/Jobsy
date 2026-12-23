@@ -1,3 +1,5 @@
+using Jobsy.Core.Enums;
+
 namespace Jobsy.Core.Rules;
 
 /// <summary>
@@ -14,6 +16,13 @@ public sealed class GratisDnaStoragePayload
     public DateTime ExpiresAtUtc { get; init; }
     public GratisDnaStoredConsent Consent { get; init; } = new();
     public string AgeBand { get; init; } = "";
+
+    /// <summary>
+    /// Which questions the answers belong to. Payloads from before this field hold the first set.
+    /// Question ids overlap between sets, so answers are never carried over to another version.
+    /// </summary>
+    public int TestVersion { get; init; } = AssessmentTestVersions.V1;
+
     public GratisDnaStoredAnswers Answers { get; init; } = new();
 }
 

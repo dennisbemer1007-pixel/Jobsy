@@ -11,7 +11,8 @@ public static class TestProgressInsight
         AssessmentKind _,
         IReadOnlyList<int> orderedQuestionIds,
         IReadOnlyDictionary<int, int> answers,
-        Func<int, string> domainForQuestionId)
+        Func<int, string> domainForQuestionId,
+        Func<string, string>? labelForDomain = null)
     {
         if (answers.Count < BlockSize)
         {
@@ -27,7 +28,7 @@ public static class TestProgressInsight
             }
 
             var domain = domainForQuestionId(id);
-            var label = DeepAnalysisQuestionHelp.DomainLabel(domain);
+            var label = (labelForDomain ?? DeepAnalysisQuestionHelp.DomainLabel)(domain);
             if (string.IsNullOrWhiteSpace(label))
             {
                 continue;
@@ -48,6 +49,7 @@ public static class TestProgressInsight
             AssessmentKind.Career => "TestFlow.ProgressInsight.Prefix.Career",
             AssessmentKind.Culture => "TestFlow.ProgressInsight.Prefix.Culture",
             AssessmentKind.Values => "TestFlow.ProgressInsight.Prefix.Values",
+            AssessmentKind.Personality => "TestFlow.ProgressInsight.Prefix.Personality",
             _ => "TestFlow.ProgressInsight.Prefix.Competence"
         };
 }

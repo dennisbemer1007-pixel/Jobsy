@@ -267,6 +267,12 @@ public static class CompetenceDeepReportTexts
         return $"{sentence1} {sentence2} {sentence3}";
     }
 
+    /// <summary>How to read the scores: a position on the answer scale, never a comparison with a norm group.</summary>
+    public const string InterpretationLine =
+        "Laag, gemiddeld en hoog zijn vaste delen van de antwoordschaal en komen alleen uit je eigen antwoorden. "
+        + "Je wordt niet vergeleken met anderen: Lobsy heeft nog geen eigen Nederlandse normgroep. "
+        + "Deze vragenlijst is niet COTAN-gevalideerd.";
+
     /// <summary>Occupation fit line without numeric matching.</summary>
     public static string OccupationReasonWordsOnly(string traitLabelNl, string occupationReason)
         => $"Past bij je kant {traitLabelNl}: {occupationReason}";
@@ -275,7 +281,6 @@ public static class CompetenceDeepReportTexts
     public static void ApplyCandidateWordsOnly(CompetenceDeepReport report)
     {
         report.Summary = TemplateSummaryWordsOnly(report.Traits);
-        report.NormSourceLine = null;
 
         foreach (var occupation in report.Occupations)
         {

@@ -221,7 +221,7 @@ public static class RoleFitCheckBuilder
         var lines = new List<string>();
         if (culture is { IsComplete: true })
         {
-            foreach (var category in CulturePersonalityFitRules.NeededFacets(occupation))
+            foreach (var category in culture.Known(CulturePersonalityFitRules.NeededFacets(occupation)))
             {
                 var label = CulturePersonalityCatalog.EverydayLabel(category);
                 if (string.IsNullOrWhiteSpace(label))
@@ -286,7 +286,7 @@ public static class RoleFitCheckBuilder
 
         if (culture is { IsComplete: true })
         {
-            foreach (var category in CulturePersonalityFitRules.NeededFacets(occupation))
+            foreach (var category in culture.Known(CulturePersonalityFitRules.NeededFacets(occupation)))
             {
                 var value = culture.Get(category);
                 if (value < 55)

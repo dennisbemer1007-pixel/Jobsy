@@ -1696,6 +1696,8 @@ public partial class MeController : ControllerBase
             await _db.CandidateCulturePersonalityProfiles.Where(x => x.UserId == userId).ToListAsync(cancellationToken));
         _db.CandidateValuesProfiles.RemoveRange(
             await _db.CandidateValuesProfiles.Where(x => x.UserId == userId).ToListAsync(cancellationToken));
+        _db.CandidatePersonalityProfiles.RemoveRange(
+            await _db.CandidatePersonalityProfiles.Where(x => x.UserId == userId).ToListAsync(cancellationToken));
         _db.CandidateDeepAnalyses.RemoveRange(
             await _db.CandidateDeepAnalyses.Where(x => x.UserId == userId).ToListAsync(cancellationToken));
         _db.CandidateWhoAmIProfiles.RemoveRange(

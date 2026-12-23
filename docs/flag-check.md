@@ -10,7 +10,7 @@ Generated as part of PR: admin feature-flag centralization.
 | KandidatenkaartEnabled | `/werkgever/kandidatenkaart` | Route gate 404 | Kandidatenkaart evidence tests | Admin + public endpoint |
 | ReferenceVerificationEnabled | Referentiekaart onboarding | Geen referentiekaart | OnboardingFinaleCardsTests, FeatureFlagBehaviorTests | Nieuw in snapshot |
 | CandidatePassportEnabled | Paspoort-nav | Profiel-nav | FeatureRoutes tests | Default aan |
-| TestsV2Enabled | Quick-Scan v2 | v1 catalog | TestsV2PlaywrightTests | |
+| TestsV2Enabled | Vijf losse tests (V4), standaard aan | eerste vragenset (V1) | TestsV2PlaywrightTests | |
 | OnboardingFinaleV2Enabled | Finale v2 layout | Klassieke finale | OnboardingFinaleV2BunitTests | Via API flags |
 | ResearchConsentEnabled | Onderzoeksopt-in UI | Geen opt-in flow | Research admin page | Admin + platform DB |
 | TestEditModeEnabled | Antwoorden wijzigen | Geen edit-knop | TestDetail + feature-flags | Admin override |

@@ -191,7 +191,7 @@ public class TeacherPortalUnitTests
         Assert.Equal("Bezig met afronden", nl["Leraar.Detail.ResultPending"]);
         Assert.Equal("Deel de kaartjes uit.", nl["Leraar.Material.Step1"]);
         Assert.Equal(
-            "Je antwoorden zijn bewaard. We maken je verhaal klaar. Probeer het zo nog eens.",
+            "Je antwoorden zijn bewaard. We maken je verhaal klaar.",
             nl["Leerling.Reis.ResultPending"]);
         Assert.Equal("Opnieuw proberen", nl["Leerling.Reis.Retry"]);
     }

@@ -54,13 +54,31 @@ public sealed record PupilG78V4Report(
             selection.Growth.Select(g => GrowthCard(profile, g)).ToList());
     }
 
+    /// <summary>What the strength says about this pupil, without the explanation of the word.</summary>
+    internal static string StrengthText(PupilG78V4Strength strength)
+        => strength.IsClear ? PupilG78V4CompetencyTexts.For(strength.Code).Strength : $"{StrengthNuance}.";
+
+    /// <summary>What the growth point says about this pupil, without the explanation of the word and the practice tip.</summary>
+    internal static string GrowthText(PupilG78V4Profile profile, PupilG78V4Growth growth)
+    {
+        if (growth.IsStretch)
+        {
+            return $"{GrowthStretch}.";
+        }
+
+        var text = PupilG78V4CompetencyTexts.For(growth.Code);
+        return PupilG78V4Coherence.GrowthOpeningFits(profile, growth.Code)
+            ? $"{text.GrowthOpening} {text.GrowthRest}"
+            : "Hier kun je nog verder in groeien.";
+    }
+
     private static PupilG78V4Card StrengthCard(PupilG78V4Strength strength)
     {
         var text = PupilG78V4CompetencyTexts.For(strength.Code);
         return new PupilG78V4Card(
             strength.Code,
             text.Title,
-            strength.IsClear ? $"{text.WhatIsIt} {text.Strength}" : $"{text.WhatIsIt} {StrengthNuance}.",
+            $"{text.WhatIsIt} {StrengthText(strength)}",
             PupilG78V4Profile.ItemIds(strength.Code));
     }
 
@@ -68,19 +86,8 @@ public sealed record PupilG78V4Report(
     {
         var text = PupilG78V4CompetencyTexts.For(growth.Code);
         var tip = $"{PupilG78V4CompetencyTexts.PracticeTipLead} {text.PracticeTip}";
-        string body;
-        if (growth.IsStretch)
-        {
-            body = $"{text.WhatIsIt} {GrowthStretch}. {tip}";
-        }
-        else if (PupilG78V4Coherence.GrowthOpeningFits(profile, growth.Code))
-        {
-            body = $"{text.GrowthOpening} {text.GrowthRest} {tip}";
-        }
-        else
-        {
-            body = $"{text.WhatIsIt} Hier kun je nog verder in groeien. {tip}";
-        }
+        var saysItself = !growth.IsStretch && PupilG78V4Coherence.GrowthOpeningFits(profile, growth.Code);
+        var body = $"{(saysItself ? "" : text.WhatIsIt + " ")}{GrowthText(profile, growth)} {tip}";
 
         return new PupilG78V4Card(growth.Code, text.Title, body, PupilG78V4Profile.ItemIds(growth.Code));
     }

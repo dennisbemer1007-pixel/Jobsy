@@ -64,7 +64,7 @@
                     <span aria-hidden="true">◐</span>
                     @Culture["Test.Status.InProgress"]
                 </span>
-                · @Culture.Format("Tests.MetaFree", _def!.FreeQuestionCount, _def!.FreeMinutesApprox)
+                · @Culture.Format("Tests.MetaFree", ResultQuestionCount, _def!.FreeMinutesApprox)
             </p>
         }
         else
@@ -76,7 +76,7 @@
                         <span aria-hidden="true">◐</span>
                         @Culture["Test.Status.InProgress"]
                     </span>
-                    <span class="muted">@Culture.Format("Tests.MetaFree", _def!.FreeQuestionCount, _def!.FreeMinutesApprox)</span>
+                    <span class="muted">@Culture.Format("Tests.MetaFree", ResultQuestionCount, _def!.FreeMinutesApprox)</span>
                 </p>
             </header>
         }
@@ -120,8 +120,8 @@
                                       TitleKey="@_def.TitleKey"
                                       DeepCompleted="_deepCompleted"
                                       CompletedMeta="@_completedMeta"
-                                      ThemeCount="_scoreBars.Count"
-                                      QuestionCount="@(_deepCompleted ? _def.DeepQuestionCount : _def.FreeQuestionCount)"
+                                      ThemeCount="@(_module?.Scales.Count ?? _scoreBars.Count)"
+                                      QuestionCount="@ResultQuestionCount"
                                       EditModeEnabled="_editModeEnabled"
                                       Busy="_busy"
                                       AdjustmentsRemaining="_adjustments.Remaining"
@@ -138,8 +138,8 @@
                         <TestResultMirrorMetaTail TitleKey="@_def.TitleKey"
                                                   DeepCompleted="_deepCompleted"
                                                   CompletedMeta="@_completedMeta"
-                                                  ThemeCount="_scoreBars.Count"
-                                                  QuestionCount="@(_deepCompleted ? _def.DeepQuestionCount : _def.FreeQuestionCount)"
+                                                  ThemeCount="@(_module?.Scales.Count ?? _scoreBars.Count)"
+                                                  QuestionCount="@ResultQuestionCount"
                                                   EditModeEnabled="_editModeEnabled"
                                                   Busy="_busy"
                                                   AdjustmentsRemaining="_adjustments.Remaining"
@@ -156,7 +156,7 @@
                                                QuickScanVersion="_competencyQuickScanVersion" />
                 }
 
-                @if (!_deepCompleted)
+                @if (!_deepCompleted && DeepOffered)
                 {
                     <TestMirrorDeepBridge QuestionCount="_def.DeepQuestionCount"
                                           MinutesApprox="@TestDepthRules.MinutesFor(_def.Kind, TestDepthLevel.Bottom)"
@@ -174,8 +174,8 @@
                                   TitleKey="@_def.TitleKey"
                                   DeepCompleted="_deepCompleted"
                                   CompletedMeta="@_completedMeta"
-                                  ThemeCount="_scoreBars.Count"
-                                  QuestionCount="@(_deepCompleted ? _def.DeepQuestionCount : _def.FreeQuestionCount)"
+                                  ThemeCount="@(_module?.Scales.Count ?? _scoreBars.Count)"
+                                  QuestionCount="@ResultQuestionCount"
                                   EditModeEnabled="_editModeEnabled"
                                   Busy="_busy"
                                   AdjustmentsRemaining="_adjustments.Remaining"
@@ -184,7 +184,45 @@
                                   OnRetake="@(() => _redoOpen = true)" />
         }
 
-        @if (_mirror?.Mirror is null && !string.IsNullOrWhiteSpace(_headline))
+        @if (_module is not null)
+        {
+            @if (_fromEarlierScan)
+            {
+                <div class="test-result-card" data-testid="module-earlier-scan">
+                    <p>@Culture["Module.Result.EarlierScan"]</p>
+                    <a class="btn btn-primary" href="@_def.FreeStartHref">@Culture["Module.Result.TakeNew"]</a>
+                </div>
+            }
+            <ModuleResultPanel Kind="_def.Kind"
+                               Result="_module"
+                               TestHref="@_def.FreeStartHref"
+                               AnsweredCount="_answeredCount"
+                               FromEarlierScan="_fromEarlierScan" />
+        }
+        else if (_renewing || CanRenew)
+        {
+            <div class="test-result-card" data-testid="module-renewal">
+                <p>@Culture[_renewing ? "Module.Result.Renewing" : "Module.Result.OldVersion"]</p>
+                @if (_renewing)
+                {
+                    <a class="btn btn-primary" href="@_def.FreeStartHref">@Culture["Module.Result.Continue"]</a>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-secondary" disabled="@_busy" @onclick="RenewAsync">@Culture["Module.Result.TakeNew"]</button>
+                }
+            </div>
+        }
+
+        @if (_def.Kind == AssessmentKind.Competence && _testsV2)
+        {
+            <p class="module-elsewhere" data-testid="personality-elsewhere">
+                @Culture["Module.Result.PersonalityElsewhere"]
+                <a href="/profiel/tests/personality">@Culture["Module.Result.ToPersonality"]</a>
+            </p>
+        }
+
+        @if (_module is null && _mirror?.Mirror is null && !string.IsNullOrWhiteSpace(_headline))
         {
             <article class="test-result-card">
                 <h2 class="test-result-card__title">@_headline</h2>
@@ -196,7 +234,7 @@
             </article>
         }
 
-        @if (!_depthMockupEnabled && _scoreBars.Count > 0)
+        @if (_module is null && !_depthMockupEnabled && _scoreBars.Count > 0)
         {
             @if (_mirror?.Mirror is not null)
             {
@@ -240,7 +278,7 @@
             }
         }
 
-        @if (!_depthMockupEnabled && _personalityBars.Count > 0)
+        @if (_module is null && !_depthMockupEnabled && _personalityBars.Count > 0)
         {
             <h2 class="test-detail__section-title">@Culture["Tests.PersonalityScores"]</h2>
             <ul class="test-score-bars" aria-label="@Culture["Tests.PersonalityScores"]">
@@ -288,7 +326,7 @@
 
         @if (_deepCompleted)
         {
-            @if (_def.Kind == AssessmentKind.Competence && _competenceReport is not null)
+            @if (_def.Kind is AssessmentKind.Personality or AssessmentKind.Competence && _competenceReport is not null)
             {
                 <CompetenceDeepReportView Report="_competenceReport"
                                           CompletedAtUtc="@_deepState?.CompletedAtUtc"
@@ -321,7 +359,7 @@
                 </button>
             }
         }
-        else if (!(_depthMockupEnabled && _deepCompleted && _def.Kind == AssessmentKind.Competence))
+        else if (DeepOffered)
         {
             @if (_deepUnlocked && !_deepCompleted && (_deepState?.AnsweredCount ?? 0) > 0)
             {
@@ -405,7 +443,7 @@
                     <span aria-hidden="true">○</span>
                     @Culture["Test.Status.NotDone"]
                 </span>
-                <span class="muted">@Culture.Format("Tests.MetaFree", _def.FreeQuestionCount, _def.FreeMinutesApprox)</span>
+                <span class="muted">@Culture.Format("Tests.MetaFree", ResultQuestionCount, _def.FreeMinutesApprox)</span>
             </p>
         </header>
 
@@ -430,10 +468,10 @@
 
         <div class="test-detail__choices">
             <a class="btn btn-primary btn-outline-brand--split" href="@_def.FreeStartHref">
-                <span>@Culture["Tests.StartFree"]</span>
-                <span class="btn-outline-brand__meta">@Culture.Format("Tests.FreeMeta", _def.FreeQuestionCount)</span>
+                <span>@(_answeredCount > 0 ? Culture["Module.Result.Continue"] : Culture["Tests.StartFree"])</span>
+                <span class="btn-outline-brand__meta">@Culture.Format("Tests.FreeMeta", ResultQuestionCount)</span>
             </a>
-            @if (_paymentMode != "unavailable")
+            @if (_paymentMode != "unavailable" && DeepOffered)
             {
                 <button type="button"
                         class="btn-gold btn-gold--split"
@@ -539,6 +577,34 @@
     private bool _partialInsightPage;
     private string? _candidateFirstName;
 
+    private AssessmentModuleResult? _module;
+    private int _answeredCount;
+    private int _quickScanVersion = AssessmentTestVersions.V1;
+    private bool _renewing;
+    private bool _fromEarlierScan;
+    private bool _testsV2;
+
+    /// <summary>
+    /// The long questionnaire is a Big Five test, so it belongs to Personality. People who already bought it
+    /// from the older combined test keep seeing it there as well.
+    /// </summary>
+    private bool DeepOffered => _def?.Kind != AssessmentKind.Competence || !_testsV2 || (_deepUnlocked && _module is null);
+
+    private bool CanRenew => _testsV2
+        && _freeDone
+        && _def?.Kind != AssessmentKind.Personality
+        && !AssessmentTestVersions.UsesModules(_quickScanVersion);
+
+    private int ResultQuestionCount => _module is not null && !_fromEarlierScan
+        ? _module.FromStandard
+            ? AssessmentModuleCatalog.StandardCount(_def!.Kind)
+            : AssessmentModuleCatalog.QuickCount(_def!.Kind)
+        : _deepCompleted
+            ? _def!.DeepQuestionCount
+            : TestDepthRules.FullCount(
+                _fromEarlierScan ? AssessmentKind.Competence : _def!.Kind,
+                _fromEarlierScan || _renewing ? AssessmentTestVersions.V3 : _quickScanVersion);
+
     private bool _depthRewardVisible =>
         _depthMockupEnabled
         && _def?.Kind == AssessmentKind.Competence
@@ -608,6 +674,7 @@
         _def = AssessmentTestCatalog.TryGetByKey(TestKey);
         var flagSnap = await FeatureFlags.GetAsync();
         _depthMockupEnabled = flagSnap.TestDepthValueMockupEnabled;
+        _testsV2 = flagSnap.TestsV2Enabled;
         _editModeEnabled = flagSnap.TestEditModeEnabled;
         _samplePdfEnabled = flagSnap.SamplePdfEnabled;
         _paymentMode = await Api.GetDeepAnalysisPaymentModeAsync();
@@ -683,9 +750,14 @@
             _careerCompass = null;
             _riasecScores = null;
             _competencyScores = null;
+            _module = null;
+            _fromEarlierScan = false;
 
             switch (_def.Kind)
             {
+                case AssessmentKind.Personality:
+                    await LoadPersonalityAsync();
+                    break;
                 case AssessmentKind.Competence:
                     await LoadCompetenceAsync();
                     break;
@@ -700,7 +772,8 @@
                     break;
             }
 
-            if (FeatureOptions.Value.TestReflectionEnabled)
+            // The written reflections describe the older combined scans, not the separate modules.
+            if (FeatureOptions.Value.TestReflectionEnabled && _module is null && _def.Kind != AssessmentKind.Personality)
             {
                 _mirror = await Api.GetTestReflectionAsync(_def.Key, Culture.Language);
             }
@@ -774,11 +847,34 @@
         public decimal PriceEuro { get; set; }
     }
 
+    private void ReadModuleState(int storedVersion, string? status, int answered, AssessmentModuleResult? result)
+    {
+        _quickScanVersion = AssessmentTestVersions.Resolve(storedVersion, _testsV2);
+        _answeredCount = answered;
+        _module = result;
+        _renewing = IsCompleted(status) && result is null && AssessmentTestVersions.UsesModules(_quickScanVersion);
+    }
+
+    private async Task LoadPersonalityAsync()
+    {
+        var state = await Api.GetMyPersonalityAsync();
+        _freeDone = IsCompleted(state?.Status);
+        ReadModuleState(AssessmentTestVersions.V4, state?.Status, state?.AnsweredCount ?? 0, state?.ModuleResult);
+        _fromEarlierScan = state?.FromEarlierScan == true;
+        _completedMeta = FormatCompleted(state?.CompletedAtUtc, deep: false);
+    }
+
     private async Task LoadCompetenceAsync()
     {
         var state = await Api.GetMyCompetenciesAsync();
+        ReadModuleState(state?.QuickScanVersion ?? 0, state?.Status, state?.AnsweredCount ?? 0, state?.ModuleResult);
+        if (_module is not null || (AssessmentTestVersions.UsesModules(_quickScanVersion) && !_renewing))
+        {
+            _depthMockupEnabled = false;
+            _deepCompleted = false;
+        }
         _competencyAnswered = state?.AnsweredCount ?? 0;
-        _competencyQuickScanVersion = state?.QuickScanVersion ?? AssessmentTestVersions.V1;
+        _competencyQuickScanVersion = _quickScanVersion;
         _freeDone = IsCompleted(state?.Status);
         var scores = state?.Scores ?? state?.PreviewScores;
         if (scores is null)
@@ -821,6 +917,7 @@
     {
         var state = await Api.GetMyCareerInterestsAsync();
         _freeDone = IsCompleted(state?.Status);
+        ReadModuleState(state?.QuickScanVersion ?? 0, state?.Status, state?.AnsweredCount ?? 0, state?.ModuleResult);
         _careerCompass = state?.Compass;
         _riasecScores = state?.Scores;
 
@@ -887,6 +984,7 @@
     {
         var state = await Api.GetMyCultureAsync();
         _freeDone = IsCompleted(state?.Status);
+        ReadModuleState(state?.QuickScanVersion ?? 0, state?.Status, state?.AnsweredCount ?? 0, state?.ModuleResult);
         var scores = state?.Scores;
         if (scores is null)
         {
@@ -925,6 +1023,7 @@
     {
         var state = await Api.GetMyValuesAsync();
         _freeDone = IsCompleted(state?.Status);
+        ReadModuleState(state?.QuickScanVersion ?? 0, state?.Status, state?.AnsweredCount ?? 0, state?.ModuleResult);
         var scores = state?.Scores;
         if (scores is null)
         {
@@ -1098,6 +1197,30 @@
             _payError = Culture["TestResult.Limit.Dialog"];
             _adjustments = new AssessmentAdjustmentState { Used = AssessmentAdjustmentRules.MaxAdjustments, Remaining = 0, Max = AssessmentAdjustmentRules.MaxAdjustments };
             _redoOpen = false;
+        }
+        catch (Exception)
+        {
+            _payError = Culture["Common.Error"];
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Moves an older finished result to the new questionnaire. The old result stays until that is done.</summary>
+    private async Task RenewAsync()
+    {
+        _busy = true;
+        _payError = null;
+        try
+        {
+            await Api.StartAssessmentRetakeAsync(_def!.Key, "quick");
+            Navigation.NavigateTo(_def.FreeStartHref);
+        }
+        catch (AssessmentAdjustmentLimitClientException)
+        {
+            _payError = Culture["TestResult.Limit.Dialog"];
         }
         catch (Exception)
         {

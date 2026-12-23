@@ -605,7 +605,7 @@ internal static class DiscoverySsrShells
                 sb.Append("><b><span class=\"journey-dive__rd\" aria-hidden=\"true\"></span>");
                 sb.Append(WebUtility.HtmlEncode(culture[opt.TitleKey]));
                 sb.Append("</b><small>");
-                sb.Append(WebUtility.HtmlEncode(culture[opt.SubKey]));
+                sb.Append(WebUtility.HtmlEncode(culture.Format(opt.SubKey, opt.Level)));
                 sb.Append("</small></button></form>");
             }
 

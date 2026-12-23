@@ -49,13 +49,21 @@ public sealed class OnboardingFourBlockMiniCompletionTests : BunitContext
     }
 
     [Fact]
-    public void Unset_quick_scan_version_uses_v3_mini_ids_when_tests_v2()
+    public void Stored_v3_quick_scan_keeps_its_own_mini_ids()
     {
-        var version = OnboardingMiniBlockCompletion.ResolveQuickScanVersion(0, testsV2Enabled: true);
+        var version = OnboardingMiniBlockCompletion.ResolveQuickScanVersion(Version, testsV2Enabled: true);
         Assert.Equal(Version, version);
         Assert.Equal(
             TestDepthRules.MiniIds(AssessmentKind.Culture, Version),
             OnboardingMiniBlockCompletion.MiniQuestionIds(9, version));
+    }
+
+    [Fact]
+    public void Unset_quick_scan_version_uses_the_module_mini_ids()
+    {
+        var version = OnboardingMiniBlockCompletion.ResolveQuickScanVersion(0, testsV2Enabled: true);
+        Assert.Equal(AssessmentTestVersions.V4, version);
+        Assert.Equal([1, 2, 3, 4, 5], OnboardingMiniBlockCompletion.MiniQuestionIds(9, version));
     }
 
     [Fact]

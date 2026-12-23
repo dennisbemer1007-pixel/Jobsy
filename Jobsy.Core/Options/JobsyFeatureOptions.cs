@@ -34,8 +34,8 @@ public sealed class JobsyFeatureOptions
     /// </summary>
     public bool ResearchConsentEnabled { get; set; }
 
-    /// <summary>When true, new Quick-Scan rows use v2 catalogs. Overridden by platform settings when present.</summary>
-    public bool TestsV2Enabled { get; set; }
+    /// <summary>When true, new test rows use the separate test modules. Overridden by platform settings when present.</summary>
+    public bool TestsV2Enabled { get; set; } = true;
 
     /// <summary>Na de match (gesprek plannen en berichten). Acceptatie config turns this on.</summary>
     public bool NaDeMatchEnabled { get; set; }

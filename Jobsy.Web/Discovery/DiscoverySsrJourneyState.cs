@@ -1,3 +1,4 @@
+using Jobsy.Core.Enums;
 using Jobsy.Core.Contracts;
 using Jobsy.Core.Rules;
 using Jobsy.Web.Components.Candidate.Discovery;
@@ -145,6 +146,19 @@ internal static class DiscoverySsrJourneyState
                 OnboardingWizardCatalog.OnboardingTestKind.Career => panel.CareerAnswered,
                 OnboardingWizardCatalog.OnboardingTestKind.Culture => panel.CultureAnswered,
                 _ => panel.ValuesAnswered
+            };
+
+    public static int TestVersion(
+        OnboardingWizardCatalog.OnboardingTestKind kind,
+        CandidateDiscoveryOverviewPanelDto? panel)
+        => panel is null
+            ? AssessmentTestVersions.V1
+            : kind switch
+            {
+                OnboardingWizardCatalog.OnboardingTestKind.Competency => panel.CompetencyVersion,
+                OnboardingWizardCatalog.OnboardingTestKind.Career => panel.CareerVersion,
+                OnboardingWizardCatalog.OnboardingTestKind.Culture => panel.CultureVersion,
+                _ => panel.ValuesVersion
             };
 
     public static bool IsTestMiniDone(

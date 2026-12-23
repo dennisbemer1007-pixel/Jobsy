@@ -29,7 +29,7 @@ public static class TestDepthRules
     public static int Bottom(AssessmentKind kind)
         => DeepAnalysisCatalog.QuestionCountFor(kind);
 
-    /// <summary>Free levels only: First(5), Deeper(10), Full(18/25).</summary>
+    /// <summary>Free levels only: First(5), Deeper(10), Full (the whole scan of that version).</summary>
     public static IReadOnlyList<TestDepthBand> Levels(
         AssessmentKind kind,
         int quickScanVersion = AssessmentTestVersions.V1)
@@ -132,6 +132,14 @@ public static class TestDepthRules
         int targetCount,
         int quickScanVersion = AssessmentTestVersions.V1)
     {
+        if (IsModule(kind, quickScanVersion))
+        {
+            // Module ids already are the screen order; ids past the quick scan extend it to the standard length.
+            return Enumerable
+                .Range(1, Math.Clamp(targetCount, FirstCount, AssessmentModuleCatalog.StandardCount(kind)))
+                .ToList();
+        }
+
         if (AssessmentTestVersions.IsFreeTier25(quickScanVersion))
         {
             var freeIds = QuickScanFreeTierV3.QuestionIds(kind);
@@ -294,6 +302,7 @@ public static class TestDepthRules
     public static int[] MiniIds(AssessmentKind kind, int quickScanVersion = AssessmentTestVersions.V1)
         => AssessmentTestVersions.Normalize(quickScanVersion) switch
         {
+            _ when IsModule(kind, quickScanVersion) => Enumerable.Range(1, FirstCount).ToArray(),
             AssessmentTestVersions.V3 => QuickScanFreeTierV3.MiniIds(kind),
             AssessmentTestVersions.V2 => OnboardingWizardCatalogV2.MiniIds(kind),
             _ => OnboardingWizardCatalog.MiniIds(ToOnboardingKind(kind))
@@ -302,6 +311,8 @@ public static class TestDepthRules
     public static int[] DeeperIds(AssessmentKind kind, int quickScanVersion = AssessmentTestVersions.V1)
         => AssessmentTestVersions.Normalize(quickScanVersion) switch
         {
+            _ when IsModule(kind, quickScanVersion) =>
+                Enumerable.Range(FirstCount + 1, DeeperCount - FirstCount).ToArray(),
             AssessmentTestVersions.V3 => QuickScanFreeTierV3.DeeperIds(kind),
             AssessmentTestVersions.V2 => OnboardingWizardCatalogV2.DeeperIds(kind),
             _ => OnboardingWizardCatalog.DeeperIds(ToOnboardingKind(kind))
@@ -310,10 +321,22 @@ public static class TestDepthRules
     public static IReadOnlyList<int> AllCatalogIds(AssessmentKind kind, int quickScanVersion = AssessmentTestVersions.V1)
         => AssessmentTestVersions.Normalize(quickScanVersion) switch
         {
+            _ when IsModule(kind, quickScanVersion) =>
+                Enumerable.Range(1, AssessmentModuleCatalog.QuickCount(kind)).ToArray(),
             AssessmentTestVersions.V3 => QuickScanFreeTierV3.QuestionIds(kind),
             AssessmentTestVersions.V2 => OnboardingWizardCatalogV2.AllCatalogIds(kind),
             _ => OnboardingWizardCatalog.AllCatalogIds(ToOnboardingKind(kind))
         };
+
+    /// <summary>True when this kind and version use the separate module bank (<see cref="AssessmentModuleCatalog"/>).</summary>
+    public static bool IsModule(AssessmentKind kind, int quickScanVersion)
+        => kind == AssessmentKind.Personality || AssessmentTestVersions.UsesModules(quickScanVersion);
+
+    /// <summary>True when the value fits the answer scale of this question in the stored test version.</summary>
+    public static bool IsValidAnswer(AssessmentKind kind, int quickScanVersion, int questionId, int value)
+        => IsModule(kind, quickScanVersion)
+            ? AssessmentModuleCatalog.Find(kind, questionId)?.IsValidAnswer(value) == true
+            : value is >= 1 and <= 5;
 
     /// <summary>Scene depth token: 8 at First, 9 at Deeper/Full, 10 at Bottom.</summary>
     public static int SceneDepth(TestDepthLevel level) => level switch

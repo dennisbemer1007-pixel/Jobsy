@@ -9,6 +9,7 @@ internal static class ResearchQuickScanSync
         IAssessmentResearchService research,
         Guid userId,
         AssessmentKind kind,
+        int testVersion,
         IReadOnlyDictionary<int, int> answers,
         IReadOnlyDictionary<int, int>? itemDurationMs,
         int? totalDurationMs,
@@ -22,7 +23,7 @@ internal static class ResearchQuickScanSync
         await research.RecordAccountAttemptAsync(
             userId,
             kind,
-            AssessmentTestVersions.V1,
+            testVersion,
             testLanguage: "nl",
             answers,
             itemDurationMs,

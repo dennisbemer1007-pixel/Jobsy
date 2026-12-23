@@ -42,7 +42,8 @@ public sealed record CandidateCareerInterestStateDto(
     string InsightsStatus = InsightsStatuses.Ready,
     int QuickScanVersion = AssessmentTestVersions.V1,
     int QuickScanFullCount = 0,
-    bool IsIndicativeDepth = false);
+    bool IsIndicativeDepth = false,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CareerQuestionDto(
     int Id,

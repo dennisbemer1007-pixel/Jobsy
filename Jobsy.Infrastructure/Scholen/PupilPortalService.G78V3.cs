@@ -42,12 +42,27 @@ public sealed partial class PupilPortalService
             return (null, new PupilErrorDto("not_pending", "Deze stap is al afgehandeld."), 409);
         }
 
-        flow = accept ? PupilG78V3SessionFlow.AcceptReview(flow) : PupilG78V3SessionFlow.DeclineReview(flow);
+        if (accept)
+        {
+            if (flow.FlaggedGlobalIndices.Count == 0)
+            {
+                flow = PupilG78V3SessionFlow.DeclineReview(flow);
+            }
+            else
+            {
+                flow = PupilG78V3SessionFlow.AcceptReview(flow);
+            }
+        }
+        else
+        {
+            flow = PupilG78V3SessionFlow.DeclineReview(flow);
+        }
+
         progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
         progress.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
         await _db.SaveChangesAsync(cancellationToken);
 
-        if (!accept)
+        if (!accept || flow.ReviewSkipped)
         {
             _ = await TryFinalizeG78V3Async(code, cancellationToken);
             await _db.Entry(code).ReloadAsync(cancellationToken);
@@ -148,10 +163,14 @@ public sealed partial class PupilPortalService
         var flags = PupilG78V3SessionFlow.ComputeFlags(def, answers, progress.AnswerMetaJson, flow);
         if (PupilG78V3SessionFlow.ShouldOfferReview(flags, flow) && def.Bank is PupilQuestionBankG78V3 bank)
         {
-            flow = PupilG78V3SessionFlow.StartPendingOffer(flow, bank, flags, answers, progress.AnswerMetaJson);
-            progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
-            await _db.SaveChangesAsync(cancellationToken);
-            return (true, false);
+            var offered = PupilG78V3SessionFlow.StartPendingOffer(flow, bank, flags, answers, progress.AnswerMetaJson);
+            if (offered.FlaggedGlobalIndices.Count > 0)
+            {
+                flow = offered;
+                progress.G78V3FlowJson = PupilG78V3FlowState.Serialize(flow);
+                await _db.SaveChangesAsync(cancellationToken);
+                return (true, false);
+            }
         }
 
         if (flow.ReviewActive && PupilG78V3SessionFlow.ReviewPassComplete(flow))

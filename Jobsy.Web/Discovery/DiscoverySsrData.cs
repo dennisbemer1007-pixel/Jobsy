@@ -270,7 +270,7 @@ internal static class DiscoverySsrData
         {
             var kind = OnboardingWizardCatalog.TestKindForStep(step)!.Value;
             var answered = DiscoverySsrJourneyState.AnsweredCount(kind, panel);
-            var full = OnboardingWizardCatalog.FullLevelCount(kind);
+            var full = JourneyTestFlow.FullLevelCount(kind, DiscoverySsrJourneyState.TestVersion(kind, panel));
             var mini = OnboardingWizardCatalog.MiniLevelCount;
             var complete = answered >= full;
             var progressText = complete
@@ -424,8 +424,7 @@ internal static class DiscoverySsrData
         CancellationToken cancellationToken)
     {
         var kind = OnboardingWizardCatalog.TestKindForStep(shedStep)!.Value;
-        var answered = await CountAnsweredAsync(api, overviewCache, kind, cancellationToken);
-        var version = AssessmentTestVersions.V1;
+        var (answered, version) = await LoadProgressAsync(api, overviewCache, kind, cancellationToken);
         var options = JourneyTestFlow.BuildDepthOptions(kind, answered, version);
         var selected = depthStore.GetOrDefault(
             userId,
@@ -480,10 +479,10 @@ internal static class DiscoverySsrData
             seed,
             band.BandComplete,
             JourneyTestFlow.TestTitleKey(step),
-            JourneyTestFlow.TestHintKey(step));
+            JourneyTestFlow.TestHintKey(step, band.QuickScanVersion));
     }
 
-    private static async Task<int> CountAnsweredAsync(
+    private static async Task<(int Answered, int Version)> LoadProgressAsync(
         JobsyApiClient api,
         DiscoveryOverviewCache? overviewCache,
         OnboardingWizardCatalog.OnboardingTestKind kind,
@@ -494,23 +493,24 @@ internal static class DiscoverySsrData
             var panel = await overviewCache.GetPanelAsync(cancellationToken);
             if (panel is not null)
             {
-                return kind switch
-                {
-                    OnboardingWizardCatalog.OnboardingTestKind.Competency => panel.CompetencyAnswered,
-                    OnboardingWizardCatalog.OnboardingTestKind.Career => panel.CareerAnswered,
-                    OnboardingWizardCatalog.OnboardingTestKind.Culture => panel.CultureAnswered,
-                    _ => panel.ValuesAnswered
-                };
+                return (DiscoverySsrJourneyState.AnsweredCount(kind, panel), DiscoverySsrJourneyState.TestVersion(kind, panel));
             }
         }
 
-        Dictionary<string, int>? answers = kind switch
+        var (answers, version) = kind switch
         {
-            OnboardingWizardCatalog.OnboardingTestKind.Competency => (await api.GetMyCompetenciesAsync(cancellationToken))?.Answers,
-            OnboardingWizardCatalog.OnboardingTestKind.Career => (await api.GetMyCareerInterestsAsync(cancellationToken))?.Answers,
-            OnboardingWizardCatalog.OnboardingTestKind.Culture => (await api.GetMyCultureAsync(cancellationToken))?.Answers,
-            _ => (await api.GetMyValuesAsync(cancellationToken))?.Answers
+            OnboardingWizardCatalog.OnboardingTestKind.Competency
+                when await api.GetMyCompetenciesAsync(cancellationToken) is { } row => (row.Answers, row.QuickScanVersion),
+            OnboardingWizardCatalog.OnboardingTestKind.Career
+                when await api.GetMyCareerInterestsAsync(cancellationToken) is { } row => (row.Answers, row.QuickScanVersion),
+            OnboardingWizardCatalog.OnboardingTestKind.Culture
+                when await api.GetMyCultureAsync(cancellationToken) is { } row => (row.Answers, row.QuickScanVersion),
+            OnboardingWizardCatalog.OnboardingTestKind.Values
+                when await api.GetMyValuesAsync(cancellationToken) is { } row => (row.Answers, row.QuickScanVersion),
+            _ => (null, AssessmentTestVersions.V1)
         };
-        return answers?.Count(a => a.Value is >= 1 and <= 5) ?? 0;
+        return (
+            answers?.Count(a => AssessmentModuleCatalog.IsPossibleAnswer(a.Value)) ?? 0,
+            AssessmentTestVersions.Normalize(version));
     }
 }

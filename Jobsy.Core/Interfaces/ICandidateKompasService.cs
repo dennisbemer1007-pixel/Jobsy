@@ -25,7 +25,8 @@ public sealed record CandidateDnaCompetencySummaryDto(
     int QuestionCount,
     CompetencyScores? Scores,
     CompetencyScores? PreviewScores,
-    bool DeepCompleted);
+    bool DeepCompleted,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CandidateDnaCareerSummaryDto(
     string Status,
@@ -33,7 +34,8 @@ public sealed record CandidateDnaCareerSummaryDto(
     int QuestionCount,
     RiasecScores? Scores,
     RiasecScores? PreviewScores,
-    bool DeepCompleted);
+    bool DeepCompleted,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CandidateDnaCultureSummaryDto(
     string Status,
@@ -41,7 +43,8 @@ public sealed record CandidateDnaCultureSummaryDto(
     int QuestionCount,
     CulturePersonalityScores? Scores,
     CulturePersonalityScores? PreviewScores,
-    bool DeepCompleted);
+    bool DeepCompleted,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CandidateDnaValuesSummaryDto(
     string Status,
@@ -49,7 +52,8 @@ public sealed record CandidateDnaValuesSummaryDto(
     int QuestionCount,
     SchwartzValuesScores? Scores,
     SchwartzValuesScores? PreviewScores,
-    bool DeepCompleted);
+    bool DeepCompleted,
+    AssessmentModuleResult? ModuleResult = null);
 
 public sealed record CandidateKompasDto(
     MeProfileSummaryDto Profile,
@@ -64,7 +68,8 @@ public sealed record CandidateKompasDto(
     IReadOnlyList<CandidateMatchedVacancyDto> TopMatches,
     string InsightsStatus,
     WhoAmIStorySummaryDto? WhoAmI = null,
-    int ProfileCompletenessPercent = 0);
+    int ProfileCompletenessPercent = 0,
+    CandidatePersonalityStateDto? Personality = null);
 
 /// <summary>Read-only story snippet for Mijn DNA (never generated inside GET).</summary>
 public sealed record WhoAmIStorySummaryDto(

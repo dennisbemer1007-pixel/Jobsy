@@ -29,7 +29,8 @@ public sealed record CandidateCulturePersonalityStateDto(
     CulturePersonalityScores? PreviewScores = null,
     int QuickScanVersion = AssessmentTestVersions.V1,
     int QuickScanFullCount = 0,
-    bool IsIndicativeDepth = false);
+    bool IsIndicativeDepth = false,
+    AssessmentModuleResult? ModuleResult = null);
 
 public interface ICompanyCultureService
 {

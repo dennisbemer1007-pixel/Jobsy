@@ -8,9 +8,8 @@ public sealed record PupilG78V4PassportSections(
     IReadOnlyList<PupilPassportStrength> Strengths,
     IReadOnlyList<(string Label, string Why)> Growth,
     IReadOnlyList<PupilPassportCultureSlider> WorkEnvironment,
-    IReadOnlyList<PupilG78BeroepssoortCard> Sectors,
-    string SectorsTitle,
     IReadOnlyList<PupilPassportRiasecBar> Interests,
+    string InterestsTitle,
     string InterestsSubtitle)
 {
     public static PupilG78V4PassportSections Build(PupilResult result, PupilProgress? progress, string language)
@@ -27,16 +26,9 @@ public sealed record PupilG78V4PassportSections(
                     SliderLabel(d, english),
                     PupilG78V4Profile.IndexFromMean(profile.Mean(d)!.Value)))
                 .ToList(),
-            PupilG78V4Career.TopSectors(profile)
-                .Select((s, i) => new PupilG78BeroepssoortCard(
-                    i + 1,
-                    s.Key,
-                    PupilG78BeroepssoortCatalog.Title(s.Key, english),
-                    s.Reason))
-                .ToList(),
-            english ? "Kinds of work to discover" : "Soorten werk om te ontdekken",
             Riasec(profile, language),
-            english ? "How much you like these things" : "Hoe leuk jij deze dingen vindt");
+            english ? "How much you like these things" : "Hoe leuk jij deze dingen vindt",
+            english ? "The longer the bar, the more you like it." : "Hoe langer de balk, hoe leuker je het vindt.");
     }
 
     /// <summary>Most liked first. The line under a bar is the pupil's own answer, never a general description of the letter.</summary>

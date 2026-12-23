@@ -14,6 +14,6 @@ public static class QuickScanVersionPolicy
             return AssessmentTestVersions.Normalize(stored);
         }
 
-        return testsV2Enabled ? AssessmentTestVersions.V3 : AssessmentTestVersions.V1;
+        return AssessmentTestVersions.ForNew(testsV2Enabled);
     }
 }

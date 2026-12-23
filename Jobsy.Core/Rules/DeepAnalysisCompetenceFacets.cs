@@ -99,16 +99,6 @@ public static class DeepAnalysisCompetenceFacets
         _ => facetCode
     };
 
-    public static string TraitNormKey(string domain) => domain switch
-    {
-        DeepAnalysisCompetenceItems.Consciëntieusheid => "Conscientiousness",
-        DeepAnalysisCompetenceItems.Vriendelijkheid => "Agreeableness",
-        DeepAnalysisCompetenceItems.EmotioneleStabiliteit => "EmotionalStability",
-        DeepAnalysisCompetenceItems.Openheid => "Openness",
-        DeepAnalysisCompetenceItems.Extraversie => "Extraversion",
-        _ => domain
-    };
-
     public static readonly string[] ReportTraitOrder =
     [
         DeepAnalysisCompetenceItems.Consciëntieusheid,

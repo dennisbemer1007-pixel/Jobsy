@@ -26,6 +26,7 @@
 
 @code {
     [Parameter] public AssessmentKind Kind { get; set; }
+    [Parameter] public int Version { get; set; } = AssessmentTestVersions.V1;
     [Parameter] public int Answered { get; set; }
     [Parameter] public int Target { get; set; } = 25;
     [Parameter] public bool Deep { get; set; }
@@ -41,7 +42,7 @@
         get
         {
             if (Deep) return 10;
-            var reached = TestDepthRules.Reached(Kind, Answered);
+            var reached = TestDepthRules.Reached(Kind, Answered, Version);
             return reached is null
                 ? 8
                 : TestDepthRules.SceneDepth(reached.Value);
@@ -51,7 +52,7 @@
     private IReadOnlyList<TestDepthBand> RulerBands
         => Deep
             ? TestDepthRules.Parts(Kind).Select(p => new TestDepthBand(TestDepthLevel.Bottom, p.Size)).ToList()
-            : TestDepthRules.Levels(Kind);
+            : TestDepthRules.Levels(Kind, Version);
 
     private double LobsterY
     {

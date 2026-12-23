@@ -965,6 +965,13 @@
           }
         }
 
+        var requiredPairs = cardBtns.length > 0
+          ? Math.floor(cardBtns.length / 2)
+          : parseInt(playSection.getAttribute("data-ll-match-pairs") || "0", 10);
+        if (!requiredPairs) {
+          var gridPairs = playSection.querySelector(".ll-puzzle__cards");
+          requiredPairs = parseInt((gridPairs && gridPairs.getAttribute("data-ll-match-pairs")) || "0", 10) || 3;
+        }
         var open = new Set();
         var matched = new Set();
         var first = null;
@@ -990,7 +997,7 @@
               clAdd(firstBtn, "is-matched");
               clAdd(btn, "is-matched");
               first = null;
-              if (matched.size >= 3) {
+              if (matched.size >= requiredPairs) {
                 markSolved();
               }
             } else {
@@ -1384,9 +1391,40 @@
     });
   }
 
+  function bindResultPendingPoll(root) {
+    var host = root.querySelector("[data-ll-result-pending-poll]");
+    if (!host || host.getAttribute("data-ll-pending-bound") === "1") {
+      return;
+    }
+    host.setAttribute("data-ll-pending-bound", "1");
+    var target = host.getAttribute("data-ll-result-pending-poll") || "/leerling/dit-ben-jij";
+    var attempts = 0;
+    var maxAttempts = 12;
+    var timer = setInterval(function () {
+      attempts++;
+      if (attempts > maxAttempts) {
+        clearInterval(timer);
+        var status = host.querySelector("[data-ll-result-pending-status]");
+        if (status) {
+          status.textContent = status.getAttribute("data-ll-pending-timeout-text") || status.textContent;
+        }
+        return;
+      }
+      fetch(target + "?_=" + Date.now(), { credentials: "same-origin", cache: "no-store" })
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+          if (html.indexOf("data-testid=\"leerling-dit-ben-jij-pending\"") === -1) {
+            window.location.assign(target);
+          }
+        })
+        .catch(function () { /* keep polling */ });
+    }, 4000);
+  }
+
   function init() {
     var root = document.body;
     bindSessionKeepalive();
+    bindResultPendingPoll(root);
     bindReadAloud(root);
     bindImagineInfo(root);
     bindGrowthInfo(root);

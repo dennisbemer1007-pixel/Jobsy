@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Jobsy.Core.Enums;
 using Jobsy.Core.Privacy;
 
 namespace Jobsy.Core.Rules;
@@ -50,10 +51,11 @@ public static class GratisDnaStorageValidator
             return null;
         }
 
-        var competency = FilterAnswers(raw.Answers.Competency, OnboardingWizardCatalog.CompetencyQuestionIds);
-        var career = FilterAnswers(raw.Answers.Career, OnboardingWizardCatalog.CareerQuestionIds);
-        var culture = FilterAnswers(raw.Answers.Culture, OnboardingWizardCatalog.CultureQuestionIds);
-        var values = FilterAnswers(raw.Answers.Values, OnboardingWizardCatalog.ValuesQuestionIds);
+        var version = AssessmentTestVersions.Normalize(raw.TestVersion);
+        var competency = FilterAnswers(raw.Answers.Competency, AssessmentKind.Competence, version);
+        var career = FilterAnswers(raw.Answers.Career, AssessmentKind.Career, version);
+        var culture = FilterAnswers(raw.Answers.Culture, AssessmentKind.Culture, version);
+        var values = FilterAnswers(raw.Answers.Values, AssessmentKind.Values, version);
 
         return new GratisDnaStoragePayload
         {
@@ -62,6 +64,7 @@ public static class GratisDnaStorageValidator
             ExpiresAtUtc = raw.ExpiresAtUtc,
             Consent = raw.Consent,
             AgeBand = raw.AgeBand,
+            TestVersion = version,
             Answers = new GratisDnaStoredAnswers
             {
                 Competency = competency,
@@ -81,14 +84,15 @@ public static class GratisDnaStorageValidator
 
     private static Dictionary<int, int> FilterAnswers(
         IReadOnlyDictionary<int, int>? answers,
-        IReadOnlyList<int> allowedQuestionIds)
+        AssessmentKind kind,
+        int version)
     {
         if (answers is null || answers.Count == 0)
         {
             return new Dictionary<int, int>();
         }
 
-        var allowed = new HashSet<int>(allowedQuestionIds);
+        var allowed = TestDepthRules.MiniIds(kind, version).ToHashSet();
         var result = new Dictionary<int, int>();
         foreach (var (id, value) in answers)
         {
@@ -97,7 +101,7 @@ public static class GratisDnaStorageValidator
                 continue;
             }
 
-            if (value is < LikertAnswerJson.LikertMin or > LikertAnswerJson.LikertMax)
+            if (!TestDepthRules.IsValidAnswer(kind, version, id, value))
             {
                 continue;
             }

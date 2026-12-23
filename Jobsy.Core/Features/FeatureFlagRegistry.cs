@@ -84,7 +84,7 @@ public static class FeatureFlagRegistry
             Def("StudentPassportEnabled", FeatureFlagAdminGroup.Scholen, PlatformFeature.StudentPassport, pub, false, "Jobsy:StudentPassportEnabled"),
             Def("G78ContrastQuestionsEnabled", FeatureFlagAdminGroup.Scholen, null, exposedOnPublicEndpoint: false, defaultValue: false),
 
-            Def("TestsV2Enabled", FeatureFlagAdminGroup.Tests, PlatformFeature.TestsV2, pub, false),
+            Def("TestsV2Enabled", FeatureFlagAdminGroup.Tests, PlatformFeature.TestsV2, pub, true),
             Def("CompactTestPdfEnabled", FeatureFlagAdminGroup.Tests, PlatformFeature.CompactTestPdf, pub, false),
             Def("PassportPdfV2Enabled", FeatureFlagAdminGroup.Tests, PlatformFeature.PassportPdfV2, pub, false),
             Def("PassportPdfDnaBlocksEnabled", FeatureFlagAdminGroup.Tests, null, exposedOnPublicEndpoint: false, defaultValue: true),

@@ -164,12 +164,12 @@ internal static class G78ContrastScreenshotHarness
               const scale = document.querySelector('.answers .ans');
               const contrast = document.querySelector('.ll-g78-contrast');
               const labels = document.querySelectorAll('.answers .ans');
-              const info = document.querySelector('.ll-info-btn');
+              const coachImagine = document.querySelector('[data-testid=ll-g78-coach-imagine]');
               const payload = {
                 hasCard: !!card,
                 ansCount: labels.length,
                 hasContrast: !!contrast,
-                hasInfo: !!info,
+                hasCoachImagine: !!coachImagine,
                 cardRadius: card ? parseFloat(getComputedStyle(card).borderRadius) : 0,
                 ansRadius: scale ? parseFloat(getComputedStyle(scale).borderRadius) : 0,
                 overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -177,7 +177,7 @@ internal static class G78ContrastScreenshotHarness
                 innerW: window.innerWidth,
               };
               payload.ok = payload.hasCard && payload.hasContrast && payload.ansCount >= 5
-                && payload.hasInfo && payload.cardRadius >= 8 && payload.ansRadius > 0 && !payload.overflow;
+                && payload.hasCoachImagine && payload.cardRadius >= 8 && payload.ansRadius > 0 && !payload.overflow;
               return JSON.stringify(payload);
             }
             """);
@@ -237,7 +237,8 @@ internal static class G78ContrastScreenshotHarness
             [],
             null,
             null,
-            QuestionSet: PupilQuestionSet.Groep78);
+            QuestionSet: PupilQuestionSet.Groep78,
+            G78Portrait: PupilG78Portrait.Build(fixture.Result, fixture.Progress));
     }
 
     private static IReadOnlyList<string> ParseLikes(string? likesJson)

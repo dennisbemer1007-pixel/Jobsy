@@ -62,6 +62,11 @@ public static partial class PageAssetCatalog
             list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-welkom.css"));
         }
 
+        if (path.Equals("/leerling/dit-ben-jij", StringComparison.OrdinalIgnoreCase))
+        {
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-dit-ben-jij.css"));
+        }
+
         return list;
     }
 }

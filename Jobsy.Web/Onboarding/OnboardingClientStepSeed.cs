@@ -1,3 +1,5 @@
+using Jobsy.Core.Rules;
+
 namespace Jobsy.Web.Onboarding;
 
 /// <summary>Server-provided seed data for client-only onboarding steps (render once, no circuit input).</summary>
@@ -16,7 +18,13 @@ public sealed class OnboardingClientStepSeed
     /// <summary>1-based index of the single mini question shown on SSR steps 7–10.</summary>
     public int MiniActiveQuestion { get; init; } = 1;
 
-    public sealed record MiniQuestionSeed(int Id, string Text);
+    /// <param name="Format">Set for module items: decides the question line, the labels and the number of answers.</param>
+    public sealed record MiniQuestionSeed(int Id, string Text, AssessmentItemFormat? Format = null)
+    {
+        public int MaxAnswer => Format is { } format ? AssessmentModuleCatalog.MaxAnswer(format) : 5;
+
+        public bool IsAnswered(int score) => score >= 1 && score <= MaxAnswer;
+    }
 
     public sealed record JobSeed(string Employer, string? StartMonth, string? EndMonth, bool IsCurrent);
 }

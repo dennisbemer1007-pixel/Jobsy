@@ -38,7 +38,8 @@ internal static class DiscoverySsrMiniLoader
         var questions = mini.Questions.Where(q => idSet.Contains(q.Id)).ToList();
         var answers = mini.Answers.Where(kv => idSet.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
         var complete = questions.Count > 0 && questions.All(q =>
-            answers.TryGetValue(q.Id, out var s) && s is >= 1 and <= 5);
+            answers.TryGetValue(q.Id, out var s)
+            && TestDepthRules.IsValidAnswer(assessmentKind, mini.QuickScanVersion, q.Id, s));
         return new BandData(questions, answers, mini.QuickScanVersion, complete);
     }
 }

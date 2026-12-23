@@ -150,6 +150,7 @@ internal static class PassportSsrTestsHtml
 
     private static string RowIcon(AssessmentKind kind) => kind switch
     {
+        AssessmentKind.Personality => NavIcons.User,
         AssessmentKind.Competence => NavIcons.Claw,
         AssessmentKind.Career => NavIcons.Target,
         AssessmentKind.Culture => NavIcons.HomeHeart,

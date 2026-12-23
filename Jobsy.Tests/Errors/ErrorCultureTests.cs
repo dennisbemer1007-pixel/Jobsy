@@ -7,6 +7,10 @@ namespace Jobsy.Tests.Errors;
 
 public class ErrorCultureTests
 {
+    // Any test that starts the web app switches on all languages for the whole process.
+    // Not in the "JobsyLanguagesState" collection: these tests are synchronous and only need the default at the start.
+    public ErrorCultureTests() => JobsyLanguages.ResetEnabledForTests();
+
     [Theory]
     [InlineData("en", "en")]
     [InlineData("pl", "nl")]

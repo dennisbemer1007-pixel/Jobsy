@@ -139,15 +139,12 @@ internal static class CompactDeepReportPdf
         });
     }
 
-    private static string TraitJudgement(CompetenceDeepTraitReport trait)
-        => !string.IsNullOrWhiteSpace(trait.NormBand) ? trait.NormBand! : trait.Level;
-
     internal static byte[] Competence(
         string brand, byte[] logo, string fullName, string generated,
         CompetenceDeepReport report, string? uiLang)
     {
         const string lang = "nl";
-        var title = "Uitgebreid rapport – Competentietest";
+        var title = "Uitgebreid rapport – Persoonlijkheid";
         var traits = report.Traits.ToList();
         var top = traits.OrderByDescending(t => t.Score).Take(3).Select(t => t.LabelNl).ToList();
 
@@ -157,16 +154,13 @@ internal static class CompactDeepReportPdf
             Intro(col, "Jij in het kort", report.Summary);
             Chips(col, uiLang, top);
             Chart(col, uiLang,
-                report.NormSourceLine ?? "",
+                "",
                 traits.Select(t => (
                     t.LabelNl,
                     t.Score,
-                    string.IsNullOrWhiteSpace(TraitJudgement(t)) ? $"{t.Score}/100" : $"{t.Score}/100 · {TraitJudgement(t)}")));
+                    string.IsNullOrWhiteSpace(t.Level) ? $"{t.Score}/100" : $"{t.Score}/100 · {t.Level}")));
 
-            if (!string.IsNullOrWhiteSpace(report.NormSourceLine))
-            {
-                col.Item().Text(report.NormSourceLine!).FontSize(7.5f).FontColor(Muted).Italic();
-            }
+            col.Item().Text(CompetenceDeepReportTexts.InterpretationLine).FontSize(7.5f).FontColor(Muted).Italic();
 
             // Trait cards are taller than a page together. Keep the heading with the first card,
             // then let later cards flow. PreventPageBreak on the whole list would skip a page
@@ -184,14 +178,10 @@ internal static class CompactDeepReportPdf
                         {
                             r.RelativeItem().Text(trait.LabelNl).FontSize(11).Bold().FontColor(Purple);
                             r.ConstantItem(170).AlignRight().AlignMiddle()
-                                .Text($"{trait.Score}/100 · {TraitJudgement(trait)}").FontSize(8).SemiBold().FontColor(Orange);
+                                .Text($"{trait.Score}/100 · {trait.Level}").FontSize(8).SemiBold().FontColor(Orange);
                         });
 
-                        box.Item().Element(e => Bar(e, trait.Score, Purple, trait.NormMean));
-                        if (trait.NormMean is double avg)
-                        {
-                            box.Item().Text($"Gemiddelde van de normgroep: {Math.Round(avg)}/100").FontSize(7.5f).FontColor(Muted);
-                        }
+                        box.Item().Element(e => Bar(e, trait.Score, Purple, null));
 
                         if (trait.Facets.Count > 0)
                         {
@@ -201,7 +191,7 @@ internal static class CompactDeepReportPdf
                                 box.Item().Row(r =>
                                 {
                                     r.RelativeItem(4).AlignMiddle().Text(facet.LabelNl).FontSize(7.5f);
-                                    r.RelativeItem(5).AlignMiddle().Element(e => Bar(e, facet.Score, Orange, facet.NormMean));
+                                    r.RelativeItem(5).AlignMiddle().Element(e => Bar(e, facet.Score, Orange, null));
                                     r.ConstantItem(22).AlignRight().AlignMiddle().Text($"{facet.Score}").FontSize(7.5f).Bold().FontColor(Ink);
                                 });
                             }
@@ -284,10 +274,7 @@ internal static class CompactDeepReportPdf
                         "& Gough, H. G. (2006). The International Personality Item Pool and the future of " +
                         "public-domain personality measures. Journal of Research in Personality, 40(1), 84–96. ipip.ori.org")
                     .FontSize(7).FontColor(Muted);
-                if (!string.IsNullOrWhiteSpace(report.NormSourceLine))
-                {
-                    box.Item().Text(report.NormSourceLine!).FontSize(7).FontColor(Muted).Italic();
-                }
+                box.Item().Text(CompetenceDeepReportTexts.InterpretationLine).FontSize(7).FontColor(Muted).Italic();
 
                 box.Item().PaddingTop(2).Text("Dit is geen diagnose.").FontSize(8).Italic().FontColor(Muted);
                 Disclaimer(box, lang);

@@ -150,6 +150,7 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.InformalPercent,
                 c.CollaborationPercent,
@@ -169,6 +170,7 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
             {
                 c.Status,
                 c.AnswersJson,
+                c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.ConnectionPercent,
                 c.AchievementPercent,
@@ -220,7 +222,7 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
         var cultureScores = culture is null
             ? null
             : ProvisionalAssessmentScores.ResolveCulture(
-                culture.Status, culture.AnswersJson, storedCulture).Scores;
+                culture.Status, culture.AnswersJson, storedCulture, culture.QuickScanVersion).Scores;
         var valuesScores = values is null
             ? null
             : ProvisionalAssessmentScores.ResolveValues(
@@ -230,7 +232,8 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
                 values.ConnectionPercent,
                 values.AchievementPercent,
                 values.StabilityPercent,
-                values.ImpactPercent).Scores;
+                values.ImpactPercent,
+                values.QuickScanVersion).Scores;
 
         return CandidateInsightsFingerprint.ForMatches(
             competencies is { IsComplete: true } ? competencies : null,

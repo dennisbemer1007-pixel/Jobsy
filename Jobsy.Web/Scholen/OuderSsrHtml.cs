@@ -43,6 +43,10 @@ public static class OuderSsrHtml
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["Footer.Privacy"]));
         sb.Append("</a><a href=\"");
+        sb.Append(PublicRoutes.Method);
+        sb.Append("\">");
+        sb.Append(WebUtility.HtmlEncode(culture["Footer.Method"]));
+        sb.Append("</a><a href=\"");
         sb.Append(PublicRoutes.Accessibility);
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["PublicFooter.Accessibility"]));

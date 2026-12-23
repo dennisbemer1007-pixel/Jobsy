@@ -552,7 +552,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.Step3"] = "Kies welke schelp erna komt.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step1"] = "Bekijk de kaarten op tafel.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step2"] = "Draai twee kaarten tegelijk om.";
-        nl["Leerling.G78.Puzzle.Schatkaart.Step3"] = "Vind alle drie de paren.";
+        nl["Leerling.G78.Puzzle.Schatkaart.Step3"] = "Vind alle acht de paren.";
         nl["Leerling.G78.Puzzle.Schatkaart.Done"] = "Goed! Alle paren gevonden.";
         nl["Leerling.G78.Puzzle.Vuurtoren.Step1"] = "Kijk hoe de lampen oplichten.";
         nl["Leerling.G78.Puzzle.Vuurtoren.Step2"] = "Onthoud de volgorde goed.";
@@ -598,11 +598,41 @@ public static class UiStringsScholen
         nl["Leerling.G78.Journey.PauseMeta"] = "{0} · {1} van {2} vragen · even pauze";
         nl["Leerling.G78.ReadAloud"] = "Laat dit voorlezen";
         nl["Leerling.G78.Result.ReadStory"] = "Laat jouw verhaal voorlezen";
-        nl["Leerling.G78.Result.LikesTitle"] = "Je houdt van";
         nl["Leerling.G78.Result.JobsTitle"] = "Beroepen om eens te bekijken";
         nl["Leerling.G78.Result.ReadJobs"] = "Laat de beroepen voorlezen";
         nl["Leerling.G78.Result.TeacherNote"] =
-            "Je leraar kan jouw resultaat zien. Je ouders kunnen thuis ook je paspoort en je antwoorden bekijken. Daarvoor krijgen ze een eigen strookje van school.";
+            "Je leraar kan jouw resultaat zien.";
+        nl["Leerling.G78.Result.HomeNote"] =
+            "Thuis kunnen ze ook jouw verhaal en antwoorden bekijken met een eigen strookje van school.";
+        nl["Leerling.G78.Result.WhoSeesAria"] = "Wie dit kan zien";
+        nl["Leerling.G78.Result.HeroTitle"] = "Dit ben jij!";
+        nl["Leerling.G78.Result.Badge"] = "Jouw {0}-overzicht";
+        nl["Leerling.G78.Result.CoachWho"] = "Lobsy zegt";
+        nl["Leerling.G78.Result.LobsterAlt"] = "Lobsy de kreeft zwaait vrolijk";
+        nl["Leerling.G78.Result.ThemesKicker"] = "Uit jouw antwoorden";
+        nl["Leerling.G78.Result.ThemesTitle"] = "Wat jou zo sterk maakt";
+        nl["Leerling.G78.Result.ThemesSub"] = "Vier kanten van jou, kort en helder op een rij.";
+        nl["Leerling.G78.Result.Theme.Competence"] = "Zo ben jij";
+        nl["Leerling.G78.Result.Theme.Competence.Sub"] = "Hoe jij werkt en samenwerkt";
+        nl["Leerling.G78.Result.Theme.Riasec"] = "Dit doe je graag";
+        nl["Leerling.G78.Result.Theme.Riasec.Sub"] = "Waar jij energie van krijgt";
+        nl["Leerling.G78.Result.Theme.Values"] = "Dit vind je belangrijk";
+        nl["Leerling.G78.Result.Theme.Values.Sub"] = "Wat voor jou telt";
+        nl["Leerling.G78.Result.Theme.Culture"] = "Hier voel je je thuis";
+        nl["Leerling.G78.Result.Theme.Culture.Sub"] = "Welke plek bij jou past";
+        nl["Leerling.G78.Result.ReadCard"] = "Lees voor";
+        nl["Leerling.G78.Result.StrengthsMoreTitle"] = "Meer over wat jij goed kunt";
+        nl["Leerling.G78.Result.GrowthMoreTitle"] = "Meer over waar je in kunt groeien";
+        nl["Leerling.G78.Result.OwnAnswers"] = "Dit zie je terug in jouw antwoorden:";
+        nl["Leerling.G78.Result.HappyTitle"] = "Waar jij blij van wordt";
+        nl["Leerling.G78.Result.Subject"] = "Favoriet schoolvak";
+        nl["Leerling.G78.Result.Subjects"] = "Favoriete schoolvakken";
+        nl["Leerling.G78.Result.FreeTime"] = "In je vrije tijd";
+        nl["Leerling.G78.Result.JobsKicker"] = "Inspiratie voor later";
+        nl["Leerling.G78.Result.JobsSub"] = "Deze beroepen passen mooi bij wat jij graag doet en waar je sterk in bent.";
+        nl["Leerling.G78.Result.JobsSub.Open"] = "Kijk eens rustig rond. Je hoeft nog niets te kiezen.";
+        nl["Leerling.G78.Result.JobPhotoAlt"] = "{0} aan het werk";
+        nl["Leerling.G78.Result.NextAria"] = "Verder kijken";
         nl["School.Results.VisibilityNote"] =
             "De leraar van de klas ziet het volledige verhaal. Ouders zien alleen hun eigen kind, met de leerlingcode én de oudercode.";
         nl["School.Parents.LetterPrivacy"] =
@@ -614,10 +644,8 @@ public static class UiStringsScholen
         nl["Leerling.G78.Result.Coach.AllebeiEven"] =
             "Je koos vaak 'Allebei even'. Dat mag! Daardoor weet ik nog niet zo veel over jou. Wat ik wél weet, zie je hieronder.";
         nl["Leerling.G78.Result.GrowthTitle"] = "Hier kun je nog in groeien";
-        nl["Leerling.G78.Result.GrowthFootnote"] = "Dit kun je later nog ontdekken.";
         nl["Leerling.G78.Result.GrowthInfoAria"] = "Meer uitleg";
         nl["LeerlingPassport.G78.Growth.Title"] = "Hier kun je nog in groeien";
-        nl["LeerlingPassport.G78.Growth.Footnote"] = "Dit kun je later nog ontdekken.";
         nl["Leerling.G78.Dream.Intro.One"] = "Dit beroep past bij jouw antwoorden.";
         nl["Leerling.G78.Dream.Intro.Many"] = "Deze {0} beroepen passen bij jouw antwoorden.";
         nl["Leerling.G78.Dream.Intro.None"] = "Uit je antwoorden weet ik nog niet welk beroep bij je past. Dat is helemaal niet erg.";
@@ -759,7 +787,10 @@ public static class UiStringsScholen
         nl["Leerling.Reis.AnswerPosition"] = "{0} van {1}";
         nl["Leerling.Reis.Saved"] = "Bewaard";
         nl["Leerling.Reis.SaveFailed"] = "Niet bewaard — probeer opnieuw";
-        nl["Leerling.Reis.ResultPending"] = "Je antwoorden zijn bewaard. We maken je verhaal klaar. Probeer het zo nog eens.";
+        nl["Leerling.Reis.ResultPending"] = "Je antwoorden zijn bewaard. We maken je verhaal klaar.";
+        nl["Leerling.Reis.ResultPending.Wait"] = "Even geduld… deze pagina kijkt vanzelf of je verhaal al klaar is.";
+        nl["Leerling.Reis.ResultPending.Overview"] = "Naar mijn overzicht";
+        nl["Leerling.Reis.ResultPending.Timeout"] = "Het duurt wat langer. Tik op Opnieuw proberen of ga naar je overzicht.";
         nl["Leerling.Reis.ResultBuildFailed"] = "Er ging iets mis bij het maken van je verhaal. Je antwoorden zijn bewaard. Vraag je juf of meester om hulp of probeer het later nog eens.";
         nl["Leerling.Reis.RetryResult"] = "Probeer opnieuw";
         nl["Leerling.Reis.Retry"] = "Opnieuw proberen";

@@ -54,6 +54,11 @@ public static class PupilG78FactTileComposer
 
         foreach (var (modelKey, labelKey, kind) in Slots)
         {
+            if (g78V3 && kind == AssessmentKind.Culture)
+            {
+                continue;
+            }
+
             plan.TryGetValue(kind, out var ids);
             ids ??= [];
 
@@ -134,6 +139,11 @@ public static class PupilG78FactTileComposer
 
         foreach (var (modelKey, labelKey, kind) in Slots)
         {
+            if (kind == AssessmentKind.Culture && clauses.All(c => c.Model != AssessmentKind.Culture))
+            {
+                continue;
+            }
+
             var highs = PickHighs(
                 clauses,
                 kind,

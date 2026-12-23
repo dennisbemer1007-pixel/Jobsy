@@ -142,7 +142,7 @@ public static class PupilPassportCopy
         d["LeerlingPassport.Section.Discover"] = "Dit wil ik nog ontdekken";
         d["LeerlingPassport.Section.Tip"] = "Tip voor thuis en in de klas";
         d["LeerlingPassport.Footer.G78"] =
-            "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken, voor jou, je ouders en je leraar.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
+            "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken, voor jou, thuis en op school.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
         d["LeerlingPassport.Footer.Vo"] =
             "Geen cijfer en geen schooladvies. Dit paspoort is om te ontdekken.\nLobsy bewaart geen namen. Je antwoorden worden na dit schooljaar gewist.";
 
@@ -161,41 +161,40 @@ public static class PupilPassportCopy
         d["LeerlingPassport.Strength.Betrouwbaar.Title"] = "Betrouwbaar";
         d["LeerlingPassport.Footer.PageLabel"] = "pagina 1/1";
 
-        d["LeerlingPassport.G78.Cover.Title"] = "Wie ben ik en\nwaar kan ik naartoe?";
-        d["LeerlingPassport.G78.Cover.Sub"] = "Bijlagen bij je Lobsy-reis · groep 7/8";
-        d["LeerlingPassport.G78.Cover.Kicker"] = "MIJN PASPOORT · BIJLAGEN";
-        d["LeerlingPassport.G78.MockChrome"] = "VOORBEELDDATA · mockup";
-        d["LeerlingPassport.G78.Cover.Intro"] =
-            "Wat jij zelf over jezelf vertelde, op een rij. Om in jezelf te herkennen, om over te praten en om verder mee te ontdekken.";
-        d["LeerlingPassport.G78.Cover.About"] = "Over dit document";
+        d["LeerlingPassport.G78.Cover.Title"] = "Dit ben jij";
+        d["LeerlingPassport.G78.Cover.Kicker"] = "MIJN LOBSY PASPOORT";
+        d["LeerlingPassport.G78.Cover.Intro"] = "Dit paspoort laat zien wat jij zelf hebt verteld. Herken je jezelf? Praat er eens over, op school en thuis.";
+        d["LeerlingPassport.G78.Cover.About"] = "Over dit paspoort";
         d["LeerlingPassport.G78.Cover.Meta.Code"] = "Leerlingcode";
         d["LeerlingPassport.G78.Cover.Meta.Groep"] = "Groep";
         d["LeerlingPassport.G78.Cover.Meta.Datum"] = "Datum";
         d["LeerlingPassport.G78.Cover.Meta.Naam"] = "Naam";
+        d["LeerlingPassport.G78.MockChrome"] = "VOORBEELDDATA · mockup";
         d["LeerlingPassport.G78.Meta.CodeLabel"] = "Leerlingcode";
-        d["LeerlingPassport.G78.Toc.Title"] = "In dit document";
-        d["LeerlingPassport.G78.Toc.1"] = "Wie ben ik?";
-        d["LeerlingPassport.G78.Toc.2"] = "Wat ik leuk vind en belangrijk vind";
-        d["LeerlingPassport.G78.Toc.3"] = "Waar kan ik naartoe?";
-        d["LeerlingPassport.G78.Toc.4"] = "Zo gebruik je dit";
-        d["LeerlingPassport.G78.Header.Part1"] = "BIJLAGE 1 · MIJN PASPOORT · DEEL 1";
-        d["LeerlingPassport.G78.Header.Part2"] = "BIJLAGE 1 · MIJN PASPOORT · DEEL 2";
-        d["LeerlingPassport.G78.Header.Where"] = "BIJLAGE 2 · MIJN PASPOORT";
-        d["LeerlingPassport.G78.Header.Usage"] = "MIJN PASPOORT · GEBRUIK";
-        d["LeerlingPassport.G78.Page.Who"] = "Wie ben ik?";
+        d["LeerlingPassport.G78.Toc.Title"] = "In dit paspoort";
+        d["LeerlingPassport.G78.Page.Energy"] = "Waar jij energie van krijgt";
+        d["LeerlingPassport.G78.Page.Energy.Kicker"] = "JOUW INTERESSES";
+        d["LeerlingPassport.G78.Page.Energy.Intro"] =
+            "Van sommige dingen word je blij en krijg je zin om door te gaan. Dit zijn de interesses die het duidelijkst uit jouw antwoorden komen.";
+        d["LeerlingPassport.G78.Page.Energy.Flat"] = "Je vindt veel verschillende dingen ongeveer even leuk. Dat betekent dat je nog breed aan het ontdekken bent.";
         d["LeerlingPassport.G78.Page.Subjects"] = "Wat ik leuk vind en belangrijk vind";
-        d["LeerlingPassport.G78.Subjects.Empty"] = "Nog geen vakscores ingevuld.";
+        d["LeerlingPassport.G78.Page.Subjects.Kicker"] = "SCHOOLVAKKEN EN VRIJE TIJD";
         d["LeerlingPassport.G78.Col.Leuk"] = "Leuk";
         d["LeerlingPassport.G78.Col.Belangrijk"] = "Belangrijk";
+        d["LeerlingPassport.G78.Col.Liever"] = "Liever niet";
         d["LeerlingPassport.G78.Col.OpSchool"] = "Op school";
         d["LeerlingPassport.G78.Col.VrijeTijd"] = "In je vrije tijd";
-        d["LeerlingPassport.G78.Page.Where"] = "Waar kan ik naartoe?";
-        d["LeerlingPassport.G78.Page.Usage"] = "Zo gebruik je dit";
-        d["LeerlingPassport.G78.Mirror.Title"] = "Zo zie jij jezelf";
-        d["LeerlingPassport.G78.Mirror.Source"] =
-            "Deze tekst komt alleen uit jouw eigen antwoorden. Herken je jezelf erin?";
-        d["LeerlingPassport.G78.Riasec.Title"] = "Waar ik energie van krijg";
-        d["LeerlingPassport.G78.Riasec.Sub"] = "Hoe vaak je koos voor dit soort dingen (van de 10 keer)";
+        d["LeerlingPassport.G78.Page.Competencies"] = "Jouw vaardigheden";
+        d["LeerlingPassport.G78.Page.Competencies.Kicker"] = "WAT JIJ LAAT ZIEN";
+        d["LeerlingPassport.G78.Page.Competencies.Intro"] =
+            "Een vaardigheid is iets wat je doet, en wat je kunt leren. Hier lees je wat jij al vaak laat zien en waar je nog in kunt groeien.";
+        d["LeerlingPassport.G78.Competency.WhatIs"] = "Wat is dit?";
+        d["LeerlingPassport.G78.Competency.YourAnswers"] = "Dit koos jij zelf";
+        d["LeerlingPassport.G78.Strengths.Title"] = "Hier ben je sterk in";
+        d["LeerlingPassport.G78.Strengths.Relative"] = "Dit laat je het vaakst zien";
+        d["LeerlingPassport.G78.Growth.Title"] = "Hier kun je nog in groeien";
+        d["LeerlingPassport.G78.Riasec.Title"] = "Zo verdeelde jij je keuzes";
+        d["LeerlingPassport.G78.Riasec.Sub"] = "Hoe langer de balk, hoe vaker je voor dit soort dingen koos.";
         d["LeerlingPassport.G78.Riasec.R"] = "Maken & bouwen";
         d["LeerlingPassport.G78.Riasec.I"] = "Uitzoeken";
         d["LeerlingPassport.G78.Riasec.A"] = "Creatief zijn";
@@ -209,77 +208,57 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Riasec.E.Desc"] = "Soms neem je graag de leiding.";
         d["LeerlingPassport.G78.Riasec.C.Desc"] = "Soms vind je het fijn als alles netjes op een rij staat.";
         d["LeerlingPassport.G78.Riasec.Pending"] = "Nog niet bekend. Rond eerst de vragen over wat je energie geeft af.";
-        d["LeerlingPassport.G78.Culture.Title"] = "Waar ik me thuis voel";
-        d["LeerlingPassport.G78.Strengths.Title"] = "Dit kan ik al goed";
-        d["LeerlingPassport.G78.Strengths.Sub"] = "Jouw sterke punten uit de test";
-        d["LeerlingPassport.G78.Strengths.Question"] = "Wanneer heb je dit laatst laten zien?";
-        d["LeerlingPassport.G78.Growth.Title"] = "Hier kun je nog in groeien";
-        d["LeerlingPassport.G78.Growth.Footnote"] = "Dit kun je later nog ontdekken.";
-        d["LeerlingPassport.G78.Subjects.BlockTitle"] = "Mijn vakken";
-        d["LeerlingPassport.G78.Subjects.Sub"] = "Zo heb jij je vakken zelf ingevuld";
-        d["LeerlingPassport.G78.Subjects.Question"] =
-            "Wat maakt jouw sterke vakken zo fijn? Welk groei-vak wil je verder ontdekken?";
-        d["LeerlingPassport.G78.Values.Title"] = "Wat ik belangrijk vind";
-        d["LeerlingPassport.G78.Values.Sub"] = "Jouw top 5";
-        d["LeerlingPassport.G78.Values.Question"] = "Waar zie je dit terug in wat je graag doet?";
-        d["LeerlingPassport.G78.Likes.Title"] = "Zo zie ik mezelf";
-        d["LeerlingPassport.G78.Likes.Question"] = "Zouden je vrienden dit ook zo zeggen?";
-        d["LeerlingPassport.G78.Likes.Empty"] = "Nog geen chips gekozen op het eiland.";
-        d["LeerlingPassport.G78.Talk.Heading"] = "Om over te praten";
-        d["LeerlingPassport.G78.Talk.Empty"] = "Kies samen een vraag om over te praten.";
-        d["LeerlingPassport.G78.Where.Intro"] =
-            "Dit zijn ideeën om eens te bekijken, gebaseerd op wat jij leuk vindt en goed kunt. Jij kiest zelf.";
-        d["LeerlingPassport.G78.Beroep.Title"] = "10 soorten werk om te ontdekken";
-        d["LeerlingPassport.G78.School.Title"] = "Schoolrichtingen om eens te bekijken";
-        d["LeerlingPassport.G78.School.Sub"] = "Geen advies, wel een idee om over te praten";
+        d["LeerlingPassport.G78.Beroep.Title"] = "Soorten werk die bij jou passen";
+        d["LeerlingPassport.G78.Beroep.TitleOpen"] = "Soorten werk om te ontdekken";
+        d["LeerlingPassport.G78.Beroep.Sub"] = "Met steeds een reden uit jouw eigen antwoorden.";
+        d["LeerlingPassport.G78.Page.Jobs"] = "Beroepen om eens te bekijken";
+        d["LeerlingPassport.G78.Page.Jobs.Kicker"] = "INSPIRATIE VOOR LATER";
+        d["LeerlingPassport.G78.Page.Jobs.Intro"] = "Dit zijn ideeën, geen keuzes die vastliggen. Kijk wat iemand op een werkdag doet en of dat bij je past.";
         d["LeerlingPassport.G78.Jobs.Title"] = "5 banen die bij jou passen";
+        d["LeerlingPassport.G78.Jobs.TitleOpen"] = "Banen om te ontdekken";
         d["LeerlingPassport.G78.Jobs.TitleFew"] = "Banen die bij jou passen";
-        d["LeerlingPassport.G78.Jobs.FewSub"] = "Dit zijn de banen die het best bij jou passen.";
-        d["LeerlingPassport.G78.Jobs.NoneYet"] =
-            "Nog geen beroepen die goed aansluiten. Vul je vakken-test af; dan worden de suggesties scherper.";
-        d["LeerlingPassport.G78.Jobs.MatchSuggest"] = "Dit past bij wat jij leuk vindt. Een idee om eens te bekijken.";
+        d["LeerlingPassport.G78.Jobs.WhatYouDo"] = "Wat je vaak doet";
         d["LeerlingPassport.G78.Jobs.StaffMatchPercent"] = "Ongeveer {0}% past bij jou";
-        d["LeerlingPassport.G78.Dream.Heading"] = "Mijn droombaan";
+        d["LeerlingPassport.G78.Page.Home"] = "Hier voel je je thuis";
+        d["LeerlingPassport.G78.Page.Home.Kicker"] = "PLEK EN WAARDEN";
+        d["LeerlingPassport.G78.Home.Place"] = "Welke plek bij jou past";
+        d["LeerlingPassport.G78.Home.Values"] = "Dit vind je belangrijk";
+        d["LeerlingPassport.G78.Dream.Heading"] = "Mijn droombaan: {0}";
         d["LeerlingPassport.G78.Dream.Sub"] = "Zo zou je route eruit kunnen zien. Er zijn altijd meerdere wegen.";
         d["LeerlingPassport.G78.Dream.Question"] = "Wat lijkt je het leukst aan dit werk? Ken je iemand die dit doet?";
-        d["LeerlingPassport.G78.Samen.Heading"] = "Om samen te doen";
+        d["LeerlingPassport.G78.Talk.Heading"] = "Om over te praten";
+        d["LeerlingPassport.G78.Talk.School"] = "Voor op school";
+        d["LeerlingPassport.G78.Talk.Home"] = "Voor thuis, met ouders of verzorgers";
         d["LeerlingPassport.G78.Route.Now"] = "nu";
         d["LeerlingPassport.G78.Route.Goal"] = "doel";
-        d["LeerlingPassport.G78.Usage.Notice"] =
-            "Wat dit wel en niet is. Dit document laat zien wat jij zelf hebt ingevuld. Het is een start voor een gesprek. Het is geen test met een uitslag, geen oordeel en geen schooladvies.";
+        d["LeerlingPassport.G78.Page.Usage"] = "Hoe werkt jouw Lobsy Paspoort?";
+        d["LeerlingPassport.G78.Page.Usage.Kicker"] = "GOED OM TE WETEN";
+        d["LeerlingPassport.G78.About.Moment.Title"] = "Een momentopname";
+        d["LeerlingPassport.G78.About.Moment"] =
+            "Dit paspoort laat zien wat jij nu hebt ingevuld. Jij verandert nog, en wat je leuk vindt en goed kunt ook. Over een jaar kan het er anders uitzien.";
+        d["LeerlingPassport.G78.About.Talk.Title"] = "Een start voor een gesprek";
+        d["LeerlingPassport.G78.About.Talk"] =
+            "Het paspoort is een gespreks-, reflectie- en ontwikkelinstrument. Het is geen stempel en geen einduitslag. Klopt er iets niet? Zeg het gerust.";
+        d["LeerlingPassport.G78.About.NoTest.Title"] = "Geen selectietest";
+        d["LeerlingPassport.G78.About.NoTest"] =
+            "Lobsy is geen COTAN-gevalideerde psychologische selectietest en geen schooladvies. Niemand mag alleen met dit paspoort iets over jou beslissen.";
+        d["LeerlingPassport.G78.About.Own.Title"] = "Uit jouw eigen antwoorden";
+        d["LeerlingPassport.G78.About.Own"] =
+            "Wat hier over jou staat, komt uit de antwoorden die jij gaf. Lobsy verzint er geen hobby's of talenten bij. Liggen antwoorden dicht bij elkaar, dan zeggen we dat eerlijk.";
         d["LeerlingPassport.G78.Usage.Parents.Tag"] = "VOOR OUDERS EN VERZORGERS";
-        d["LeerlingPassport.G78.Usage.Parents.Heading"] = "Een goed gesprek in 3 stappen";
+        d["LeerlingPassport.G78.Usage.Parents.Heading"] = "Een goed gesprek thuis";
         d["LeerlingPassport.G78.Usage.Teachers.Tag"] = "VOOR DE LEERKRACHT";
         d["LeerlingPassport.G78.Usage.Teachers.Heading"] = "Inzetten in de klas";
+        d["LeerlingPassport.G78.Usage.Parent.1"] = "Lees het samen. Laat je kind vertellen wat het herkent en wat niet.";
+        d["LeerlingPassport.G78.Usage.Parent.2"] = "Kies één ding om samen te ontdekken, bijvoorbeeld een filmpje over een beroep.";
+        d["LeerlingPassport.G78.Usage.Teacher.1"] = "Gebruik het als voorbereiding op het adviesgesprek in groep 8.";
+        d["LeerlingPassport.G78.Usage.Teacher.2"] = "Begin het gesprek bij het verhaal op de voorkant: herken je dit?";
         d["LeerlingPassport.G78.Write.Student"] = "Dit wil ik zelf zeggen";
         d["LeerlingPassport.G78.Write.Student.Sub"] = "Voor de leerling: dit klopt wel, dit klopt niet, of dit wil ik nog kwijt";
         d["LeerlingPassport.G78.Write.Parent"] = "Dit herken ik in jou";
         d["LeerlingPassport.G78.Write.Parent.Sub"] = "Voor de ouder of verzorger";
         d["LeerlingPassport.G78.Write.Together"] = "Onze afspraken";
-        d["LeerlingPassport.G78.Write.Together.Sub"] =
-            "Wat gaan we doen of ontdekken? (bijvoorbeeld een open dag, een gesprek of een meeloopdag)";
-        d["LeerlingPassport.G78.Footer.Label.Cover"] = "Voorblad";
-        d["LeerlingPassport.G78.Footer.Label.Part1"] = "Bijlage 1 · deel 1";
-        d["LeerlingPassport.G78.Footer.Label.Part2"] = "Bijlage 1 · deel 2";
-        d["LeerlingPassport.G78.Footer.Label.Where"] = "Bijlage 2";
-        d["LeerlingPassport.G78.Footer.Label.Usage"] = "Gebruik";
-        d["LeerlingPassport.G78.Culture.Empty"] = "Nog geen werkomgeving-antwoorden.";
-        d["LeerlingPassport.G78.Talk.Title"] = "Vragen om over te praten";
-        d["LeerlingPassport.G78.School.Disclaimer"] =
-            "Het schooladvies van je leerkracht blijft leidend.";
-        d["LeerlingPassport.G78.Samen.Title"] = "Opdracht voor thuis of in de klas";
-        d["LeerlingPassport.G78.Usage.Lead"] =
-            "Gebruik dit paspoort om te praten over wat je leuk vindt en wat je kunt. Er zijn geen foute antwoorden.";
-        d["LeerlingPassport.G78.Usage.Parents"] = "Tips voor thuis";
-        d["LeerlingPassport.G78.Usage.Parent.1"] = "Lees het samen. Laat je kind vertellen wat het herkent en wat niet.";
-        d["LeerlingPassport.G78.Usage.Parent.2"] = "Kies één ding om samen te ontdekken, bijvoorbeeld een filmpje over een beroep.";
-        d["LeerlingPassport.G78.Usage.Teachers"] = "Tips voor de leraar";
-        d["LeerlingPassport.G78.Usage.Teacher.1"] = "Gebruik het als voorbereiding op het adviesgesprek in groep 8.";
-        d["LeerlingPassport.G78.Usage.Teacher.2"] = "Begin het gesprek bij de spiegel: herken je dit?";
-        d["LeerlingPassport.G78.Sign.Title"] = "Handtekeningen (optioneel)";
-        d["LeerlingPassport.G78.Sign.Student"] = "Leerling";
-        d["LeerlingPassport.G78.Sign.Parent"] = "Ouder/verzorger";
-        d["LeerlingPassport.G78.Sign.Teacher"] = "Leerkracht";
+        d["LeerlingPassport.G78.Write.Together.Sub"] = "Wat gaan we doen of ontdekken? Bijvoorbeeld een open dag of een gesprek met iemand die dit werk doet.";
         d["LeerlingPassport.G78.Footer.Page"] = "pagina";
         d["LeerlingPassport.G78.Footer.PageOf"] = "van";
 

@@ -140,6 +140,8 @@ public sealed class TestAccountsCleanupService
             await _db.CandidateCompetencies.Where(x => userIds.Contains(x.UserId)).ToListAsync(cancellationToken));
         _db.CandidateValuesProfiles.RemoveRange(
             await _db.CandidateValuesProfiles.Where(x => userIds.Contains(x.UserId)).ToListAsync(cancellationToken));
+        _db.CandidatePersonalityProfiles.RemoveRange(
+            await _db.CandidatePersonalityProfiles.Where(x => userIds.Contains(x.UserId)).ToListAsync(cancellationToken));
         _db.CandidateCulturePersonalityProfiles.RemoveRange(
             await _db.CandidateCulturePersonalityProfiles.Where(x => userIds.Contains(x.UserId))
                 .ToListAsync(cancellationToken));

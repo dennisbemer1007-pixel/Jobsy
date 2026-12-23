@@ -350,7 +350,6 @@ public class CompactTestPdfTests
 
         return CompetenceDeepReportBuilder.Build(
             answers,
-            new Johnson2014NormProvider(),
             jobTitle: null,
             occupations: null,
             aiSummary: null,

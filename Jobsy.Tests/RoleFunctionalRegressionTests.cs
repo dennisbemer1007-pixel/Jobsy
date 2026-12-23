@@ -521,7 +521,7 @@ public class RoleFunctionalRegressionTests : IClassFixture<RoleFunctionalWebAppF
         var start = await client.GetFromJsonAsync<JsonElement>("api/me/career-interests", JsonOpts);
         Assert.Equal(25, start.GetProperty("questionCount").GetInt32());
 
-        var full = Enumerable.Range(1, 25).ToDictionary(i => i.ToString(), _ => 5);
+        var full = Enumerable.Range(1, 30).ToDictionary(i => i.ToString(), _ => 5);
         var complete = await client.PutAsJsonAsync("api/me/career-interests", new { answers = full, complete = true });
         Assert.Equal(HttpStatusCode.OK, complete.StatusCode);
         var done = await complete.Content.ReadFromJsonAsync<JsonElement>(JsonOpts);
@@ -544,7 +544,7 @@ public class RoleFunctionalRegressionTests : IClassFixture<RoleFunctionalWebAppF
 
         var competence = Enumerable.Range(1, 25).ToDictionary(i => i.ToString(), _ => 4);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("api/me/competencies", new { answers = competence, complete = true })).StatusCode);
-        var career = Enumerable.Range(1, 25).ToDictionary(i => i.ToString(), _ => 5);
+        var career = Enumerable.Range(1, 30).ToDictionary(i => i.ToString(), _ => 5);
         Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("api/me/career-interests", new { answers = career, complete = true })).StatusCode);
 
         var empty = await client.PostAsJsonAsync("api/me/role-fit", new { jobTitle = "a" });

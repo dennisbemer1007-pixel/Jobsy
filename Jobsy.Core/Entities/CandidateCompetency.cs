@@ -30,6 +30,9 @@ public class CandidateCompetency
     /// <summary>JSON array of competence match tags for talent-pool search.</summary>
     public string MatchTagsJson { get; set; } = "[]";
 
+    /// <summary>All scales of the separate module (v4). Null for results made with an older version.</summary>
+    public string? ModuleScoresJson { get; set; }
+
     public int QuickScanVersion { get; set; } = AssessmentTestVersions.V1;
 
     /// <summary>Max answered item count ever saved for this row (per version catalog).</summary>

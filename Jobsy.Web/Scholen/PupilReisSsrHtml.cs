@@ -25,7 +25,9 @@ public static class PupilReisSsrHtml
         var item = state.CurrentItemId is null ? null : def.Bank.GetById(state.CurrentItemId);
         if (item is null)
         {
-            return StateCard(culture["Leerling.Reis.ResultPending"], culture);
+            return groep78
+                ? PupilDitBenJijSsrHtml.BuildPending(culture, true, themeKey)
+                : StateCard(culture["Leerling.Reis.ResultPending"], culture);
         }
 
         var worldKey = item.WorldKey ?? state.CurrentWorldKey ?? "koraalrif";
@@ -37,7 +39,6 @@ public static class PupilReisSsrHtml
         var scale = def.AnswerScaleFor(worldKey);
         var scalePrompt = scale.PromptKey is { } promptKey ? culture[promptKey] : null;
         var preference = scale.Kind == PupilAnswerScaleKind.Preference;
-        var imagineInBubble = groep78 && PupilG78SessionCopy.IsV4(def.ScoringVersion);
         var qLabel = culture[item.TextKey];
         var qLabelB = (contrast || preference) && !string.IsNullOrEmpty(item.TextKeyB) ? culture[item.TextKeyB!] : null;
         var speakLabel = preference && qLabelB is not null
@@ -126,7 +127,7 @@ public static class PupilReisSsrHtml
             sb.Append("<h1 id=\"ll-q-title\" class=\"").Append(titleClass).Append("\">");
             sb.Append(PupilLeerlingSsrParts.E(qLabel)).Append("</h1>");
         }
-        if (hasImagine && !imagineInBubble)
+        if (hasImagine && !groep78)
         {
             sb.Append(PupilLeerlingSsrParts.QuestionImagineButton(culture, item.Id));
         }
@@ -135,14 +136,6 @@ public static class PupilReisSsrHtml
         if (groep78)
         {
             sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(speakLabel, $"ll-q-{item.Id}", culture, "Leerling.G78.ReadQuestion"));
-            if (hasImagine && !imagineInBubble)
-            {
-                sb.Append(PupilLeerlingSsrParts.QuestionImaginePanelBody(
-                    culture,
-                    item.Id,
-                    imagineBody,
-                    PupilGroep78SsrParts.Groep78SpeakButton(imagineSpeak, $"ll-imagine-{item.Id}", culture)));
-            }
 
             if (scalePrompt is not null && !preference)
             {
@@ -177,18 +170,25 @@ public static class PupilReisSsrHtml
         sb.Append("</section>");
         if (groep78)
         {
-            sb.Append(imagineInBubble && hasImagine
-                ? PupilGroep78SsrParts.Groep78CoachAside(
+            if (hasImagine)
+            {
+                var coachBubble = PupilGroep78SsrParts.Groep78CoachImagineBubble(imagineLead, imagineBody);
+                sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
                     culture,
-                    PupilGroep78SsrParts.Groep78CoachImagineBubble(imagineLead, imagineBody),
+                    coachBubble,
                     imagineSpeak,
                     $"ll-imagine-{item.Id}",
-                    bubbleIsHtml: true)
-                : PupilGroep78SsrParts.Groep78CoachAside(
+                    bubbleIsHtml: true));
+            }
+            else
+            {
+                sb.Append(PupilGroep78SsrParts.Groep78CoachAside(
                     culture,
                     culture["Leerling.G78.Coach.Question"],
                     qLabel,
                     $"ll-q-{item.Id}"));
+            }
+
             sb.Append("</div>");
         }
 
