@@ -65,6 +65,13 @@ public static class CandidateDnaViewBuilder
         DetailBlock? ValuesDetail,
         int CompletedCount);
 
+    /// <summary>Results of the separate modules. A filled one replaces the older axes on that card.</summary>
+    public sealed record ModuleResults(
+        AssessmentModuleResult? Competence,
+        AssessmentModuleResult? Career,
+        AssessmentModuleResult? Culture,
+        AssessmentModuleResult? Values);
+
     public delegate string TextLookup(string key);
     public delegate string TextFormat(string key, params object[] args);
 
@@ -96,7 +103,12 @@ public static class CandidateDnaViewBuilder
             kompas.ValuesDeep,
             t,
             format,
-            language);
+            language,
+            new ModuleResults(
+                kompas.Competencies?.ModuleResult,
+                kompas.CareerInterests?.ModuleResult,
+                kompas.Culture?.ModuleResult,
+                kompas.Values?.ModuleResult));
 
     public static DnaViewModel FromDnaSummary(CandidateDnaSummary dna, TextLookup t, TextFormat format, string language = "nl")
     {
@@ -123,7 +135,12 @@ public static class CandidateDnaViewBuilder
             DeepStub(values?.DeepCompleted ?? false),
             t,
             format,
-            language);
+            language,
+            new ModuleResults(
+                competence?.ModuleResult,
+                career?.ModuleResult,
+                culture?.ModuleResult,
+                values?.ModuleResult));
     }
 
     private static DeepAnalysisState? DeepStub(bool completed)
@@ -148,12 +165,20 @@ public static class CandidateDnaViewBuilder
         DeepAnalysisState? valuesDeep,
         TextLookup t,
         TextFormat format,
-        string language = "nl")
+        string language = "nl",
+        ModuleResults? modules = null)
     {
+        // The paid report under this kind is about personality, so it never fills the competence card of a module result.
+        competenceDeep = modules?.Competence is null ? competenceDeep : null;
         var competence = BuildCompetence(competenceStatus, competenceScores, competenceAnswered, competenceDeep, t, format, language);
         var career = BuildCareer(careerStatus, careerScores, careerAnswered, careerDeep, t, format, language);
         var culture = BuildCulture(cultureStatus, cultureScores, cultureAnswered, cultureDeep, t);
         var values = BuildValues(valuesStatus, valuesScores, valuesAnswered, valuesDeep, t, language);
+
+        competence = WithModule(competence, modules?.Competence, t, format);
+        career = WithModule(career, careerDeep is { IsCompleted: true } ? null : modules?.Career, t, format);
+        culture = WithModule(culture, cultureDeep is { IsCompleted: true } ? null : modules?.Culture, t, format);
+        values = WithModule(values, valuesDeep is { IsCompleted: true } ? null : modules?.Values, t, format);
 
         var cards = new List<DnaCard> { competence, career, culture, values };
         var highlights = new List<DnaHighlight>();
@@ -180,6 +205,48 @@ public static class CandidateDnaViewBuilder
             BuildCultureDetail(culture, t),
             BuildValuesDetail(values, t, language),
             cards.Count(c => c.Completed));
+    }
+
+    /// <summary>Shows the scales the person actually answered, not the axes vacancy matching translates them to.</summary>
+    private static DnaCard WithModule(DnaCard card, AssessmentModuleResult? result, TextLookup t, TextFormat format)
+    {
+        if (result is not { Scales.Count: > 0 })
+        {
+            return card;
+        }
+
+        var kind = card.Kind;
+        var ranked = result.Scales.OrderByDescending(s => s.Percent).ToList();
+        var topNames = result.Top
+            .Select(code => result.Scales.First(s => s.Scale == code))
+            .Select(s => t(AssessmentModuleCatalog.TopTextKey(kind, s)))
+            .ToList();
+        ChartAxisValue Axis(ModuleScaleScore s) => new(
+            t(AssessmentModuleCatalog.ScaleTextKey(kind, s.Scale)),
+            s.Percent,
+            kind == AssessmentKind.Career ? s.Scale[..1] : null);
+
+        return card with
+        {
+            TopLabel = topNames.FirstOrDefault(),
+            Summary = topNames.Count == 0
+                ? t("Module.Result.FlatShort")
+                : kind == AssessmentKind.Competence
+                    ? format("Dna.TileSummaryStrong", topNames[0])
+                    : format("Dna.TileSummaryTop", string.Join(" · ", topNames)),
+            Axes = kind is AssessmentKind.Competence or AssessmentKind.Career ? result.Scales.Select(Axis).ToList() : [],
+            Bars = kind switch
+            {
+                AssessmentKind.Career => ranked.Take(3).Select(Axis).ToList(),
+                AssessmentKind.Values => ranked.Select(Axis).ToList(),
+                _ => []
+            },
+            Poles = kind == AssessmentKind.Culture
+                ? result.Scales
+                    .Select(s => (t($"Module.Pole.{s.Scale}.Low"), t($"Module.Pole.{s.Scale}.High"), (int?)s.Percent))
+                    .ToList()
+                : []
+        };
     }
 
     private static DnaSlide BuildSlide(DnaCard card, TextLookup t, TextFormat format)

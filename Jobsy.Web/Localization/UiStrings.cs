@@ -3934,6 +3934,7 @@ public static class UiStrings
         UiStringsAfterMatch.MergeAll(nl, en, pl, ro, ar);
         UiStringsCandidateHub.MergeAll(nl, en, pl, ro, ar);
         UiStringsProfileReset.MergeAll(nl, en, pl, ro, ar);
+        UiStringsModules.MergeAll(nl, en, pl, ro, ar);
 
         return new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
         {

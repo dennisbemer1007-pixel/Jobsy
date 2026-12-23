@@ -1,0 +1,130 @@
+@namespace Jobsy.Web.Components.Candidate.TestResult
+@using System.Globalization
+@using Jobsy.Core.Enums
+@using Jobsy.Core.Rules
+@using Jobsy.Web.Localization
+@inject CultureState Culture
+
+<section class="module-result" data-testid="module-result" data-kind="@Kind" aria-labelledby="module-result-title">
+    <h2 id="module-result-title" class="module-result__title">@Culture["Module.Result.Title"]</h2>
+
+    @if (Result.Top.Count > 0)
+    {
+        <div class="module-result__top" data-testid="module-result-top">
+            <h3 class="module-result__subtitle">@Culture["Module.Result.Top"]</h3>
+            @if (Kind == AssessmentKind.Career && Result.Top.Count == AssessmentModuleScorer.TopCount)
+            {
+                <p class="module-result__code">@Culture.Format("Module.Result.Code", HollandCode)</p>
+            }
+            <ol class="module-result__top-list">
+                @foreach (var scale in Result.Top)
+                {
+                    <li>
+                        <strong>@TopLabel(scale)</strong>
+                        <span>@Culture[$"Module.Meaning.{scale}"]</span>
+                    </li>
+                }
+            </ol>
+            @if (Result.CloseTogether)
+            {
+                <p class="module-result__note muted">@Culture["Module.Result.TopClose"]</p>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="module-result__note" data-testid="module-result-flat">@Culture["Module.Result.TopFlat"]</p>
+    }
+
+    <ul class="module-result__scales" aria-label="@Culture["Module.Result.Title"]">
+        @foreach (var score in OrderedScales)
+        {
+            <li class="module-scale" data-scale="@score.Scale">
+                <div class="module-scale__head">
+                    <span class="module-scale__name">@ScaleName(score.Scale)</span>
+                    <strong class="module-scale__band">@BandLabel(score)</strong>
+                </div>
+                <div class="module-scale__track @(Kind == AssessmentKind.Culture ? "module-scale__track--poles" : null)" role="presentation">
+                    <span class="@(Kind == AssessmentKind.Culture ? "module-scale__marker" : "module-scale__fill")"
+                          style="@(Kind == AssessmentKind.Culture ? "inset-inline-start" : "inline-size"): @(score.Percent.ToString(CultureInfo.InvariantCulture))%"></span>
+                </div>
+                @if (Kind == AssessmentKind.Culture)
+                {
+                    <div class="module-scale__poles">
+                        <span>@Culture[$"Module.Pole.{score.Scale}.Low"]</span>
+                        <span>@Culture[$"Module.Pole.{score.Scale}.High"]</span>
+                    </div>
+                }
+                <p class="module-scale__meaning muted">@Culture[$"Module.Meaning.{score.Scale}"]</p>
+            </li>
+        }
+    </ul>
+
+    <div class="module-result__how" data-testid="module-result-how">
+        <h3 class="module-result__subtitle">@Culture["Module.Result.HowTitle"]</h3>
+        @if (Kind == AssessmentKind.Values)
+        {
+            <p>@Culture["Module.Result.HowValues"]</p>
+        }
+        else if (Kind == AssessmentKind.Culture)
+        {
+            <p>@Culture["Module.Result.HowCulture"]</p>
+        }
+        <p>@Culture["Module.Result.How"]</p>
+        <p><a href="/methodiek">@Culture["Module.Result.MethodLink"]</a></p>
+    </div>
+
+    @if (!FromEarlierScan)
+    {
+        <div class="module-result__depth" data-testid="module-result-depth">
+            @if (Result.FromStandard)
+            {
+                <p>@Culture.Format("Module.Result.StandardNote", Standard)</p>
+            }
+            else
+            {
+                <p>@Culture.Format("Module.Result.QuickNote", Quick, Standard - Quick)</p>
+                <a class="btn btn-primary" href="@($"{TestHref}?stap=extra")">
+                    @Culture[AnsweredCount > Quick ? "Module.Result.ExtendContinue" : "Module.Result.Extend"]
+                </a>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public AssessmentKind Kind { get; set; }
+    [Parameter, EditorRequired] public AssessmentModuleResult Result { get; set; } = default!;
+    [Parameter, EditorRequired] public string TestHref { get; set; } = "";
+    [Parameter] public int AnsweredCount { get; set; }
+    [Parameter] public bool FromEarlierScan { get; set; }
+
+    private int Quick => AssessmentModuleCatalog.QuickCount(Kind);
+    private int Standard => AssessmentModuleCatalog.StandardCount(Kind);
+
+    /// <summary>Culture keeps its fixed order: a line with two poles has no high or low end to rank.</summary>
+    private IEnumerable<ModuleScaleScore> OrderedScales
+        => Kind == AssessmentKind.Culture ? Result.Scales : Result.Scales.OrderByDescending(s => s.Percent);
+
+    private string HollandCode => string.Concat(Result.Top.Select(code => code[..1]));
+
+    private string ScaleName(string scale) => Culture[AssessmentModuleCatalog.ScaleTextKey(Kind, scale)];
+
+    private string TopLabel(string scale)
+        => Culture[AssessmentModuleCatalog.TopTextKey(Kind, Result.Scales.First(s => s.Scale == scale))];
+
+    private string BandLabel(ModuleScaleScore score)
+    {
+        if (Kind == AssessmentKind.Culture)
+        {
+            return AssessmentModuleScorer.PreferenceFor(score.Percent) switch
+            {
+                PolePreference.None => Culture["Module.Band.Culture.None"],
+                PolePreference.Leaning => Culture.Format("Module.Band.Culture.Leaning", Culture[AssessmentModuleCatalog.PoleTextKey(score)]),
+                _ => Culture.Format("Module.Band.Culture.Strong", Culture[AssessmentModuleCatalog.PoleTextKey(score)])
+            };
+        }
+
+        return Culture[Kind == AssessmentKind.Values ? $"Module.Band.Values.{score.Band}" : $"Module.Band.{score.Band}"];
+    }
+}

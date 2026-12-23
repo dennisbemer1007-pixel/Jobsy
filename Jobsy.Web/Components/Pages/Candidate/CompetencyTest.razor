@@ -47,7 +47,7 @@ else
                                OnDepthSelected="SelectDepthAsync"
                                BubbleText="@IntroBubble">
                     <ChildContent>
-                        <TestAboutPanel Kind="AssessmentKind.Competence" ShowTransparency="@AssessmentTestVersions.UsesV2ItemBank(_quickScanVersion)" />
+                        <TestAboutPanel Kind="AssessmentKind.Competence" QuickScanVersion="_quickScanVersion" ShowTransparency="@(_quickScanVersion != AssessmentTestVersions.V1)" />
                         <p class="test-privacy muted">
                             @Culture["Competency.PrivacyNote"]
                             <a href="/privacy">@Culture["Legal.Privacy"]</a>
@@ -97,6 +97,7 @@ else
                                           Questions="_flowQuestions"
                                           Answers="_autosave.Answers"
                                           Target="_target"
+                                          QuestionCount="_extraCount"
                                           Autosave="_autosave"
                                           LoadFailed="_loadFailed"
                                           ShowProgressInsight="_showProgressInsight"
@@ -161,10 +162,12 @@ else
     private bool _showProgressInsight;
     private IReadOnlyList<string> _progressInsightLines = [];
     private int _progressInsightNew;
-    private string IntroLead => AssessmentTestVersions.UsesV2ItemBank(_quickScanVersion)
-        ? Culture.Format("TestFlow.Lead.Competence.V2", _fullCount)
-        : Culture["TestFlow.Lead.Competence"];
-    private int _targetCount => TestDepthRules.CountFor(AssessmentKind.Competence, _target, _quickScanVersion);
+    private string IntroLead => AssessmentFlowQuestions.Lead(AssessmentKind.Competence, _quickScanVersion, Culture);
+    private bool _extraQuestions;
+    private int? _extraCount => _extraQuestions && TestDepthRules.IsModule(AssessmentKind.Competence, _quickScanVersion)
+        ? AssessmentModuleCatalog.StandardCount(AssessmentKind.Competence)
+        : null;
+    private int _targetCount => _extraCount ?? TestDepthRules.CountFor(AssessmentKind.Competence, _target, _quickScanVersion);
     private int _fullCount => TestDepthRules.CountFor(AssessmentKind.Competence, TestDepthLevel.Full, _quickScanVersion);
     private static readonly IReadOnlyDictionary<int, int> EmptyAnswers = new Dictionary<int, int>();
     private int ResumeAt => TestDepthRules.ResumeQuestionNumber(
@@ -190,31 +193,13 @@ else
         try
         {
             var state = await Api.GetMyCompetenciesAsync();
-            var answers = new Dictionary<int, int>();
-            if (state?.Answers is not null)
-            {
-                foreach (var (key, value) in state.Answers)
-                {
-                    if (int.TryParse(key, out var id) && value is >= 1 and <= 5) answers[id] = value;
-                }
-            }
-            _quickScanVersion = state?.QuickScanVersion ?? AssessmentTestVersions.V1;
+            var testsV2 = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestsV2);
+            _quickScanVersion = AssessmentTestVersions.Resolve(state?.QuickScanVersion, testsV2);
+            var answers = AssessmentFlowQuestions.ReadAnswers(AssessmentKind.Competence, _quickScanVersion, state?.Answers);
             _answered = answers.Count;
             var showExamples = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestItemExamples);
             _showProgressInsight = await FeatureFlags.IsEnabledAsync(PlatformFeature.TestProgressInsight);
-            var lang = Culture.Language;
-            _flowQuestions = TestDepthRules.QuestionIdsFor(
-                    AssessmentKind.Competence, TestDepthLevel.Full, _quickScanVersion)
-                .Select(id =>
-                {
-                    var qItem = AssessmentQuickScanCatalog.CompetenceQuestions(_quickScanVersion)
-                        .First(x => x.Id == id);
-                    var example = showExamples
-                        ? AssessmentItemExamples.ExampleFor(
-                            AssessmentKind.Competence, id, qItem.Category, qItem.Reverse, lang)
-                        : null;
-                    return new TestQuestionFlow.FlowQuestion(id, Culture[qItem.TextKey], example);
-                }).ToList();
+            _flowQuestions = AssessmentFlowQuestions.Build(AssessmentKind.Competence, _quickScanVersion, Culture, showExamples);
             _autosave.ReplaceAll(answers);
             var reached = TestDepthRules.Reached(AssessmentKind.Competence, _answered, _quickScanVersion);
             if (reached is TestDepthLevel r && r != TestDepthLevel.Full)
@@ -260,6 +245,7 @@ else
         else
         {
             _mode = TestPageShell.ShellMode.Question;
+            _extraQuestions = stap == "extra";
         }
     }
 
@@ -272,7 +258,7 @@ else
     private void SelectDepth(TestDepthLevel level) => _target = level;
 
     private string CompetenceDomainFor(int id)
-        => AssessmentQuickScanCatalog.CompetenceQuestions(_quickScanVersion).First(x => x.Id == id).Category;
+        => AssessmentFlowQuestions.DomainOf(AssessmentKind.Competence, _quickScanVersion, id);
 
     private Task OnProgressInsightAsync(TestQuestionFlow.ProgressInsightSnapshot snapshot)
     {
@@ -284,6 +270,7 @@ else
     private void StartQuestions()
     {
         _mode = TestPageShell.ShellMode.Question;
+        _extraQuestions = false;
         Navigation.NavigateTo("/candidate/competencies?stap=vraag", replace: true);
     }
     private Task OnGateChanged(bool open) { _gateOpen = open; return Task.CompletedTask; }

@@ -236,6 +236,7 @@
                 return;
             }
 
+            var personality = await Api.GetMyPersonalityAsync();
             var competence = await Api.GetMyCompetenciesAsync();
             var career = await Api.GetMyCareerInterestsAsync();
             var culture = await Api.GetMyCultureAsync();
@@ -246,7 +247,7 @@
             var valuesDeep = await Api.GetDeepAnalysisAsync("values");
             var model = TestsOverviewBuilder.Paint(
                 competence, career, culture, values,
-                competenceDeep, careerDeep, cultureDeep, valuesDeep);
+                competenceDeep, careerDeep, cultureDeep, valuesDeep, personality);
             await FinishAsync(model, competence);
             _loaded = true;
         }
@@ -383,7 +384,7 @@
         {
             var deep = kind.Value switch
             {
-                AssessmentKind.Competence => _kompas.CompetenceDeep,
+                AssessmentKind.Personality or AssessmentKind.Competence => _kompas.CompetenceDeep,
                 AssessmentKind.Career => _kompas.CareerDeep,
                 AssessmentKind.Culture => _kompas.CultureDeep,
                 _ => _kompas.ValuesDeep
@@ -448,6 +449,7 @@
 
     private static string RowIcon(AssessmentKind kind) => kind switch
     {
+        AssessmentKind.Personality => NavIcons.User,
         AssessmentKind.Competence => NavIcons.Claw,
         AssessmentKind.Career => NavIcons.Target,
         AssessmentKind.Culture => NavIcons.HomeHeart,

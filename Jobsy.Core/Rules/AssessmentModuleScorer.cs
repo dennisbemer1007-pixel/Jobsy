@@ -13,6 +13,14 @@ public enum ProfileBand
     Pronounced = 2
 }
 
+/// <summary>How clearly someone prefers one side of a scale with two poles.</summary>
+public enum PolePreference
+{
+    None = 0,
+    Leaning = 1,
+    Strong = 2
+}
+
 /// <param name="Percent">Position on the answer scale, 0–100. For values: relative to the person's own mean.</param>
 public sealed record ModuleScaleScore(string Scale, int Percent, ProfileBand Band);
 
@@ -110,6 +118,12 @@ public static class AssessmentModuleScorer
             : (MiddleFrom, PronouncedFrom);
         return percent >= pronounced ? ProfileBand.Pronounced : percent >= middle ? ProfileBand.Middle : ProfileBand.Low;
     }
+
+    /// <summary>Around the middle there is no preference; the outer thirds of the scale count as a strong one.</summary>
+    public static PolePreference PreferenceFor(int percent)
+        => BandFor(AssessmentKind.Culture, percent) != ProfileBand.Middle
+            ? PolePreference.Strong
+            : Math.Abs(percent - 50) >= MeaningfulDifference * 2 ? PolePreference.Leaning : PolePreference.None;
 
     /// <summary>Builds the result from scale percentages, for instance a finished Big Five scan from before V4.</summary>
     public static AssessmentModuleResult Compose(

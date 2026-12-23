@@ -308,6 +308,7 @@ else
         }
 
         _kindOk = true;
+        _kind = AssessmentKindLabels.ForDeepAnalysis(_kind);
         _slug = AssessmentKindLabels.ToSlug(_kind);
         if (!string.Equals(Kind, _slug, StringComparison.Ordinal))
         {

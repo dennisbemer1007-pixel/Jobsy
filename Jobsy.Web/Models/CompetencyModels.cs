@@ -2,6 +2,7 @@ using Jobsy.Core.Reports.Career;
 using Jobsy.Core.Reports.Competence;
 using Jobsy.Core.Reports.Culture;
 using Jobsy.Core.Reports.Values;
+using Jobsy.Core.Rules;
 
 namespace Jobsy.Web.Models;
 
@@ -39,6 +40,22 @@ public sealed class WhoAmIEmployerItem
     public string? Role { get; set; }
 }
 
+public sealed class CandidatePersonalityState
+{
+    public string Status { get; set; } = "Draft";
+    public Dictionary<string, int> Answers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public AssessmentModuleResult? ModuleResult { get; set; }
+    public DateTime? CompletedAtUtc { get; set; }
+
+    /// <summary>The result comes from the older combined scan, not from the personality questionnaire itself.</summary>
+    public bool FromEarlierScan { get; set; }
+    public int QuickScanVersion { get; set; }
+    public int QuickScanFullCount { get; set; }
+
+    public int AnsweredCount => Answers.Count;
+    public int QuestionCount => QuickScanFullCount > 0 ? QuickScanFullCount : 25;
+}
+
 public sealed class CandidateCompetencyState
 {
     public string Status { get; set; } = "Draft";
@@ -55,6 +72,7 @@ public sealed class CandidateCompetencyState
     public int QuickScanVersion { get; set; }
     public int QuickScanFullCount { get; set; }
     public bool IsIndicativeDepth { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateCareerInterestState
@@ -78,6 +96,7 @@ public sealed class CandidateCareerInterestState
     public int QuickScanVersion { get; set; }
     public int QuickScanFullCount { get; set; }
     public bool IsIndicativeDepth { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CompetencyScoreSet
@@ -134,10 +153,11 @@ public sealed class CandidateCultureState
     public decimal DeepAnalysisPriceEuro { get; set; }
 
     public int AnsweredCount => Answers.Count;
-    public int QuestionCount => 18;
+    public int QuestionCount => QuickScanFullCount > 0 ? QuickScanFullCount : 18;
     public int QuickScanVersion { get; set; }
     public int QuickScanFullCount { get; set; }
     public bool IsIndicativeDepth { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateValuesState
@@ -151,10 +171,11 @@ public sealed class CandidateValuesState
     public decimal DeepAnalysisPriceEuro { get; set; }
 
     public int AnsweredCount => Answers.Count;
-    public int QuestionCount => 25;
+    public int QuestionCount => QuickScanFullCount > 0 ? QuickScanFullCount : 25;
     public int QuickScanVersion { get; set; }
     public int QuickScanFullCount { get; set; }
     public bool IsIndicativeDepth { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class SchwartzValuesScoreSet
@@ -363,6 +384,7 @@ public sealed class CandidateDnaCompetencySummary
     public CompetencyScoreSet? Scores { get; set; }
     public CompetencyScoreSet? PreviewScores { get; set; }
     public bool DeepCompleted { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateDnaCultureSummary
@@ -373,6 +395,7 @@ public sealed class CandidateDnaCultureSummary
     public CulturePersonalityScoreSet? Scores { get; set; }
     public CulturePersonalityScoreSet? PreviewScores { get; set; }
     public bool DeepCompleted { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateDnaValuesSummary
@@ -383,6 +406,7 @@ public sealed class CandidateDnaValuesSummary
     public SchwartzValuesScoreSet? Scores { get; set; }
     public SchwartzValuesScoreSet? PreviewScores { get; set; }
     public bool DeepCompleted { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateDnaCareerSummary
@@ -393,11 +417,13 @@ public sealed class CandidateDnaCareerSummary
     public RiasecScoreSet? Scores { get; set; }
     public RiasecScoreSet? PreviewScores { get; set; }
     public bool DeepCompleted { get; set; }
+    public AssessmentModuleResult? ModuleResult { get; set; }
 }
 
 public sealed class CandidateKompasState
 {
     public MeProfile? Profile { get; set; }
+    public CandidatePersonalityState? Personality { get; set; }
     public CandidateCompetencyState? Competencies { get; set; }
     public CandidateCareerInterestState? CareerInterests { get; set; }
     public CandidateCultureState? Culture { get; set; }

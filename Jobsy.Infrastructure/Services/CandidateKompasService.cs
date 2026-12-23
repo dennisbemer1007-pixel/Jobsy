@@ -25,6 +25,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
     private readonly IDeepAnalysisService _deep;
     private readonly ICandidateMatchSnapshotService _matches;
     private readonly IPlatformFeatureService _features;
+    private readonly ICandidatePersonalityService _personality;
 
     public CandidateKompasService(
         JobsyDbContext db,
@@ -34,8 +35,10 @@ public sealed class CandidateKompasService : ICandidateKompasService
         ICandidateValuesService values,
         IDeepAnalysisService deep,
         ICandidateMatchSnapshotService matches,
-        IPlatformFeatureService features)
+        IPlatformFeatureService features,
+        ICandidatePersonalityService personality)
     {
+        _personality = personality;
         _db = db;
         _competencies = competencies;
         _career = career;
@@ -74,6 +77,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             })
             .FirstOrDefaultAsync(cancellationToken);
 
+        var personality = await _personality.GetAsync(userId, cancellationToken);
         var competencies = await _competencies.GetAsync(userId, cancellationToken);
         var careerState = await _career.GetAsync(userId, includeMatches: false, cancellationToken);
         var culture = await _culture.GetAsync(userId, cancellationToken);
@@ -191,7 +195,8 @@ public sealed class CandidateKompasService : ICandidateKompasService
             matches,
             insights,
             whoAmI,
-            completeness);
+            completeness,
+            personality);
     }
 
     public async Task<CandidateDnaSummaryDto> GetDnaAsync(Guid userId, string? language = null, CancellationToken cancellationToken = default)
@@ -219,6 +224,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.ModuleScoresJson,
                 c.QuickScanVersion,
                 c.SamenwerkenPercent,
                 c.ResultaatgerichtheidPercent,
@@ -234,6 +240,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.ModuleScoresJson,
                 c.QuickScanVersion,
                 c.RealisticPercent,
                 c.InvestigativePercent,
@@ -250,6 +257,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.ModuleScoresJson,
                 c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.InformalPercent,
@@ -271,6 +279,7 @@ public sealed class CandidateKompasService : ICandidateKompasService
             {
                 c.Status,
                 c.AnswersJson,
+                c.ModuleScoresJson,
                 c.QuickScanVersion,
                 c.AutonomyPercent,
                 c.ConnectionPercent,
@@ -446,28 +455,32 @@ public sealed class CandidateKompasService : ICandidateKompasService
                 QuickScanAssessmentBridge.FullCount(AssessmentKind.Competence, competencyVersion),
                 competencyCompleted,
                 competencyPreview,
-                IsDeepCompleted(AssessmentKind.Competence)),
+                IsDeepCompleted(AssessmentKind.Competence),
+                competencyDone ? AssessmentModuleScorer.Deserialize(competencyRow?.ModuleScoresJson) : null),
             new CandidateDnaCareerSummaryDto(
                 careerRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 careerAnswers.Count,
                 QuickScanAssessmentBridge.FullCount(AssessmentKind.Career, careerVersion),
                 careerCompleted,
                 careerPreview,
-                IsDeepCompleted(AssessmentKind.Career)),
+                IsDeepCompleted(AssessmentKind.Career),
+                careerDone ? AssessmentModuleScorer.Deserialize(careerRow?.ModuleScoresJson) : null),
             new CandidateDnaCultureSummaryDto(
                 cultureRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 cultureAnswers.Count,
                 QuickScanAssessmentBridge.FullCount(AssessmentKind.Culture, cultureVersion),
                 cultureCompleted,
                 culturePreview,
-                IsDeepCompleted(AssessmentKind.Culture)),
+                IsDeepCompleted(AssessmentKind.Culture),
+                cultureDone ? AssessmentModuleScorer.Deserialize(cultureRow?.ModuleScoresJson) : null),
             new CandidateDnaValuesSummaryDto(
                 valuesRow?.Status ?? CandidateCompetencyStatuses.Draft,
                 valuesAnswers.Count,
                 QuickScanAssessmentBridge.FullCount(AssessmentKind.Values, valuesVersion),
                 valuesCompleted,
                 valuesPreview,
-                IsDeepCompleted(AssessmentKind.Values)));
+                IsDeepCompleted(AssessmentKind.Values),
+                valuesDone ? AssessmentModuleScorer.Deserialize(valuesRow?.ModuleScoresJson) : null));
     }
 
     /// <summary>

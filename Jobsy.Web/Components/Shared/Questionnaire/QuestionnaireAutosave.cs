@@ -1,3 +1,4 @@
+using Jobsy.Core.Rules;
 namespace Jobsy.Web.Components.Shared.Questionnaire;
 
 /// <summary>
@@ -48,7 +49,7 @@ public sealed class QuestionnaireAutosave : IAsyncDisposable
         _answers.Clear();
         foreach (var (key, value) in answers)
         {
-            if (value is >= 1 and <= 5)
+            if (AssessmentModuleCatalog.IsPossibleAnswer(value))
             {
                 _answers[key] = value;
             }
@@ -69,9 +70,9 @@ public sealed class QuestionnaireAutosave : IAsyncDisposable
             return;
         }
 
-        if (value is < 1 or > 5)
+        if (!AssessmentModuleCatalog.IsPossibleAnswer(value))
         {
-            throw new ArgumentOutOfRangeException(nameof(value), value, "Likert value must be 1–5.");
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Answer must be 1–6.");
         }
 
         _answers[id] = value;

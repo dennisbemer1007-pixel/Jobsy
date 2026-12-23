@@ -38,11 +38,14 @@ public static class TestsOverviewBuilder
         int DeepTotal,
         DateTime? LastActivityUtc,
         RowAction Action,
-        string QuestionKey)
+        string QuestionKey,
+        bool DeepOffered = true,
+        bool StandardDone = false,
+        IReadOnlyList<string>? OutcomeKeys = null)
     {
         public bool FreeInProgress => !FreeDone && FreeAnswered > 0 && FreeAnswered < FreeTotal;
         public bool ReportReady => ExtendedDone;
-        public bool QuickDoneReportLocked => FreeDone && !ExtendedDone;
+        public bool QuickDoneReportLocked => FreeDone && !ExtendedDone && DeepOffered;
     }
 
     public sealed record OverviewModel(
@@ -51,7 +54,7 @@ public static class TestsOverviewBuilder
         AssessmentKind? HighlightKind,
         AssessmentKind? LockedPreviewKind)
     {
-        public bool AllExtendedDone => Tiles.Count > 0 && Tiles.All(t => t.ExtendedDone);
+        public bool AllExtendedDone => Tiles.Count > 0 && Tiles.Where(t => t.DeepOffered).All(t => t.ExtendedDone);
     }
 
     public static OverviewModel FromKompas(CandidateKompasState kompas)
@@ -63,7 +66,8 @@ public static class TestsOverviewBuilder
             kompas.CompetenceDeep,
             kompas.CareerDeep,
             kompas.CultureDeep,
-            kompas.ValuesDeep);
+            kompas.ValuesDeep,
+            kompas.Personality);
 
     public static OverviewModel Paint(
         CandidateCompetencyState? competence,
@@ -73,13 +77,20 @@ public static class TestsOverviewBuilder
         DeepAnalysisState? competenceDeep,
         DeepAnalysisState? careerDeep,
         DeepAnalysisState? cultureDeep,
-        DeepAnalysisState? valuesDeep)
+        DeepAnalysisState? valuesDeep,
+        CandidatePersonalityState? personality = null)
     {
-        var tiles = new List<OverviewTile>(4);
+        var tiles = new List<OverviewTile>(AssessmentTestCatalog.All.Length);
         foreach (var def in AssessmentTestCatalog.All)
         {
             var (freeDone, outcome, freeAnswered, freeTotal, freeUpdated) = def.Kind switch
             {
+                AssessmentKind.Personality => (
+                    IsCompleted(personality?.Status),
+                    null,
+                    personality?.AnsweredCount ?? 0,
+                    personality?.QuestionCount ?? def.FreeQuestionCount,
+                    personality?.CompletedAtUtc),
                 AssessmentKind.Competence => (
                     IsCompleted(competence?.Status),
                     AssessmentOutcomeLines.Competence(
@@ -128,9 +139,24 @@ public static class TestsOverviewBuilder
                     values?.CompletedAtUtc)
             };
 
+            var (module, storedVersion) = def.Kind switch
+            {
+                AssessmentKind.Personality => (personality?.ModuleResult, AssessmentTestVersions.V4),
+                AssessmentKind.Competence => (competence?.ModuleResult, competence?.QuickScanVersion ?? 0),
+                AssessmentKind.Career => (career?.ModuleResult, career?.QuickScanVersion ?? 0),
+                AssessmentKind.Culture => (culture?.ModuleResult, culture?.QuickScanVersion ?? 0),
+                _ => (values?.ModuleResult, values?.QuickScanVersion ?? 0)
+            };
+
+            // The long questionnaire is a Big Five test. It belongs to Personality; people who have a result
+            // from the older combined test keep it on their competence row too.
+            var deepOffered = def.Kind != AssessmentKind.Competence
+                || (freeDone && module is null)
+                || (competenceDeep?.IsUnlocked == true && module is null);
             var deep = def.Kind switch
             {
-                AssessmentKind.Competence => competenceDeep,
+                AssessmentKind.Personality => competenceDeep,
+                AssessmentKind.Competence => deepOffered ? competenceDeep : null,
                 AssessmentKind.Career => careerDeep,
                 AssessmentKind.Culture => cultureDeep,
                 _ => valuesDeep
@@ -187,13 +213,28 @@ public static class TestsOverviewBuilder
                 icon = "○";
             }
 
-            var freeTotalResolved = TestDepthRules.FullCount(def.Kind);
-            if (freeTotal <= 0) freeTotal = freeTotalResolved;
+            if (freeTotal <= 0 || (storedVersion == 0 && !freeDone && freeAnswered == 0))
+            {
+                freeTotal = def.FreeQuestionCount;
+            }
+
             var freeMinutes = TestDepthRules.MinutesFor(def.Kind, TestDepthLevel.Full);
             var deepTotalResolved = TestDepthRules.Bottom(def.Kind);
             if (deepTotal <= 0) deepTotal = deepTotalResolved;
 
             var action = ResolveAction(freeDone, extended, deepUnlocked, deepInProgress, freeAnswered, freeTotal);
+            if (action == RowAction.Extended && !deepOffered)
+            {
+                action = RowAction.Report;
+            }
+
+            var outcomeKeys = module is null
+                ? null
+                : module.Scales
+                    .Where(s => module.Top.Contains(s.Scale))
+                    .OrderBy(s => module.Top.ToList().IndexOf(s.Scale))
+                    .Select(s => AssessmentModuleCatalog.TopTextKey(def.Kind, s))
+                    .ToList();
             tiles.Add(new OverviewTile(
                 def.Kind,
                 def.TitleKey,
@@ -201,8 +242,8 @@ public static class TestsOverviewBuilder
                 accent,
                 statusKey,
                 icon,
-                freeDone || extended ? outcome : null,
-                freeTotalResolved,
+                (freeDone || extended) && module is null ? outcome : null,
+                freeTotal,
                 freeMinutes,
                 freeDone,
                 extended,
@@ -214,7 +255,10 @@ public static class TestsOverviewBuilder
                 deepTotal,
                 lastActivity,
                 action,
-                QuestionKeyFor(def.Kind)));
+                QuestionKeyFor(def.Kind),
+                deepOffered,
+                module?.FromStandard == true,
+                outcomeKeys));
         }
 
         var doneCount = tiles.Count(t => t.Accent is "success" or "gold");
@@ -225,8 +269,8 @@ public static class TestsOverviewBuilder
             .FirstOrDefault()
             ?? tiles.FirstOrDefault(t => t.Action is RowAction.Continue or RowAction.Extended or RowAction.Start)?.Kind;
 
-        var lockedPreview = tiles.FirstOrDefault(t => !t.ExtendedDone && t.Action is RowAction.Continue or RowAction.Extended)?.Kind
-                            ?? tiles.FirstOrDefault(t => !t.ExtendedDone)?.Kind;
+        var lockedPreview = tiles.FirstOrDefault(t => t.DeepOffered && !t.ExtendedDone && t.Action is RowAction.Continue or RowAction.Extended)?.Kind
+                            ?? tiles.FirstOrDefault(t => t.DeepOffered && !t.ExtendedDone)?.Kind;
 
         return new OverviewModel(tiles, doneCount, highlight, lockedPreview);
     }
@@ -292,6 +336,11 @@ public static class TestsOverviewBuilder
             : tile.FreeTotal <= 0
                 ? 0
                 : Math.Clamp(tile.FreeAnswered / (double)tile.FreeTotal, 0, 1);
+        if (!tile.DeepOffered)
+        {
+            return (quick, tile.StandardDone ? 1.0 : 0.0, tile.FreeDone ? 1.0 : 0.0, false);
+        }
+
         var extended = tile.ExtendedDone
             ? 1.0
             : tile.DeepInProgress || tile.DeepUnlocked
@@ -337,6 +386,7 @@ public static class TestsOverviewBuilder
 
     private static string QuestionKeyFor(AssessmentKind kind) => kind switch
     {
+        AssessmentKind.Personality => "Passport.Tests.Q.Personality",
         AssessmentKind.Competence => "Passport.Tests.Q.Competence",
         AssessmentKind.Career => "Passport.Tests.Q.Career",
         AssessmentKind.Culture => "Passport.Tests.Q.Culture",
