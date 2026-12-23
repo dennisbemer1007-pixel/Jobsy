@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Groep 7/8 `g78-4`: "Dit ben jij", the passport PDF and `/ouder` show five personality traits, all six skills (with `Problemen oplossen`) and four work-environment sliders, without numbers. Fifteen questions are sharper (blueprint 1.1). `/ouder` now loads the passport stylesheet. `g78-1` and `g78-3` results are unchanged.
 - Candidate CV upload (`POST /api/me/cv`) checks PDF/DOCX magic bytes before save and AI extract, and can call a self-hosted ClamAV (`UploadScan`, off by default, fail-closed outside Development when enabled). Infected files are not stored. See `docs/cv-upload-malware-scan.md`.
 - Honest career advice ("Eerlijk advies") stored once per ESCO occupation in `honest_advice.nl.json` and reused, including stored `en` / `pl` / `ro` / `ar` translations of the Dutch line. Shown under "Toekomst van dit werk" on carrière and functiefit when `HonestAdviceEnabled` is on (default off). The candidate flow does not call a model or a translator. Generate and translate the full catalogue offline with `tools/occupations/HonestAdviceGen` (`--translate`).
 - Sourced job outlook ("Toekomst van dit werk") on the job check and career job detail, and a calm "Goed om te weten" tip on a confirmed current job. Sentences are templates from ROA AIS tot 2030 (editie 2026) and ILO Working Paper 140. ILO task lines ship as concept translations and stay hidden until `goedgekeurd`. The candidate confirms the ESCO occupation; a CV upload never sets it.
