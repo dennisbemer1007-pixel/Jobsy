@@ -1,156 +1,82 @@
 using Jobsy.Core.Authorization;
-using Jobsy.Core.Scholen.ParentQuestionnaire;
-using Jobsy.Web.Auth;
 using Jobsy.Web.Localization;
 using Jobsy.Web.Scholen;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Jobsy.Web.Hosting;
 
+/// <summary>SSR pages with the questions for the parent. The comparison itself is part of <c>/ouder</c>.</summary>
 public static class ParentQuestionnairePortalEndpoints
 {
     public static IEndpointRouteBuilder MapParentQuestionnairePortalEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/ouder/vragenlijst", GetQuestionnairePageAsync)
+        app.MapGet(OuderParentQuestionnaireSsrHtml.PagePath, GetQuestionAsync)
             .RequireAuthorization(JobsyPolicies.ParentPassportSession);
-        app.MapGet("/ouder/vragenlijst/uitkomst", GetResultPageAsync)
+        app.MapPost(OuderParentQuestionnaireSsrHtml.AnswerPath, PostAnswerAsync)
             .RequireAuthorization(JobsyPolicies.ParentPassportSession);
-        app.MapPost("/ouder/vragenlijst/antwoord", PostAnswerAsync)
-            .RequireAuthorization(JobsyPolicies.ParentPassportSession);
-        app.MapGet("/ouder/gesprekskaart/pdf", DownloadConversationPdfAsync)
+        app.MapPost(OuderParentQuestionnaireSsrHtml.ErasePath, PostEraseAsync)
             .RequireAuthorization(JobsyPolicies.ParentPassportSession);
         return app;
     }
 
-    private static async Task<IResult> GetQuestionnairePageAsync(
+    private static async Task<IResult> GetQuestionAsync(
         HttpContext http,
         JobsyApiClient api,
         CultureState culture,
         IAntiforgery antiforgery,
-        [FromQuery] string? item,
-        [FromQuery] string? naam,
+        [FromQuery(Name = "vraag")] string? vraag,
         CancellationToken ct)
     {
         culture.InitializeFromRequest(http);
         http.Response.Headers.CacheControl = "no-store";
-        var status = await api.GetParentQuestionnaireStatusAsync(ct);
-        if (status is not { Enabled: true, ChildEligible: true })
+        if (await api.GetParentQuestionnaireStatusAsync(ct) is not { Available: true } status)
         {
-            return Results.Redirect("/ouder");
+            return Results.Redirect(OuderSsrHtml.PagePath);
         }
 
-        if (status.ParentCompleted)
+        var number = int.TryParse(vraag, out var asked) ? asked : status.NextNumber ?? 1;
+        if (await api.GetParentQuestionnaireQuestionAsync(number, culture.Language, ct) is not { } question)
         {
-            return Results.Redirect($"/ouder/vragenlijst/uitkomst?naam={Uri.EscapeDataString(ResolveChildName(naam, culture))}");
+            return Results.Redirect(OuderSsrHtml.PagePath);
         }
 
-        var child = ResolveChildName(naam, culture);
-        var itemId = string.IsNullOrWhiteSpace(item) ? status.ContinueAtItemId : item;
-        var question = await api.GetParentQuestionnaireQuestionAsync(itemId, culture.Language, child, ct);
-        if (question is null)
-        {
-            return Results.Redirect("/ouder");
-        }
-
-        var tokens = antiforgery.GetAndStoreTokens(http);
-        var af = tokens.RequestToken is { } t
-            ? $"""<input type="hidden" name="{tokens.FormFieldName}" value="{t}" />"""
-            : "";
-        var body = OuderParentQuestionnaireSsrHtml.RenderQuestionnaire(culture, question, child, culture.Language, af);
-        var html = OuderSsrHtml.RenderDocument(
-            culture,
-            culture["Ouder.Seo.Title"],
-            body,
-            ouderPortalPill: true,
-            stylesheetPath: "/ouder/vragenlijst");
-        return Results.Content(html, "text/html; charset=utf-8");
-    }
-
-    private static async Task<IResult> GetResultPageAsync(
-        HttpContext http,
-        JobsyApiClient api,
-        CultureState culture,
-        [FromQuery] string? naam,
-        CancellationToken ct)
-    {
-        culture.InitializeFromRequest(http);
-        http.Response.Headers.CacheControl = "no-store";
-        var child = ResolveChildName(naam, culture);
-        var comparison = await api.GetParentQuestionnaireComparisonAsync(culture.Language, child, ct);
-        if (comparison is null)
-        {
-            return Results.Redirect("/ouder");
-        }
-
-        var body = OuderParentQuestionnaireSsrHtml.RenderResult(culture, comparison, child, culture.Language);
-        var html = OuderSsrHtml.RenderDocument(
-            culture,
-            culture["Ouder.Seo.Title"],
-            body,
-            ouderPortalPill: true,
-            stylesheetPath: "/ouder/vragenlijst/uitkomst");
+        var body = OuderParentQuestionnaireSsrHtml.RenderQuestion(culture, question, ParentPortalEndpoints.BuildAntiforgeryHtml(antiforgery.GetAndStoreTokens(http)));
+        var html = OuderSsrHtml.RenderDocument(culture, culture["Ouder.PQ.Page.Title"], body);
         return Results.Content(html, "text/html; charset=utf-8");
     }
 
     private static async Task<IResult> PostAnswerAsync(
-        HttpContext http,
         JobsyApiClient api,
-        CultureState culture,
-        [FromForm] string itemId,
-        [FromForm] int value,
-        [FromForm] string? naam,
+        [FromForm] int number,
+        [FromForm] int? value,
         CancellationToken ct)
     {
-        culture.InitializeFromRequest(http);
-        if (!await api.SaveParentQuestionnaireAnswerAsync(itemId, value, ct))
+        if (value is not { } answer)
         {
-            return Results.Redirect("/ouder");
+            return Results.Redirect(OuderParentQuestionnaireSsrHtml.QuestionHref(number));
         }
 
-        var status = await api.GetParentQuestionnaireStatusAsync(ct);
-        var child = ResolveChildName(naam, culture);
-        if (status?.ParentCompleted == true)
+        if (await api.SaveParentQuestionnaireAnswerAsync(number, answer, ct) is not { } status)
         {
-            return Results.Redirect($"/ouder/vragenlijst/uitkomst?naam={Uri.EscapeDataString(child)}");
+            return Results.Redirect(OuderSsrHtml.PagePath);
         }
 
-        var pos = ParentQuestionnaireCatalog.IndexOf(itemId) - 1;
-        string? nextId = pos >= 0 && pos < ParentQuestionnaireCatalog.QuestionCount - 1
-            ? ParentQuestionnaireCatalog.ItemIdsInOrder[pos + 1]
-            : status?.ContinueAtItemId;
-
-        var qs = $"naam={Uri.EscapeDataString(child)}";
-        if (!string.IsNullOrWhiteSpace(nextId))
-        {
-            qs += $"&item={Uri.EscapeDataString(nextId)}";
-        }
-
-        return Results.Redirect($"/ouder/vragenlijst?{qs}");
+        return Results.Redirect(
+            number < status.Total ? OuderParentQuestionnaireSsrHtml.QuestionHref(number + 1)
+            : status.NextNumber is { } skipped ? OuderParentQuestionnaireSsrHtml.QuestionHref(skipped)
+            : OuderParentQuestionnaireSsrHtml.ComparisonHref);
     }
 
-    private static async Task<IResult> DownloadConversationPdfAsync(HttpContext http, JobsyApiClient api, [FromQuery] string? naam, [FromQuery] string? lang, CancellationToken ct)
+    /// <param name="confirm">Bound from the form so the framework checks the antiforgery token.</param>
+    private static async Task<IResult> PostEraseAsync(JobsyApiClient api, [FromForm] bool confirm, CancellationToken ct)
     {
-        http.Response.Headers.CacheControl = "no-store";
-        var query = http.Request.QueryString.Value ?? "";
-        var (bytes, fileName, status) = await api.GetParentConversationPdfAsync(query, ct);
-        if (bytes is { Length: > 0 })
+        if (confirm)
         {
-            return Results.File(bytes, "application/pdf", fileName);
+            await api.EraseParentQuestionnaireAsync(ct);
         }
 
-        if (status is StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden)
-        {
-            await http.SignOutAsync(ParentPassportAuthDefaults.Scheme);
-            ParentApiSessionCookie.Clear(http);
-            return Results.Redirect("/ouder?error=expired");
-        }
-
-        return Results.Redirect("/ouder");
+        return Results.Redirect(OuderSsrHtml.PagePath);
     }
-
-    private static string ResolveChildName(string? naam, CultureState culture)
-        => string.IsNullOrWhiteSpace(naam) ? culture["Ouder.PQ.ChildPlaceholder"] : naam.Trim();
 }

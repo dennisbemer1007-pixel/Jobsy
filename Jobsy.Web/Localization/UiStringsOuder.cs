@@ -116,6 +116,6 @@ public static class UiStringsOuder
             "Această pagină nu este disponibilă acum.",
             "هذه الصفحة غير متاحة الآن.");
 
-        UiStringsOuderParentQuestionnaire.MergeAll(nl, en, pl, ro, ar);
+        UiStringsOuderParentQuestionnaire.MergeAll(nl, en);
     }
 }

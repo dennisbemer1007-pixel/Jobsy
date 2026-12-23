@@ -281,18 +281,8 @@ public static partial class PageAssetCatalog
             }
         }
 
-        var path = PageSeoCatalog.Normalize(rawPath);
-        if (path.StartsWith("/ouder", StringComparison.OrdinalIgnoreCase)
-            && !list.Contains(OuderQuestionnaireStylesheet, StringComparer.Ordinal))
-        {
-            list.Add(OuderQuestionnaireStylesheet);
-        }
-
         return list;
     }
-
-    private const string OuderQuestionnaireStylesheet =
-        "/css/features/ouder-questionnaire.css";
 
     public static IReadOnlyList<string> StylesheetsForSchoolSsr(string? rawPath = null)
     {
@@ -537,7 +527,11 @@ public static partial class PageAssetCatalog
 
         if (path.Equals("/ouder", StringComparison.OrdinalIgnoreCase))
         {
-            return [WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css")];
+            return
+            [
+                WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"),
+                WwwrootAssetCatalog.UrlLeadingSlash("css/features/ouder-questionnaire.css"),
+            ];
         }
 
         if (path.Equals("/leerling/paspoort", StringComparison.OrdinalIgnoreCase)
