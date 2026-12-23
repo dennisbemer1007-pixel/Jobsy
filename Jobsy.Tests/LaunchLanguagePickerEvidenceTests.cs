@@ -133,7 +133,7 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
         await footerLink.ScrollIntoViewIfNeededAsync();
         var footer = page.Locator("footer.pub-footer").First;
         await footer.ScreenshotAsync(LocatorJpeg(fileName));
-        await lang.Locator(".pub-lang__menu .pub-lang__option").First.WaitForAsync(new()
+        await PublicLangOptions(lang).First.WaitForAsync(new()
         {
             State = WaitForSelectorState.Visible,
             Timeout = 5_000
@@ -327,7 +327,8 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
         }
 
         await OpenPublicHamburgerAsync(page);
-        return page.Locator("header.pub-header .pub-header__mobile .pub-menu__panel details.pub-lang").First;
+        // On mobile the menu sheet shows the languages as a segmented control, always open.
+        return page.Locator("header.pub-header .pub-header__mobile .pub-menu__panel .pub-lang-seg").First;
     }
 
     private static async Task OpenPublicLangFromFooterLinkAsync(IPage page, int width)
@@ -340,8 +341,6 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
         }
 
         await OpenPublicHamburgerAsync(page);
-        await page.Locator("header.pub-header .pub-header__mobile .pub-menu__panel details.pub-lang").First
-            .EvaluateAsync("el => el.setAttribute('open', '')");
     }
 
     private static async Task OpenPublicHamburgerAsync(IPage page)
@@ -360,11 +359,15 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
         });
     }
 
-    private static async Task OpenPublicLangMenuAsync(ILocator details)
+    /// <summary>The options of either form: the desktop dropdown or the mobile segmented control.</summary>
+    private static ILocator PublicLangOptions(ILocator lang)
+        => lang.Locator(".pub-lang__menu .pub-lang__option, a.pub-lang-seg__btn");
+
+    private static async Task OpenPublicLangMenuAsync(ILocator lang)
     {
-        await details.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 30_000 });
-        await details.EvaluateAsync("el => el.setAttribute('open', '')");
-        await details.Locator(".pub-lang__menu .pub-lang__option").First.WaitForAsync(new()
+        await lang.WaitForAsync(new() { State = WaitForSelectorState.Attached, Timeout = 30_000 });
+        await lang.EvaluateAsync("el => { if (el.tagName === 'DETAILS') el.setAttribute('open', ''); }");
+        await PublicLangOptions(lang).First.WaitForAsync(new()
         {
             State = WaitForSelectorState.Visible,
             Timeout = 45_000
@@ -427,10 +430,22 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
         Assert.DoesNotContain("العربية", text, StringComparison.Ordinal);
     }
 
-    private static async Task AssertOnlyNlEnPubOptionsAsync(ILocator details)
+    private static async Task AssertOnlyNlEnPubOptionsAsync(ILocator lang)
     {
-        var options = details.Locator(".pub-lang__menu .pub-lang__option");
+        var options = PublicLangOptions(lang);
         Assert.Equal(2, await options.CountAsync());
+        var codes = new[]
+        {
+            await options.Nth(0).GetAttributeAsync("hreflang"),
+            await options.Nth(1).GetAttributeAsync("hreflang")
+        };
+        Assert.Equal(["en", "nl"], codes.Order(StringComparer.Ordinal));
+
+        if (await lang.Locator(".pub-lang__menu").CountAsync() == 0)
+        {
+            return;
+        }
+
         var text = string.Join("|", await options.AllInnerTextsAsync());
         Assert.Contains("Nederlands", text, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("English", text, StringComparison.OrdinalIgnoreCase);
@@ -543,7 +558,7 @@ public sealed class LaunchLanguagePickerEvidenceTests : IAsyncLifetime
             _kestrel.Start();
             var addresses = _kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
             ServerAddress = addresses!.Addresses.First(a => a.StartsWith("http://", StringComparison.Ordinal));
-            testHost.Start();
+            testHost.StartAndWait();
             return testHost;
         }
 
