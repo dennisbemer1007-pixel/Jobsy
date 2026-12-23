@@ -50,6 +50,35 @@ public sealed class TestQuestionFlowBunitTests : BunitContext
     }
 
     [Fact]
+    public void Paid_culture_question_asks_how_much_you_want_it_at_work()
+    {
+        var cut = Render<TestQuestionFlow>(parameters => parameters
+            .Add(p => p.Kind, AssessmentKind.Culture)
+            .Add(p => p.Questions, [new TestQuestionFlow.FlowQuestion(DeepAnalysisCatalog.QuestionsFor(AssessmentKind.Culture)[0].Id, "Een baas die de aanpak aan jou overlaat.")])
+            .Add(p => p.Answers, new Dictionary<int, int>())
+            .Add(p => p.Target, TestDepthLevel.Bottom)
+            .Add(p => p.AnswerFormat, "Preference"));
+
+        Assert.Equal("Hoe graag wil jij dit in je werk?", cut.Find("[data-testid=test-question-ask]").TextContent);
+        Assert.Equal(
+            ["Helemaal niet", "Heel graag"],
+            cut.FindAll(".test-likert__labels span").Select(span => span.TextContent));
+    }
+
+    [Fact]
+    public void Without_answer_format_a_statement_keeps_the_general_scale()
+    {
+        var cut = Render<TestQuestionFlow>(parameters => parameters
+            .Add(p => p.Kind, AssessmentKind.Culture)
+            .Add(p => p.Questions, [new TestQuestionFlow.FlowQuestion(1, "Q1")])
+            .Add(p => p.Answers, new Dictionary<int, int>())
+            .Add(p => p.Target, TestDepthLevel.Bottom));
+
+        Assert.Empty(cut.FindAll("[data-testid=test-question-ask]"));
+        Assert.Contains("Past niet", cut.Find(".test-likert__labels").TextContent);
+    }
+
+    [Fact]
     public void Compact_Hides_Later_And_Recent()
     {
         var questions = Enumerable.Range(1, 5)

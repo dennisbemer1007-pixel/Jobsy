@@ -317,8 +317,6 @@ internal static class UiStringsModules
         add("TestResult.Card.Radar.Sub.Competence", "Uit je eigen antwoorden", "From your own answers", "Z twoich własnych odpowiedzi", "Din propriile tale răspunsuri", "من إجاباتك أنت");
         add("TestResult.Card.Facets.Sub", "Zes facetten per eigenschap", "Six facets per trait", "Sześć aspektów każdej cechy", "Șase fațete pentru fiecare trăsătură", "ستة جوانب لكل سمة");
 
-        // The paid culture test describes workplaces, so it asks about the place and not about the sentence.
-        add("Deep.CultureQuestionLead", "Hoe graag wil jij dit in je werk? Er zijn geen foute antwoorden.", "How much would you like this in your work? There are no wrong answers.", "Jak bardzo chcesz tego w pracy? Nie ma złych odpowiedzi.", "Cât de mult ți-ai dori asta la muncă? Nu există răspunsuri greșite.", "كم ترغب في هذا في عملك؟ لا توجد إجابات خاطئة.");
         add("TestResult.Card.Workplace", "Jouw werkplek per onderdeel", "Your workplace, part by part", "Twoje miejsce pracy w szczegółach", "Locul tău de muncă, pe rând", "مكان عملك بالتفصيل");
         add("TestResult.Card.Workplace.Sub", "Zes scores over de werkplek die bij je past", "Six scores about the workplace that suits you", "Sześć wyników o miejscu pracy, które do ciebie pasuje", "Șase scoruri despre locul de muncă potrivit pentru tine", "ست درجات عن مكان العمل المناسب لك");
 
