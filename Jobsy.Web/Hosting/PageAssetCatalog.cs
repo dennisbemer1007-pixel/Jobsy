@@ -527,7 +527,11 @@ public static partial class PageAssetCatalog
 
         if (path.Equals("/ouder", StringComparison.OrdinalIgnoreCase))
         {
-            return [WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css")];
+            return
+            [
+                WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"),
+                WwwrootAssetCatalog.UrlLeadingSlash("css/features/ouder-questionnaire.css"),
+            ];
         }
 
         if (path.Equals("/leerling/paspoort", StringComparison.OrdinalIgnoreCase)

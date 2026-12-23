@@ -724,6 +724,19 @@ public static class PlatformSettingsCatalog
                 ShowOnDashboard: false));
         }
 
+        if (FieldExists("ParentQuestionnaireEnabled"))
+        {
+            list.Add(new PlatformSettingDescriptor(
+                Key: "ParentQuestionnaireEnabled",
+                Group: GroupScholen,
+                TitleKey: "AdminSettings.ParentQuestionnaireEnabled.Title",
+                DescriptionKey: "AdminSettings.ParentQuestionnaireEnabled.Desc",
+                Kind: PlatformSettingKind.Bool,
+                Read: s => s.ParentQuestionnaireEnabled,
+                Write: v => new PlatformFeatureUpdate(ParentQuestionnaireEnabled: ToBool(v)),
+                ShowOnDashboard: false));
+        }
+
         list.Add(new PlatformSettingDescriptor(
             Key: "SchoolsEnabled",
             Group: GroupScholen,
@@ -1027,6 +1040,7 @@ public static class PlatformSettingsCatalog
         bool? samplePdfEnabled = null;
         bool? testDepthValueMockupEnabled = null;
         bool? g78ContrastQuestionsEnabled = null;
+        bool? parentQuestionnaireEnabled = null;
         IReadOnlyList<string>? clearAdminFlagOverrideKeys = null;
         bool? freeCandidateTestsEnabled = null;
         int? candidateApplyPerMinute = null;
@@ -1183,6 +1197,11 @@ public static class PlatformSettingsCatalog
                 g78ContrastQuestionsEnabled = p.G78ContrastQuestionsEnabled;
             }
 
+            if (p.ParentQuestionnaireEnabled is not null)
+            {
+                parentQuestionnaireEnabled = p.ParentQuestionnaireEnabled;
+            }
+
             if (p.ClearAdminFlagOverrideKeys is not null)
             {
                 clearAdminFlagOverrideKeys = p.ClearAdminFlagOverrideKeys;
@@ -1260,6 +1279,7 @@ public static class PlatformSettingsCatalog
             SamplePdfEnabled: samplePdfEnabled,
             TestDepthValueMockupEnabled: testDepthValueMockupEnabled,
             G78ContrastQuestionsEnabled: g78ContrastQuestionsEnabled,
+            ParentQuestionnaireEnabled: parentQuestionnaireEnabled,
             ClearAdminFlagOverrideKeys: clearAdminFlagOverrideKeys,
             CandidateApplyPerMinuteLimit: candidateApplyPerMinute,
             CandidateApplyPerHourLimit: candidateApplyPerHour,

@@ -104,14 +104,19 @@ public static class OuderSsrHtml
         return sb.ToString();
     }
 
-    public static string RenderPassport(CultureState culture, PupilG78PassportWebDto passport, string? languageQuery)
+    public static string RenderPassport(
+        CultureState culture,
+        PupilG78PassportWebDto passport,
+        string? languageQuery,
+        string aboveHtml = "",
+        string belowHtml = "")
     {
         var passportHtml = PupilG78PassportSsrHtml.Render(passport, culture);
         var passportPdf = PdfHref("/ouder/pdf", languageQuery);
         var answersPdf = PdfHref("/ouder/antwoorden/pdf", languageQuery);
         return $"""
             <div class="ll-reis" data-testid="leerling-paspoort-page">
-            {passportHtml}
+            {aboveHtml}{passportHtml}{belowHtml}
             <nav class="lp-g78-paspoort-actions ouder-downloads" aria-label="{E(culture["Ouder.Downloads.Aria"])}">
             <a class="btn-secondary" href="/ouder/uitloggen">{E(culture["Ouder.Passport.OtherCode"])}</a>
             <a class="btn-secondary" href="{E(passportPdf)}">{E(culture["Ouder.Passport.Pdf"])}</a>

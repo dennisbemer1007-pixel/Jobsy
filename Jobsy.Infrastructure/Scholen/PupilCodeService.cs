@@ -232,6 +232,7 @@ public sealed class PupilCodeService : IPupilCodeService
         AssignNewParentCode(code, used);
         code.ParentCodeVersion++;
         code.ParentCodeStripPrintedAtUtc = null;
+        await ParentQuestionnaireService.RemoveAnswersAsync(_db, code.Id, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
         return (code, null);
     }
@@ -279,6 +280,7 @@ public sealed class PupilCodeService : IPupilCodeService
             existing.Result = null;
         }
 
+        await ParentQuestionnaireService.RemoveAnswersAsync(_db, existing.Id, cancellationToken);
         PupilMboHboProgressReset.ApplyFreshStart(existing, questionSet);
         await _db.SaveChangesAsync(cancellationToken);
         return existing;

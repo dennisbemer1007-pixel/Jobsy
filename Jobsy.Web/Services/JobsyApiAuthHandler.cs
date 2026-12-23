@@ -345,7 +345,8 @@ public sealed class JobsyApiAuthHandler : DelegatingHandler
     internal static bool ForwardsParentPassportCookie(string absolutePath)
         => absolutePath.Contains("/api/parent/", StringComparison.OrdinalIgnoreCase)
            || absolutePath.Contains("/ouder/pdf", StringComparison.OrdinalIgnoreCase)
-           || absolutePath.Contains("/ouder/antwoorden/pdf", StringComparison.OrdinalIgnoreCase);
+           || absolutePath.Contains("/ouder/antwoorden/pdf", StringComparison.OrdinalIgnoreCase)
+           || absolutePath.Contains("/ouder/gesprekskaart/pdf", StringComparison.OrdinalIgnoreCase);
 
     private void ApplyParentCookie(HttpRequestMessage request, HttpContext? httpContext, ClaimsPrincipal user)
     {
@@ -804,7 +805,8 @@ public sealed class JobsyApiAuthHandler : DelegatingHandler
         var path = request.RequestUri?.AbsolutePath ?? "";
         if (path.Contains("/leerling/pdf", StringComparison.OrdinalIgnoreCase)
             || path.Contains("/ouder/pdf", StringComparison.OrdinalIgnoreCase)
-            || path.Contains("/ouder/antwoorden/pdf", StringComparison.OrdinalIgnoreCase))
+            || path.Contains("/ouder/antwoorden/pdf", StringComparison.OrdinalIgnoreCase)
+            || path.Contains("/ouder/gesprekskaart/pdf", StringComparison.OrdinalIgnoreCase))
         {
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/pdf"));
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*", 0.8));
