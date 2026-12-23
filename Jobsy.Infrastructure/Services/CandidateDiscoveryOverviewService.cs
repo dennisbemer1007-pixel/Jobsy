@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Jobsy.Core.Contracts;
+using Jobsy.Core.Features;
 using Jobsy.Core.Interfaces;
 using Jobsy.Core.Rules;
 using Jobsy.Infrastructure.Data;
@@ -8,27 +9,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Jobsy.Infrastructure.Services;
 
-public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICandidateDiscoveryOverviewService
+public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db, IFeatureFlags flags) : ICandidateDiscoveryOverviewService
 {
     public async Task<CandidateDiscoveryOverviewPanelDto> GetPanelAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
     {
+        var testsV2 = await flags.IsEnabledAsync(PlatformFeature.TestsV2, cancellationToken);
         var competency = await db.CandidateCompetencies.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var career = await db.CandidateCareerInterests.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var culture = await db.CandidateCulturePersonalityProfiles.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var values = await db.CandidateValuesProfiles.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson })
+            .Select(c => new { c.UpdatedAtUtc, c.AnswersJson, c.QuickScanVersion })
             .FirstOrDefaultAsync(cancellationToken);
         var onboarding = await db.CandidateOnboardings.AsNoTracking()
             .Where(o => o.UserId == userId)
@@ -48,7 +50,11 @@ public sealed class CandidateDiscoveryOverviewService(JobsyDbContext db) : ICand
             CountValidAnswers(competency?.AnswersJson),
             CountValidAnswers(career?.AnswersJson),
             CountValidAnswers(culture?.AnswersJson),
-            CountValidAnswers(values?.AnswersJson));
+            CountValidAnswers(values?.AnswersJson),
+            QuickScanVersionPolicy.ResolveVersionForNew(competency?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(career?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(culture?.QuickScanVersion, testsV2),
+            QuickScanVersionPolicy.ResolveVersionForNew(values?.QuickScanVersion, testsV2));
     }
 
     internal static string BuildRevision(params DateTime?[] stamps)

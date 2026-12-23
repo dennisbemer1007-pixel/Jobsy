@@ -264,6 +264,25 @@ internal static class UiStringsModules
     private static void AddTestCopy(Action<string, string, string, string, string, string> add)
     {
         add("Passport.Tests.Q.Personality", "Hoe ben jij van nature?", "What are you like by nature?", "Jaki(-a) jesteś z natury?", "Cum ești din fire?", "كيف أنت بطبيعتك؟");
+        add("Discovery.Shed.DeepestSubModule", "{0} vragen · + 5 min", "{0} questions · + 5 min", "{0} pytań · + 5 min", "{0} întrebări · + 5 min", "{0} سؤالاً · + 5 دقائق");
+        add("Discovery.Test.HintModule",
+            "Na 5 vragen kun je kiezen: klaar, of dieper met meer vragen.",
+            "After 5 questions you can choose: done, or go deeper with more questions.",
+            "Po 5 pytaniach możesz wybrać: gotowe albo głębiej z kolejnymi pytaniami.",
+            "După 5 întrebări poți alege: gata sau mai profund, cu mai multe întrebări.",
+            "بعد 5 أسئلة يمكنك الاختيار: انتهيت، أو أعمق مع المزيد من الأسئلة.");
+        add("Deep.Offer.TileFreeKeepLead",
+            "De vragen die je al deed, blijven altijd van jou.",
+            "The questions you already did stay yours forever.",
+            "Pytania, na które już odpowiedziano, zawsze pozostają Twoje.",
+            "Întrebările la care ai răspuns deja rămân mereu ale tale.",
+            "الأسئلة التي أجبت عنها تبقى لك دائمًا.");
+        add("Deep.Rail.FreeDone",
+            "Korte test · gedaan",
+            "Short test · done",
+            "Krótki test · gotowe",
+            "Test scurt · gata",
+            "الاختبار القصير · تم");
         add("Test.Personality.Title", "Persoonlijkheid", "Personality", "Osobowość", "Personalitate", "الشخصية");
         add("PersonalityScan.Title", "Test: wie je bent", "Test: who you are", "Test: kim jesteś", "Test: cine ești", "اختبار: من أنت");
         add("PersonalityScan.PrivacyNote", "Werkgevers zien je persoonlijkheidsprofiel niet. Je antwoorden blijven in jouw account. Exporteren en wissen kan via Mijn gegevens. Meer in de", "Employers do not see your personality profile. Your answers stay in your account. You can export and delete them via My data. More in the", "Pracodawcy nie widzą twojego profilu osobowości. Odpowiedzi pozostają na twoim koncie. Możesz je wyeksportować i usunąć w sekcji Moje dane. Więcej w", "Angajatorii nu îți văd profilul de personalitate. Răspunsurile rămân în contul tău. Le poți exporta și șterge din Datele mele. Mai multe în", "لا يرى أصحاب العمل ملف شخصيتك. تبقى إجاباتك في حسابك، ويمكنك تصديرها وحذفها عبر بياناتي. المزيد في");

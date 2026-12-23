@@ -74,7 +74,7 @@
                                 <span class="journey-dive__rd" aria-hidden="true"></span>
                                 @Culture[opt.TitleKey]
                             </b>
-                            <small>@Culture[opt.SubKey]</small>
+                            <small>@Culture.Format(opt.SubKey, opt.Level)</small>
                             <span class="journey-dive__dd" aria-hidden="true">
                                 @for (var i = 0; i < 5; i++)
                                 {

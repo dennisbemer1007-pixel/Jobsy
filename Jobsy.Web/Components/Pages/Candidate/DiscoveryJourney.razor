@@ -6,6 +6,7 @@
 @using Jobsy.Core.Enums
 @using Jobsy.Core.Features
 @using Jobsy.Core.Rules
+@using Jobsy.Web.Discovery
 @using Jobsy.Web.Components.Candidate
 @using Jobsy.Web.Components.Candidate.Discovery
 @using Jobsy.Web.Components.Candidate.Onboarding
@@ -642,7 +643,7 @@
                                         InputPrefix="@($"journey-{_countedStep}-")"
                                         TitleKey="@JourneyTestFlow.TestTitleKey(_countedStep)"
                                         LeadKey="Discovery.Test.Lead"
-                                        HintKey="@JourneyTestFlow.TestHintKey(_countedStep)"
+                                        HintKey="@JourneyTestFlow.TestHintKey(_countedStep, _quickScanVersion)"
                                         ShowHint="@(_targetLevel <= OnboardingWizardCatalog.MiniLevelCount)"
                                         ShowQuestionCounter="true"
                                         JourneyShell="true"
@@ -1013,7 +1014,7 @@
 
         if (_targetLevel <= OnboardingWizardCatalog.MiniLevelCount)
         {
-            var hintKey = JourneyTestFlow.TestHintKey(_countedStep);
+            var hintKey = JourneyTestFlow.TestHintKey(_countedStep, _quickScanVersion);
             __builder.OpenElement(10, "p");
             __builder.AddAttribute(11, "class", "journey-deeper-hint");
             __builder.AddContent(12, Culture[hintKey]);
@@ -1971,10 +1972,16 @@
         var competency = AnsweredCount(OnboardingWizardCatalog.OnboardingTestKind.Competency);
         var career = AnsweredCount(OnboardingWizardCatalog.OnboardingTestKind.Career);
         var values = AnsweredCount(OnboardingWizardCatalog.OnboardingTestKind.Values);
-        _strengthDepthKey = JourneyTestFlow.DepthLabelKey(competency, OnboardingWizardCatalog.OnboardingTestKind.Competency);
-        _workDepthKey = JourneyTestFlow.DepthLabelKey(career, OnboardingWizardCatalog.OnboardingTestKind.Career);
-        _valueDepthKey = JourneyTestFlow.DepthLabelKey(values, OnboardingWizardCatalog.OnboardingTestKind.Values);
-        _endHintKey = JourneyTestFlow.EndHintKey(competency, career, values);
+        _strengthDepthKey = JourneyTestFlow.DepthLabelKey(competency, OnboardingWizardCatalog.OnboardingTestKind.Competency, TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Competency));
+        _workDepthKey = JourneyTestFlow.DepthLabelKey(career, OnboardingWizardCatalog.OnboardingTestKind.Career, TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Career));
+        _valueDepthKey = JourneyTestFlow.DepthLabelKey(values, OnboardingWizardCatalog.OnboardingTestKind.Values, TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Values));
+        _endHintKey = JourneyTestFlow.EndHintKey(
+            competency,
+            career,
+            values,
+            TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Competency),
+            TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Career),
+            TestVersion(OnboardingWizardCatalog.OnboardingTestKind.Values));
     }
 
     private void ApplyEndFacts()
@@ -2070,6 +2077,9 @@
     {
         _overviewPanel ??= await OverviewCache.GetPanelAsync();
     }
+
+    private int TestVersion(OnboardingWizardCatalog.OnboardingTestKind kind)
+        => DiscoverySsrJourneyState.TestVersion(kind, _overviewPanel);
 
     private int AnsweredCount(OnboardingWizardCatalog.OnboardingTestKind kind)
         => kind switch
@@ -2198,7 +2208,7 @@
         {
             var kind = OnboardingWizardCatalog.TestKindForStep(step)!.Value;
             var answered = await CountAnsweredAsync(kind);
-            var full = OnboardingWizardCatalog.FullLevelCount(kind);
+            var full = JourneyTestFlow.FullLevelCount(kind, TestVersion(kind));
             var complete = answered >= full;
             var progressText = complete
                 ? null
@@ -2213,7 +2223,7 @@
                     next.Add(new(OnboardingWizardCatalog.DeeperLevelCount, Culture["Discovery.Shed.Deeper"]));
                 }
 
-                next.Add(new(full, kind == OnboardingWizardCatalog.OnboardingTestKind.Culture
+                next.Add(new(full, full == 18
                     ? Culture["Discovery.Overview.All18"]
                     : Culture["Discovery.Shed.Deepest"]));
             }
@@ -2495,7 +2505,7 @@
     private string TestWordStatus(OnboardingWizardCatalog.OnboardingTestKind kind)
     {
         var answered = AnsweredCount(kind);
-        var full = OnboardingWizardCatalog.FullLevelCount(kind);
+        var full = JourneyTestFlow.FullLevelCount(kind, TestVersion(kind));
         return answered >= full
             ? Culture["Discovery.Overview.Done"]
             : Culture["Discovery.Overview.TestTodo"];

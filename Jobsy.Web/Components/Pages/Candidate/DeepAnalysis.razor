@@ -76,7 +76,7 @@ else
                                 </div>
                                 <div>
                                     <strong>@Culture["Deep.Offer.TileFreeKeep"]</strong>
-                                    <span>@Culture.Format("Deep.Offer.TileFreeKeepLead", TestDepthRules.FullCount(_kind))</span>
+                                    <span>@Culture["Deep.Offer.TileFreeKeepLead"]</span>
                                 </div>
                             </div>
                             @if (SkipsPayment)
@@ -616,12 +616,11 @@ else
 
     private RenderFragment RenderRail(bool offer = false) => __builder =>
     {
-        var freeFull = TestDepthRules.FullCount(_kind);
         <div class="test-rail">
             @if (offer)
             {
                 <p class="test-rail__free">
-                    @Culture.Format("Deep.Rail.FreeDone", freeFull)
+                    @Culture["Deep.Rail.FreeDone"]
                 </p>
             }
             <p class="test-rail__zone">@Culture["Deep.Rail.BottomZone"]</p>
