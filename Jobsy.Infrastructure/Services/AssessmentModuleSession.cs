@@ -31,10 +31,11 @@ internal static class AssessmentModuleSession
             : null;
 
     /// <summary>
-    /// Adds the anonymous answers to the current unit of work. Only the first finish of each length counts:
-    /// corrections and retakes by the same person would make items look more consistent than they are.
+    /// The anonymous answers of this finish, for the <see cref="PsychometricResponseBuffer"/> once the result itself
+    /// is saved. Only the first finish of each length counts: corrections and retakes by the same person would make
+    /// items look more consistent than they are.
     /// </summary>
-    public static async Task AddAnonymousAnswersAsync(
+    public static async Task<IReadOnlyList<PsychometricResponse>> AnonymousAnswersAsync(
         JobsyDbContext db,
         Guid userId,
         AssessmentKind kind,
@@ -52,7 +53,7 @@ internal static class AssessmentModuleSession
                 && AssessmentModuleScorer.Deserialize(previousScoresJson) is { FromStandard: false };
             if (!reachesStandard)
             {
-                return;
+                return [];
             }
         }
 
@@ -60,13 +61,9 @@ internal static class AssessmentModuleSession
             .Where(u => u.Id == userId)
             .Select(u => new { u.DateOfBirth, u.IsTestAccount })
             .FirstOrDefaultAsync(cancellationToken);
-        if (person is null || person.IsTestAccount)
-        {
-            return;
-        }
-
-        db.PsychometricResponses.AddRange(
-            PsychometricAnonymizer.Create(kind, version, answers, person.DateOfBirth, completedAtUtc));
+        return person is null || person.IsTestAccount
+            ? []
+            : PsychometricAnonymizer.Create(kind, version, answers, person.DateOfBirth, completedAtUtc);
     }
 
     /// <summary>

@@ -297,7 +297,7 @@ public sealed class CandidateOnboardingWalkthroughPlaywrightTests : IAsyncLifeti
             _kestrel.Start();
             var addresses = _kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
             ServerAddress = addresses!.Addresses.First(a => a.StartsWith("http://", StringComparison.Ordinal));
-            testHost.Start();
+            testHost.StartAndWait();
             return testHost;
         }
 

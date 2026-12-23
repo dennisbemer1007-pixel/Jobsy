@@ -20,6 +20,7 @@ namespace Jobsy.Tests;
 /// Carrière 04 §2–§5: the contact-request page in the journey style. The h1 is visible, statuses
 /// are words, the share dialog lists the exact preview and nothing is shared without a yes.
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class TalentContacts04BunitTests : BunitContext
 {
     private readonly StubHandler _handler = new();

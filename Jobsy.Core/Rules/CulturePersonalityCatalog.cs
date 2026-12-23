@@ -218,8 +218,9 @@ public sealed record CulturePersonalityScores(
     int? EmotionalStability = null)
 {
     /// <summary>
-    /// The separate culture module (v4) asks about five of these dimensions and about no personality facet at
-    /// all, so a profile is complete with exactly those five. Any other gap means the scan was not finished.
+    /// The older scans ask about every dimension and facet. The separate culture module (v4) asks about five
+    /// dimensions and the deep test adds <see cref="Flexibility"/>; both ask about no personality facet at all.
+    /// Any other gap means the scan was not finished.
     /// </summary>
     public bool IsComplete =>
         Autonomy is not null
@@ -227,19 +228,17 @@ public sealed record CulturePersonalityScores(
         && Collaboration is not null
         && Innovation is not null
         && PeopleFirst is not null
-        && (HasAllOlderDimensions || HasNoOlderDimensions);
+        && (HasNoFacets || (Flexibility is not null && HasAllFacets));
 
-    private bool HasAllOlderDimensions =>
-        Flexibility is not null
-        && Openness is not null
+    private bool HasAllFacets =>
+        Openness is not null
         && Conscientiousness is not null
         && Extraversion is not null
         && Agreeableness is not null
         && EmotionalStability is not null;
 
-    private bool HasNoOlderDimensions =>
-        Flexibility is null
-        && Openness is null
+    private bool HasNoFacets =>
+        Openness is null
         && Conscientiousness is null
         && Extraversion is null
         && Agreeableness is null

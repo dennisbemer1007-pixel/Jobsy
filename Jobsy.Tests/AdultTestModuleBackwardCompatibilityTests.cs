@@ -129,16 +129,19 @@ public sealed class AdultTestModuleBackwardCompatibilityTests
         Assert.Null(dto.ModuleResult);
     }
 
-    internal static CandidateCompetencyService Competence(JobsyDbContext db, bool on = true)
+    internal static CandidateCompetencyService Competence(
+        JobsyDbContext db, bool on = true, PsychometricResponseBuffer? anonymousAnswers = null)
         => new(db, new StubCommercial(), new StubMatchSnapshots(), new StubQueue(), new NoOpAssessmentResearchService(),
-            Guard(db), on ? QuickScanTestSupport.FeatureFlagsOn : QuickScanTestSupport.FeatureFlagsOff);
+            Guard(db), on ? QuickScanTestSupport.FeatureFlagsOn : QuickScanTestSupport.FeatureFlagsOff,
+            anonymousAnswers ?? new PsychometricResponseBuffer());
 
     internal static CandidateValuesService Values(JobsyDbContext db)
         => new(db, new StubCommercial(), new StubQueue(), new NoOpAssessmentResearchService(), new StubMatchSnapshots(),
-            Guard(db), QuickScanTestSupport.FeatureFlagsOn);
+            Guard(db), QuickScanTestSupport.FeatureFlagsOn, new PsychometricResponseBuffer());
 
-    internal static CandidatePersonalityService Personality(JobsyDbContext db)
-        => new(db, new NoOpAssessmentResearchService(), Guard(db));
+    internal static CandidatePersonalityService Personality(
+        JobsyDbContext db, PsychometricResponseBuffer? anonymousAnswers = null)
+        => new(db, new NoOpAssessmentResearchService(), Guard(db), anonymousAnswers ?? new PsychometricResponseBuffer());
 
     internal static JobsyDbContext CreateDb(string? name = null)
         => new(new DbContextOptionsBuilder<JobsyDbContext>().UseInMemoryDatabase(name ?? Guid.NewGuid().ToString("N")).Options);

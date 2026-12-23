@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Jobsy.Core.Reports.Career;
+using Jobsy.Core.Rules;
 
 namespace Jobsy.Core.Reports.Culture;
 
@@ -10,8 +12,13 @@ public sealed class CultureDeepReport
 
     public LocalizedReportText Summary { get; set; } = new();
 
-    /// <summary>6 culture + 5 personality domain scores.</summary>
+    /// <summary>6 workplace dimensions. A report from the first culture bank also holds 5 personality facets.</summary>
     public List<DeepDomainScore> Domains { get; set; } = [];
+
+    /// <summary>True for a report from the first culture bank; its texts keep mentioning personality.</summary>
+    [JsonIgnore]
+    public bool HasPersonalityFacets => Domains.Any(d =>
+        CulturePersonalityCatalog.PersonalityFacetCodes.Contains(d.Domain, StringComparer.OrdinalIgnoreCase));
 
     public List<DeepEmployerFit> Employers { get; set; } = [];
     public List<DeepActionStep> ActionPlan { get; set; } = [];

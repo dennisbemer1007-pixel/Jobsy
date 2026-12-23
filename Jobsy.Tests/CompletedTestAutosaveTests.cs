@@ -49,7 +49,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         var dto = await sut.SaveAsync(userId, edited, complete: false);
 
         Assert.Equal(CandidateCompetencyStatuses.Completed, dto.Status);
@@ -96,7 +97,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
 
         // Autosave writes the full answers onto the completed row and leaves the old percents.
         await sut.SaveAsync(userId, answers, complete: false);
@@ -151,7 +153,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, edited, complete: false);
 
         var row = await db.CandidateCareerInterests.SingleAsync();
@@ -176,7 +179,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var before = await db.CandidateCulturePersonalityProfiles.AsNoTracking().SingleAsync();
         Assert.Equal(CandidateCompetencyStatuses.Completed, before.Status);
@@ -205,7 +209,8 @@ public class CompletedTestAutosaveTests
             new NoOpAssessmentResearchService(),
             new StubMatchSnapshots(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var before = await db.CandidateValuesProfiles.AsNoTracking().SingleAsync();
         Assert.Equal(CandidateCompetencyStatuses.Completed, before.Status);
@@ -257,6 +262,46 @@ public class CompletedTestAutosaveTests
         Assert.Equal(1, DeepAnalysisCatalog.ParseAnswersJson(row.AnswersJson, kind)[10]);
     }
 
+    [Theory]
+    [InlineData(1, 63)]
+    [InlineData(151, 33)]
+    public async Task Culture_deep_test_finishes_on_the_bank_it_began_on(int firstId, int expectedOpenness)
+    {
+        await using var db = CreateDb();
+        var userId = Guid.NewGuid();
+        var kind = AssessmentKind.Culture;
+        db.CandidateDeepAnalyses.Add(new CandidateDeepAnalysis
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Kind = kind,
+            Status = CandidateDeepAnalysisStatuses.Draft,
+            UnlockedAtUtc = DateTime.UtcNow.AddDays(-1)
+        });
+        db.CandidateCulturePersonalityProfiles.Add(new CandidateCulturePersonalityProfile
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Status = CandidateCompetencyStatuses.Completed,
+            AnswersJson = "{}",
+            OpennessPercent = 33
+        });
+        await db.SaveChangesAsync();
+
+        var bank = DeepAnalysisCatalog.QuestionsFor(kind, [firstId]);
+        var answers = bank.ToDictionary(q => q.Id, _ => 4);
+        var sut = CreateDeepSut(db);
+        await sut.SaveAsync(userId, kind, answers.Take(40).ToDictionary(), complete: false);
+        var state = await sut.SaveAsync(userId, kind, answers, complete: true);
+
+        Assert.True(state.IsCompleted);
+        var profile = await db.CandidateCulturePersonalityProfiles.SingleAsync();
+        Assert.Equal(expectedOpenness, profile.OpennessPercent);
+        var autonomy = DeepAnalysisCatalog.ScoreDomains(answers, kind)
+            .Single(s => s.Domain == CulturePersonalityCatalog.Autonomy).Percent;
+        Assert.Equal(autonomy, profile.AutonomyPercent);
+    }
+
     [Fact]
     public async Task Completing_again_rescores_after_pending_edit()
     {
@@ -270,7 +315,8 @@ public class CompletedTestAutosaveTests
             new StubQueue(),
             new NoOpAssessmentResearchService(),
             new AssessmentSaveGuard(db, new AssessmentAdjustmentService(db)),
-            QuickScanTestSupport.FeatureFlagsOff);
+            QuickScanTestSupport.FeatureFlagsOff,
+            new PsychometricResponseBuffer());
         await sut.SaveAsync(userId, answers, complete: true);
         var first = await db.CandidateCompetencies.AsNoTracking().SingleAsync();
 

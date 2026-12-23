@@ -8,7 +8,7 @@
 @if (Report is not null)
 {
     var lang = ReportLanguage.FromUi(Culture.Language);
-    <article class="competence-report" aria-label="@DeepReportCatalog.Get("title.culture", lang)">
+    <article class="competence-report" aria-label="@DeepReportCatalog.CultureTitle(Report, lang)">
         <header class="competence-report__header">
             <span class="test-status-badge test-status-badge--gold competence-report__badge">
                 <span aria-hidden="true">★</span>
@@ -37,7 +37,7 @@
                             <div class="competence-norm-bar__row">
                                 <span>@DeepReportCatalog.Get($"org.{e.OrgTypeKey}", lang)</span>
                             </div>
-                            <p class="muted">@DeepReportCatalog.Get($"org.{e.OrgTypeKey}.why", lang)</p>
+                            <p class="muted">@DeepReportCatalog.CultureOrgReason(Report, e.OrgTypeKey, lang)</p>
                         </li>
                     }
                 </ul>
@@ -52,8 +52,8 @@
         }
 
         <section class="competence-report__section">
-            <h2 class="test-detail__section-title">@Culture["TestResult.Card.Facets"]</h2>
-            <h3>@Culture["TestResult.Card.Facets.Sub.Culture"]</h3>
+            <h2 class="test-detail__section-title">@Culture[Report.HasPersonalityFacets ? "TestResult.Card.Facets" : "TestResult.Card.Workplace"]</h2>
+            <h3>@Culture[Report.HasPersonalityFacets ? "TestResult.Card.Facets.Sub.Culture" : "TestResult.Card.Workplace.Sub"]</h3>
             <ul class="competence-norm-bars">
                 @foreach (var d in Report.Domains)
                 {
@@ -62,6 +62,10 @@
                             <span>@DeepReportCatalog.CultureLabel(d.Domain, lang)</span>
                             <strong>@d.Score%</strong>
                         </div>
+                        @if (!Report.HasPersonalityFacets)
+                        {
+                            <p class="muted">@DeepReportCatalog.WorkplaceMeaning(d.Domain, d.Score, lang)</p>
+                        }
                     </li>
                 }
             </ul>

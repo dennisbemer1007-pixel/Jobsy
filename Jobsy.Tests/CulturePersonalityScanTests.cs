@@ -41,17 +41,13 @@ public class CulturePersonalityScanTests
 
         foreach (var domain in CulturePersonalityCatalog.CultureDimensionCodes)
         {
-            Assert.Equal(15, questions.Count(q => q.Domain == domain));
+            Assert.Equal(25, questions.Count(q => q.Domain == domain));
             Assert.True(questions.Count(q => q.Domain == domain && q.Reverse) >= 3);
         }
 
-        foreach (var domain in CulturePersonalityCatalog.PersonalityFacetCodes)
-        {
-            Assert.Equal(12, questions.Count(q => q.Domain == domain));
-            Assert.True(questions.Count(q => q.Domain == domain && q.Reverse) >= 3);
-        }
+        Assert.All(questions, q => Assert.Contains(q.Domain, CulturePersonalityCatalog.CultureDimensionCodes));
 
-        var answers = Enumerable.Range(1, 150).ToDictionary(i => i, _ => 5);
+        var answers = questions.ToDictionary(q => q.Id, _ => 5);
         var scores = DeepAnalysisCatalog.ToCulturePersonalityScores(
             DeepAnalysisCatalog.ScoreDomains(answers, AssessmentKind.Culture));
         Assert.True(scores.IsComplete);

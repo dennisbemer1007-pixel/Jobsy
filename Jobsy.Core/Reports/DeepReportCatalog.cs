@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
+using Jobsy.Core.Reports.Culture;
 using Jobsy.Core.Rules;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -38,7 +39,8 @@ public static class DeepReportCatalog
         // Titles
         ["title.competence"] = ("Jouw persoonlijkheidsrapport", "Your personality report"),
         ["title.career"] = ("Jouw loopbaanrapport", "Your career report"),
-        ["title.culture"] = ("Jouw cultuur- & persoonlijkheidsrapport", "Your culture & personality report"),
+        ["title.culture"] = ("Jouw werkcultuurrapport", "Your work culture report"),
+        ["title.culture.v1"] = ("Jouw cultuur- & persoonlijkheidsrapport", "Your culture & personality report"),
         ["title.values"] = ("Jouw waardenrapport", "Your work values report"),
 
         // RIASEC everyday labels (EN glossary)
@@ -93,7 +95,7 @@ public static class DeepReportCatalog
         ["value.Stability"] = ("Rust en zekerheid", "Stability and security"),
         ["value.Impact"] = ("Bijdragen aan iets groters", "Making a wider impact"),
 
-        // Culture domains (6 culture + 5 personality)
+        // Culture domains: 6 workplace dimensions, and 5 personality facets that only older results have
         ["culture.Autonomy"] = ("Zelfstandigheid", "Autonomy"),
         ["culture.Informal"] = ("Informele sfeer", "Informal atmosphere"),
         ["culture.Collaboration"] = ("Samenwerken", "Collaboration"),
@@ -132,6 +134,67 @@ public static class DeepReportCatalog
         ["org.care.why"] = (
             "Past bij mensen-eerst, samenwerking en kalm onder druk.",
             "Fits people-first cultures, collaboration and calm under pressure."),
+
+        // The same org types in terms of the workplace alone, for the culture report
+        ["org.startup.workplace"] = (
+            "Past bij veel vrijheid, nieuwe ideeën en een losse sfeer.",
+            "Fits a lot of freedom, new ideas and a relaxed atmosphere."),
+        ["org.family.workplace"] = (
+            "Past bij aandacht voor mensen, samenwerken en een losse sfeer.",
+            "Fits care for people, working together and a relaxed atmosphere."),
+        ["org.project.workplace"] = (
+            "Past bij wisselend werk, samenwerken en nieuwe ideeën.",
+            "Fits varied work, working together and new ideas."),
+        ["org.corporate.workplace"] = (
+            "Past bij duidelijke regels, vaste rollen en een vaste planning.",
+            "Fits clear rules, fixed roles and a steady schedule."),
+        ["org.government.workplace"] = (
+            "Past bij aandacht voor mensen, samenwerken en vaste afspraken.",
+            "Fits care for people, working together and steady arrangements."),
+        ["org.care.workplace"] = (
+            "Past bij aandacht voor mensen, samenwerken en wisselende diensten.",
+            "Fits care for people, working together and changing shifts."),
+
+        // What a high or low score says about the workplace somebody looks for
+        ["workplace.Autonomy.high"] = (
+            "Je zoekt een plek waar je zelf bepaalt hoe en wanneer je iets doet.",
+            "You look for a place where you decide how and when you do things."),
+        ["workplace.Autonomy.low"] = (
+            "Je zoekt een plek met duidelijke uitleg en vaste afspraken over de aanpak.",
+            "You look for a place with clear instructions and fixed agreements on how to work."),
+        ["workplace.Informal.high"] = (
+            "Je zoekt een plek met een losse sfeer en korte lijnen.",
+            "You look for a place with a relaxed atmosphere where everyone is easy to reach."),
+        ["workplace.Informal.low"] = (
+            "Je zoekt een plek met nette omgangsvormen en duidelijke rollen.",
+            "You look for a place with formal manners and clear roles."),
+        ["workplace.Collaboration.high"] = (
+            "Je zoekt een plek waar het team het werk samen doet.",
+            "You look for a place where the team does the work together."),
+        ["workplace.Collaboration.low"] = (
+            "Je zoekt een plek waar ieder zijn eigen taak heeft.",
+            "You look for a place where everyone has their own task."),
+        ["workplace.Flexibility.high"] = (
+            "Je zoekt een plek waar het werk en de planning vaak wisselen.",
+            "You look for a place where the work and the schedule change often."),
+        ["workplace.Flexibility.low"] = (
+            "Je zoekt een plek met vaste taken en een vaste planning.",
+            "You look for a place with fixed tasks and a fixed schedule."),
+        ["workplace.Innovation.high"] = (
+            "Je zoekt een plek die vaak iets nieuws probeert.",
+            "You look for a place that often tries something new."),
+        ["workplace.Innovation.low"] = (
+            "Je zoekt een plek die werkt op een manier die zich al heeft bewezen.",
+            "You look for a place that works in ways that have proven themselves."),
+        ["workplace.PeopleFirst.high"] = (
+            "Je zoekt een plek waar aandacht voor mensen vóór de cijfers gaat.",
+            "You look for a place where care for people comes before the numbers."),
+        ["workplace.PeopleFirst.low"] = (
+            "Je zoekt een plek waar resultaten en doelen vooropstaan.",
+            "You look for a place where results and targets come first."),
+        ["workplace.middle"] = (
+            "Hier heb je geen duidelijke voorkeur. Beide kanten kunnen bij je passen.",
+            "You have no clear preference here. Either side can suit you."),
 
         // Norm disclaimer (Lobsy internal)
         ["norm.lobsy"] = (
@@ -349,6 +412,22 @@ public static class DeepReportCatalog
 
         return Get($"culture.{code}", lang);
     }
+
+    public static string CultureTitle(CultureDeepReport report, string? lang)
+        => Get(report.HasPersonalityFacets ? "title.culture.v1" : "title.culture", lang);
+
+    /// <summary>Why this kind of organisation is on the list, in the terms the report measured.</summary>
+    public static string CultureOrgReason(CultureDeepReport report, string orgTypeKey, string? lang)
+        => Get($"org.{orgTypeKey}.{(report.HasPersonalityFacets ? "why" : "workplace")}", lang);
+
+    /// <summary>What a score on a workplace dimension says about the workplace somebody looks for.</summary>
+    public static string WorkplaceMeaning(string dimension, int score, string? lang)
+        => score switch
+        {
+            >= 60 => Get($"workplace.{dimension}.high", lang),
+            <= 40 => Get($"workplace.{dimension}.low", lang),
+            _ => Get("workplace.middle", lang)
+        };
 
     public static string FileName(AssessmentKindSlug kind, string? lang, DateTime utcNow)
     {

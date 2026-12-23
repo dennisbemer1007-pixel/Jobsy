@@ -53,15 +53,22 @@ public class BlazorReconnectAndHealthzTests
         Assert.DoesNotContain("onRejectedAutoReload", boot, StringComparison.Ordinal);
         Assert.DoesNotContain("location.reload()", boot, StringComparison.Ordinal);
 
-        // Manual reconnect only after the built-in loop ended (failed) — never while "show".
-        var modalFnStart = boot.IndexOf("function modalShowsReconnect", StringComparison.Ordinal);
-        var modalFnEnd = boot.IndexOf("function tryReconnect", StringComparison.Ordinal);
-        Assert.True(modalFnStart >= 0 && modalFnEnd > modalFnStart, "modalShowsReconnect / tryReconnect missing");
-        var modalFn = boot.Substring(modalFnStart, modalFnEnd - modalFnStart);
-        Assert.Contains("components-reconnect-failed", modalFn, StringComparison.Ordinal);
-        Assert.DoesNotContain("components-reconnect-show", modalFn, StringComparison.Ordinal);
+        // The background retry only runs after the built-in loop ended (failed), never while "show".
+        var retryFnStart = boot.IndexOf("function scheduleSilentRetry", StringComparison.Ordinal);
+        var retryFnEnd = boot.IndexOf("function stopSilentRetry", StringComparison.Ordinal);
+        Assert.True(retryFnStart >= 0 && retryFnEnd > retryFnStart, "scheduleSilentRetry / stopSilentRetry missing");
+        var retryFn = boot.Substring(retryFnStart, retryFnEnd - retryFnStart);
+        Assert.Contains("components-reconnect-failed", retryFn, StringComparison.Ordinal);
+        Assert.DoesNotContain("components-reconnect-show", retryFn, StringComparison.Ordinal);
 
-        var tryFnStart = modalFnEnd;
+        // Only a phone that wakes up may reconnect while the toast still says "show" (#826).
+        var resumeFnStart = boot.IndexOf("async function recoverAfterSuspend", StringComparison.Ordinal);
+        Assert.True(resumeFnStart >= 0, "recoverAfterSuspend missing");
+        Assert.Equal(
+            boot.IndexOf("if (m && modalNeedsRecovery(m))", StringComparison.Ordinal),
+            boot.IndexOf("if (m && modalNeedsRecovery(m))", resumeFnStart, StringComparison.Ordinal));
+
+        var tryFnStart = boot.IndexOf("function tryReconnect", StringComparison.Ordinal);
         var tryFnEnd = boot.IndexOf("Blazor.start(", StringComparison.Ordinal);
         Assert.True(tryFnEnd > tryFnStart, "tryReconnect body missing");
         var tryFn = boot.Substring(tryFnStart, tryFnEnd - tryFnStart);
@@ -69,7 +76,11 @@ public class BlazorReconnectAndHealthzTests
         Assert.DoesNotContain("location.reload()", tryFn, StringComparison.Ordinal);
 
         var css = File.ReadAllText(Path.Combine(root, "Jobsy.Web/wwwroot/css/features/reconnect.css"));
-        Assert.Contains("1.5s", css, StringComparison.Ordinal);
+        // #826 dropped the 1.5s wait: the toast shows as soon as the connection is lost.
+        var showCss = css[css.IndexOf(".reconnect-toast.components-reconnect-show", StringComparison.Ordinal)..];
+        showCss = showCss[..showCss.IndexOf('}')];
+        Assert.Contains("opacity: 1;", showCss, StringComparison.Ordinal);
+        Assert.Contains("visibility 0s linear 0s", showCss, StringComparison.Ordinal);
         Assert.Contains(".reconnect-toast.components-reconnect-show", css, StringComparison.Ordinal);
         Assert.Contains("components-reconnect-retrying", css, StringComparison.Ordinal);
         Assert.Contains(".lobsy-app-update", css, StringComparison.Ordinal);

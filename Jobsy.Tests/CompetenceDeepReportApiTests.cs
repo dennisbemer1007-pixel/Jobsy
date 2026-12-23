@@ -248,6 +248,7 @@ public sealed class CompetenceDeepReportApiFactory : ApiWebApplicationFactory
             FullName = "Deep Report Kandidaat",
             Role = UserRole.Candidate,
             IsActive = true,
+            DateOfBirth = new DateOnly(1990, 1, 1),
             TestAiConsentAt = DateTime.UtcNow,
             TestAiConsentVersion = PrivacyConstants.CandidateProfilingConsentVersion
         });
@@ -258,6 +259,7 @@ public sealed class CompetenceDeepReportApiFactory : ApiWebApplicationFactory
             FullName = "Gratis Kandidaat",
             Role = UserRole.Candidate,
             IsActive = true,
+            DateOfBirth = new DateOnly(1990, 1, 1),
             TestAiConsentAt = DateTime.UtcNow,
             TestAiConsentVersion = PrivacyConstants.CandidateProfilingConsentVersion
         });

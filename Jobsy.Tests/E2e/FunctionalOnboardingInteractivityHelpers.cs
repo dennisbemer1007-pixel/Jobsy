@@ -690,10 +690,37 @@ internal static class FunctionalOnboardingInteractivityHelpers
 
         var code = await CandidateJourneyE2e.FetchEmailCodeAsync(baseUrl, email);
         Assert.False(string.IsNullOrWhiteSpace(code), "Expected OTP from E2E mail capture.");
-        await page.Locator("input[name=code]").FillAsync(code!);
-        await page.Locator("button.login-submit").ClickAsync();
+        await SubmitEmailCodeAsync(page, code!);
         await page.WaitForURLAsync(u => !u.ToString().Contains("/code", StringComparison.Ordinal), new() { Timeout = 90_000 });
         return email;
+    }
+
+    /// <summary>
+    /// The whole suite signs in from one address, so it can use up the "auth" rate limit. The limiter answers before
+    /// the code is checked, so the same code still works once the window has passed.
+    /// </summary>
+    private static async Task SubmitEmailCodeAsync(IPage page, string code)
+    {
+        const int maxAttempts = 3;
+        var codeUrl = page.Url;
+        for (var attempt = 1; ; attempt++)
+        {
+            await page.Locator("input[name=code]").FillAsync(code);
+            var response = await page.RunAndWaitForResponseAsync(
+                () => page.Locator("button.login-submit").ClickAsync(),
+                r => r.Request.Method == "POST"
+                    && r.Url.Contains("/account/email-code/verify", StringComparison.Ordinal),
+                new() { Timeout = 90_000 });
+            if (response.Status != 429)
+            {
+                return;
+            }
+
+            Assert.True(attempt < maxAttempts, $"Email code still rate limited after {maxAttempts} attempts.");
+            var wait = int.TryParse(await response.HeaderValueAsync("retry-after"), out var seconds) ? seconds : 60;
+            await page.WaitForTimeoutAsync((wait + 1) * 1000);
+            await page.GotoAsync(codeUrl, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90_000 });
+        }
     }
 
     internal static async Task AssertCandidateHeaderVisibleAsync(IPage page)

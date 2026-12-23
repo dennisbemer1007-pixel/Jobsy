@@ -7,8 +7,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jobsy.Tests;
 
+[Collection("JobsyLanguagesState")]
 public class LocalizationTests
 {
+    public LocalizationTests() => JobsyLanguages.ResetEnabledForTests();
+
     [Theory]
     [InlineData("nl", "nl")]
     [InlineData("en-GB", "en")]
