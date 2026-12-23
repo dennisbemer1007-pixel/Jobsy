@@ -239,28 +239,28 @@ public static class PupilPassportCopy
         d["LeerlingPassport.G78.Route.Goal"] = "doel";
         d["LeerlingPassport.G78.Page.Usage"] = "Hoe werkt jouw Lobsy Paspoort?";
         d["LeerlingPassport.G78.Page.Usage.Kicker"] = "GOED OM TE WETEN";
-        d["LeerlingPassport.G78.About.Moment.Title"] = "Een momentopname";
+        d["LeerlingPassport.G78.About.Moment.Title"] = "Zo is het nu";
         d["LeerlingPassport.G78.About.Moment"] =
-            "Dit paspoort laat zien wat jij nu hebt ingevuld. Jij verandert nog, en wat je leuk vindt en goed kunt ook. Over een jaar kan het er anders uitzien.";
+            "Dit paspoort laat zien wat jij nu hebt ingevuld. Jij groeit nog, en wat je leuk vindt en goed kunt kan veranderen. Over een jaar kan het er dus anders uitzien.";
         d["LeerlingPassport.G78.About.Talk.Title"] = "Een start voor een gesprek";
         d["LeerlingPassport.G78.About.Talk"] =
-            "Het paspoort is een gespreks-, reflectie- en ontwikkelinstrument. Het is geen stempel en geen einduitslag. Klopt er iets niet? Zeg het gerust.";
-        d["LeerlingPassport.G78.About.NoTest.Title"] = "Geen selectietest";
+            "Dit paspoort helpt je om te praten over wat je leuk vindt, wat je al vaak laat zien en wat je nog wilt leren. Het is geen cijfer en het ligt niet vast. Klopt er iets niet? Zeg het gerust.";
+        d["LeerlingPassport.G78.About.NoTest.Title"] = "Geen toets en geen advies";
         d["LeerlingPassport.G78.About.NoTest"] =
-            "Lobsy is geen COTAN-gevalideerde psychologische selectietest en geen schooladvies. Niemand mag alleen met dit paspoort iets over jou beslissen.";
+            "Dit is geen test van een psycholoog en ook geen schooladvies. De vragen zijn niet officieel gekeurd. Niemand mag alleen met dit paspoort iets over jou beslissen.";
         d["LeerlingPassport.G78.About.Own.Title"] = "Uit jouw eigen antwoorden";
         d["LeerlingPassport.G78.About.Own"] =
-            "Wat hier over jou staat, komt uit de antwoorden die jij gaf. Lobsy verzint er geen hobby's of talenten bij. Liggen antwoorden dicht bij elkaar, dan zeggen we dat eerlijk.";
+            "Wat hier over jou staat, komt uit de antwoorden die jij gaf. Lobsy verzint er geen hobby's of talenten bij. Liggen je antwoorden dicht bij elkaar? Dan zeggen we dat eerlijk.";
         d["LeerlingPassport.G78.Usage.Parents.Tag"] = "VOOR OUDERS EN VERZORGERS";
         d["LeerlingPassport.G78.Usage.Parents.Heading"] = "Een goed gesprek thuis";
         d["LeerlingPassport.G78.Usage.Teachers.Tag"] = "VOOR DE LEERKRACHT";
-        d["LeerlingPassport.G78.Usage.Teachers.Heading"] = "Inzetten in de klas";
+        d["LeerlingPassport.G78.Usage.Teachers.Heading"] = "Gebruiken in de klas";
         d["LeerlingPassport.G78.Usage.Parent.1"] = "Lees het samen. Laat je kind vertellen wat het herkent en wat niet.";
         d["LeerlingPassport.G78.Usage.Parent.2"] = "Kies één ding om samen te ontdekken, bijvoorbeeld een filmpje over een beroep.";
-        d["LeerlingPassport.G78.Usage.Teacher.1"] = "Gebruik het als voorbereiding op het adviesgesprek in groep 8.";
+        d["LeerlingPassport.G78.Usage.Teacher.1"] = "Gebruik het om een gesprek over de middelbare school voor te bereiden.";
         d["LeerlingPassport.G78.Usage.Teacher.2"] = "Begin het gesprek bij het verhaal op de voorkant: herken je dit?";
         d["LeerlingPassport.G78.Write.Student"] = "Dit wil ik zelf zeggen";
-        d["LeerlingPassport.G78.Write.Student.Sub"] = "Voor de leerling: dit klopt wel, dit klopt niet, of dit wil ik nog kwijt";
+        d["LeerlingPassport.G78.Write.Student.Sub"] = "Voor de leerling: dit klopt wel, dit klopt niet, of dit wil ik nog vertellen";
         d["LeerlingPassport.G78.Write.Parent"] = "Dit herken ik in jou";
         d["LeerlingPassport.G78.Write.Parent.Sub"] = "Voor de ouder of verzorger";
         d["LeerlingPassport.G78.Write.Together"] = "Onze afspraken";
