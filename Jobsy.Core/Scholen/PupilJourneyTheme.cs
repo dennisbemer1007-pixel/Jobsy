@@ -209,11 +209,21 @@ public static class PupilJourneyTheme
         };
     }
 
+    public const int PuzzleMatchUniquePairs = 8;
+
+    /// <summary>One face id per memory card (16 entries = 8 pairs) before client shuffle.</summary>
     public static IReadOnlyList<string> PuzzleMatchPairIds(string? themeKey)
     {
         _ = NormalizeOrDefault(themeKey);
-        return ["1", "2", "3", "1", "2", "3"];
+        var unique = Enumerable.Range(1, PuzzleMatchUniquePairs)
+            .Select(static i => i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return unique.Concat(unique).ToList();
     }
+
+    public static IReadOnlyList<string> PuzzleMatchUniqueFaceIds()
+        => Enumerable.Range(1, PuzzleMatchUniquePairs)
+            .Select(static i => i.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .ToList();
 
     public static string PuzzleSortAsset(string? themeKey, int size)
     {
@@ -225,14 +235,18 @@ public static class PupilJourneyTheme
 
     public static string PuzzleMatchAsset(string? themeKey, string pairId)
     {
-        var theme = NormalizeOrDefault(themeKey);
-        var id = pairId.Trim();
-        if (id is not ("1" or "2" or "3"))
+        if (!int.TryParse(pairId.Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n))
         {
-            id = "1";
+            n = 1;
         }
 
-        return $"/images/leerling/werelden/puzzles/{theme}/match-{id}.jpg";
+        n = Math.Clamp(n, 1, PuzzleMatchUniquePairs);
+        return n switch
+        {
+            <= 3 => $"/images/leerling/werelden/puzzles/{NormalizeOrDefault(themeKey)}/match-{n}.jpg",
+            <= 7 => PuzzleSortAsset(themeKey, n - 3),
+            _ => PuzzleLampAsset(themeKey, 0),
+        };
     }
 
     public static string PuzzleLampAsset(string? themeKey, int lampIndex)
@@ -363,7 +377,7 @@ public static class PupilJourneyTheme
                 yield return PuzzleSortAsset(theme, size).TrimStart('/');
             }
 
-            for (var pair = 1; pair <= 3; pair++)
+            for (var pair = 1; pair <= PuzzleMatchUniquePairs; pair++)
             {
                 yield return PuzzleMatchAsset(theme, pair.ToString()).TrimStart('/');
             }

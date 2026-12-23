@@ -528,6 +528,24 @@
   border-radius: calc(var(--r-md, 8px) - 2px);
 }
 
+.ll-g78-shell .ll-result-pending__lead {
+  font-size: 18px;
+  line-height: 1.45;
+  margin: 0 0 10px;
+}
+
+.ll-g78-shell .ll-result-pending__hint {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+.ll-g78-shell .ll-result-pending__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .ll-g78-shell .wrap.ll-result--g78 {
   position: relative;
   z-index: 4;

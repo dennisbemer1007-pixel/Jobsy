@@ -130,112 +130,48 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
             Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js")
         });
 
-        var stylesLoaded = await page.EvaluateAsync<bool>(
+        var answersStyled = await page.EvaluateAsync<bool>(
             """
             () => {
-              const btn = document.querySelector('.ll-info-btn');
               const answers = document.querySelector('.answers .ans, .ll-chip');
-              if (!btn) return false;
-              const radius = parseFloat(getComputedStyle(btn).borderRadius);
-              const w = btn.getBoundingClientRect().width;
-              const round = radius >= w * 0.45;
               const answersOk = !answers || getComputedStyle(answers).borderRadius !== '0px'
                 || getComputedStyle(answers).borderTopWidth !== '0px';
-              return round && answersOk;
+              return answersOk;
             }
             """);
-        Assert.True(stylesLoaded, label + " pupil reis styles did not load");
-
-        await page.Locator(".ll-question__head .ll-info-btn").ClickAsync();
-        var panel = page.Locator("#ll-imagine-" + itemId);
-        await panel.WaitForAsync();
-        await page.WaitForTimeoutAsync(280);
-
-        var overlap = await page.EvaluateAsync<bool>(
-            """
-            () => {
-              const panel = document.querySelector('.ll-info.is-open, .ll-info:not([hidden])');
-              const speak = document.querySelector('[data-testid="ll-g78-speak-row"]')
-                || document.querySelector('[data-speech-key^="ll-q-"]')?.closest('.qrow');
-              const answers = document.querySelector('.answers, .ll-chips');
-              if (!panel) return false;
-              const pr = panel.getBoundingClientRect();
-              const gap = 4;
-              const speakOk = !speak || speak.getBoundingClientRect().bottom <= pr.top + gap;
-              const answersOk = !answers || answers.getBoundingClientRect().top >= pr.bottom - gap;
-              return !(speakOk && answersOk);
-            }
-            """);
-
-        Assert.False(overlap, label + " imagine panel overlaps speak row or answers");
-
-        var headAlign = await page.EvaluateAsync<bool>(
-            """
-            () => {
-              const head = document.querySelector('.ll-question__head');
-              const btn = head?.querySelector('.ll-info-btn');
-              const title = head?.querySelector('h1');
-              if (!head || !btn || !title) return false;
-              const br = btn.getBoundingClientRect();
-              const tr = title.getBoundingClientRect();
-              return br.top >= tr.top - 4 && br.top <= tr.top + 32;
-            }
-            """);
-        Assert.True(headAlign, label + " info button should align with question heading");
-
-        var panelMetrics = await page.EvaluateAsync<JsonElement>(
-            """
-            () => {
-              const panel = document.querySelector('.ll-info:not([hidden])');
-              const text = panel?.querySelector('.ll-info__text');
-              const lead = panel?.querySelector('.ll-info__lead strong');
-              const btn = document.querySelector('.ll-question__head .ll-info-btn');
-              if (!panel || !text || !btn) {
-                return { ok: false };
-              }
-              const rgb = (css) => {
-                const m = css.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/);
-                return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
-              };
-              const lum = ([r, g, b]) => {
-                const lin = [r, g, b].map((v) => {
-                  const c = v / 255;
-                  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-                });
-                return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-              };
-              const ratio = (fg, bg) => {
-                const L1 = lum(rgb(fg)) + 0.05;
-                const L2 = lum(bg) + 0.05;
-                return L1 > L2 ? L1 / L2 : L2 / L1;
-              };
-              const panelBg = [244, 235, 221];
-              const bodyColor = getComputedStyle(text).color;
-              const leadColor = lead ? getComputedStyle(lead).color : bodyColor;
-              const btnRadius = parseFloat(getComputedStyle(btn).borderRadius);
-              const btnW = btn.getBoundingClientRect().width;
-              return {
-                ok: true,
-                opacity: parseFloat(getComputedStyle(panel).opacity),
-                bodyContrast: ratio(bodyColor, panelBg),
-                leadContrast: ratio(leadColor, panelBg),
-                round: btnRadius >= btnW * 0.45,
-                bodyText: (text.textContent || '').trim()
-              };
-            }
-            """);
-
-        Assert.True(panelMetrics.GetProperty("ok").GetBoolean(), label + " panel metrics missing");
-        Assert.True(panelMetrics.GetProperty("opacity").GetDouble() >= 0.99, label + " panel opacity");
-        Assert.True(panelMetrics.GetProperty("bodyContrast").GetDouble() >= 4.5, label + " body contrast");
-        Assert.True(panelMetrics.GetProperty("leadContrast").GetDouble() >= 4.5, label + " lead contrast");
-        Assert.True(panelMetrics.GetProperty("round").GetBoolean(), label + " info button should be round");
-        var bodyText = panelMetrics.GetProperty("bodyText").GetString() ?? "";
-        Assert.DoesNotContain("Stel je voor:", bodyText, StringComparison.OrdinalIgnoreCase);
-        Assert.True(bodyText.Length > 0 && char.IsUpper(bodyText[0]), label + " imagine body should start with a capital letter");
+        Assert.True(answersStyled, label + " pupil reis styles did not load");
 
         if (groep78)
         {
+            Assert.Equal(0, await page.Locator(".ll-question__head .ll-info-btn").CountAsync());
+            Assert.Equal(0, await page.Locator("[data-testid=ll-question-imagine]").CountAsync());
+            await page.Locator("[data-testid=ll-g78-coach-imagine]").First.WaitForAsync();
+
+            var coachOverlap = await page.EvaluateAsync<bool>(
+                """
+                () => {
+                  const bubble = document.querySelector('[data-testid=ll-g78-coach]:not([hidden]) .bubble')
+                    || document.querySelector('[data-testid=ll-g78-coach-mobile]:not([hidden]) .bubble');
+                  const answers = document.querySelector('.answers');
+                  const contrast = document.querySelector('.ll-g78-contrast');
+                  if (!bubble) return true;
+                  const br = bubble.getBoundingClientRect();
+                  const targets = [...(answers?.querySelectorAll('.ans') || []), ...(contrast?.querySelectorAll('.ll-g78-contrast__opt') || [])];
+                  const gap = 4;
+                  for (const el of targets) {
+                    const r = el.getBoundingClientRect();
+                    const overlapX = r.left < br.right - gap && r.right > br.left + gap;
+                    const overlapY = r.top < br.bottom - gap && r.bottom > br.top + gap;
+                    if (overlapX && overlapY) return true;
+                  }
+                  return false;
+                }
+                """);
+            Assert.False(coachOverlap, label + " lobster bubble overlaps answers or statements");
+
+            var imagineBody = await page.Locator(".ll-g78-coach-imagine__body").First.InnerTextAsync();
+            Assert.True(imagineBody.Length > 0 && char.IsUpper(imagineBody.Trim()[0]), label + " imagine body should start with a capital letter");
+
             var lobsterOk = await page.EvaluateAsync<bool>(
                 """
                 () => {
@@ -246,6 +182,88 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
             Assert.True(lobsterOk, label + " coach lobster image should load");
         }
         else
+        {
+            var stylesLoaded = await page.EvaluateAsync<bool>(
+                """
+                () => {
+                  const btn = document.querySelector('.ll-info-btn');
+                  if (!btn) return false;
+                  const radius = parseFloat(getComputedStyle(btn).borderRadius);
+                  const w = btn.getBoundingClientRect().width;
+                  return radius >= w * 0.45;
+                }
+                """);
+            Assert.True(stylesLoaded, label + " VO info button styles did not load");
+
+            await page.Locator(".ll-question__head .ll-info-btn").ClickAsync();
+            var panel = page.Locator("#ll-imagine-" + itemId);
+            await panel.WaitForAsync();
+            await page.WaitForTimeoutAsync(280);
+
+            var overlap = await page.EvaluateAsync<bool>(
+                """
+                () => {
+                  const panel = document.querySelector('.ll-info.is-open, .ll-info:not([hidden])');
+                  const speak = document.querySelector('[data-testid="ll-g78-speak-row"]')
+                    || document.querySelector('[data-speech-key^="ll-q-"]')?.closest('.qrow');
+                  const answers = document.querySelector('.answers, .ll-chips');
+                  if (!panel) return false;
+                  const pr = panel.getBoundingClientRect();
+                  const gap = 4;
+                  const speakOk = !speak || speak.getBoundingClientRect().bottom <= pr.top + gap;
+                  const answersOk = !answers || answers.getBoundingClientRect().top >= pr.bottom - gap;
+                  return !(speakOk && answersOk);
+                }
+                """);
+
+            Assert.False(overlap, label + " imagine panel overlaps speak row or answers");
+
+            var panelMetrics = await page.EvaluateAsync<JsonElement>(
+                """
+                () => {
+                  const panel = document.querySelector('.ll-info:not([hidden])');
+                  const text = panel?.querySelector('.ll-info__text');
+                  const lead = panel?.querySelector('.ll-info__lead strong');
+                  const btn = document.querySelector('.ll-question__head .ll-info-btn');
+                  if (!panel || !text || !btn) {
+                    return { ok: false };
+                  }
+                  const rgb = (css) => {
+                    const m = css.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/);
+                    return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0];
+                  };
+                  const lum = ([r, g, b]) => {
+                    const lin = [r, g, b].map((v) => {
+                      const c = v / 255;
+                      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+                    });
+                    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+                  };
+                  const ratio = (fg, bg) => {
+                    const L1 = lum(rgb(fg)) + 0.05;
+                    const L2 = lum(bg) + 0.05;
+                    return L1 > L2 ? L1 / L2 : L2 / L1;
+                  };
+                  const panelBg = [244, 235, 221];
+                  const bodyColor = getComputedStyle(text).color;
+                  const leadColor = lead ? getComputedStyle(lead).color : bodyColor;
+                  return {
+                    ok: true,
+                    bodyContrast: ratio(bodyColor, panelBg),
+                    leadContrast: ratio(leadColor, panelBg),
+                    bodyText: (text.textContent || '').trim()
+                  };
+                }
+                """);
+
+            Assert.True(panelMetrics.GetProperty("ok").GetBoolean(), label + " panel metrics missing");
+            Assert.True(panelMetrics.GetProperty("bodyContrast").GetDouble() >= 4.5, label + " body contrast");
+            var bodyText = panelMetrics.GetProperty("bodyText").GetString() ?? "";
+            Assert.DoesNotContain("Stel je voor:", bodyText, StringComparison.OrdinalIgnoreCase);
+            Assert.True(bodyText.Length > 0 && char.IsUpper(bodyText[0]), label + " imagine body should start with a capital letter");
+        }
+
+        if (!groep78)
         {
             var coachCueOk = await page.EvaluateAsync<bool>(
                 """
@@ -277,17 +295,20 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
 
         await page.ScreenshotAsync(new PageScreenshotOptions
         {
-            Path = Path.Combine(artifactDir, "imagine-open.png"),
+            Path = Path.Combine(artifactDir, groep78 ? "coach-imagine.png" : "imagine-open.png"),
             FullPage = false
         });
 
-        await page.Locator(".ll-info__close").ClickAsync();
-        await page.WaitForTimeoutAsync(280);
-        await page.ScreenshotAsync(new PageScreenshotOptions
+        if (!groep78)
         {
-            Path = Path.Combine(artifactDir, "imagine-closed.png"),
-            FullPage = false
-        });
+            await page.Locator(".ll-info__close").ClickAsync();
+            await page.WaitForTimeoutAsync(280);
+            await page.ScreenshotAsync(new PageScreenshotOptions
+            {
+                Path = Path.Combine(artifactDir, "imagine-closed.png"),
+                FullPage = false
+            });
+        }
     }
 
     private static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)

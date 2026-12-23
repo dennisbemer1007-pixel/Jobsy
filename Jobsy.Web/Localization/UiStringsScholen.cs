@@ -551,7 +551,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.Step3"] = "Kies welke schelp erna komt.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step1"] = "Bekijk de kaarten op tafel.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step2"] = "Draai twee kaarten tegelijk om.";
-        nl["Leerling.G78.Puzzle.Schatkaart.Step3"] = "Vind alle drie de paren.";
+        nl["Leerling.G78.Puzzle.Schatkaart.Step3"] = "Vind alle acht de paren.";
         nl["Leerling.G78.Puzzle.Schatkaart.Done"] = "Goed! Alle paren gevonden.";
         nl["Leerling.G78.Puzzle.Vuurtoren.Step1"] = "Kijk hoe de lampen oplichten.";
         nl["Leerling.G78.Puzzle.Vuurtoren.Step2"] = "Onthoud de volgorde goed.";
@@ -786,7 +786,10 @@ public static class UiStringsScholen
         nl["Leerling.Reis.AnswerPosition"] = "{0} van {1}";
         nl["Leerling.Reis.Saved"] = "Bewaard";
         nl["Leerling.Reis.SaveFailed"] = "Niet bewaard — probeer opnieuw";
-        nl["Leerling.Reis.ResultPending"] = "Je antwoorden zijn bewaard. We maken je verhaal klaar. Probeer het zo nog eens.";
+        nl["Leerling.Reis.ResultPending"] = "Je antwoorden zijn bewaard. We maken je verhaal klaar.";
+        nl["Leerling.Reis.ResultPending.Wait"] = "Even geduld… deze pagina kijkt vanzelf of je verhaal al klaar is.";
+        nl["Leerling.Reis.ResultPending.Overview"] = "Naar mijn overzicht";
+        nl["Leerling.Reis.ResultPending.Timeout"] = "Het duurt wat langer. Tik op Opnieuw proberen of ga naar je overzicht.";
         nl["Leerling.Reis.ResultBuildFailed"] = "Er ging iets mis bij het maken van je verhaal. Je antwoorden zijn bewaard. Vraag je juf of meester om hulp of probeer het later nog eens.";
         nl["Leerling.Reis.RetryResult"] = "Probeer opnieuw";
         nl["Leerling.Reis.Retry"] = "Opnieuw proberen";
