@@ -97,6 +97,7 @@ public sealed class AssessmentSaveGuard
     /// <summary>
     /// Completing a changed result after the first completion. Returns true when this was a no-op
     /// (identical answers). Throws <see cref="AssessmentAdjustmentLimitException"/> when limit hit.
+    /// <paramref name="extendsScan"/>: only new standard-length answers were added, which is not an adjustment.
     /// </summary>
     public async Task<bool> CommitCompleteAsync(
         Guid userId,
@@ -106,6 +107,7 @@ public sealed class AssessmentSaveGuard
         string? newScoresJson,
         string? previousSnapshotJson,
         string completedAnswersJson,
+        bool extendsScan = false,
         CancellationToken cancellationToken = default)
     {
         if (AnswersEqual(newAnswersJson, completedAnswersJson))
@@ -141,9 +143,12 @@ public sealed class AssessmentSaveGuard
             ? AssessmentAdjustmentType.Retake
             : AssessmentAdjustmentType.Edit;
 
-        var idempotencyKey = $"{open.Id:D}:complete";
-        await _adjustments.EnsureRemainingAsync(userId, kind, variant, cancellationToken);
-        await _adjustments.RecordAsync(userId, kind, variant, type, open.Id, idempotencyKey, cancellationToken);
+        if (!extendsScan)
+        {
+            var idempotencyKey = $"{open.Id:D}:complete";
+            await _adjustments.EnsureRemainingAsync(userId, kind, variant, cancellationToken);
+            await _adjustments.RecordAsync(userId, kind, variant, type, open.Id, idempotencyKey, cancellationToken);
+        }
 
         open.AnswersJson = newAnswersJson;
         open.ScoresJson = newScoresJson;
@@ -152,6 +157,37 @@ public sealed class AssessmentSaveGuard
         open.CompletedAtUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
         return false;
+    }
+
+    /// <summary>
+    /// Closes the attempt that moved an older result to the separate modules (see
+    /// <see cref="AssessmentRenewal"/>). The first result on a new questionnaire is not an adjustment.
+    /// The caller saves.
+    /// </summary>
+    public async Task<AssessmentRenewal.Snapshot?> CloseRenewalAsync(
+        Guid userId,
+        AssessmentKind kind,
+        string answersJson,
+        string? scoresJson,
+        CancellationToken cancellationToken = default)
+    {
+        var open = await _db.CandidateAssessmentAttempts
+            .FirstOrDefaultAsync(
+                a => a.UserId == userId
+                     && a.Kind == kind
+                     && a.Variant == AssessmentVariant.Quick
+                     && a.Status == CandidateAssessmentAttempt.AttemptStatus.Open,
+                cancellationToken);
+        if (open is null || AssessmentRenewal.Read(open.PreviousSnapshotJson) is not { } snapshot)
+        {
+            return null;
+        }
+
+        open.AnswersJson = answersJson;
+        open.ScoresJson = scoresJson;
+        open.Status = CandidateAssessmentAttempt.AttemptStatus.Completed;
+        open.CompletedAtUtc = DateTime.UtcNow;
+        return snapshot;
     }
 
     public static bool AnswersEqual(string? a, string? b)

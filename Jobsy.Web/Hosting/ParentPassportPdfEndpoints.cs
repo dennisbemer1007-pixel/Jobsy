@@ -1,5 +1,6 @@
 using Jobsy.Core.Authorization;
 using Jobsy.Web.Auth;
+using Jobsy.Web.Scholen;
 using Jobsy.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 
@@ -17,6 +18,8 @@ public static class ParentPassportPdfEndpoints
     {
         app.MapGet(PassportPath, DownloadPassport).RequireAuthorization(JobsyPolicies.ParentPassportSession);
         app.MapGet(AnswersPath, DownloadAnswers).RequireAuthorization(JobsyPolicies.ParentPassportSession);
+        app.MapGet(OuderParentQuestionnaireSsrHtml.ConversationCardPath, DownloadConversationCard)
+            .RequireAuthorization(JobsyPolicies.ParentPassportSession);
         return app;
     }
 
@@ -26,9 +29,13 @@ public static class ParentPassportPdfEndpoints
     private static Task<IResult> DownloadAnswers(HttpContext http, JobsyApiClient api)
         => DownloadAsync(http, (q, ct) => api.GetParentAnswersPdfAsync(q, ct));
 
+    private static async Task<IResult> DownloadConversationCard(HttpContext http, JobsyApiClient api)
+        => await DownloadAsync(http, (q, ct) => api.GetParentConversationCardPdfAsync(q, ct), notFoundPath: OuderSsrHtml.PagePath);
+
     private static async Task<IResult> DownloadAsync(
         HttpContext http,
-        Func<string?, CancellationToken, Task<(byte[]? Bytes, string? FileName, int StatusCode)>> fetch)
+        Func<string?, CancellationToken, Task<(byte[]? Bytes, string? FileName, int StatusCode)>> fetch,
+        string notFoundPath = "/ouder?error=invalid")
     {
         http.Response.Headers.CacheControl = "no-store";
         var query = http.Request.QueryString.Value;
@@ -50,6 +57,6 @@ public static class ParentPassportPdfEndpoints
             return Results.Redirect("/ouder?error=expired");
         }
 
-        return Results.Redirect("/ouder?error=invalid");
+        return Results.Redirect(notFoundPath);
     }
 }

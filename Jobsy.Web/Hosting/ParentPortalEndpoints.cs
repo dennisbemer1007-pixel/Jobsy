@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Features;
 using Jobsy.Core.Scholen;
@@ -52,21 +53,16 @@ public static class ParentPortalEndpoints
             return Results.Content(html, "text/html; charset=utf-8");
         }
 
+        // The page is open to everyone, so nobody is signed in on the request yet. The form on it belongs to the parent.
+        http.User = parentAuth.Principal!;
         var languageQuery = culture.Language;
         try
         {
             var passport = await api.GetParentG78PassportAsync(languageQuery, cancellationToken);
             if (passport is not null && passport.Enabled)
             {
-                string? invite = null;
-                var childName = http.Request.Query["naam"].ToString();
-                var pqStatus = await api.GetParentQuestionnaireStatusAsync(cancellationToken);
-                if (pqStatus is { Enabled: true, ChildEligible: true })
-                {
-                    invite = OuderParentQuestionnaireSsrHtml.RenderInviteCard(culture, childName);
-                }
-
-                var passportBody = OuderSsrHtml.RenderPassport(culture, passport, languageQuery, invite);
+                var (card, comparison) = await QuestionnaireAsync(http, api, culture, antiforgery, cancellationToken);
+                var passportBody = OuderSsrHtml.RenderPassport(culture, passport, languageQuery, card, comparison);
                 var passportDoc = OuderSsrHtml.RenderDocument(culture, pageTitle, passportBody);
                 return Results.Content(passportDoc, "text/html; charset=utf-8");
             }
@@ -80,7 +76,39 @@ public static class ParentPortalEndpoints
         return Results.Content(invalid, "text/html; charset=utf-8");
     }
 
-    private static string BuildAntiforgeryHtml(AntiforgeryTokenSet tokens)
+    /// <summary>The questions are an extra: when they cannot be read, the parent still gets the passport.</summary>
+    private static async Task<(string Card, string Comparison)> QuestionnaireAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        CultureState culture,
+        IAntiforgery antiforgery,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var status = await api.GetParentQuestionnaireStatusAsync(cancellationToken);
+            var comparison = status is { Completed: true }
+                ? await api.GetParentQuestionnaireComparisonAsync(culture.Language, cancellationToken)
+                : null;
+            return (
+                OuderParentQuestionnaireSsrHtml.RenderCard(culture, status, comparison),
+                comparison is null
+                    ? ""
+                    : OuderParentQuestionnaireSsrHtml.RenderComparison(
+                        culture,
+                        comparison,
+                        BuildAntiforgeryHtml(antiforgery.GetAndStoreTokens(http))));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException)
+        {
+            http.RequestServices.GetRequiredService<ILoggerFactory>()
+                .CreateLogger(typeof(ParentPortalEndpoints))
+                .LogWarning(ex, "Parent questionnaire could not be read; showing the passport without it.");
+            return ("", "");
+        }
+    }
+
+    internal static string BuildAntiforgeryHtml(AntiforgeryTokenSet tokens)
         => tokens.RequestToken is { } token
             ? $"""<input type="hidden" name="{WebUtility.HtmlEncode(tokens.FormFieldName)}" value="{WebUtility.HtmlEncode(token)}" />"""
             : "";

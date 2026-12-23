@@ -1,163 +1,165 @@
-# Cultuur & persoonlijkheid diepteanalyse
+# Werkcultuur diepteanalyse
 
 **Catalogus:** `Jobsy.Core/Rules/DeepAnalysisCultureItems.cs` · **Runtime:** `DeepAnalysisCatalog`
 **Vertalingen:** `Jobsy.Core/Data/DeepItems/{kind}-{lang}.json` (nl = embedded stems)
 
-150 items: 6 cultuurdimensies × 15 + 5 persoonlijkheidsfacetten × 12 (OCP-achtig + Big Five werkfacetten). Betrouwbaarheid/normen: **nog te bepalen met pilotdata (n≈300)**.
+150 beschrijvingen van een werkplek: 6 cultuurdimensies × 25 (15 F, 10 R), steeds 5 items per werksituatie. Elk item gaat over de organisatie en nooit over de kandidaat; persoonlijkheid meten we alleen in de competentie-/persoonlijkheidstest. Betrouwbaarheid/normen: **nog te bepalen met pilotdata (n≈300)**.
+
+**Eerste versie (id 1–150):** 6 cultuurdimensies × 15 + 5 persoonlijkheidsfacetten × 12, bewaard in `DeepAnalysisCultureItemsV1.cs` en `culture-v1-{lang}.json`. Wie daarop begon, rondt daarop af; afgeronde resultaten houden hun rapport en scores. De id's van de antwoorden bepalen de versie (`DeepAnalysisCatalog.UsesLegacyCultureBank`). Normgemiddelden tellen alleen de huidige versie.
 
 **v3 free tier (25):** blijft v2-subset (`QuickScanFreeTierV3`); diep-scores zijn **andere itembank** maar zelfde domeinen/schalen → vergelijkbare interpretatie, geen stille herberekening Quick-Scan.
 
 | Id | Domein | Keying | NL stem (referentie) |
 |----|--------|--------|----------------------|
-| 1 | Autonomy | F | Ik pak taken het liefst zelf op, zonder dat iemand continu controleert. |
-| 2 | Autonomy | F | Ik plan graag zelf de volgorde van mijn taken. |
-| 3 | Autonomy | F | Ik voel me sterker als ik zelf mag kiezen hoe ik een klus aanpak. |
-| 4 | Autonomy | R | Ik wacht liever op instructie voordat ik ergens aan begin. |
-| 5 | Autonomy | F | Ik bedenk zelf een oplossing als er geen leidinggevende in de buurt is. |
-| 6 | Autonomy | F | Ik vind het prettig als ik mijn werkdag zelf mag indelen. |
-| 7 | Autonomy | F | Ik neem graag verantwoordelijkheid voor een heel stuk werk. |
-| 8 | Autonomy | R | Ik raak onzeker als ik zonder strakke stappenlijst moet werken. |
-| 9 | Autonomy | F | Ik stel zelf vragen als iets onduidelijk is, in plaats van stil te blijven. |
-| 10 | Autonomy | F | Ik verbeter een werkwijze liever zelf dan dat ik alles laat zoals het is. |
-| 11 | Autonomy | R | Ik geef taken het liefst terug als niemand precies heeft gezegd hoe. |
-| 12 | Autonomy | F | Ik kan goed verder als de doelen helder zijn, ook zonder constant toezicht. |
-| 13 | Autonomy | F | Ik kies zelf welke hulpmiddelen ik gebruik om sneller klaar te zijn. |
-| 14 | Autonomy | R | Ik wil bij elke kleine beslissing eerst toestemming vragen. |
-| 15 | Autonomy | F | Ik voel me trots als ik een probleem alleen heb opgelost. |
-| 16 | Informal | F | Ik voel me thuis in een team waar we elkaar bij de voornaam noemen. |
-| 17 | Informal | F | Ik vind een luchtige grap op de werkvloer meestal prettig. |
-| 18 | Informal | F | Ik praat makkelijk over gewone dingen met collega’s, niet alleen over werk. |
-| 19 | Informal | R | Ik houd van een formele toon, ook bij kleine vragen. |
-| 20 | Informal | F | Ik stuur liever een kort berichtje dan een lange officiële mail. |
-| 21 | Informal | F | Ik vind het fijn als de leidinggevende gewoon meeloopt op de vloer. |
-| 22 | Informal | F | Ik werk graag in een sfeer waar je fouten hardop mag benoemen. |
-| 23 | Informal | R | Ik raak gespannen van te veel informeel geklets tijdens de dienst. |
-| 24 | Informal | F | Ik vind hiërarchie minder belangrijk dan dat we elkaar snel helpen. |
-| 25 | Informal | F | Ik spreek een collega makkelijk aan, ook als die hoger in rang staat. |
-| 26 | Informal | R | Ik wacht tot iemand anders een gesprek begint; zelf doe ik dat zelden. |
-| 27 | Informal | F | Ik vind een open deur en korte lijnen prettiger dan vaste procedures voor alles. |
-| 28 | Informal | F | Ik deel graag een tip met een collega zonder formeel overleg. |
-| 29 | Informal | R | Ik wil eerst een officiële afspraak voordat ik iets met een collega regel. |
-| 30 | Informal | F | Ik voel me op mijn gemak als het team informeel en direct communiceert. |
-| 31 | Collaboration | F | Ik krijg energie van samen een klus afronden. |
-| 32 | Collaboration | F | Ik vraag snel of iemand mee kan denken als ik vastzit. |
-| 33 | Collaboration | F | Ik deel informatie graag zodat het team verder kan. |
-| 34 | Collaboration | R | Ik werk liever alleen en lever pas in als alles klaar is. |
-| 35 | Collaboration | F | Ik stem graag even af met collega’s voordat we een piek ingaan. |
-| 36 | Collaboration | F | Ik help een nieuwe collega graag op weg. |
-| 37 | Collaboration | F | Ik vind overleg over de taakverdeling de moeite waard. |
-| 38 | Collaboration | R | Ik vermijd teamoverleg; het kost me te veel tijd. |
-| 39 | Collaboration | F | Ik vier graag een klein succes samen met het team. |
-| 40 | Collaboration | F | Ik luister naar wat anderen nodig hebben voordat ik doorpak. |
-| 41 | Collaboration | R | Ik vind het lastig om werk met anderen te delen. |
-| 42 | Collaboration | F | Ik pas mijn tempo aan zodat we samen op schema blijven. |
-| 43 | Collaboration | F | Ik bied aan een stuk over te nemen als een collega het zwaar heeft. |
-| 44 | Collaboration | R | Ik houd mijn aanpak liever voor mezelf tot het eindresultaat er is. |
-| 45 | Collaboration | F | Ik zie samenwerken als een sterkte, niet als oponthoud. |
-| 46 | Flexibility | F | Ik schakel makkelijk als de planning plotseling verandert. |
-| 47 | Flexibility | F | Ik vind wisselende taken meestal juist leuk. |
-| 48 | Flexibility | F | Ik kan snel van de ene klus naar de andere overstappen. |
-| 49 | Flexibility | R | Ik raak van slag als mijn vaste ronde wordt doorbroken. |
-| 50 | Flexibility | F | Ik help graag bij een spoedklus die niet op mijn lijst stond. |
-| 51 | Flexibility | F | Ik pas mijn werk aan als de klant of het seizoen iets anders vraagt. |
-| 52 | Flexibility | F | Ik blijf rustig als er om half elf een nieuwe prioriteit bij komt. |
-| 53 | Flexibility | R | Ik wil graag elke dag dezelfde taken in dezelfde volgorde. |
-| 54 | Flexibility | F | Ik improvisier liever een beetje dan dat alles vastligt. |
-| 55 | Flexibility | F | Ik vind het oké om vandaag iets anders te doen dan gisteren. |
-| 56 | Flexibility | R | Ik verzet me tegen last-minute wijzigingen, ook als ze nodig zijn. |
-| 57 | Flexibility | F | Ik kan me snel inwerken op een tijdelijke extra taak. |
-| 58 | Flexibility | F | Ik zie verandering op de vloer als iets waar ik mee om kan gaan. |
-| 59 | Flexibility | R | Ik word onrustig als er geen vaste planning voor de hele week is. |
-| 60 | Flexibility | F | Ik blijf bruikbaar als het team moet meebuigen met drukte. |
-| 61 | Innovation | F | Ik bedenk graag een slimmere manier om hetzelfde werk te doen. |
-| 62 | Innovation | F | Ik probeer een nieuw hulpmiddel uit als het tijd kan besparen. |
-| 63 | Innovation | F | Ik stel verbeterideeën voor, ook als ze nog klein zijn. |
-| 64 | Innovation | R | Ik blijf bij de oude methode, ook als die traag is. |
-| 65 | Innovation | F | Ik word nieuwsgierig als er een nieuwe werkwijze wordt geïntroduceerd. |
-| 66 | Innovation | F | Ik kijk bij andere teams hoe zij een probleem oplossen. |
-| 67 | Innovation | F | Ik durf een voorstel te doen dat nog niet in het handboek staat. |
-| 68 | Innovation | R | Ik wantrouw nieuwe ideeën totdat iedereen ze al lang gebruikt. |
-| 69 | Innovation | F | Ik experimenteer liever klein dan dat ik wacht op een perfect plan. |
-| 70 | Innovation | F | Ik merk snel als een proces onnodig omslachtig is geworden. |
-| 71 | Innovation | R | Ik houd niet van brainstormen; zeg me gewoon wat ik moet doen. |
-| 72 | Innovation | F | Ik leer graag van een fout door te kijken wat we anders kunnen doen. |
-| 73 | Innovation | F | Ik zie kansen in nieuwe producten of diensten van de vestiging. |
-| 74 | Innovation | R | Ik voel me ongemakkelijk bij taken zonder duidelijk voorbeeld. |
-| 75 | Innovation | F | Ik blijf nadenken over hoe kwaliteit en tempo beter kunnen samengaan. |
-| 76 | PeopleFirst | F | Ik kies eerder voor de mens dan voor alleen het cijfer als het schuurt. |
-| 77 | PeopleFirst | F | Ik merk het als een collega een zware dag heeft. |
-| 78 | PeopleFirst | F | Ik neem de tijd om een klant of collega écht te helpen. |
-| 79 | PeopleFirst | R | Ik zet resultaat altijd vóór hoe iemand zich voelt. |
-| 80 | PeopleFirst | F | Ik vraag hoe het gaat, niet alleen of de taak af is. |
-| 81 | PeopleFirst | F | Ik vind een goede sfeer minstens zo belangrijk als snelle output. |
-| 82 | PeopleFirst | F | Ik bescherm een collega tegen onnodige druk als dat kan. |
-| 83 | PeopleFirst | R | Ik vind persoonlijke problemen van collega’s geen werkzaak. |
-| 84 | PeopleFirst | F | Ik geef iemand de ruimte om even op adem te komen. |
-| 85 | PeopleFirst | F | Ik leg iets geduldig uit als iemand het nog niet snapt. |
-| 86 | PeopleFirst | R | Ik push door, ook als iemand duidelijk overvraagd is. |
-| 87 | PeopleFirst | F | Ik denk na over hoe een beslissing collega’s raakt. |
-| 88 | PeopleFirst | F | Ik vier liever dat iemand groeit dan alleen dat de target gehaald is. |
-| 89 | PeopleFirst | R | Ik meet succes vooral in cijfers, niet in hoe het team erbij zit. |
-| 90 | PeopleFirst | F | Ik zorg dat niemand er alleen voor staat bij een lastige klus. |
-| 91 | Openness | F | Ik leer graag iets nieuws over hoe ons vak werkt. |
-| 92 | Openness | F | Ik probeer een onbekende werkwijze eerst klein uit. |
-| 93 | Openness | F | Ik zie snel verbanden tussen losse details op de vloer. |
-| 94 | Openness | R | Ik blijf het liefst bij wat ik al ken. |
-| 95 | Openness | F | Ik stel vragen als ik de achtergrond van een taak nog niet snap. |
-| 96 | Openness | F | Ik haal inspiratie uit hoe andere teams hetzelfde aanpakken. |
-| 97 | Openness | R | Nieuwe ideeën van collega’s wijs ik meestal meteen af. |
-| 98 | Openness | F | Ik vind afwisseling in taken prettig zodat ik alert blijf. |
-| 99 | Openness | F | Ik raak nieuwsgierig als iets anders werkt dan verwacht. |
-| 100 | Openness | R | Ik vermijd taken waarbij ik iets moet leren dat ik nog nooit deed. |
-| 101 | Openness | F | Ik combineer kennis uit verschillende klussen tot een betere aanpak. |
-| 102 | Openness | F | Ik pas mijn aanpak aan als de seizoensdruk anders is dan vorig jaar. |
-| 103 | Conscientiousness | F | Ik rond mijn werktaken af zoals afgesproken, ook op drukke dagen. |
-| 104 | Conscientiousness | F | Ik controleer details voordat ik iets als klaar doorgeef. |
-| 105 | Conscientiousness | F | Ik plan mijn werk zodat deadlines haalbaar blijven. |
-| 106 | Conscientiousness | R | Ik laat half afgemaakt werk makkelijk liggen. |
-| 107 | Conscientiousness | F | Ik kom op tijd en geef het door als ik te laat dreig te zijn. |
-| 108 | Conscientiousness | F | Ik houd bij wat er nog openstaat, zonder dat iemand erom vraagt. |
-| 109 | Conscientiousness | R | Ik stel lastige klussen uit tot het niet anders meer kan. |
-| 110 | Conscientiousness | F | Ik werk netjes volgens afgesproken veiligheid of kwaliteit. |
-| 111 | Conscientiousness | F | Ik ruim mijn werkplek op zodat de volgende ploeg verder kan. |
-| 112 | Conscientiousness | R | Als niemand kijkt, sla ik controles of stappen over. |
-| 113 | Conscientiousness | F | Ik geef het eerlijk aan als ik een fout heb gemaakt. |
-| 114 | Conscientiousness | F | Ik verdeel grote taken in stukken die ik écht afkrijg. |
-| 115 | Extraversion | F | Ik praat makkelijk met nieuwe collega’s of klanten. |
-| 116 | Extraversion | F | Ik neem graag het woord in een kort teamoverleg. |
-| 117 | Extraversion | F | Ik krijg energie van een drukke balie of vloer. |
-| 118 | Extraversion | R | Ik vermijd contact en werk het liefst stil door. |
-| 119 | Extraversion | F | Ik stel mezelf voor als er iemand nieuws bij het team komt. |
-| 120 | Extraversion | F | Ik vind het leuk om een groep mee te nemen in een plan. |
-| 121 | Extraversion | R | Na veel mensencontact heb ik vooral behoefte om alleen te zijn. |
-| 122 | Extraversion | F | Ik begin makkelijk een praatje tijdens de pauze. |
-| 123 | Extraversion | F | Ik voel me op mijn gemak als er veel beweging en geluid is. |
-| 124 | Extraversion | R | Ik laat anderen het woord doen, ook als ik iets te zeggen heb. |
-| 125 | Extraversion | F | Ik geniet van werk waarbij ik veel mensen zie. |
-| 126 | Extraversion | F | Ik straal rust en warmte uit als iemand mij aanspreekt. |
-| 127 | Agreeableness | F | Ik bied aan een taak over te nemen als een collega het zwaar heeft. |
-| 128 | Agreeableness | F | Ik zoek een oplossing waar iedereen mee verder kan. |
-| 129 | Agreeableness | F | Ik blijf beleefd, ook als een klant ontevreden is. |
-| 130 | Agreeableness | R | Ik zet mijn zin door, ook als dat de sfeer schaadt. |
-| 131 | Agreeableness | F | Ik geef eerlijk complimenten als iemand iets goed doet. |
-| 132 | Agreeableness | F | Ik luister eerst goed voordat ik antwoord. |
-| 133 | Agreeableness | R | Ik vind meedenken met anderen meestal tijdverspilling. |
-| 134 | Agreeableness | F | Ik houd rekening met de gevoelens van collega’s bij feedback. |
-| 135 | Agreeableness | F | Ik help graag, ook als het niet letterlijk mijn taak is. |
-| 136 | Agreeableness | R | Ik zeg bot wat ik denk, zonder op de toon te letten. |
-| 137 | Agreeableness | F | Ik maak vrede als er spanning in het team zit. |
-| 138 | Agreeableness | F | Ik doe mijn best om prettig samen te werken. |
-| 139 | EmotionalStability | F | Ik blijf kalm als de planning ineens omvalt. |
-| 140 | EmotionalStability | F | Ik adem even en kijk wat wél kan als het hectisch wordt. |
-| 141 | EmotionalStability | F | Ik reageer later rustig als iemand kortaf is. |
-| 142 | EmotionalStability | R | Ik raak snel van streek bij onverwachte druk. |
-| 143 | EmotionalStability | F | Ik houd mijn hoofd erbij tijdens piekdruk in de winkel of kas. |
-| 144 | EmotionalStability | F | Ik laat een fout me niet de hele dienst dwarszitten. |
-| 145 | EmotionalStability | R | Ik panikeer makkelijk als er meerdere dingen tegelijk misgaan. |
-| 146 | EmotionalStability | F | Ik blijf beleefd onder tijdsdruk. |
-| 147 | EmotionalStability | F | Ik herstel snel na een stevige kritiek. |
-| 148 | EmotionalStability | R | Ik neem stress van het werk mee tot ver na mijn dienst. |
-| 149 | EmotionalStability | F | Ik blijf overzicht houden als collega’s gestrest raken. |
-| 150 | EmotionalStability | F | Ik kan een tegenslag laten voor wat hij is en verder werken. |
+| 151 | Autonomy | F | Een baas die zegt wat er af moet en de aanpak aan jou overlaat. |
+| 152 | Autonomy | R | Een stappenplan aan de muur dat iedereen precies volgt. |
+| 153 | Autonomy | F | Een team waarin ieder zijn eigen manier van werken mag hebben. |
+| 154 | Autonomy | R | Een baas die voordoet hoe elke taak moet. |
+| 155 | Autonomy | F | Een functie met veel ruimte en weinig voorschriften. |
+| 156 | Autonomy | F | Een werkdag die je helemaal zelf mag indelen. |
+| 157 | Autonomy | R | Een rooster waarin per uur staat wat je doet. |
+| 158 | Autonomy | F | Pauze nemen op het moment dat jij kiest. |
+| 159 | Autonomy | R | Een planner die elke ochtend de taken uitdeelt. |
+| 160 | Autonomy | F | Zelf bepalen of je thuis of op de zaak werkt. |
+| 161 | Autonomy | F | Een bedrijf waar jij kleine problemen meteen mag oplossen. |
+| 162 | Autonomy | R | Eerst toestemming nodig hebben voordat je iets anders doet dan normaal. |
+| 163 | Autonomy | F | Een eigen potje geld voor kleine aankopen. |
+| 164 | Autonomy | R | Een baas die elke beslissing zelf neemt. |
+| 165 | Autonomy | F | Een klant direct een oplossing mogen geven, zonder te bellen met kantoor. |
+| 166 | Autonomy | F | Een leidinggevende die alleen langskomt als jij daarom vraagt. |
+| 167 | Autonomy | R | Een leidinggevende die een paar keer per dag je werk bekijkt. |
+| 168 | Autonomy | F | Een zaak die draait op vertrouwen, zonder controlelijsten. |
+| 169 | Autonomy | R | Een vaste controle aan het eind van elke dienst. |
+| 170 | Autonomy | F | Een hele week werken zonder tussentijds verslag. |
+| 171 | Autonomy | F | Een project dat van begin tot eind van jou is. |
+| 172 | Autonomy | R | Een functie waarin precies staat wat wel en niet bij je taak hoort. |
+| 173 | Autonomy | F | Je eigen doelen voor het jaar mogen opschrijven. |
+| 174 | Autonomy | R | Een handboek met regels voor elke situatie. |
+| 175 | Autonomy | F | Zelf kiezen met welk gereedschap of programma je werkt. |
+| 176 | Informal | F | Een bedrijf waar iedereen 'je' en 'jij' zegt, ook tegen de directie. |
+| 177 | Informal | R | Een werkplek waar je de leiding met 'u' aanspreekt. |
+| 178 | Informal | F | Een baas met wie je ook over het weekend praat. |
+| 179 | Informal | R | Gesprekken die alleen over het werk gaan. |
+| 180 | Informal | F | Een ploeg waar veel grapjes worden gemaakt. |
+| 181 | Informal | F | In je gewone kleren naar je werk kunnen. |
+| 182 | Informal | R | Een zaak met strenge kledingregels. |
+| 183 | Informal | F | Een kantine waar directie en personeel aan dezelfde tafel eten. |
+| 184 | Informal | R | Een kantoor waar het er altijd netjes en zakelijk uitziet. |
+| 185 | Informal | F | Een plek die je mag versieren met eigen foto's en planten. |
+| 186 | Informal | F | Een dag ruilen met een kort appje. |
+| 187 | Informal | R | Vrij vragen met een officieel formulier. |
+| 188 | Informal | F | Een directeur bij wie je zo binnenloopt. |
+| 189 | Informal | R | Een afspraak maken als je iemand van de leiding wilt spreken. |
+| 190 | Informal | F | Dingen snel regelen bij het koffieapparaat. |
+| 191 | Informal | F | Overleg aan de keukentafel in plaats van in een vergaderzaal. |
+| 192 | Informal | R | Vergaderen met een vaste agenda en een verslag. |
+| 193 | Informal | F | Hardop mogen zeggen dat iets een slecht plan is. |
+| 194 | Informal | R | Afspraken die altijd op papier komen. |
+| 195 | Informal | F | Nieuws horen van je collega's en niet via een officiële brief. |
+| 196 | Informal | F | Een bedrijf dat verjaardagen viert met taart. |
+| 197 | Informal | R | Een bedrijf waar werk en privé helemaal gescheiden blijven. |
+| 198 | Informal | F | Elke vrijdag samen iets drinken na de dienst. |
+| 199 | Informal | R | Een baan waar je collega's niets over je thuis vragen. |
+| 200 | Informal | F | Een groepsapp vol foto's en grappen. |
+| 201 | Collaboration | F | Een klus die je met een paar mensen tegelijk doet. |
+| 202 | Collaboration | R | Een deel van het werk waar niemand anders aan komt. |
+| 203 | Collaboration | F | Een ploeg die samen begint en samen naar huis gaat. |
+| 204 | Collaboration | R | De meeste uren van de dag alleen werken. |
+| 205 | Collaboration | F | Werk dat alleen lukt als iedereen meedoet. |
+| 206 | Collaboration | F | Een ruimte waarin het hele team bij elkaar zit. |
+| 207 | Collaboration | R | Een eigen kamer met de deur dicht. |
+| 208 | Collaboration | F | Een grote tafel waaraan je met anderen werkt. |
+| 209 | Collaboration | R | Een baan waarbij je niemand om je heen hebt. |
+| 210 | Collaboration | F | Een werkvloer waar altijd iemand naast je staat. |
+| 211 | Collaboration | F | Elke dag beginnen met een kort gesprek met de hele ploeg. |
+| 212 | Collaboration | R | Een werkplek met zo weinig mogelijk overleg. |
+| 213 | Collaboration | F | Een vaste maat met wie je alles bespreekt. |
+| 214 | Collaboration | R | Een handleiding waarin je zelf het antwoord opzoekt. |
+| 215 | Collaboration | F | Plannen die het team samen maakt. |
+| 216 | Collaboration | F | Een bonus die de hele groep samen verdeelt. |
+| 217 | Collaboration | R | Een bonus voor wat jij alleen hebt bereikt. |
+| 218 | Collaboration | F | Doelen die voor het hele team gelden. |
+| 219 | Collaboration | R | Een lijst waarop ieders eigen resultaat staat. |
+| 220 | Collaboration | F | Een bedrijf waar afdelingen veel samen doen. |
+| 221 | Collaboration | F | Een team waarin mensen elkaars werk kunnen overnemen. |
+| 222 | Collaboration | R | Een taak die blijft liggen tot jij er weer bent. |
+| 223 | Collaboration | F | Een vak leren door met een ander mee te lopen. |
+| 224 | Collaboration | R | Leren met een cursus die je alleen achter een scherm volgt. |
+| 225 | Collaboration | F | Een rooster dat jullie onderling verdelen. |
+| 226 | Flexibility | F | Een baan waarin geen dag hetzelfde is. |
+| 227 | Flexibility | R | Altijd op dezelfde tijd beginnen en stoppen. |
+| 228 | Flexibility | F | Pas in de ochtend horen wat er die dag moet gebeuren. |
+| 229 | Flexibility | R | Een vaste lijst met taken voor elke dag. |
+| 230 | Flexibility | F | Een planning die tijdens de dag nog kan veranderen. |
+| 231 | Flexibility | F | Wisselende diensten in plaats van vaste dagen. |
+| 232 | Flexibility | R | Een rooster dat maanden vooruit bekend is. |
+| 233 | Flexibility | F | De ene week veel uren werken en de andere week weinig. |
+| 234 | Flexibility | R | Elke week dezelfde vrije dag hebben. |
+| 235 | Flexibility | F | Een bericht krijgen of je vandaag extra wilt komen werken. |
+| 236 | Flexibility | F | Een baan waarbij je steeds op andere plekken bent. |
+| 237 | Flexibility | R | Elke dag naar hetzelfde adres rijden. |
+| 238 | Flexibility | F | Een bedrijf met meer vestigingen waar je kunt invallen. |
+| 239 | Flexibility | R | Een bureau of kluisje dat altijd van jou is. |
+| 240 | Flexibility | F | De ene dag buiten werken en de andere dag binnen. |
+| 241 | Flexibility | F | Een functie waarin je drie of vier rollen hebt. |
+| 242 | Flexibility | R | Een functie met steeds dezelfde taken. |
+| 243 | Flexibility | F | Bijspringen op een andere afdeling als het daar druk is. |
+| 244 | Flexibility | R | Eén vak waarin je jarenlang hetzelfde werk doet. |
+| 245 | Flexibility | F | Werk waar onverwachte klussen bij horen. |
+| 246 | Flexibility | F | Een bedrijf dat het plan omgooit als een klant iets anders wil. |
+| 247 | Flexibility | R | Een bedrijf dat het plan altijd volgt, ook bij spoed. |
+| 248 | Flexibility | F | Halverwege de dag met iets heel anders beginnen. |
+| 249 | Flexibility | R | Een week die precies gaat zoals hij gepland was. |
+| 250 | Flexibility | F | Een zaak waar het in de zomer heel anders is dan in de winter. |
+| 251 | Innovation | F | Een bedrijf dat ideeën van het personeel meteen test. |
+| 252 | Innovation | R | Een bedrijf dat alleen verandert als het echt moet. |
+| 253 | Innovation | F | Een middag per maand om samen nieuwe plannen te bedenken. |
+| 254 | Innovation | R | Een baas die zegt: zo doen we het hier altijd. |
+| 255 | Innovation | F | Een prijs voor het beste idee van het jaar. |
+| 256 | Innovation | F | Een bedrijf dat als eerste met nieuwe techniek werkt. |
+| 257 | Innovation | R | Machines en programma's die al jaren hetzelfde zijn. |
+| 258 | Innovation | F | Werken met robots, apps of slimme machines. |
+| 259 | Innovation | R | Een bedrijf dat wacht tot anderen iets nieuws hebben getest. |
+| 260 | Innovation | F | Een plek waar je proefversies van programma's krijgt. |
+| 261 | Innovation | F | Een bedrijf dat vaak met nieuwe producten komt. |
+| 262 | Innovation | R | Een zaak die al vijftig jaar hetzelfde maakt. |
+| 263 | Innovation | F | Een jong bedrijf dat nog van alles uitzoekt. |
+| 264 | Innovation | R | Een bekend bedrijf met een lange geschiedenis. |
+| 265 | Innovation | F | Een merk dat dingen anders doet dan de rest. |
+| 266 | Innovation | F | Een team dat elke paar maanden kijkt wat er beter kan. |
+| 267 | Innovation | R | Vaste methodes die iedereen uit zijn hoofd kent. |
+| 268 | Innovation | F | Een werkplek waar een proef ook mag mislukken. |
+| 269 | Innovation | R | Een vak dat je leert zoals het altijd is gedaan. |
+| 270 | Innovation | F | Op bezoek gaan bij andere bedrijven om iets nieuws te zien. |
+| 271 | Innovation | F | Een functie die elk jaar een beetje verandert. |
+| 272 | Innovation | R | Een beroep dat over tien jaar nog precies zo bestaat. |
+| 273 | Innovation | F | Een bedrijf dat proeven doet met andere werktijden. |
+| 274 | Innovation | R | Een bedrijf waar oude gewoontes worden bewaard. |
+| 275 | Innovation | F | Elk jaar les krijgen in een nieuwe techniek. |
+| 276 | PeopleFirst | F | Een baas die vraagt hoe het thuis gaat. |
+| 277 | PeopleFirst | R | Een baas die vooral naar de cijfers kijkt. |
+| 278 | PeopleFirst | F | Een baas die weet wat je naast je werk doet. |
+| 279 | PeopleFirst | R | Een baas die kort zegt hoeveel er vandaag af moet. |
+| 280 | PeopleFirst | F | Twee keer per jaar een gesprek dat alleen over jou gaat. |
+| 281 | PeopleFirst | F | Een bedrijf dat een goede sfeer net zo belangrijk vindt als omzet. |
+| 282 | PeopleFirst | R | Een scherm aan de muur met de verkoop van vandaag. |
+| 283 | PeopleFirst | F | Een beoordeling waarin meetelt hoe je met anderen omgaat. |
+| 284 | PeopleFirst | R | Een bedrijf waar je hogerop komt door de beste cijfers. |
+| 285 | PeopleFirst | F | Een feestje als iemand iets moeilijks heeft geleerd. |
+| 286 | PeopleFirst | F | Een bedrijf dat je vrij geeft als er thuis iets is. |
+| 287 | PeopleFirst | R | Een bedrijf waar het werk altijd voorgaat. |
+| 288 | PeopleFirst | F | Een rooster dat rekening houdt met je gezin. |
+| 289 | PeopleFirst | R | Een contract waarin staat hoeveel je per maand moet halen. |
+| 290 | PeopleFirst | F | Iemand op het werk bij wie je terechtkunt met zorgen. |
+| 291 | PeopleFirst | F | De tijd mogen nemen voor een klant die wil praten. |
+| 292 | PeopleFirst | R | Zo veel mogelijk klanten per uur helpen. |
+| 293 | PeopleFirst | F | Werk dat om mensen draait en niet om aantallen. |
+| 294 | PeopleFirst | R | Een teller die laat zien hoeveel je al hebt gedaan. |
+| 295 | PeopleFirst | F | Een winkel waar een goed gesprek meer telt dan een snelle verkoop. |
+| 296 | PeopleFirst | F | Een bedrijf dat mensen de tijd geeft om het werk te leren. |
+| 297 | PeopleFirst | R | Een bedrijf dat snel afscheid neemt van wie te weinig haalt. |
+| 298 | PeopleFirst | F | Een zaak waar ook mensen met een beperking meewerken. |
+| 299 | PeopleFirst | R | Een bedrijf waar je meer verdient als je meer verkoopt. |
+| 300 | PeopleFirst | F | Een baas die het voor zijn mensen opneemt. |
 
 **Legenda:** F = forward; R = reverse (`6 −` ruwe score).

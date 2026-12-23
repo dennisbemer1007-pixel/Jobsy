@@ -1,3 +1,5 @@
+using Jobsy.Core.Contracts.Scholen;
+
 namespace Jobsy.Core.Scholen.PupilPassport;
 
 public static class PupilPassportWebMapper
@@ -106,8 +108,25 @@ public static class PupilPassportWebMapper
             SubjectGroups: subjectGroups.Count == 0 ? null : subjectGroups,
             SchoolLeukItems: m.G78SchoolLeukItems,
             HobbyLeukItems: m.G78HobbyLeukItems,
-            BelangrijkItems: m.G78BelangrijkItems);
+            BelangrijkItems: m.G78BelangrijkItems,
+            Personality: m.G78Portrait?.Personality,
+            WorkPreferences: m.G78Portrait?.WorkPreferences,
+            Skills: Skills(m.G78Portrait));
     }
+
+    /// <summary>Every measured skill once: strengths first, then the rest, then what the pupil can grow in.</summary>
+    private static List<PupilG78PassportSkillDto>? Skills(PupilG78PortraitDto? portrait)
+        => portrait?.OtherSkills is not { } others
+            ? null
+            :
+            [
+                .. portrait.Strengths.Select(s => Skill(s, s.IsRelative ? PupilG78SkillGroup.Relative : PupilG78SkillGroup.Strength)),
+                .. others.Select(s => Skill(s, PupilG78SkillGroup.Other)),
+                .. portrait.Growth.Select(s => Skill(s, PupilG78SkillGroup.Growth)),
+            ];
+
+    private static PupilG78PassportSkillDto Skill(PupilG78CompetencyCardDto card, PupilG78SkillGroup group)
+        => new(card.Label, card.WhatIs, card.Text, group, card.WeeklyTip);
 
     private static string? DreamEncouragement(PupilPassportPdfModel m)
     {
@@ -172,6 +191,19 @@ public sealed record PupilG78PassportCardDto(
 
 public sealed record PupilG78PassportStrengthDto(string Title, string Subtitle, string IconKey);
 
+public enum PupilG78SkillGroup
+{
+    Strength,
+
+    /// <summary>Not a clear strength, but the skill this pupil shows most often.</summary>
+    Relative,
+    Other,
+    Growth,
+}
+
+public sealed record PupilG78PassportSkillDto(string Title, string WhatIs, string Text, PupilG78SkillGroup Group, string? Tip = null);
+
+/// <param name="Personality">Only filled for g78-4, just like <paramref name="WorkPreferences"/> and <paramref name="Skills"/>.</param>
 public sealed record PupilG78PassportWebDto(
     bool Enabled = false,
     string SchoolName = "",
@@ -200,7 +232,10 @@ public sealed record PupilG78PassportWebDto(
     IReadOnlyList<PupilG78PassportSubjectGroupDto>? SubjectGroups = null,
     IReadOnlyList<string>? SchoolLeukItems = null,
     IReadOnlyList<string>? HobbyLeukItems = null,
-    IReadOnlyList<string>? BelangrijkItems = null);
+    IReadOnlyList<string>? BelangrijkItems = null,
+    IReadOnlyList<PupilG78ScaleDto>? Personality = null,
+    IReadOnlyList<PupilG78ScaleDto>? WorkPreferences = null,
+    IReadOnlyList<PupilG78PassportSkillDto>? Skills = null);
 
 public sealed record PupilG78PassportSubjectGroupDto(
     string Title,

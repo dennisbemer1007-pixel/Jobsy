@@ -11,10 +11,10 @@ ROOT = Path(__file__).resolve().parents[3]
 CORE = ROOT / "Jobsy.Core" / "Rules"
 OUT = ROOT / "Jobsy.Core" / "Data" / "DeepItems"
 
+# Culture is left out on purpose: its texts are written per language and must not be replaced by machine translation.
 KIND_FILES = {
     "competence": CORE / "DeepAnalysisCompetenceItems.cs",
     "career": CORE / "DeepAnalysisCareerItems.cs",
-    "culture": CORE / "DeepAnalysisCultureItems.cs",
     "values": CORE / "DeepAnalysisValuesItems.cs",
 }
 

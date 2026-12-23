@@ -75,7 +75,8 @@ public sealed class CandidateInsightsComputer : ICandidateInsightsComputer
             competencyRow?.ResultaatgerichtheidPercent,
             competencyRow?.StressbestendigheidPercent,
             competencyRow?.InnovatiePercent,
-            competencyRow?.ExtraversiePercent);
+            competencyRow?.ExtraversiePercent,
+            competencyRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         var careerResolved = ProvisionalAssessmentScores.ResolveCareer(
             careerRow?.Status,
             careerRow?.AnswersJson,
@@ -84,11 +85,13 @@ public sealed class CandidateInsightsComputer : ICandidateInsightsComputer
             careerRow?.ArtisticPercent,
             careerRow?.SocialPercent,
             careerRow?.EnterprisingPercent,
-            careerRow?.ConventionalPercent);
+            careerRow?.ConventionalPercent,
+            careerRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         var cultureResolved = ProvisionalAssessmentScores.ResolveCulture(
             cultureRow?.Status,
             cultureRow?.AnswersJson,
-            ReadCulture(cultureRow));
+            ReadCulture(cultureRow),
+            cultureRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
         var valuesResolved = ProvisionalAssessmentScores.ResolveValues(
             valuesRow?.Status,
             valuesRow?.AnswersJson,
@@ -96,7 +99,8 @@ public sealed class CandidateInsightsComputer : ICandidateInsightsComputer
             valuesRow?.ConnectionPercent,
             valuesRow?.AchievementPercent,
             valuesRow?.StabilityPercent,
-            valuesRow?.ImpactPercent);
+            valuesRow?.ImpactPercent,
+            valuesRow?.QuickScanVersion ?? AssessmentTestVersions.V1);
 
         // WhoAmI story still requires completed tests (not provisional).
         var competency = competencyResolved is { IsProvisional: false, Scores: { IsComplete: true } }

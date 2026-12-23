@@ -102,7 +102,7 @@ public sealed partial class PupilPortalService
 
         if (PupilVakScores.IsComplete(progress.VakScoresJson))
         {
-            if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+            if (PupilG78V3FlowState.TracksSession(def.ScoringVersion))
             {
                 var (offerPending, _) = await TryG78V3CompletionAsync(
                     code,

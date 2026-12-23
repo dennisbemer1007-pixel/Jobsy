@@ -1,16 +1,17 @@
 using Jobsy.Core.PerspectiveComparison;
-using Jobsy.Core.Scholen.ParentQuestionnaire;
 
 namespace Jobsy.Tests.Scholen;
 
 public sealed class PerspectiveComparisonServiceTests
 {
+    private static readonly string[] Pair = ["9063", "9010"];
+
     [Fact]
     public void Same_side_counts_as_agreement_not_exact_value()
     {
         var subject = new Dictionary<string, int> { ["9063"] = 5, ["9010"] = 2 };
         var observer = new Dictionary<string, int> { ["9063"] = 4, ["9010"] = 1 };
-        var result = PerspectiveComparisonService.Compare(ParentQuestionnaireCatalog.ItemIdsInOrder, subject, observer);
+        var result = PerspectiveComparisonService.Compare(Pair, subject, observer);
         Assert.Equal(2, result.AgreementCount);
         Assert.Empty(result.Differences);
     }
@@ -20,7 +21,7 @@ public sealed class PerspectiveComparisonServiceTests
     {
         var subject = new Dictionary<string, int> { ["9063"] = 5 };
         var observer = new Dictionary<string, int> { ["9063"] = 1 };
-        var result = PerspectiveComparisonService.Compare(ParentQuestionnaireCatalog.ItemIdsInOrder, subject, observer);
+        var result = PerspectiveComparisonService.Compare(["9063"], subject, observer);
         Assert.Single(result.Differences);
         Assert.Equal(0, result.AgreementCount);
     }

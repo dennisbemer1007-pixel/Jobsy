@@ -155,8 +155,8 @@ public class PlatformFeatureSettings
     /// <summary>Proactive matching (Lobsy zoekt voor je + werkgever-shortlist). Default false.</summary>
     public bool ProactiveMatchingEnabled { get; set; }
 
-    /// <summary>Quick-Scan v2 catalogs for newly started candidate tests. Default false.</summary>
-    public bool TestsV2Enabled { get; set; }
+    /// <summary>Separate test modules for newly started candidate tests. Default true.</summary>
+    public bool TestsV2Enabled { get; set; } = true;
 
     /// <summary>Per-item practice examples on Quick-Scan flows. Default false.</summary>
     public bool TestItemExamplesEnabled { get; set; }

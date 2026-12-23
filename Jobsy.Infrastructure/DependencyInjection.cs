@@ -519,9 +519,7 @@ public static class DependencyInjection
         services.AddScoped<ITeacherPortalService, TeacherPortalService>();
         services.AddSingleton<IParentPassportLoginProtection, ParentPassportLoginProtection>();
         services.AddScoped<IParentPassportService, ParentPassportService>();
-        services.AddScoped<IParentQuestionnaireGate, ParentQuestionnaireGate>();
         services.AddScoped<IParentQuestionnaireService, ParentQuestionnaireService>();
-        services.AddSingleton<IParentConversationCardPdfService, Scholen.Passport.ParentConversationCardPdfService>();
         services.AddScoped<ISchoolAggregateSnapshotter, SchoolAggregateSnapshotter>();
         services.AddScoped<ISchoolRetentionService, SchoolRetentionService>();
         services.AddScoped<ISchoolReportingService, SchoolReportingService>();
@@ -624,6 +622,7 @@ public static class DependencyInjection
         services.AddScoped<ICandidateCompetencyService, CandidateCompetencyService>();
         services.AddScoped<ICandidateCulturePersonalityService, CandidateCulturePersonalityService>();
         services.AddScoped<ICandidateValuesService, CandidateValuesService>();
+        services.AddScoped<ICandidatePersonalityService, CandidatePersonalityService>();
         services.AddScoped<IAssessmentAdjustmentService, AssessmentAdjustmentService>();
         services.AddScoped<IAssessmentRetakeService, AssessmentRetakeService>();
         services.AddScoped<AssessmentSaveGuard>();
@@ -681,7 +680,6 @@ public static class DependencyInjection
         services.AddScoped<Jobsy.Infrastructure.Training.TrainingPartnerFeedImporter>();
         services.AddScoped<ITrainingPartnerService, TrainingPartnerService>();
         services.AddScoped<IDeepAnalysisService, DeepAnalysisService>();
-        services.AddSingleton<INormProvider, Johnson2014NormProvider>();
         services.AddHttpClient(OpenAiCompetenceDeepReportAiService.HttpClientName, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(20);
@@ -705,6 +703,8 @@ public static class DependencyInjection
         services.AddScoped<IAssessmentReportPdfService, AssessmentReportPdfService>();
         services.AddScoped<ISampleAssessmentReportPdfService, SampleAssessmentReportPdfService>();
         services.AddHostedService<AssessmentNormSnapshotHostedService>();
+        services.AddSingleton<PsychometricResponseBuffer>();
+        services.AddHostedService<PsychometricResponseHostedService>();
         services.AddScoped<ITalentPoolService, TalentPoolService>();
         services.AddScoped<AfterMatchMailer>();
         services.AddScoped<IAfterMatchService, AfterMatchService>();

@@ -135,7 +135,7 @@ public sealed partial class PupilPortalService
                 "Pupil result builder failed for {CodeId} session {SessionVersion}",
                 code.Id,
                 code.SessionVersion);
-            if (PupilG78V3FlowState.IsG78V3(def.ScoringVersion))
+            if (PupilG78V3FlowState.TracksSession(def.ScoringVersion))
             {
                 await MarkG78V3ResultBuildFailedAsync(code, cancellationToken);
             }

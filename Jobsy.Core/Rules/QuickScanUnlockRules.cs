@@ -19,7 +19,7 @@ public static class QuickScanUnlockRules
         var version = AssessmentTestVersions.Normalize(quickScanVersion ?? AssessmentTestVersions.V1);
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Competence, answersJson, version);
         var miniIds = TestDepthRules.MiniIds(AssessmentKind.Competence, version);
-        return miniIds.All(id => answers.TryGetValue(id, out var v) && v is >= 1 and <= 5);
+        return miniIds.All(id => answers.ContainsKey(id));
     }
 
     public static bool IsCareerMiniComplete(
@@ -35,6 +35,6 @@ public static class QuickScanUnlockRules
         var version = AssessmentTestVersions.Normalize(quickScanVersion ?? AssessmentTestVersions.V1);
         var answers = QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Career, answersJson, version);
         var miniIds = TestDepthRules.MiniIds(AssessmentKind.Career, version);
-        return miniIds.All(id => answers.TryGetValue(id, out var v) && v is >= 1 and <= 5);
+        return miniIds.All(id => answers.ContainsKey(id));
     }
 }

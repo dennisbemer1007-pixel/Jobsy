@@ -35,7 +35,7 @@ public static class WhoAmIKeywords
             items.Add((code, competency.Get(code)));
         }
 
-        foreach (var code in CulturePersonalityCatalog.CategoryCodes)
+        foreach (var code in culture.Known(CulturePersonalityCatalog.CategoryCodes))
         {
             items.Add((code, culture.Get(code)));
         }

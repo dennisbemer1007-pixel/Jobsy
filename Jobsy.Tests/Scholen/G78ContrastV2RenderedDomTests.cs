@@ -33,10 +33,10 @@ public sealed class G78ContrastV2RenderedDomTests
         var payload = await page.EvaluateAsync<string>(
             """
             () => {
-              const story = [...document.querySelectorAll('p.story-body')]
+              const story = [...document.querySelectorAll('[data-testid=ll-g78-result-story] p')]
                 .map(p => (p.textContent || '').trim())
                 .filter(t => t.length > 0);
-              const tiles = [...document.querySelectorAll('.rtile-txt')]
+              const tiles = [...document.querySelectorAll('.dbj-theme-card__body')]
                 .map(p => (p.textContent || '').trim())
                 .filter(t => t.length > 0);
               return JSON.stringify({ story, tiles });
@@ -46,6 +46,9 @@ public sealed class G78ContrastV2RenderedDomTests
         using var doc = JsonDocument.Parse(payload);
         var story = doc.RootElement.GetProperty("story").EnumerateArray().Select(e => e.GetString() ?? "").ToList();
         var tiles = doc.RootElement.GetProperty("tiles").EnumerateArray().Select(e => e.GetString() ?? "").ToList();
+
+        Assert.NotEmpty(story);
+        Assert.NotEmpty(tiles);
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var block in story.Concat(tiles))

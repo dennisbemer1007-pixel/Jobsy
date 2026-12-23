@@ -249,7 +249,7 @@ public sealed class MboHboLocalFlowPlaywrightTests : IClassFixture<RoleFunctiona
             _kestrel.Start();
             ServerAddress = _kestrel.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!
                 .Addresses.First(a => a.StartsWith("http://", StringComparison.Ordinal));
-            testHost.Start();
+            testHost.StartAndWait();
             return testHost;
         }
 

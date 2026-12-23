@@ -101,9 +101,14 @@
 
         var spokenQuestion = StripIdPrefix(question.Text);
         var hasExample = !string.IsNullOrWhiteSpace(question.Example);
+        var module = ModuleItem(question.Id);
+        var format = module is null ? AnswerFormat : module.Format.ToString();
+        var options = module?.OptionTextKeys.Select(key => Culture[key]).ToList();
         var spokenForReadAloud = hasExample
             ? $"{spokenQuestion} {question.Example}"
-            : spokenQuestion;
+            : options is { Count: > 0 }
+                ? $"{spokenQuestion} {string.Join(" ", options)}"
+                : spokenQuestion;
         <div class="test-flow__speak">
             @if (flowCompact && !string.IsNullOrWhiteSpace(QuestionTitle) && !TestBlockStageActive)
             {
@@ -115,9 +120,13 @@
             {
                 <p class="test-flow__lead">@QuestionLead</p>
             }
+            @if (format is not null)
+            {
+                <p class="test-flow__ask" data-testid="test-question-ask">@Culture[$"Module.Format.{format}.Question"]</p>
+            }
             <div class="test-flow__statement-row">
                 <blockquote class="test-flow__statement" id="@($"tf-stmt-{question.Id}")">
-                    “@spokenQuestion”
+                    @(module is null ? $"“{spokenQuestion}”" : spokenQuestion)
                 </blockquote>
                 <ReadAloudButton Text="@spokenForReadAloud"
                                  SpeechKey="@($"q-{Kind}-{question.Id}")"
@@ -133,6 +142,10 @@
                           QuestionId="question.Id"
                           Value="@(FlowAnswers.TryGetValue(question.Id, out var saved) ? saved : null)"
                           Interactive="true"
+                          Max="@(module?.MaxAnswer ?? 5)"
+                          LowLabel="@(format is null ? null : Culture[$"Module.Format.{format}.Low"])"
+                          HighLabel="@(format is null ? null : Culture[$"Module.Format.{format}.High"])"
+                          Options="@options"
                           InputPrefix="@InputPrefix"
                           StatementId="@($"tf-stmt-{question.Id}")"
                           RequestFocus="_focusRequest"
@@ -160,7 +173,7 @@
                             <li>
                                 <span class="test-flow__earlier-num" aria-hidden="true">@displayIndex.</span>
                                 <span class="test-flow__earlier-text">“@StripIdPrefix(q.Text)”</span>
-                                <strong class="test-flow__earlier-val">@val</strong>
+                                <strong class="test-flow__earlier-val">@AnswerLabel(q.Id, val)</strong>
                                 <button type="button" class="test-flow__adjust" @onclick="() => BeginEdit(qi)">
                                     @Culture["TestFlow.Adjust"]
                                 </button>
@@ -215,7 +228,14 @@
     [Parameter] public IReadOnlyDictionary<int, int> Answers { get; set; } = new Dictionary<int, int>();
     [Parameter] public int StartAt { get; set; }
     [Parameter] public TestDepthLevel Target { get; set; } = TestDepthLevel.Full;
+    /// <summary>Runs past the free level, e.g. the extra questions that extend a module to its standard length.</summary>
+    [Parameter] public int? StopAfter { get; set; }
     [Parameter] public QuestionnaireAutosave? Autosave { get; set; }
+    /// <summary>
+    /// Question and scale ends (<c>Module.Format.*</c>) for a questionnaire that is not a module.
+    /// Empty keeps the general "fits me" scale.
+    /// </summary>
+    [Parameter] public string? AnswerFormat { get; set; }
     [Parameter] public bool Compact { get; set; }
     [Parameter] public string? QuestionTitle { get; set; }
     [Parameter] public string? QuestionLead { get; set; }
@@ -260,7 +280,20 @@
     private IReadOnlyList<FlowQuestion> Ordered => Questions;
     private string? _orderedSignature;
 
-    private int TargetCount => Math.Min(Ordered.Count, TestDepthRules.CountFor(Kind, Target, QuickScanVersion));
+    private int TargetCount => Math.Min(
+        Ordered.Count,
+        StopAfter ?? TestDepthRules.CountFor(Kind, Target, QuickScanVersion));
+
+    /// <summary>Deep-analysis banks have their own ids and the older five-point scale.</summary>
+    private AssessmentModuleItem? ModuleItem(int id)
+        => Target != TestDepthLevel.Bottom && TestDepthRules.IsModule(Kind, QuickScanVersion)
+            ? AssessmentModuleCatalog.Find(Kind, id)
+            : null;
+
+    private string AnswerLabel(int id, int value)
+        => ModuleItem(id)?.Format == AssessmentItemFormat.Situation
+            ? ((char)('A' + value - 1)).ToString()
+            : value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private IReadOnlyList<int> OrderedQuestionIds { get; set; } = [];
 
@@ -491,7 +524,7 @@
     }
 
     private string BuildOrderedSignature()
-        => $"{QuickScanVersion}:{(int)Kind}:{Target}:{string.Join(',', Ordered.Take(TargetCount).Select(q => q.Id))}";
+        => $"{QuickScanVersion}:{(int)Kind}:{Target}:{StopAfter}:{string.Join(',', Ordered.Take(TargetCount).Select(q => q.Id))}";
 
     private void ApplyFirstUnansweredIndex()
     {
@@ -592,6 +625,9 @@
 
     private async Task FireLevelsAsync()
     {
+        // Past the free levels there is no level left to announce; only finishing counts.
+        if (StopAfter is not null) return;
+
         var count = AnsweredInTargetCount();
         foreach (var band in TestDepthRules.Levels(Kind, QuickScanVersion))
         {
@@ -726,7 +762,10 @@
             Kind,
             OrderedQuestionIds,
             _flowAnswers,
-            DomainForQuestionId);
+            DomainForQuestionId,
+            Target != TestDepthLevel.Bottom && TestDepthRules.IsModule(Kind, QuickScanVersion)
+                ? scale => scale.Length == 0 ? "" : Culture[AssessmentModuleCatalog.ScaleTextKey(Kind, scale)]
+                : null);
         var prefix = Culture[TestProgressInsight.PrefixKey(Kind)];
         var lines = labels
             .Select(label => Culture.Format("TestFlow.ProgressInsight.Line", prefix, label))

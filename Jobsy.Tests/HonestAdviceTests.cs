@@ -9,6 +9,7 @@ using Jobsy.Web.Localization;
 
 namespace Jobsy.Tests;
 
+[Collection("JobsyLanguagesState")]
 public class HonestAdviceTests
 {
     private const string CloudId = "781a6350-e686-45b9-b075-e4c8d5a05ff7";

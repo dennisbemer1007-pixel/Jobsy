@@ -22,9 +22,6 @@ public sealed class CompetenceDeepReport
     public List<CompetenceDeepOccupation> Occupations { get; set; } = [];
 
     public List<CompetenceDeepActionStep> ActionPlan { get; set; } = [];
-
-    /// <summary>Dutch one-liner crediting the Johnson (2014) norm source, or null when norms are unavailable.</summary>
-    public string? NormSourceLine { get; set; }
 }
 
 /// <summary>One Big Five trait section of the report, including its six facets.</summary>
@@ -41,12 +38,6 @@ public sealed class CompetenceDeepTraitReport
 
     /// <summary>Laag / Gemiddeld / Hoog.</summary>
     public string Level { get; set; } = "";
-
-    /// <summary>Norm-group mean (0-100), or null when norms are unavailable.</summary>
-    public double? NormMean { get; set; }
-
-    /// <summary>Dutch band label ("Lager/Vergelijkbaar/Hoger dan de meeste mensen"), or null when unavailable.</summary>
-    public string? NormBand { get; set; }
 
     public string Meaning { get; set; } = "";
 
@@ -78,11 +69,6 @@ public sealed class CompetenceDeepFacetReport
     /// <summary>0-100 score.</summary>
     public int Score { get; set; }
 
-    /// <summary>Norm-group mean (0-100), or null when norms are unavailable.</summary>
-    public double? NormMean { get; set; }
-
-    /// <summary>Dutch band label, or null when unavailable.</summary>
-    public string? NormBand { get; set; }
 }
 
 /// <summary>A suggested occupation/role that fits the candidate's top traits.</summary>

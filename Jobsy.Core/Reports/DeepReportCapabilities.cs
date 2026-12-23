@@ -28,8 +28,7 @@ public static class DeepReportCapabilities
         PdfPageCount: 9,
         Cards:
         [
-            new(DeepReportCardKey.RadarVsNorm, "TestResult.Card.Radar", "TestResult.Card.Radar.Sub.Competence"),
-            new(DeepReportCardKey.Comparison, "TestResult.Card.Comparison", "TestResult.Card.Comparison.Sub.Competence"),
+            new(DeepReportCardKey.RadarVsNorm, "Deep.Competence.TraitsTitle", "TestResult.Card.Radar.Sub.Competence"),
             new(DeepReportCardKey.Facets, "TestResult.Card.Facets.Competence", "TestResult.Card.Facets.Sub"),
             new(DeepReportCardKey.Occupations, "TestResult.Card.Occupations", "TestResult.Card.Occupations.Sub"),
             new(DeepReportCardKey.ActionPlan, "TestResult.Card.ActionPlan", "TestResult.Card.ActionPlan.Sub"),
@@ -59,7 +58,7 @@ public static class DeepReportCapabilities
             new(DeepReportCardKey.RadarVsNorm, "TestResult.Card.Radar", "TestResult.Card.Radar.Sub.Lobsy"),
             new(DeepReportCardKey.Employers, "TestResult.Card.Employers", "TestResult.Card.Employers.Sub"),
             new(DeepReportCardKey.Comparison, "TestResult.Card.Comparison", "TestResult.Card.Comparison.Sub.Lobsy"),
-            new(DeepReportCardKey.Facets, "TestResult.Card.Facets", "TestResult.Card.Facets.Sub.Culture"),
+            new(DeepReportCardKey.Facets, "TestResult.Card.Workplace", "TestResult.Card.Workplace.Sub"),
             new(DeepReportCardKey.ActionPlan, "TestResult.Card.ActionPlan", "TestResult.Card.ActionPlan.Sub"),
             new(DeepReportCardKey.StrengthsPitfalls, "TestResult.Card.Strengths", "TestResult.Card.Strengths.Sub")
         ],
@@ -95,12 +94,12 @@ public static class DeepReportCapabilities
 
     /// <summary>
     /// Runtime filter: hide Comparison when Lobsy norms are not ready (Career/Culture/Values).
-    /// Competence comparison always stays (Johnson 2014).
+    /// The Big Five report has no comparison card: there is no Dutch norm group for it.
     /// </summary>
     public static IReadOnlyList<CardSpec> VisibleCards(AssessmentKind kind, bool lobsyNormsReady)
     {
         var caps = For(kind);
-        if (kind is AssessmentKind.Competence || lobsyNormsReady)
+        if (lobsyNormsReady)
         {
             return caps.Cards;
         }

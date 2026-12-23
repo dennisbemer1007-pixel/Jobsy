@@ -14,6 +14,8 @@ public static class AssessmentScoringDocumentation
 
     public static string VersionNote(int version) => AssessmentTestVersions.Normalize(version) switch
     {
+        AssessmentTestVersions.V4 =>
+            "v4: vijf losse modules (persoonlijkheid 25/50, competenties 24/40, interesses 30/48, cultuur 24/36, waarden 20/40).",
         AssessmentTestVersions.V3 =>
             "Quick-Scan v3 (tier): 25 free items per instrument (v2 itembank-subset); diepte 150–200 betaald.",
         AssessmentTestVersions.V2 =>

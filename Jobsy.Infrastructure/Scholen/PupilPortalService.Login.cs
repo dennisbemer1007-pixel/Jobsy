@@ -280,7 +280,7 @@ public sealed partial class PupilPortalService
         var islandDone = code.Progress?.ChipsSavedAtUtc is not null;
         var puzzles = ParsePuzzles(code.Progress?.PuzzlesJson);
         var vakkenDone = VakkenComplete(def, code.Progress);
-        var resultBuildFailed = PupilG78V3FlowState.IsG78V3(def.ScoringVersion)
+        var resultBuildFailed = PupilG78V3FlowState.TracksSession(def.ScoringVersion)
                                 && IsG78V3ResultBuildFailed(code.Progress);
         var g78Ui = ResolveG78V3ProgressUi(def, code.Progress, code.Status == PupilCodeStatus.Completed
                         || code.Progress?.CompletedAtUtc is not null
@@ -301,9 +301,18 @@ public sealed partial class PupilPortalService
         var currentIndex = step.Kind == PupilFlowStepKind.Done
             ? total
             : step.Index;
-        var item = step.Kind == PupilFlowStepKind.Question
-            ? def.Bank.GetByGlobalIndex(step.Index)
-            : null;
+        PupilQuestionItem? item = null;
+        if (g78Ui.FlaggedReviewMode && g78Ui.Flagged.Count > 0 && code.Progress is not null)
+        {
+            var reviewFlow = PupilG78V3FlowState.Parse(code.Progress.G78V3FlowJson);
+            var reviewAt = PupilG78V3SessionFlow.FirstUnvisitedFlaggedIndex(reviewFlow) ?? g78Ui.Flagged[0];
+            currentIndex = reviewAt;
+            item = def.Bank.GetByGlobalIndex(reviewAt);
+        }
+        else if (step.Kind == PupilFlowStepKind.Question)
+        {
+            item = def.Bank.GetByGlobalIndex(step.Index);
+        }
         var plates = def.PlatesShed(answered);
         var likes = ParseTagList(code.Progress?.LikesJson);
         var dislikes = ParseTagList(code.Progress?.DislikesJson);

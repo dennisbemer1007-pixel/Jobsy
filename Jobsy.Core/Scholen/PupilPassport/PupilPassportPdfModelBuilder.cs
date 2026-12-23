@@ -71,9 +71,7 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             ? DateTime.UtcNow
             : result.CompletedAtUtc);
 
-        var dnaTiles = storyView.Tiles
-            .Select(t => (t.KidLabel, t.Explanation))
-            .ToList();
+        IReadOnlyList<(string Label, string Value)> dnaTiles = [];
 
         IReadOnlyList<PupilPassportSideJobType>? sideJobs = null;
         IReadOnlyList<PupilPassportSectorFit>? sectors = null;
@@ -142,11 +140,14 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         IReadOnlyList<PupilPassportSubjectGroup>? subjectGroups = null;
         IReadOnlyList<PupilG78BeroepssoortCard>? beroepen = null;
         IReadOnlyList<string>? topJobs = null;
-        string? samen = null;
         IReadOnlyList<string>? parentTips = null;
         IReadOnlyList<string>? teacherTips = null;
         IReadOnlyList<PupilPassportValueBar>? valueBars = null;
         var g78RiasecPending = false;
+        var g78MeasuresCulture = true;
+        PupilG78PortraitDto? portrait = null;
+        string? g78RiasecTitle = null;
+        string? g78RiasecSubtitle = null;
 
         if (variant == PupilPassportVariant.Groep78)
         {
@@ -161,48 +162,46 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
         {
             var vak = PupilVakScores.Parse(progress?.VakScoresJson);
             mirrorBody = null;
-            var answers = ParseG78Answers(progress?.AnswersJson);
-            var growthSet = PupilG78GrowthCompetencies
-                .SelectGrowthCategories(answers, maxCount: 4)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var storyStrong = PupilG78ContentAllocation
-                .StoryStrongCategories(answers, growthSet)
-                .Take(3)
-                .ToList();
-            strengths = PupilPassportStrengths.ForG78StoryCompetencies(storyStrong);
-            var factPkg = PupilG78FactStory.Build(result, progress, lang);
-            g78SchoolLeuk = factPkg.Preferences.SchoolLeuk;
-            g78HobbyLeuk = factPkg.Preferences.HobbyLeuk;
-            g78BelangrijkItems = factPkg.Preferences.BelangrijkItems;
-            var growthFoot = PupilPassportCopy.Get("LeerlingPassport.G78.Growth.Footnote");
-            g78GrowthItems = factPkg.GrowthCompetencies
-                .Take(2)
-                .Select(g => (g.Label, growthFoot))
-                .ToList();
+            g78MeasuresCulture = PupilG78ScoringCapabilities.MeasuresWorkEnvironment(result);
+            portrait = PupilG78Portrait.Build(result, progress);
+            (strengths, g78GrowthItems) = PupilG78PassportCompetencySections.FromPortrait(portrait);
+            var isV3 = string.Equals(result.ScoringVersion, PupilG78ScoringVersions.V3, StringComparison.Ordinal);
+            if (isV3)
+            {
+                g78SchoolLeuk = portrait.FavoriteSubjects.Select(s => s.Label).ToList();
+                g78HobbyLeuk = portrait.Hobbies.Select(h => h.Label).ToList();
+                g78BelangrijkItems = portrait.Values.Select(v => v.Title).ToList();
+            }
+            else
+            {
+                var preferences = PupilG78FactStory.Build(result, progress, lang).Preferences;
+                g78SchoolLeuk = preferences.SchoolLeuk;
+                g78HobbyLeuk = preferences.HobbyLeuk;
+                g78BelangrijkItems = preferences.BelangrijkItems;
+            }
+
             var (riasecBuilt, riasecPending) = PupilG78PassportPdfData.BuildRiasecBars(result);
             riasecBars = riasecBuilt;
             g78RiasecPending = riasecPending;
             valueBars = PupilG78PassportPdfData.BuildValueBars(result);
-            cultureSliders = BuildCultureSliders(result, lang);
+            cultureSliders = g78MeasuresCulture ? BuildCultureSliders(result, lang) : null;
             subjectGroups = PupilG78SubjectGroups.Build(vak, result, lang);
-            var beroepRanks = PupilG78CareerScoring.TopBeroepssoorten(result, vak, take: 10);
             var english = PupilVerhaalLocalized.IsEnglish(lang);
-            beroepen = beroepRanks
-                .Select((r, i) => new PupilG78BeroepssoortCard(
+            beroepen = portrait.Sectors
+                .Select((sector, i) => new PupilG78BeroepssoortCard(
                     i + 1,
-                    r.Key,
-                    PupilG78BeroepssoortCatalog.Title(r.Key, english),
-                    Omdat: null))
+                    sector.Key,
+                    PupilG78BeroepssoortCatalog.Title(sector.Key, english),
+                    Omdat: english ? PupilG78BeroepssoortCatalog.Omdat(sector.Key, english: true) : sector.Reason))
                 .ToList();
             var jobMatches = PupilG78CareerScoring.TopJobMatches(result, progress, vak, maxCount: 5);
             topJobs = jobMatches.Select(m => m.JobKey).ToList();
             cards = PupilPassportJobCards.BuildGroep78(jobMatches, result, progress, lang)
                 .Select((c, i) => c with
                 {
-                    WhyFit = PupilG78JobMatchExplanation.Build(jobMatches[i].JobKey, result, progress, lang)
+                    WhyFit = portrait.Jobs[i].Reason
                 })
                 .ToList();
-            samen = BuildSamenAssignment(result, lang);
             parentTips =
             [
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Parent.1", lang),
@@ -213,6 +212,28 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.1", lang),
                 PupilPassportLocalizedCopy.Get("LeerlingPassport.G78.Usage.Teacher.2", lang),
             ];
+            if (PupilG78V4Profile.IsV4(result))
+            {
+                var v4 = PupilG78V4PassportSections.Build(result, progress, lang);
+                strengths = v4.Strengths;
+                g78GrowthItems = v4.Growth;
+                cultureSliders = v4.WorkEnvironment;
+                riasecBars = v4.Interests;
+                g78RiasecTitle = v4.InterestsTitle;
+                g78RiasecSubtitle = v4.InterestsSubtitle;
+            }
+
+            dnaTiles = storyView.Tiles
+                .Where(t => g78MeasuresCulture || !string.Equals(t.ModelKey, "culture", StringComparison.OrdinalIgnoreCase))
+                .Where(t => !IsApologeticEmptyTile(t.Explanation, lang))
+                .Select(t => (t.KidLabel, t.Explanation))
+                .ToList();
+        }
+        else
+        {
+            dnaTiles = storyView.Tiles
+                .Select(t => (t.KidLabel, t.Explanation))
+                .ToList();
         }
 
         return new PupilPassportPdfModel(
@@ -270,7 +291,6 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             SubjectGroups: subjectGroups,
             BeroepssoortRanks: beroepen,
             TopJobKeys: topJobs,
-            SamenAssignment: samen,
             UsageParentTips: parentTips,
             UsageTeacherTips: teacherTips,
             ValueBars: valueBars,
@@ -278,22 +298,11 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
             G78HobbyLeukItems: g78HobbyLeuk,
             G78BelangrijkItems: g78BelangrijkItems,
             G78GrowthItems: g78GrowthItems,
-            G78RiasecPending: g78RiasecPending);
-    }
-
-    private static string BuildSamenAssignment(PupilResult result, string language)
-    {
-        var holland = (result.HollandCode ?? "S").Trim().ToUpperInvariant();
-        var letters = holland.Where(c => "RIASEC".Contains(c)).Take(2).ToList();
-        if (letters.Count == 0)
-        {
-            letters = ['S'];
-        }
-
-        var prompts = PupilStoryTemplates.ClassDiscussionPromptKeys(
-            letters[0].ToString(),
-            letters.Count > 1 ? letters[1].ToString() : letters[0].ToString());
-        return string.Join("\n\n", prompts.Select(k => PupilPassportLocalizedCopy.Get(k, language)));
+            G78RiasecPending: g78RiasecPending,
+            G78MeasuresCulture: g78MeasuresCulture,
+            G78Portrait: portrait,
+            G78RiasecTitle: g78RiasecTitle,
+            G78RiasecSubtitle: g78RiasecSubtitle);
     }
 
     private static IReadOnlyList<PupilPassportCultureSlider> BuildCultureSliders(PupilResult result, string language)
@@ -432,26 +441,24 @@ public sealed class PupilPassportPdfModelBuilder(IPupilStoryRenderer story)
     private static List<string> ResolveChipLabels(IReadOnlyList<string> keys, string language)
         => keys.Select(k => PupilPortalChipLabels.Label(k, language)).ToList();
 
-    private static IReadOnlyDictionary<string, int> ParseG78Answers(string? json)
-    {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return new Dictionary<string, int>(StringComparer.Ordinal);
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<Dictionary<string, int>>(json, JsonCaseInsensitive)
-                   ?? new Dictionary<string, int>(StringComparer.Ordinal);
-        }
-        catch (JsonException)
-        {
-            return new Dictionary<string, int>(StringComparer.Ordinal);
-        }
-    }
-
     private static string NormalizeLanguage(string language)
         => string.IsNullOrWhiteSpace(language) ? "nl" : language.Trim();
+
+    private static bool IsApologeticEmptyTile(string? explanation, string language)
+    {
+        if (string.IsNullOrWhiteSpace(explanation))
+        {
+            return true;
+        }
+
+        var noFact = PupilVerhaalLocalized.Get("LeerlingStory.Tile.NoFact", language);
+        if (string.Equals(explanation.Trim(), noFact, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        return explanation.Contains(PupilG78FactStory.EmptyBlockText, StringComparison.Ordinal);
+    }
 
     private static string? ProfileLabel(string? key) => key switch
     {

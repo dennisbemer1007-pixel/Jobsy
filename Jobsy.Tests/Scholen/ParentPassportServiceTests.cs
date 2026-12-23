@@ -182,6 +182,7 @@ public sealed class ParentPassportServiceTests
             _.GetRequiredService<IPupilQuestionSetRegistry>(),
             _.GetRequiredService<IPlatformFeatureService>(),
             new ParentPassportLoginProtection(),
+            new ParentQuestionnaireService(context, _.GetRequiredService<IPlatformFeatureService>()),
             TimeProvider.System));
         var sp = services.BuildServiceProvider();
         service = sp.GetRequiredService<ParentPassportService>();

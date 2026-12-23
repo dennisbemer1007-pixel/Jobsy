@@ -161,7 +161,7 @@ public static class PupilDroombaanSsrHtml
         sb.Append(antiforgeryFieldHtml);
         sb.Append("""<div class="job-picks" role="radiogroup" data-testid="ll-g78-job-picks" aria-label="Kies een beroep">""");
         var whyByKey = (model.Result.JobSuggestions ?? [])
-            .Select(s => (Key: PupilGroep78MockHtml.ResolveJobKey(s.Title), s.WhyFit, s.MatchPercent))
+            .Select(s => (Key: PupilGroep78MockHtml.ResolveJobKey(s.Title), s.WhyFit, s.IsRealMatch))
             .Where(x => !string.IsNullOrWhiteSpace(x.Key))
             .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
@@ -181,10 +181,10 @@ public static class PupilDroombaanSsrHtml
             string? coachLine = null;
             if (pick.IsRealMatch
                 && whyByKey.TryGetValue(pick.Key, out var suggestion)
-                && suggestion.MatchPercent >= 70)
+                && suggestion.IsRealMatch)
             {
                 whyPanel = PupilLeerlingSsrParts.Groep78JobWhyPanel(pick.Key, pick.Title, suggestion.WhyFit);
-                (meterParts, meterLabel, coachLine) = ResolveJobPickMiniMeter(pick.Key, model, suggestion.MatchPercent);
+                (meterParts, meterLabel, coachLine) = ResolveJobPickMiniMeter(pick.Key, model);
             }
 
             sb.Append(PupilGroep78MockHtml.JobPickCard(
@@ -261,7 +261,7 @@ public static class PupilDroombaanSsrHtml
         sb.Append(PupilGroep78SsrParts.NextSvg).Append("</button></div></form>");
 
         var suggestions = model.Result.JobSuggestions ?? [];
-        if (suggestions.Count > 0 && suggestions.Any(s => s.MatchPercent >= 70))
+        if (suggestions.Count > 0 && suggestions.Any(s => s.IsRealMatch))
         {
             sb.Append("<p class=\"jpick-hint\">").Append(WebUtility.HtmlEncode(culture["Leerling.G78.Dream.SuggestionsLead"])).Append("</p>");
             sb.Append("""<div class="ll-g78-job-suggestions" data-testid="ll-g78-dream-suggestions">""");
@@ -342,14 +342,8 @@ public static class PupilDroombaanSsrHtml
 
     private static (int Parts, string? Label, string? CoachLine) ResolveJobPickMiniMeter(
         string jobKey,
-        PupilDroombaanPageModel model,
-        int matchPercent)
+        PupilDroombaanPageModel model)
     {
-        if (matchPercent < 70)
-        {
-            return (0, null, null);
-        }
-
         var snapshot = model.Result.G78Scoring;
         if (snapshot is null)
         {
@@ -387,7 +381,7 @@ public static class PupilDroombaanSsrHtml
 
         foreach (var job in model.Result.JobSuggestions ?? [])
         {
-            if (job.MatchPercent < 70)
+            if (!job.IsRealMatch)
             {
                 continue;
             }

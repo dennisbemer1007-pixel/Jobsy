@@ -23,7 +23,7 @@
     {
         <div class="tests-overview__head">
             <h3 class="tests-overview__title">@Culture["Tests.OverviewTitle"]</h3>
-            <p class="tests-overview__progress muted">@Culture.Format("Tests.Progress", _doneCount, 4)</p>
+            <p class="tests-overview__progress muted">@Culture.Format("Tests.Progress", _doneCount, Jobsy.Core.Rules.AssessmentTestCatalog.All.Length)</p>
         </div>
 
         <div class="test-tile-grid" role="list">
@@ -101,7 +101,9 @@
                 tile.Accent,
                 tile.StatusKey,
                 tile.Icon,
-                tile.Outcome,
+                tile.OutcomeKeys is { Count: > 0 } keys
+                    ? string.Join(", ", keys.Select(key => Culture[key]))
+                    : tile.Outcome,
                 tile.FreeCount,
                 tile.FreeMinutes));
         }
@@ -134,6 +136,7 @@
                 return;
             }
 
+            var personality = await Api.GetMyPersonalityAsync();
             var competence = await Api.GetMyCompetenciesAsync();
             var career = await Api.GetMyCareerInterestsAsync();
             var culture = await Api.GetMyCultureAsync();
@@ -144,7 +147,7 @@
             var valuesDeep = await Api.GetDeepAnalysisAsync("values");
             ApplyModel(TestsOverviewBuilder.Paint(
                 competence, career, culture, values,
-                competenceDeep, careerDeep, cultureDeep, valuesDeep));
+                competenceDeep, careerDeep, cultureDeep, valuesDeep, personality));
             _loaded = true;
         }
         catch (Exception ex) when (!CircuitInterop.IsCircuitGone(ex))

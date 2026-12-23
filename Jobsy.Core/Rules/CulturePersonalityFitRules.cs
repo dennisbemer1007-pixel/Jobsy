@@ -9,13 +9,13 @@ public static class CulturePersonalityFitRules
     /// <summary>Similarity 0–1 between two culture/personality profiles on culture dimensions.</summary>
     public static double CultureFit01(CulturePersonalityScores candidate, CulturePersonalityScores company)
     {
-        var sum = 0d;
-        foreach (var code in CulturePersonalityCatalog.CultureDimensionCodes)
+        var known = candidate.Known(CulturePersonalityCatalog.CultureDimensionCodes).ToList();
+        if (known.Count == 0)
         {
-            sum += DimFit01(candidate.Get(code), company.Get(code));
+            known = [.. CulturePersonalityCatalog.CultureDimensionCodes];
         }
 
-        return sum / CulturePersonalityCatalog.CultureDimensionCodes.Length;
+        return known.Average(code => DimFit01(candidate.Get(code), company.Get(code)));
     }
 
     public static int CultureFitPercent(CulturePersonalityScores candidate, CulturePersonalityScores company)
@@ -25,13 +25,8 @@ public static class CulturePersonalityFitRules
     public static double PillarFit01(string pillarId, CulturePersonalityScores scores)
     {
         var targets = Targets(pillarId);
-        var sum = 0d;
-        foreach (var (code, target) in targets)
-        {
-            sum += DimFit01(scores.Get(code), target);
-        }
-
-        return sum / targets.Length;
+        var known = targets.Where(t => scores.TryGet(t.Code) is not null).ToArray();
+        return (known.Length == 0 ? targets : known).Average(t => DimFit01(scores.Get(t.Code), t.Target));
     }
 
     /// <summary>Personality facet contribution for vacancy title heuristics (replaces DISC job-fit).</summary>
@@ -45,7 +40,7 @@ public static class CulturePersonalityFitRules
             return PersonalityAverage(scores) / 100d;
         }
 
-        return needed.Select(scores.Get).Average() / 100d;
+        return KnownAverage(needed, scores) / 100d;
     }
 
     public static int FitPercent(CareerOccupation? occupation, CulturePersonalityScores scores)
@@ -56,7 +51,7 @@ public static class CulturePersonalityFitRules
             return PersonalityAverage(scores);
         }
 
-        return (int)Math.Round(needed.Select(scores.Get).Average(), MidpointRounding.AwayFromZero);
+        return (int)Math.Round(KnownAverage(needed, scores), MidpointRounding.AwayFromZero);
     }
 
     public static IReadOnlyList<string> NeededFacets(CareerOccupation? occupation)
@@ -113,8 +108,15 @@ public static class CulturePersonalityFitRules
 
     private static int PersonalityAverage(CulturePersonalityScores scores)
         => (int)Math.Round(
-            CulturePersonalityCatalog.PersonalityFacetCodes.Select(scores.Get).Average(),
+            KnownAverage(CulturePersonalityCatalog.PersonalityFacetCodes, scores),
             MidpointRounding.AwayFromZero);
+
+    /// <summary>Neutral when none of the dimensions was asked, so an unasked trait never moves a match.</summary>
+    private static double KnownAverage(IReadOnlyList<string> codes, CulturePersonalityScores scores)
+    {
+        var known = scores.Known(codes).ToList();
+        return known.Count == 0 ? ProvisionalAssessmentScores.NeutralFillPercent : known.Average(scores.Get);
+    }
 
     private static (string Code, int Target)[] Targets(string pillarId)
         => pillarId.Trim().ToLowerInvariant() switch

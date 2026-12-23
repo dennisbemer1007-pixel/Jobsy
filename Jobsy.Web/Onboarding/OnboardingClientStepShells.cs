@@ -536,7 +536,9 @@ internal static class OnboardingClientStepShells
             sb.Append("<p class=\"test-flow__lead\" style=\"");
             sb.Append(leadStyle);
             sb.Append("\">");
-            sb.Append(WebUtility.HtmlEncode(culture["Onboarding.Test.Lead"]));
+            sb.Append(WebUtility.HtmlEncode(culture[questions.Any(q => q.Format is not null)
+                ? "TestFlow.QuestionLead.Module"
+                : "Onboarding.Test.Lead"]));
             sb.Append("</p>");
         }
 
@@ -570,7 +572,7 @@ internal static class OnboardingClientStepShells
         {
             var segQuestion = questions[seg];
             answers.TryGetValue(segQuestion.Id, out var segScore);
-            var segAnswered = segScore is >= 1 and <= 5;
+            var segAnswered = segQuestion.IsAnswered(segScore);
             var segCurrent = seg == activeIndex;
             var segStyle = segAnswered
                 ? "background:var(--brand)"
@@ -584,22 +586,29 @@ internal static class OnboardingClientStepShells
 
         sb.Append("</div>");
 
+        if (question.Format is { } askFormat)
+        {
+            sb.Append("<p class=\"test-flow__ask\" data-testid=\"test-question-ask\">");
+            sb.Append(WebUtility.HtmlEncode(culture[$"Module.Format.{askFormat}.Question"]));
+            sb.Append("</p>");
+        }
+
         sb.Append("<blockquote class=\"test-flow__statement\" style=\"");
         sb.Append(statementStyle);
-        sb.Append("\">“");
-        sb.Append(WebUtility.HtmlEncode(question.Text));
-        sb.Append("”</blockquote>");
+        sb.Append("\">");
+        sb.Append(WebUtility.HtmlEncode(question.Format is null ? $"“{question.Text}”" : question.Text));
+        sb.Append("</blockquote>");
         sb.Append("<div class=\"test-likert__labels\" style=\"");
         sb.Append(scaleLabelsStyle);
         sb.Append("\"><span>");
-        sb.Append(WebUtility.HtmlEncode(culture["TestFlow.Scale.Low"]));
+        sb.Append(WebUtility.HtmlEncode(culture[question.Format is { } lowFormat ? $"Module.Format.{lowFormat}.Low" : "TestFlow.Scale.Low"]));
         sb.Append("</span><span>");
-        sb.Append(WebUtility.HtmlEncode(culture["TestFlow.Scale.High"]));
+        sb.Append(WebUtility.HtmlEncode(culture[question.Format is { } highFormat ? $"Module.Format.{highFormat}.High" : "TestFlow.Scale.High"]));
         sb.Append("</span></div>");
         sb.Append("<div class=\"ob-client-mini-likert\" role=\"group\" style=\"");
         sb.Append(likertRowStyle);
         sb.Append("\">");
-        for (var score = 1; score <= 5; score++)
+        for (var score = 1; score <= question.MaxAnswer; score++)
         {
             var on = selected == score;
             sb.Append("<button type=\"submit\" name=\"obMiniPick\" value=\"");

@@ -37,6 +37,10 @@
     <EmbeddedResource Include="Assets\Fonts\Nunito-Regular.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.Nunito-Regular.ttf" />
     <EmbeddedResource Include="Assets\Fonts\Nunito-Bold.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.Nunito-Bold.ttf" />
     <EmbeddedResource Include="Assets\Fonts\Fredoka-SemiBold.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.Fredoka-SemiBold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\Fraunces-Bold.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.Fraunces-Bold.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\NunitoSans-Regular.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.NunitoSans-Regular.ttf" />
+    <EmbeddedResource Include="Assets\Fonts\NunitoSans-Bold.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.NunitoSans-Bold.ttf" />
+    <EmbeddedResource Include="Assets\Beroepen\*.webp" LogicalName="Jobsy.Infrastructure.Assets.Beroepen.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Fonts\Caveat-Regular.ttf" LogicalName="Jobsy.Infrastructure.Assets.Fonts.Caveat-Regular.ttf" />
     <EmbeddedResource Include="Assets\Brand\mascot-128.png" LogicalName="Jobsy.Infrastructure.Assets.Brand.mascot-128.png" />
   </ItemGroup>

@@ -1454,7 +1454,7 @@
             var row = document.createElement("div");
             row.className = "ob-client-mini-likert";
             var saved = (initial.answers || {})[q.id];
-            for (var v = 1; v <= 5; v++) {
+            for (var v = 1; v <= (q.max || 5); v++) {
                 var btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "lobsy-choice-tile";
@@ -1486,7 +1486,7 @@
             if (!m) return;
             var qid = parseInt(m[1], 10);
             var val = parseInt(input.value, 10);
-            if (qid && val >= 1 && val <= 5) map[qid] = val;
+            if (qid && val >= 1 && val <= 6) map[qid] = val;
         });
         return map;
     }
@@ -2122,7 +2122,7 @@
         }
         var qid = parseInt(parts[0], 10);
         var score = parseInt(parts[1], 10);
-        if (!qid || !(score >= 1 && score <= 5)) {
+        if (!qid || !(score >= 1 && score <= 6)) {
             return;
         }
         var name = "miniAnswers[" + qid + "]";

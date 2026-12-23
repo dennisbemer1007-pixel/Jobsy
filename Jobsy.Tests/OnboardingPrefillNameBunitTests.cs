@@ -42,6 +42,7 @@ public sealed class OnboardingPrefillNameBunitTests : BunitContext
         Services.AddSingleton(sp => new GratisDnaMergeService(
             sp.GetRequiredService<GratisDnaStorage>(),
             sp.GetRequiredService<JobsyApiClient>(),
+            sp.GetRequiredService<IFeatureFlags>(),
             sp.GetRequiredService<ILogger<GratisDnaMergeService>>()));
         Services.AddSingleton<IReferenceVerificationFeatureGate>(new StubReferenceGate());
         Services.AddSingleton<IOnboardingFinaleV2Gate>(new FixedFinaleGate());

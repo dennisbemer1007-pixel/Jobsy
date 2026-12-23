@@ -1,902 +1,902 @@
 {
- "1": {
-  "prompt": "Wolę sam wykonywać zadania, bez ciągłego sprawdzania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "151": {
+  "prompt": "Szef, który mówi, co ma być gotowe, a sposób zostawia tobie.",
+  "example": "Przykład: dostajesz nowe zadanie. Kto decyduje, jak je wykonasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "2": {
-  "prompt": "Sam chciałbym zaplanować porządek moich obowiązków.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "3": {
-  "prompt": "Czuję się silniejsza, kiedy wybieram pracę.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "4": {
-  "prompt": "Wolę poczekać na instrukcje, zanim cokolwiek zacznę.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "152": {
+  "prompt": "Instrukcja krok po kroku na ścianie, której wszyscy dokładnie się trzymają.",
+  "example": "Przykład: dostajesz nowe zadanie. Kto decyduje, jak je wykonasz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "5": {
-  "prompt": "Sam wymyślę rozwiązanie, jeśli nie będzie w pobliżu nadzorcy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "153": {
+  "prompt": "Zespół, w którym każdy może mieć własny styl pracy.",
+  "example": "Przykład: dostajesz nowe zadanie. Kto decyduje, jak je wykonasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "6": {
-  "prompt": "Lubię, gdy mogę sam zorganizować dzień pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "7": {
-  "prompt": "Lubię brać odpowiedzialność za dużo pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "8": {
-  "prompt": "Będę niepewny, jeśli będę musiał pracować bez ścisłego kroku... Tak.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "154": {
+  "prompt": "Szef, który pokazuje, jak wykonać każde zadanie.",
+  "example": "Przykład: dostajesz nowe zadanie. Kto decyduje, jak je wykonasz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "9": {
-  "prompt": "Zadaję sobie pytania, gdy coś jest niejasne, zamiast siedzieć cicho.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "155": {
+  "prompt": "Stanowisko z dużą swobodą i małą liczbą przepisów.",
+  "example": "Przykład: dostajesz nowe zadanie. Kto decyduje, jak je wykonasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "10": {
-  "prompt": "Wolę ulepszyć metodę niż zostawić wszystko tak jak jest.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "156": {
+  "prompt": "Dzień pracy, który możesz w całości zaplanować po swojemu.",
+  "example": "Przykład: czeka pięć zadań. Kto wybiera, od którego zaczniesz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "11": {
-  "prompt": "Wolę zwracać zadania, kiedy nikt nie powiedział dokładnie jak.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "157": {
+  "prompt": "Grafik, w którym co do godziny zapisano, co robisz.",
+  "example": "Przykład: czeka pięć zadań. Kto wybiera, od którego zaczniesz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "12": {
-  "prompt": "Mogę pójść dalej, jeśli cele są jasne, nawet bez stałego monitorowania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "158": {
+  "prompt": "Przerwa w chwili, którą wybierzesz.",
+  "example": "Przykład: czeka pięć zadań. Kto wybiera, od którego zaczniesz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "13": {
-  "prompt": "Wybieram narzędzia do szybszego przygotowania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "14": {
-  "prompt": "Chciałbym prosić o pozwolenie Todda na każdą małą decyzję.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "159": {
+  "prompt": "Planista, który co rano rozdziela zadania.",
+  "example": "Przykład: czeka pięć zadań. Kto wybiera, od którego zaczniesz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "15": {
-  "prompt": "Czuję się dumny, że sam rozwiązałem problem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "160": {
+  "prompt": "Samodzielna decyzja, czy pracujesz w domu, czy w firmie.",
+  "example": "Przykład: czeka pięć zadań. Kto wybiera, od którego zaczniesz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "16": {
-  "prompt": "Czuję Razem się jak w domu w zespole, w którym Ostrożne imię.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "161": {
+  "prompt": "Firma, w której drobne problemy możesz rozwiązać od razu.",
+  "example": "Przykład: klient chce zwrotu pieniędzy. Czy możesz załatwić to bez pytania?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "17": {
-  "prompt": "Zwykle lubię lekki żart o pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "18": {
-  "prompt": "Rozmawiam o zwykłych sprawach z kolegami, nie tylko o pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "19": {
-  "prompt": "Lubię formalny ton, nawet w małych pytaniach.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "162": {
+  "prompt": "Konieczność uzyskania zgody, zanim zrobisz coś inaczej niż zwykle.",
+  "example": "Przykład: klient chce zwrotu pieniędzy. Czy możesz załatwić to bez pytania?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "20": {
-  "prompt": "Wolę wysłać krótką wiadomość, niż długi e-mail.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "163": {
+  "prompt": "Własny mały budżet na drobne zakupy.",
+  "example": "Przykład: klient chce zwrotu pieniędzy. Czy możesz załatwić to bez pytania?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "21": {
-  "prompt": "Podoba mi się, kiedy kierownik po prostu spaceruje po podłodze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "22": {
-  "prompt": "Lubię pracować w atmosferze, w której można nazwać błędy na głos.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "23": {
-  "prompt": "Staję się spięty z powodu zbyt wielu nieformalnych rozmów podczas służby.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "164": {
+  "prompt": "Szef, który każdą decyzję podejmuje osobiście.",
+  "example": "Przykład: klient chce zwrotu pieniędzy. Czy możesz załatwić to bez pytania?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "24": {
-  "prompt": "Myślę, że hierarchia jest mniej ważna niż pomoc sobie nawzajem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "165": {
+  "prompt": "Możliwość dania klientowi rozwiązania od ręki, bez telefonu do biura.",
+  "example": "Przykład: klient chce zwrotu pieniędzy. Czy możesz załatwić to bez pytania?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "25": {
-  "prompt": "Łatwo rozmawiam z kolegą, nawet jeśli jest wyższy rangą.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "166": {
+  "prompt": "Przełożony, który przychodzi tylko wtedy, gdy o to poprosisz.",
+  "example": "Przykład: całe popołudnie pracujesz nad zadaniem. Jak często ktoś zagląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "26": {
-  "prompt": "Czekam, aż ktoś inny zacznie rozmawiać jednoczesnie.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "167": {
+  "prompt": "Przełożony, który kilka razy dziennie ogląda twoją pracę.",
+  "example": "Przykład: całe popołudnie pracujesz nad zadaniem. Jak często ktoś zagląda?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "27": {
-  "prompt": "Lubię otwarte drzwi i krótkie linie bardziej niż stałe procedury dla wszystkiego.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "168": {
+  "prompt": "Firma oparta na zaufaniu, bez list kontrolnych.",
+  "example": "Przykład: całe popołudnie pracujesz nad zadaniem. Jak często ktoś zagląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "28": {
-  "prompt": "Chciałbym podzielić się wskazówką z kolegą bez formalnych konsultacji.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "29": {
-  "prompt": "Chciałbym mieć oficjalne spotkanie, zanim umówię się z kolegą.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "169": {
+  "prompt": "Stała kontrola na koniec każdej zmiany.",
+  "example": "Przykład: całe popołudnie pracujesz nad zadaniem. Jak często ktoś zagląda?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "30": {
-  "prompt": "Czuję się komfortowo, kiedy zespół komunikuje się nieformalnie i bezpośrednio.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "170": {
+  "prompt": "Cały tydzień pracy bez raportu po drodze.",
+  "example": "Przykład: całe popołudnie pracujesz nad zadaniem. Jak często ktoś zagląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "31": {
-  "prompt": "Dostaję energię z zakończenia pracy razem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "171": {
+  "prompt": "Projekt, który od początku do końca należy do ciebie.",
+  "example": "Przykład: jest projekt na miesiąc. Kto nim kieruje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "32": {
-  "prompt": "Zobaczę, czy ktoś może coś wymyślić, kiedy utknę.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "33": {
-  "prompt": "Lubię dzielić się informacjami, żeby zespół mógł ruszyć dalej.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "34": {
-  "prompt": "Wolę pracować sam i oddać się, kiedy wszystko będzie gotowe.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "172": {
+  "prompt": "Stanowisko z dokładnym opisem, co należy do zadań, a co nie.",
+  "example": "Przykład: jest projekt na miesiąc. Kto nim kieruje?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "35": {
-  "prompt": "Chciałbym się zgodzić z moimi kolegami posłami, zanim dojdziemy do szczytu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "173": {
+  "prompt": "Możliwość zapisania własnych celów na ten rok.",
+  "example": "Przykład: jest projekt na miesiąc. Kto nim kieruje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "36": {
-  "prompt": "Cieszę się, że mogę pomóc nowemu koledze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "37": {
-  "prompt": "Myślę, że warto omówić podział pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "38": {
-  "prompt": "Unikam spotkań zespołowych. To zajmuje zbyt dużo czasu.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "174": {
+  "prompt": "Podręcznik z zasadami na każdą sytuację.",
+  "example": "Przykład: jest projekt na miesiąc. Kto nim kieruje?",
   "reverse": true,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "39": {
-  "prompt": "Chciałbym uczcić mały sukces w zespole.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "175": {
+  "prompt": "Własny wybór narzędzi lub programów do pracy.",
+  "example": "Przykład: jest projekt na miesiąc. Kto nim kieruje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Autonomy"
  },
- "40": {
-  "prompt": "Słucham tego, czego inni potrzebują, zanim ruszę naprzód.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "176": {
+  "prompt": "Firma, w której wszyscy są na „ty”, także z dyrekcją.",
+  "example": "Przykład: zadajesz szefowi pytanie. Jak ze sobą rozmawiacie?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "41": {
-  "prompt": "Ciężko mi dzielić się pracą z innymi.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "177": {
+  "prompt": "Miejsce pracy, w którym do kierownictwa mówi się „pan” lub „pani”.",
+  "example": "Przykład: zadajesz szefowi pytanie. Jak ze sobą rozmawiacie?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "42": {
-  "prompt": "Dostosowuję tempo, żeby trzymać nas razem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "178": {
+  "prompt": "Szef, z którym rozmawia się też o weekendzie.",
+  "example": "Przykład: zadajesz szefowi pytanie. Jak ze sobą rozmawiacie?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "43": {
-  "prompt": "Oferuję, że przejmę część, kiedy kolega ma problemy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "44": {
-  "prompt": "Wolę zachować swoje podejście do siebie, dopóki nie nadejdzie koniec.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "179": {
+  "prompt": "Rozmowy wyłącznie o pracy.",
+  "example": "Przykład: zadajesz szefowi pytanie. Jak ze sobą rozmawiacie?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "45": {
-  "prompt": "Uważam współpracę za siłę, a nie opóźnienie.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "180": {
+  "prompt": "Ekipa, w której dużo się żartuje.",
+  "example": "Przykład: zadajesz szefowi pytanie. Jak ze sobą rozmawiacie?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "46": {
-  "prompt": "Łatwo się zmieniam planując zmiany.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "181": {
+  "prompt": "Możliwość przychodzenia do pracy w codziennym ubraniu.",
+  "example": "Przykład: jest poniedziałek rano. W co się ubierasz i jak wygląda miejsce pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "47": {
-  "prompt": "Zwykle lubię zmieniać zadania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "48": {
-  "prompt": "Mogę szybko przejść z jednej pracy do drugiej.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "49": {
-  "prompt": "Denerwuję się, gdy moja zwykła runda się rozbija.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "182": {
+  "prompt": "Firma ze ścisłymi zasadami ubioru.",
+  "example": "Przykład: jest poniedziałek rano. W co się ubierasz i jak wygląda miejsce pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "50": {
-  "prompt": "Cieszę się, że mogę tylko pomóc w nagłej pracy, której nie było na mojej liście.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "183": {
+  "prompt": "Stołówka, w której dyrekcja i pracownicy jedzą przy jednym stole.",
+  "example": "Przykład: jest poniedziałek rano. W co się ubierasz i jak wygląda miejsce pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "51": {
-  "prompt": "Dostosowuję swoją pracę, jeśli klient lub sezon zapyta o coś innego.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "52": {
-  "prompt": "Zachowam spokój, gdy o 10: 30 pojawi się nowy priorytet.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "53": {
-  "prompt": "Chcę tych samych zadań codziennie w tej samej kolejności.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "184": {
+  "prompt": "Biuro, które zawsze wygląda schludnie i oficjalnie.",
+  "example": "Przykład: jest poniedziałek rano. W co się ubierasz i jak wygląda miejsce pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "54": {
-  "prompt": "Wolę błagać trochę więcej, niż mieć wszystko związane.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "185": {
+  "prompt": "Kącik, który możesz ozdobić własnymi zdjęciami i roślinami.",
+  "example": "Przykład: jest poniedziałek rano. W co się ubierasz i jak wygląda miejsce pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "55": {
-  "prompt": "Myślę, że to w porządku zrobić coś innego dzisiaj niż wczoraj.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "186": {
+  "prompt": "Zamiana dnia jedną krótką wiadomością na telefonie.",
+  "example": "Przykład: chcesz zamienić się dniem. Jak to załatwiasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "56": {
-  "prompt": "Sprzeciwiam się ostatnimi zmianami, nawet jeśli są one potrzebne.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "187": {
+  "prompt": "Prośba o wolne na oficjalnym formularzu.",
+  "example": "Przykład: chcesz zamienić się dniem. Jak to załatwiasz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "57": {
-  "prompt": "Mogę szybko pracować nad tymczasowym dodatkowym zadaniem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "188": {
+  "prompt": "Dyrektor, do którego wchodzi się bez zapowiedzi.",
+  "example": "Przykład: chcesz zamienić się dniem. Jak to załatwiasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "58": {
-  "prompt": "Widzę zmianę na podłodze jako coś, z czym sobie poradzę.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "59": {
-  "prompt": "Robię się niespokojny, kiedy nie ma ustalonego harmonogramu na cały tydzień.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "189": {
+  "prompt": "Umawianie spotkania, gdy chcesz porozmawiać z kimś z kierownictwa.",
+  "example": "Przykład: chcesz zamienić się dniem. Jak to załatwiasz?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "60": {
-  "prompt": "Będę użyteczny, jeśli drużyna będzie musiała się zginać tłumem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "190": {
+  "prompt": "Szybkie załatwianie spraw przy ekspresie do kawy.",
+  "example": "Przykład: chcesz zamienić się dniem. Jak to załatwiasz?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "61": {
-  "prompt": "Lubię myśleć o mądrzejszym sposobie wykonywania tej samej pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "191": {
+  "prompt": "Narada przy kuchennym stole zamiast w sali konferencyjnej.",
+  "example": "Przykład: jest spotkanie. Jak ono przebiega?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "62": {
-  "prompt": "Wypróbowuję nowe narzędzie, jeśli oszczędzi czas.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "63": {
-  "prompt": "Proponuję lepsze pomysły, nawet jeśli są jeszcze małe.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "64": {
-  "prompt": "Trzymam się starej metody, nawet jeśli jest powolna.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "192": {
+  "prompt": "Zebrania ze stałym porządkiem i protokołem.",
+  "example": "Przykład: jest spotkanie. Jak ono przebiega?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "65": {
-  "prompt": "Ciekawi mnie, kiedy wprowadza się nową metodę.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "193": {
+  "prompt": "Możliwość powiedzenia wprost, że plan jest zły.",
+  "example": "Przykład: jest spotkanie. Jak ono przebiega?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "66": {
-  "prompt": "Sprawdzę w innych zespołach, jak rozwiążą problem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "67": {
-  "prompt": "Ośmielam się przedstawić nierozstrzygniętą propozycję.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "68": {
-  "prompt": "Podejrzewam nowe pomysły, dopóki nikt ich nie używa od dawna.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "194": {
+  "prompt": "Ustalenia zawsze spisane na papierze.",
+  "example": "Przykład: jest spotkanie. Jak ono przebiega?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "69": {
-  "prompt": "Wolę eksperymentować, niż czekać na idealny plan.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "195": {
+  "prompt": "Wiadomości od współpracowników, a nie z oficjalnego pisma.",
+  "example": "Przykład: jest spotkanie. Jak ono przebiega?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "70": {
-  "prompt": "Szybko zauważam, kiedy proces stał się niepotrzebnie uciążliwy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "196": {
+  "prompt": "Firma, która świętuje urodziny przy torcie.",
+  "example": "Przykład: ktoś w zespole ma urodziny. Co się wtedy dzieje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "71": {
-  "prompt": "Nie lubię burzy mózgów.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "197": {
+  "prompt": "Firma, w której praca i życie prywatne są całkiem oddzielone.",
+  "example": "Przykład: ktoś w zespole ma urodziny. Co się wtedy dzieje?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "72": {
-  "prompt": "Lubię uczyć się na błędach patrząc na to, co jeszcze możemy zrobić.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "198": {
+  "prompt": "Wspólne wyjście na coś do picia w każdy piątek po zmianie.",
+  "example": "Przykład: ktoś w zespole ma urodziny. Co się wtedy dzieje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "73": {
-  "prompt": "Widzę możliwości w nowych produktach lub usługach zakładu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "74": {
-  "prompt": "Czuję się niezręcznie z zadaniami bez jasnego przykładu.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "199": {
+  "prompt": "Praca, w której współpracownicy nie pytają o twój dom.",
+  "example": "Przykład: ktoś w zespole ma urodziny. Co się wtedy dzieje?",
   "reverse": true,
-  "domain": ""
+  "domain": "Informal"
  },
- "75": {
-  "prompt": "Ciągle myślę o tym, jak lepiej połączyć jakość i tempo.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "200": {
+  "prompt": "Grupa na czacie pełna zdjęć i żartów.",
+  "example": "Przykład: ktoś w zespole ma urodziny. Co się wtedy dzieje?",
   "reverse": false,
-  "domain": ""
+  "domain": "Informal"
  },
- "76": {
-  "prompt": "Wolę wybrać człowieka, niż tylko postać, kiedy się pociera.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "201": {
+  "prompt": "Zadanie, które robi się w kilka osób naraz.",
+  "example": "Przykład: trzeba wysłać duże zamówienie. Jak podzielona jest praca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "77": {
-  "prompt": "Zauważyłem, że kolega ma ciężki dzień.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "78": {
-  "prompt": "Poświęcam czas, by pomóc klientowi lub koledze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "79": {
-  "prompt": "Zawsze przedkładam wyniki przed to, jak ktoś się czuje.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "202": {
+  "prompt": "Część pracy, której nikt inny nie rusza.",
+  "example": "Przykład: trzeba wysłać duże zamówienie. Jak podzielona jest praca?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "80": {
-  "prompt": "Pytam jak idzie, nie tylko czy robota jest skończona.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "203": {
+  "prompt": "Ekipa, która razem zaczyna i razem idzie do domu.",
+  "example": "Przykład: trzeba wysłać duże zamówienie. Jak podzielona jest praca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "81": {
-  "prompt": "Uważam, że dobra atmosfera jest równie ważna jak szybkie wyjście.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "82": {
-  "prompt": "Chronię kolegę przed niepotrzebną presją.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "83": {
-  "prompt": "Nie sądzę, by osobiste problemy moich kolegów posłów były kwestią pracy.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "204": {
+  "prompt": "Praca w pojedynkę przez większość dnia.",
+  "example": "Przykład: trzeba wysłać duże zamówienie. Jak podzielona jest praca?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "84": {
-  "prompt": "Dam komuś trochę przestrzeni na złapanie oddechu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "205": {
+  "prompt": "Praca, która udaje się tylko wtedy, gdy wszyscy biorą udział.",
+  "example": "Przykład: trzeba wysłać duże zamówienie. Jak podzielona jest praca?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "85": {
-  "prompt": "Wyjaśnię coś cierpliwie, jeśli ktoś tego jeszcze nie rozumie.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "206": {
+  "prompt": "Pomieszczenie, w którym cały zespół siedzi razem.",
+  "example": "Przykład: wchodzisz do pracy. Gdzie jest twoje miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "86": {
-  "prompt": "Poprzyj, nawet, jeśli ktoś jest za bardzo proszny.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "207": {
+  "prompt": "Własny pokój z zamkniętymi drzwiami.",
+  "example": "Przykład: wchodzisz do pracy. Gdzie jest twoje miejsce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "87": {
-  "prompt": "Myślę o tym, jak decyzja wpływa na kolegów.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "208": {
+  "prompt": "Duży stół, przy którym pracujesz z innymi.",
+  "example": "Przykład: wchodzisz do pracy. Gdzie jest twoje miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "88": {
-  "prompt": "Wolę świętować, że ktoś rośnie niż dostać cel.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "89": {
-  "prompt": "Mierzę sukces głównie w liczbach, nie w sposobie, w jakim jest drużyna.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "209": {
+  "prompt": "Praca, w której nie ma nikogo dookoła.",
+  "example": "Przykład: wchodzisz do pracy. Gdzie jest twoje miejsce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "90": {
-  "prompt": "Zadbam o to, by nikt nie był sam w ciężkiej pracy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "210": {
+  "prompt": "Hala, na której zawsze ktoś stoi obok ciebie.",
+  "example": "Przykład: wchodzisz do pracy. Gdzie jest twoje miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "91": {
-  "prompt": "Lubię uczyć się czegoś nowego o tym, jak działa nasz zawód.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "211": {
+  "prompt": "Każdy dzień zaczynany krótką rozmową całej ekipy.",
+  "example": "Przykład: zaczyna się dzień. Najpierw narada czy każdy bierze się do pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "92": {
-  "prompt": "Najpierw spróbuję nieznanego sposobu działania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "93": {
-  "prompt": "Szybko widzę powiązania między niejasnymi szczegółami na podłodze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "94": {
-  "prompt": "Wolę zostać z tym, co już wiem.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "212": {
+  "prompt": "Miejsce pracy, w którym narad jest jak najmniej.",
+  "example": "Przykład: zaczyna się dzień. Najpierw narada czy każdy bierze się do pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "95": {
-  "prompt": "Zadaję pytania, jeśli nie rozumiem jeszcze tła zadania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "213": {
+  "prompt": "Stały partner w pracy, z którym omawia się wszystko.",
+  "example": "Przykład: zaczyna się dzień. Najpierw narada czy każdy bierze się do pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "96": {
-  "prompt": "Rozumiem, jak inne drużyny robią to samo.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "97": {
-  "prompt": "Zwykle odrzucam nowe pomysły kolegów.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "214": {
+  "prompt": "Instrukcja, w której samodzielnie szukasz odpowiedzi.",
+  "example": "Przykład: zaczyna się dzień. Najpierw narada czy każdy bierze się do pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "98": {
-  "prompt": "Lubię różnorodność w zadaniach, więc zachowuję czujność.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "215": {
+  "prompt": "Plany tworzone wspólnie przez zespół.",
+  "example": "Przykład: zaczyna się dzień. Najpierw narada czy każdy bierze się do pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "99": {
-  "prompt": "Ciekawi mnie, kiedy coś innego działa, niż się spodziewałem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "216": {
+  "prompt": "Premia, którą dzieli się cała grupa.",
+  "example": "Przykład: cel na ten miesiąc osiągnięty. Kto dostaje nagrodę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "100": {
-  "prompt": "Unikam zadań, w których muszę nauczyć się czegoś, czego nigdy wcześniej nie robiłem.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "217": {
+  "prompt": "Premia za twój własny wynik.",
+  "example": "Przykład: cel na ten miesiąc osiągnięty. Kto dostaje nagrodę?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "101": {
-  "prompt": "Łączę wiedzę z różnych miejsc pracy z lepszym podejściem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "218": {
+  "prompt": "Cele wspólne dla całego zespołu.",
+  "example": "Przykład: cel na ten miesiąc osiągnięty. Kto dostaje nagrodę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "102": {
-  "prompt": "Dostosowuję swoje podejście, jeśli ciśnienie sezonowe będzie inne niż w zeszłym roku.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "103": {
-  "prompt": "Kończę pracę zgodnie z umową, nawet w pracowite dni.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "104": {
-  "prompt": "Sprawdzę szczegóły, zanim przekażę coś gotowego.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "105": {
-  "prompt": "Planuję swoją pracę, aby terminy pozostały wykonalne.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "106": {
-  "prompt": "Połowę pracy zostawiam łatwą.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "219": {
+  "prompt": "Lista z wynikiem każdej osoby z osobna.",
+  "example": "Przykład: cel na ten miesiąc osiągnięty. Kto dostaje nagrodę?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "107": {
-  "prompt": "Będę na czas i przekażę, jeśli się spóźnię.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "220": {
+  "prompt": "Firma, w której działy dużo robią razem.",
+  "example": "Przykład: cel na ten miesiąc osiągnięty. Kto dostaje nagrodę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "108": {
-  "prompt": "Śledzę to, co jest jeszcze otwarte bez pytania.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "221": {
+  "prompt": "Zespół, w którym ludzie mogą się nawzajem zastąpić.",
+  "example": "Przykład: współpracownik jest chory. Kto zrobi jego pracę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "109": {
-  "prompt": "Odłożę trudne prace, dopóki nie będzie innego wyjścia.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "222": {
+  "prompt": "Zadanie, które czeka, aż wrócisz.",
+  "example": "Przykład: współpracownik jest chory. Kto zrobi jego pracę?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "110": {
-  "prompt": "Prawidłowo pracuję zgodnie z ustalonym bezpieczeństwem lub jakością.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "223": {
+  "prompt": "Nauka zawodu u boku drugiej osoby.",
+  "example": "Przykład: współpracownik jest chory. Kto zrobi jego pracę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "111": {
-  "prompt": "Posprzątam swoje miejsce pracy, żeby następny zespół mógł ruszyć dalej.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "112": {
-  "prompt": "Jeśli nikt nie patrzy, pomijam czeki lub kroki.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "224": {
+  "prompt": "Nauka na kursie, który robisz w pojedynkę przed ekranem.",
+  "example": "Przykład: współpracownik jest chory. Kto zrobi jego pracę?",
   "reverse": true,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "113": {
-  "prompt": "Będę z tobą szczery, jeśli popełnię błąd.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "225": {
+  "prompt": "Grafik, który dzielicie między sobą.",
+  "example": "Przykład: współpracownik jest chory. Kto zrobi jego pracę?",
   "reverse": false,
-  "domain": ""
+  "domain": "Collaboration"
  },
- "114": {
-  "prompt": "Dzielę wielkie zadania na części, które mogę wykonać.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "226": {
+  "prompt": "Praca, w której żaden dzień nie jest taki sam.",
+  "example": "Przykład: jest ósma rano. Czy wiesz już, jak będzie wyglądał twój dzień?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "115": {
-  "prompt": "Łatwo jest rozmawiać z nowymi kolegami lub klientami.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "116": {
-  "prompt": "Chciałbym zabrać głos na krótkim spotkaniu zespołu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "117": {
-  "prompt": "Dostaję energię z zajętego biurka lub podłogi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "118": {
-  "prompt": "Wolę unikać kontaktu i po cichu pracować.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "227": {
+  "prompt": "Zawsze ta sama godzina rozpoczęcia i zakończenia.",
+  "example": "Przykład: jest ósma rano. Czy wiesz już, jak będzie wyglądał twój dzień?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "119": {
-  "prompt": "Przedstawię się, jeśli ktoś dołączy do drużyny.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "228": {
+  "prompt": "Dopiero rano dowiadywać się, co jest do zrobienia tego dnia.",
+  "example": "Przykład: jest ósma rano. Czy wiesz już, jak będzie wyglądał twój dzień?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "120": {
-  "prompt": "Lubię wprowadzać grupę do planu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "121": {
-  "prompt": "Po wielu kontaktach, muszę być sama.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "229": {
+  "prompt": "Stała lista zadań na każdy dzień.",
+  "example": "Przykład: jest ósma rano. Czy wiesz już, jak będzie wyglądał twój dzień?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "122": {
-  "prompt": "Łatwo mi rozpocząć rozmowę podczas przerwy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "230": {
+  "prompt": "Plan, który może się jeszcze zmienić w ciągu dnia.",
+  "example": "Przykład: jest ósma rano. Czy wiesz już, jak będzie wyglądał twój dzień?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "123": {
-  "prompt": "Czuję się komfortowo, kiedy jest dużo ruchu i dźwięku.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "231": {
+  "prompt": "Zmienne dyżury zamiast stałych dni.",
+  "example": "Przykład: dostajesz grafik na przyszły tydzień. Jak on wygląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "124": {
-  "prompt": "Pozwalam innym mówić, nawet jeśli mam coś do powiedzenia.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "232": {
+  "prompt": "Grafik znany z wielomiesięcznym wyprzedzeniem.",
+  "example": "Przykład: dostajesz grafik na przyszły tydzień. Jak on wygląda?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "125": {
-  "prompt": "Lubię pracować tam, gdzie widzę wielu ludzi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "233": {
+  "prompt": "W jednym tygodniu dużo godzin, w innym mało.",
+  "example": "Przykład: dostajesz grafik na przyszły tydzień. Jak on wygląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "126": {
-  "prompt": "Napromieniuję spokój, gdy ktoś do mnie mówi.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "127": {
-  "prompt": "Oferuję, że przejmę zadanie, gdy kolega ma problemy.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "128": {
-  "prompt": "Szukam rozwiązania, z którym każdy może żyć.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "129": {
-  "prompt": "Pozostaję uprzejmy, Obok niezadowolenia klienta.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "130": {
-  "prompt": "Zrobię to, nawet jeśli to zaszkodzi atmosferze.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "234": {
+  "prompt": "Co tydzień ten sam dzień wolny.",
+  "example": "Przykład: dostajesz grafik na przyszły tydzień. Jak on wygląda?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "131": {
-  "prompt": "Składam szczere komplementy, kiedy ktoś robi coś dobrze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "235": {
+  "prompt": "Wiadomość z pytaniem, czy przyjdziesz dziś dodatkowo do pracy.",
+  "example": "Przykład: dostajesz grafik na przyszły tydzień. Jak on wygląda?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "132": {
-  "prompt": "Posłucham uważnie, zanim odpowiem.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "236": {
+  "prompt": "Praca, w której ciągle jesteś gdzie indziej.",
+  "example": "Przykład: jedziesz do pracy. Czy codziennie w to samo miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "133": {
-  "prompt": "Zwykle myślenie razem z innymi to strata czasu.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "237": {
+  "prompt": "Codzienny dojazd pod ten sam adres.",
+  "example": "Przykład: jedziesz do pracy. Czy codziennie w to samo miejsce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "134": {
-  "prompt": "Uwzględniam uczucia koleżanek i kolegów posłów w uwagach zwrotnych.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "238": {
+  "prompt": "Firma z kilkoma oddziałami, w których można kogoś zastąpić.",
+  "example": "Przykład: jedziesz do pracy. Czy codziennie w to samo miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "135": {
-  "prompt": "Chętnie pomogę, nawet jeśli to nie jest dosłownie moja praca.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "136": {
-  "prompt": "Mówię jasno, co myślę, nie zwracając uwagi na ton.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "239": {
+  "prompt": "Biurko lub szafka, która zawsze jest twoja.",
+  "example": "Przykład: jedziesz do pracy. Czy codziennie w to samo miejsce?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "137": {
-  "prompt": "Pogodziłem się, gdy jest napięcie w drużynie.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "240": {
+  "prompt": "Jednego dnia praca na zewnątrz, drugiego w środku.",
+  "example": "Przykład: jedziesz do pracy. Czy codziennie w to samo miejsce?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "138": {
-  "prompt": "Robię, co mogę, żeby dobrze razem pracować.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "241": {
+  "prompt": "Stanowisko, na którym masz trzy lub cztery role.",
+  "example": "Przykład: inny dział potrzebuje pomocy. Czy to należy do twojej pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "139": {
-  "prompt": "Zachowam spokój, gdy plany nagle się skończą.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "140": {
-  "prompt": "Wezmę oddech i zobaczę, co da się zrobić, gdy zrobi się gorąco.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "141": {
-  "prompt": "Odpowiem po cichu, gdy ktoś będzie niski.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "142": {
-  "prompt": "Wkurza mnie nieoczekiwana presja.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "242": {
+  "prompt": "Stanowisko z wciąż tymi samymi zadaniami.",
+  "example": "Przykład: inny dział potrzebuje pomocy. Czy to należy do twojej pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "143": {
-  "prompt": "W sklepie albo szklarni, trzymam głowę w górze.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "243": {
+  "prompt": "Pomoc w innym dziale, gdy jest tam duży ruch.",
+  "example": "Przykład: inny dział potrzebuje pomocy. Czy to należy do twojej pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "144": {
-  "prompt": "Nie pozwolę, by błąd zawracał mi głowę całą zmianą.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
-  "reverse": false,
-  "domain": ""
- },
- "145": {
-  "prompt": "Łatwo panikuję, gdy kilka rzeczy idzie źle na raz.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "244": {
+  "prompt": "Jeden fach, w którym latami robisz to samo.",
+  "example": "Przykład: inny dział potrzebuje pomocy. Czy to należy do twojej pracy?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "146": {
-  "prompt": "Będę uprzejmy pod presją czasu.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "245": {
+  "prompt": "Praca, do której należą nieoczekiwane zlecenia.",
+  "example": "Przykład: inny dział potrzebuje pomocy. Czy to należy do twojej pracy?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "147": {
-  "prompt": "Wkrótce wyzdrowieję po ciężkiej krytyce.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "246": {
+  "prompt": "Firma, która zmienia plan, gdy klient chce czegoś innego.",
+  "example": "Przykład: klient dzwoni z pilną prośbą. Co dzieje się z planem?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "148": {
-  "prompt": "Biorę stres z pracy dużo po mojej zmianie therefore.",
-  "example": "Example: something at work goes differently than planned. This is about situations where you tend to stick to what you know — or not.",
+ "247": {
+  "prompt": "Firma, która zawsze trzyma się planu, nawet gdy coś jest pilne.",
+  "example": "Przykład: klient dzwoni z pilną prośbą. Co dzieje się z planem?",
   "reverse": true,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "149": {
-  "prompt": "Prowadzę przegląd sytuacji, kiedy koledzy posłowie są zestresowani.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "248": {
+  "prompt": "W połowie dnia zaczynanie czegoś zupełnie innego.",
+  "example": "Przykład: klient dzwoni z pilną prośbą. Co dzieje się z planem?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
  },
- "150": {
-  "prompt": "Mogę zrobić komplikację za to kim jest i kontynuować pracę.",
-  "example": "Example: something at work goes differently than planned. This is about how you usually react when it matters at work.",
+ "249": {
+  "prompt": "Tydzień, który przebiega dokładnie według planu.",
+  "example": "Przykład: klient dzwoni z pilną prośbą. Co dzieje się z planem?",
+  "reverse": true,
+  "domain": "Flexibility"
+ },
+ "250": {
+  "prompt": "Firma, w której latem jest zupełnie inaczej niż zimą.",
+  "example": "Przykład: klient dzwoni z pilną prośbą. Co dzieje się z planem?",
   "reverse": false,
-  "domain": ""
+  "domain": "Flexibility"
+ },
+ "251": {
+  "prompt": "Firma, która od razu sprawdza pomysły pracowników.",
+  "example": "Przykład: ktoś w firmie ma pomysł. Co się z nim dzieje?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "252": {
+  "prompt": "Firma, która zmienia się tylko wtedy, gdy naprawdę musi.",
+  "example": "Przykład: ktoś w firmie ma pomysł. Co się z nim dzieje?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "253": {
+  "prompt": "Jedno popołudnie w miesiącu na wspólne wymyślanie nowych planów.",
+  "example": "Przykład: ktoś w firmie ma pomysł. Co się z nim dzieje?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "254": {
+  "prompt": "Szef, który mówi: u nas zawsze tak się robi.",
+  "example": "Przykład: ktoś w firmie ma pomysł. Co się z nim dzieje?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "255": {
+  "prompt": "Nagroda za najlepszy pomysł roku.",
+  "example": "Przykład: ktoś w firmie ma pomysł. Co się z nim dzieje?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "256": {
+  "prompt": "Firma, która jako pierwsza sięga po nową technikę.",
+  "example": "Przykład: na rynek wchodzi nowe urządzenie. Kiedy pojawi się w twojej pracy?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "257": {
+  "prompt": "Maszyny i programy od lat te same.",
+  "example": "Przykład: na rynek wchodzi nowe urządzenie. Kiedy pojawi się w twojej pracy?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "258": {
+  "prompt": "Praca z robotami, aplikacjami lub inteligentnymi maszynami.",
+  "example": "Przykład: na rynek wchodzi nowe urządzenie. Kiedy pojawi się w twojej pracy?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "259": {
+  "prompt": "Firma, która czeka, aż inni przetestują nowość.",
+  "example": "Przykład: na rynek wchodzi nowe urządzenie. Kiedy pojawi się w twojej pracy?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "260": {
+  "prompt": "Miejsce, gdzie dostajesz wersje próbne programów.",
+  "example": "Przykład: na rynek wchodzi nowe urządzenie. Kiedy pojawi się w twojej pracy?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "261": {
+  "prompt": "Firma, która często wprowadza nowe produkty.",
+  "example": "Przykład: spójrz, co firma sprzedaje. Czy co roku jest to coś innego?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "262": {
+  "prompt": "Zakład, który od pięćdziesięciu lat wytwarza to samo.",
+  "example": "Przykład: spójrz, co firma sprzedaje. Czy co roku jest to coś innego?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "263": {
+  "prompt": "Młoda firma, która dopiero wszystko odkrywa.",
+  "example": "Przykład: spójrz, co firma sprzedaje. Czy co roku jest to coś innego?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "264": {
+  "prompt": "Znana firma z długą historią.",
+  "example": "Przykład: spójrz, co firma sprzedaje. Czy co roku jest to coś innego?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "265": {
+  "prompt": "Marka, która robi rzeczy inaczej niż reszta.",
+  "example": "Przykład: spójrz, co firma sprzedaje. Czy co roku jest to coś innego?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "266": {
+  "prompt": "Zespół, który co kilka miesięcy sprawdza, co można poprawić.",
+  "example": "Przykład: może dałoby się pracować szybciej. Czy ktoś to sprawdza?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "267": {
+  "prompt": "Stałe metody, które wszyscy znają na pamięć.",
+  "example": "Przykład: może dałoby się pracować szybciej. Czy ktoś to sprawdza?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "268": {
+  "prompt": "Miejsce pracy, w którym próba może się też nie udać.",
+  "example": "Przykład: może dałoby się pracować szybciej. Czy ktoś to sprawdza?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "269": {
+  "prompt": "Fach, którego uczysz się tak, jak robiono to od zawsze.",
+  "example": "Przykład: może dałoby się pracować szybciej. Czy ktoś to sprawdza?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "270": {
+  "prompt": "Wizyty w innych firmach, żeby zobaczyć coś nowego.",
+  "example": "Przykład: może dałoby się pracować szybciej. Czy ktoś to sprawdza?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "271": {
+  "prompt": "Stanowisko, które co roku trochę się zmienia.",
+  "example": "Przykład: za pięć lat twoje stanowisko nadal istnieje. Czy wygląda inaczej?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "272": {
+  "prompt": "Zawód, który za dziesięć lat będzie dokładnie taki sam.",
+  "example": "Przykład: za pięć lat twoje stanowisko nadal istnieje. Czy wygląda inaczej?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "273": {
+  "prompt": "Firma, która testuje inne godziny pracy.",
+  "example": "Przykład: za pięć lat twoje stanowisko nadal istnieje. Czy wygląda inaczej?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "274": {
+  "prompt": "Firma, w której zachowuje się dawne zwyczaje.",
+  "example": "Przykład: za pięć lat twoje stanowisko nadal istnieje. Czy wygląda inaczej?",
+  "reverse": true,
+  "domain": "Innovation"
+ },
+ "275": {
+  "prompt": "Co roku szkolenie z nowej techniki.",
+  "example": "Przykład: za pięć lat twoje stanowisko nadal istnieje. Czy wygląda inaczej?",
+  "reverse": false,
+  "domain": "Innovation"
+ },
+ "276": {
+  "prompt": "Szef, który pyta, co słychać w domu.",
+  "example": "Przykład: zaczynasz zmianę. Od czego szef zaczyna rozmowę?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "277": {
+  "prompt": "Szef, który patrzy głównie na liczby.",
+  "example": "Przykład: zaczynasz zmianę. Od czego szef zaczyna rozmowę?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "278": {
+  "prompt": "Szef, który wie, co robisz poza pracą.",
+  "example": "Przykład: zaczynasz zmianę. Od czego szef zaczyna rozmowę?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "279": {
+  "prompt": "Szef, który krótko mówi, ile ma być dziś zrobione.",
+  "example": "Przykład: zaczynasz zmianę. Od czego szef zaczyna rozmowę?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "280": {
+  "prompt": "Dwa razy w roku rozmowa tylko o tobie.",
+  "example": "Przykład: zaczynasz zmianę. Od czego szef zaczyna rozmowę?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "281": {
+  "prompt": "Firma, dla której dobra atmosfera jest tak samo ważna jak obroty.",
+  "example": "Przykład: jest koniec miesiąca. O czym się rozmawia?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "282": {
+  "prompt": "Ekran na ścianie z dzisiejszą sprzedażą.",
+  "example": "Przykład: jest koniec miesiąca. O czym się rozmawia?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "283": {
+  "prompt": "Ocena, w której liczy się też to, jak traktujesz innych.",
+  "example": "Przykład: jest koniec miesiąca. O czym się rozmawia?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "284": {
+  "prompt": "Firma, w której awansuje się dzięki najlepszym wynikom.",
+  "example": "Przykład: jest koniec miesiąca. O czym się rozmawia?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "285": {
+  "prompt": "Małe święto, gdy ktoś nauczy się czegoś trudnego.",
+  "example": "Przykład: jest koniec miesiąca. O czym się rozmawia?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "286": {
+  "prompt": "Firma, która daje wolne, gdy w domu coś się dzieje.",
+  "example": "Przykład: twoje dziecko lub mama choruje. Jak podchodzi do tego firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "287": {
+  "prompt": "Firma, w której praca jest zawsze na pierwszym miejscu.",
+  "example": "Przykład: twoje dziecko lub mama choruje. Jak podchodzi do tego firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "288": {
+  "prompt": "Grafik, który uwzględnia twoją rodzinę.",
+  "example": "Przykład: twoje dziecko lub mama choruje. Jak podchodzi do tego firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "289": {
+  "prompt": "Umowa z zapisem, ile trzeba osiągnąć w miesiącu.",
+  "example": "Przykład: twoje dziecko lub mama choruje. Jak podchodzi do tego firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "290": {
+  "prompt": "Ktoś w pracy, do kogo można pójść ze zmartwieniami.",
+  "example": "Przykład: twoje dziecko lub mama choruje. Jak podchodzi do tego firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "291": {
+  "prompt": "Możliwość poświęcenia czasu klientowi, który chce porozmawiać.",
+  "example": "Przykład: czeka kolejka klientów. Co liczy się najbardziej?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "292": {
+  "prompt": "Obsłużenie jak największej liczby klientów na godzinę.",
+  "example": "Przykład: czeka kolejka klientów. Co liczy się najbardziej?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "293": {
+  "prompt": "Praca, w której chodzi o ludzi, a nie o ilość.",
+  "example": "Przykład: czeka kolejka klientów. Co liczy się najbardziej?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "294": {
+  "prompt": "Licznik, który pokazuje, ile masz już zrobione.",
+  "example": "Przykład: czeka kolejka klientów. Co liczy się najbardziej?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "295": {
+  "prompt": "Sklep, w którym dobra rozmowa liczy się bardziej niż szybka sprzedaż.",
+  "example": "Przykład: czeka kolejka klientów. Co liczy się najbardziej?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "296": {
+  "prompt": "Firma, która daje ludziom czas na naukę pracy.",
+  "example": "Przykład: ktoś nie nadąża z pracą. Co robi firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "297": {
+  "prompt": "Firma, która szybko żegna się z tymi, którzy osiągają za mało.",
+  "example": "Przykład: ktoś nie nadąża z pracą. Co robi firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "298": {
+  "prompt": "Firma, w której pracują też osoby z niepełnosprawnością.",
+  "example": "Przykład: ktoś nie nadąża z pracą. Co robi firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
+ },
+ "299": {
+  "prompt": "Firma, w której zarabiasz więcej, gdy więcej sprzedasz.",
+  "example": "Przykład: ktoś nie nadąża z pracą. Co robi firma?",
+  "reverse": true,
+  "domain": "PeopleFirst"
+ },
+ "300": {
+  "prompt": "Szef, który staje w obronie swoich ludzi.",
+  "example": "Przykład: ktoś nie nadąża z pracą. Co robi firma?",
+  "reverse": false,
+  "domain": "PeopleFirst"
  }
 }

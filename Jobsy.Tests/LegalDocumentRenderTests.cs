@@ -25,6 +25,7 @@ namespace Jobsy.Tests;
 /// LegalDocument shell: table of contents matches the section ids, "In het kort" follows the reader's
 /// language, the Dutch body stays <c>lang="nl"</c> and the ar page is right-to-left (02.8).
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class LegalDocumentRenderTests : BunitContext
 {
     private readonly DefaultHttpContext _http = new();

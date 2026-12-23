@@ -232,6 +232,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                     .Select(t => DeepReportCatalog.CultureLabel(t, reportLang))
                     .Where(t => !string.IsNullOrWhiteSpace(t))
                     .ToList();
+                // Only results from before stored reports get here, and those all used the first culture bank.
                 // Never use CareerAdviceParagraphs here (prints "Werk dat bij je past").
                 var advice = CultureLegacyAdvice(domainScores, reportLang);
                 bytes = RenderCulture(brand, logo, user.FullName, generated, scoreLines, tags, advice, reportLang);
@@ -478,7 +479,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                     .PaddingHorizontal(12).PaddingVertical(6)
                     .Text("Uitgebreid rapport").FontSize(10).Bold().FontColor(Colors.White);
 
-                col.Item().Text($"{brand} · Uitgebreid rapport – Competentietest")
+                col.Item().Text($"{brand} · Uitgebreid rapport – Persoonlijkheid")
                     .FontSize(24).Bold().FontColor(Colors.White);
                 col.Item().Text("150 vragen · Big Five (IPIP)").FontSize(11).FontColor(Gold);
 
@@ -491,15 +492,12 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
 
                 col.Item().PaddingTop(10).Text(report.Summary).FontSize(10).FontColor(SoftSky);
 
-                if (!string.IsNullOrWhiteSpace(report.NormSourceLine))
-                {
-                    col.Item().PaddingTop(4).Text(report.NormSourceLine!).FontSize(8).FontColor(SoftSky).Italic();
-                }
+                col.Item().PaddingTop(4).Text(CompetenceDeepReportTexts.InterpretationLine).FontSize(8).FontColor(SoftSky).Italic();
             });
         });
     }
 
-    /// <summary>Page 2 — "Jij in het kort" summary, per-trait bars vs. the norm average, and band labels.</summary>
+    /// <summary>Page 2 — "Jij in het kort" summary, per-trait bars, and how to read them.</summary>
     private static void AddCompetenceDeepOverviewPage(
         IDocumentContainer container, string brand, string fullName, CompetenceDeepReport report)
     {
@@ -526,18 +524,11 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         r.ConstantItem(110).AlignRight()
                             .Text($"{trait.Score}/100 · {trait.Level}").FontColor(BrandDeep).SemiBold();
                     });
-                    col.Item().Element(e => ScoreBar(e, trait.Score, trait.NormMean, Gold));
-                    if (!string.IsNullOrWhiteSpace(trait.NormBand))
-                    {
-                        col.Item().Text(trait.NormBand!).FontSize(8).FontColor(Muted).Italic();
-                    }
+                    col.Item().Element(e => ScoreBar(e, trait.Score, null, Gold));
                 }
 
-                if (!string.IsNullOrWhiteSpace(report.NormSourceLine))
-                {
-                    col.Item().PaddingTop(6).Background(SoftSky).Padding(8)
-                        .Text(report.NormSourceLine!).FontSize(8).FontColor(Muted).Italic();
-                }
+                col.Item().PaddingTop(6).Background(SoftSky).Padding(8)
+                    .Text(CompetenceDeepReportTexts.InterpretationLine).FontSize(8).FontColor(Muted).Italic();
             });
 
             DeepReportFooter(page);
@@ -546,7 +537,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
 
     /// <summary>
     /// Pages 3–7 — one page per trait (exactly <see cref="CompetenceDeepReport.Traits"/> order):
-    /// big score/level/norm band, bar vs. average, six facet bars with norm markers, and the
+    /// big score/level, bar, six facet bars, and the
     /// "Wat betekent dit?", "Zo zie je het op je werk", "Valkuil", "Tip", "Sterk in" sections.
     /// </summary>
     private static void AddCompetenceDeepTraitPage(
@@ -572,20 +563,9 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         head.Item().Text($"{trait.Score}/100 · {trait.Level}")
                             .FontSize(11).FontColor(BrandDeep).SemiBold();
                     });
-                    if (!string.IsNullOrWhiteSpace(trait.NormBand))
-                    {
-                        r.ConstantItem(190).AlignRight().AlignMiddle().Background(SoftSky)
-                            .PaddingHorizontal(8).PaddingVertical(6)
-                            .Text(trait.NormBand!).FontSize(8.5f).FontColor(Muted).Italic();
-                    }
                 });
 
-                col.Item().Element(e => ScoreBar(e, trait.Score, trait.NormMean, Gold));
-                if (trait.NormMean is double avg)
-                {
-                    col.Item().Text($"Gemiddelde van de normgroep: {Math.Round(avg)}/100")
-                        .FontSize(8).FontColor(Muted);
-                }
+                col.Item().Element(e => ScoreBar(e, trait.Score, null, Gold));
 
                 if (trait.Facets.Count > 0)
                 {
@@ -595,7 +575,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         col.Item().Row(r =>
                         {
                             r.ConstantItem(140).Text(facet.LabelNl).FontSize(8.5f);
-                            r.RelativeItem().Element(e => ScoreBar(e, facet.Score, facet.NormMean, AccentTeal));
+                            r.RelativeItem().Element(e => ScoreBar(e, facet.Score, null, AccentTeal));
                             r.ConstantItem(30).AlignRight().Text($"{facet.Score}")
                                 .FontSize(8.5f).FontColor(BrandDeep).Bold();
                         });
@@ -717,7 +697,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
 
     /// <summary>
     /// Page 9 — three action-plan steps with a "☐ Gedaan op: ____" checkbox line, then "Over deze
-    /// test" crediting the IPIP Big Five source, the Johnson (2014) norm line, and a diagnosis disclaimer.
+    /// test" crediting the IPIP Big Five source, how the scores are read, and a diagnosis disclaimer.
     /// </summary>
     private static void AddCompetenceDeepActionPlanPage(
         IDocumentContainer container, string brand, string fullName, CompetenceDeepReport report)
@@ -756,10 +736,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         "public-domain personality measures. Journal of Research in Personality, 40(1), 84–96. " +
                         "ipip.ori.org")
                     .FontSize(8).FontColor(Muted);
-                if (!string.IsNullOrWhiteSpace(report.NormSourceLine))
-                {
-                    col.Item().Text(report.NormSourceLine!).FontSize(8).FontColor(Muted).Italic();
-                }
+                col.Item().Text(CompetenceDeepReportTexts.InterpretationLine).FontSize(8).FontColor(Muted).Italic();
 
                 col.Item().PaddingTop(4).Text("Dit is geen diagnose.").FontSize(9).FontColor(Muted).Italic();
             });
@@ -844,7 +821,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
             logo,
             fullName,
             generated,
-            DeepReportCatalog.Get("title.culture", lang),
+            DeepReportCatalog.Get("title.culture.v1", lang),
             ReportLanguage.IsEnglish(lang)
                 ? "This report summarises your 150 answers: how you like to work (culture fit) and how you show up in a team — without jargon."
                 : "Dit rapport vat je 150 antwoorden samen: hoe jij graag werkt (cultuurfit) en hoe jij in een team past — zonder moeilijke testtaal.",
@@ -978,7 +955,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
             return CompactDeepReportPdf.Culture(brand, logo, fullName, generated, report, lang, uiLang, employersOn);
         }
 
-        var title = DeepReportCatalog.Get("title.culture", lang);
+        var title = DeepReportCatalog.CultureTitle(report, lang);
         var en = ReportLanguage.IsEnglish(lang);
         var cultureAxes = report.Domains
             .Where(d => CulturePersonalityCatalog.CultureDimensionCodes.Contains(d.Domain, StringComparer.OrdinalIgnoreCase))
@@ -1004,7 +981,7 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                         foreach (var e in report.Employers.Take(6))
                         {
                             col.Item().Text(DeepReportCatalog.Get($"org.{e.OrgTypeKey}", lang)).SemiBold();
-                            col.Item().Text(DeepReportCatalog.Get($"org.{e.OrgTypeKey}.why", lang)).FontSize(9).FontColor(Muted);
+                            col.Item().Text(DeepReportCatalog.CultureOrgReason(report, e.OrgTypeKey, lang)).FontSize(9).FontColor(Muted);
                         }
                     }
                     else
@@ -1021,6 +998,18 @@ public sealed class AssessmentReportPdfService : IAssessmentReportPdfService
                 },
                 col =>
                 {
+                    if (!report.HasPersonalityFacets)
+                    {
+                        Heading(col, en ? "What this looks like at work" : "Hoe dat er op een werkplek uitziet");
+                        foreach (var d in cultureAxes.OrderByDescending(d => d.Score))
+                        {
+                            col.Item().Text($"{DeepReportCatalog.CultureLabel(d.Domain, lang)} — {d.Score}%").SemiBold();
+                            col.Item().Text(DeepReportCatalog.WorkplaceMeaning(d.Domain, d.Score, lang)).FontSize(9).FontColor(Muted);
+                        }
+
+                        return;
+                    }
+
                     Heading(col, en ? "How you show up in a team" : "Hoe jij in een team past");
                     foreach (var d in facets)
                     {

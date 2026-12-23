@@ -265,6 +265,12 @@
     }
 }
 
+@media (max-width: 480px) {
+    .lp-g78__worlds {
+        grid-template-columns: 1fr;
+    }
+}
+
 .lp-g78__world {
     position: relative;
     display: grid;
@@ -332,6 +338,152 @@
     }
 }
 
+@media (min-width: 720px) {
+    .lp-g78__grid3--two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Sliders and skills of g78-4 */
+.lp-g78-scales,
+.lp-g78-skills {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-2);
+}
+
+.lp-g78-skills {
+    gap: var(--space-2);
+}
+
+@media (min-width: 720px) {
+    .lp-g78-scales,
+    .lp-g78-skills {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.lp-g78-scale {
+    min-width: 0;
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--lp-line);
+}
+
+.lp-g78-scale:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.lp-g78-scale__title,
+.lp-g78-skill__title {
+    margin: 0;
+    color: var(--lp-navy);
+    font-size: 0.95rem;
+}
+
+.lp-g78-scale__explains,
+.lp-g78-skill__what {
+    margin: 2px 0 0;
+    color: var(--lp-muted);
+    font-size: 0.82rem;
+}
+
+.lp-g78-scale__bar {
+    margin: 12px 0 8px;
+}
+
+.lp-g78-scale__track {
+    position: relative;
+    height: 5px;
+    margin: 0 8px;
+    border-radius: 999px;
+    background: var(--lp-line);
+}
+
+.lp-g78-scale__dot {
+    position: absolute;
+    top: -5.5px;
+    left: calc(var(--pos) * 100%);
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--lp-brass);
+    box-shadow: 0 1px 4px rgba(16, 40, 74, 0.25);
+}
+
+.lp-g78-scale__ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: 8px;
+    color: var(--lp-muted);
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.lp-g78-scale__ends span:last-child {
+    text-align: right;
+}
+
+.lp-g78-scale__text,
+.lp-g78-skill__text {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
+.lp-g78-scale__answers {
+    margin-top: 6px;
+    color: var(--lp-muted);
+    font-size: 0.8rem;
+}
+
+.lp-g78-scale__answers ul {
+    margin: 2px 0 0;
+    padding-left: 1.1rem;
+}
+
+.lp-g78-skill {
+    padding: 12px 14px;
+    border: 1px solid var(--lp-line);
+    border-radius: 12px;
+    background: #fffaf3;
+}
+
+.lp-g78-skill--strength {
+    border-color: var(--lp-brass2);
+}
+
+.lp-g78-skill__pill {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f6efe1;
+    color: var(--lp-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.lp-g78-skill--strength .lp-g78-skill__pill {
+    background: #f8e7bd;
+    color: #6f4908;
+}
+
+.lp-g78-skill__tip {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f1f7ee;
+    font-size: 0.86rem;
+}
+
+.lp-g78-skill--growth .lp-g78-skill__pill {
+    background: #f1f7ee;
+    color: #3c6031;
+}
+
 .lp-g78__like {
     border-top: 4px solid var(--lp-teal);
 }
@@ -371,9 +523,10 @@
 
 .lp-g78__job-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px 8px;
     margin: 0 0 6px;
 }
 
@@ -907,4 +1060,10 @@
     .ll-g78-day-slot {
         grid-template-columns: 1fr;
     }
+}
+
+/* Parents see no coach figure, so the page needs no room for it. */
+.ll-shell.ll-shell--ouder {
+    --ll-coach-clearance: 0px;
+    --ll-coach-gutter: var(--space-4);
 }

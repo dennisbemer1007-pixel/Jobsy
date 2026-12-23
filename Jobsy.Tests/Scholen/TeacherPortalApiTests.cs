@@ -33,6 +33,31 @@ public class TeacherPortalApiTests : IClassFixture<RoleFunctionalWebAppFactory>
         => JobsyTestAuth.CreateAuthenticatedClient(_factory, userId, mfaVerified: mfaVerified);
 
     [Fact]
+    public async Task Pupil_who_starts_over_loses_the_answers_of_the_parent_too()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync(true, perCode: true);
+        var (_, schoolId, classId) = await SeedSchoolWithClassAsync("8R", codeCount: 1);
+        var teacherId = await SeedTeacherAsync(schoolId, [classId]);
+        Guid codeId;
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+            (await db.SchoolClasses.SingleAsync(c => c.Id == classId, ct)).QuestionSet = PupilQuestionSet.Groep78;
+            codeId = await db.PupilCodes.Where(c => c.SchoolClassId == classId).Select(c => c.Id).SingleAsync(ct);
+            db.PupilParentObserverAnswers.Add(new PupilParentObserverAnswers { PupilCodeId = codeId, ParentCodeVersion = 1 });
+            await db.SaveChangesAsync(ct);
+        }
+
+        using var client = TeacherClient(teacherId);
+        var redo = await client.PostAsync($"api/teacher/classes/{classId}/codes/{codeId}/groep78-redo", content: null, ct);
+
+        Assert.True(redo.IsSuccessStatusCode, redo.StatusCode.ToString());
+        await using var after = _factory.Services.CreateAsyncScope();
+        Assert.False(await after.ServiceProvider.GetRequiredService<JobsyDbContext>().PupilParentObserverAnswers.AnyAsync(a => a.PupilCodeId == codeId, ct));
+    }
+
+    [Fact]
     public async Task Teacher_sees_only_assigned_classes_foreign_is_404()
     {
         await EnableSchoolsAsync(true, perCode: true);

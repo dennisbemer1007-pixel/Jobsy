@@ -65,7 +65,7 @@ internal static class PupilGroep78MockHtml
     internal static string PuzzleMatchPreviewRow(string? themeKey)
     {
         var sb = new StringBuilder("""<div class="prev-row-box prev-row-box--cards"><div class="prev-row prev-row--cards" aria-hidden="true">""");
-        foreach (var face in PupilJourneyTheme.PuzzleMatchPairIds(themeKey))
+        foreach (var face in PupilJourneyTheme.PuzzleMatchUniqueFaceIds())
         {
             sb.Append("<div class=\"slot slot--card slot--card-face\"><img src=\"")
                 .Append(PupilLeerlingSsrParts.E(PupilJourneyTheme.PuzzleMatchAsset(themeKey, face)))
@@ -135,7 +135,7 @@ internal static class PupilGroep78MockHtml
         var faces = PupilJourneyTheme.PuzzleMatchPairIds(themeKey).ToList();
         var sb = new StringBuilder();
         sb.Append("<p class=\"ll-puzzle__hint\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Puzzle.Schatkaart.Hint"])).Append("</p>");
-        sb.Append("""<div class="ll-puzzle__cards ll-puzzle__cards--g78">""");
+        sb.Append("""<div class="ll-puzzle__cards ll-puzzle__cards--g78" data-ll-match-pairs="8">""");
         for (var i = 0; i < faces.Count; i++)
         {
             var face = faces[i];

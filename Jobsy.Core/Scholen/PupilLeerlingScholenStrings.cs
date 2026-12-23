@@ -7,13 +7,13 @@ public static class PupilLeerlingScholenStrings
     {
         if (PupilVerhaalLocalized.IsEnglish(language))
         {
-            if (En.TryGetValue(key, out value!))
+            if (En.TryGetValue(key, out value!) || PupilG78V4UiStrings.En.TryGetValue(key, out value!))
             {
                 return true;
             }
         }
 
-        if (Nl.TryGetValue(key, out value!))
+        if (Nl.TryGetValue(key, out value!) || PupilG78V4UiStrings.Nl.TryGetValue(key, out value!))
         {
             return true;
         }

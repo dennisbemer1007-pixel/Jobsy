@@ -59,6 +59,8 @@
             }
         </section>
 
+        @((MarkupString)Jobsy.Web.Scholen.PupilG78PassportSsrHtml.ProfileSections(Model, Culture))
+
         @if ((Model.SchoolLeukItems is { Count: > 0 }) || (Model.HobbyLeukItems is { Count: > 0 }) || (Model.BelangrijkItems is { Count: > 0 }))
         {
             <section class="lp-g78__card lp-g78__prefs">
@@ -122,7 +124,7 @@
             </div>
         }
 
-        <div class="lp-g78__grid3">
+        <div class="@(Model.Skills is null ? "lp-g78__grid3" : "lp-g78__grid3 lp-g78__grid3--two")">
             <section class="lp-g78__card lp-g78__like">
                 <h3>@Culture["LeerlingPassport.Section.Likes"]</h3>
                 <div class="lp-g78__chips">
@@ -156,16 +158,19 @@
                     <p class="lp-g78__empty">@Culture["LeerlingPassport.Dislikes.Empty"]</p>
                 }
             </section>
-            <section class="lp-g78__card lp-g78__str">
-                <h3>@Culture["LeerlingPassport.Section.Strengths"]</h3>
-                @foreach (var s in Model.Strengths ?? [])
-                {
-                    <div class="lp-g78__strength">
-                        <span class="lp-g78__strength-ic" aria-hidden="true">●</span>
-                        <div><b>@s.Title</b> <span>@s.Subtitle</span></div>
-                    </div>
-                }
-            </section>
+            @if (Model.Skills is null)
+            {
+                <section class="lp-g78__card lp-g78__str">
+                    <h3>@Culture["LeerlingPassport.Section.Strengths"]</h3>
+                    @foreach (var s in Model.Strengths ?? [])
+                    {
+                        <div class="lp-g78__strength">
+                            <span class="lp-g78__strength-ic" aria-hidden="true">●</span>
+                            <div><b>@s.Title</b> <span>@s.Subtitle</span></div>
+                        </div>
+                    }
+                </section>
+            }
         </div>
 
         @if (!string.IsNullOrWhiteSpace(Model.DreamJobTitle))

@@ -105,7 +105,7 @@ public class ExportG78PassportSampleTests
         Assert.StartsWith("%PDF", Encoding.ASCII.GetString(pdf.AsSpan(0, 4)));
 
         using var doc = PdfDocument.Open(pdf);
-        Assert.InRange(doc.NumberOfPages, 5, 6);
+        Assert.InRange(doc.NumberOfPages, 6, 8);
 
         WriteArtifactBytes("/opt/cursor/artifacts/g78-paspoort-bijlagen-sample.pdf", pdf);
 
@@ -159,17 +159,19 @@ public class ExportG78PassportSampleTests
         var pdf = new PupilPassportPdfService().Render(model with { G78BijlagenMockChrome = false });
         using (var docCheck = PdfDocument.Open(pdf))
         {
-            Assert.Equal(5, docCheck.NumberOfPages);
+            Assert.Equal(8, docCheck.NumberOfPages);
             var allText = string.Join('\n', docCheck.GetPages().Select(p => p.Text));
             Assert.Contains("Maken & bouwen", allText, StringComparison.Ordinal);
-            Assert.Contains("Waar ik energie van krijg", allText, StringComparison.Ordinal);
-            Assert.Contains("Creativiteit", allText, StringComparison.Ordinal);
+            Assert.Contains("Waar jij energie van krijgt", allText, StringComparison.Ordinal);
+            Assert.Contains("Creatief denken", allText, StringComparison.Ordinal);
             Assert.DoesNotContain("Dit zie je ook terug", allText, StringComparison.Ordinal);
-            var deel2 = docCheck.GetPages()
+            var competencies = string.Join('\n', docCheck.GetPages()
+                .Skip(1)
                 .Select(p => p.Text)
-                .FirstOrDefault(t => t.Contains("D E E L 2", StringComparison.Ordinal) || t.Contains("DEEL 2", StringComparison.Ordinal));
-            Assert.NotNull(deel2);
-            Assert.Contains("Hier kun je nog in groeien", deel2, StringComparison.Ordinal);
+                .Where(t => t.Contains("Jouw vaardigheden", StringComparison.Ordinal)));
+            Assert.Contains("Hier ben je sterk in", competencies, StringComparison.Ordinal);
+            Assert.Contains("Hier kun je nog in groeien", competencies, StringComparison.Ordinal);
+            Assert.Contains("Oefentip voor deze week", competencies, StringComparison.Ordinal);
         }
 
         WriteArtifactBytes("/opt/cursor/artifacts/g78-paspoort-helpt-anderen.pdf", pdf);
@@ -192,7 +194,7 @@ doc = fitz.open(sys.argv[1])
 out_dir = sys.argv[2]
 for i, page in enumerate(doc):
     t = page.get_text()
-    if "D E E L 1" in t or "D E E L 2" in t or "DEEL 1" in t or "DEEL 2" in t:
+    if i > 0 and ("Waar jij energie van krijgt" in t or "Jouw vaardigheden" in t):
         pix = page.get_pixmap(matrix=fitz.Matrix(120/72, 120/72))
         pix.save(f"{out_dir}/g78-pdf-section-page-{i}.png")
 print("ok", doc.page_count)
@@ -235,7 +237,7 @@ doc = fitz.open(sys.argv[1])
 idx = min(3, len(doc) - 1)
 for i, page in enumerate(doc):
     t = page.get_text()
-    if ("D E E L 2" in t or "DEEL 2" in t) and "Wat ik leuk vind" in t:
+    if i > 0 and "Wat ik leuk vind" in t:
         idx = i
         break
 page = doc[idx]

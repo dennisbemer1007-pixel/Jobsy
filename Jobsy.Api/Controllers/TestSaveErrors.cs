@@ -22,7 +22,7 @@ internal static class TestSaveErrors
         => new(new { code = "unknown_question", message = "Onbekend vraagnummer." });
 
     public static BadRequestObjectResult InvalidAnswer()
-        => new(new { code = "invalid_answer", message = "Antwoord moet 1–5 zijn." });
+        => new(new { code = "invalid_answer", message = "Dit antwoord past niet bij de schaal van de vraag." });
 
     public static BadRequestObjectResult FromException(InvalidOperationException ex)
     {
@@ -33,7 +33,8 @@ internal static class TestSaveErrors
             return UnknownQuestion();
         }
 
-        if (msg.Contains('1') && msg.Contains('5'))
+        if (msg.Contains("past niet bij de schaal", StringComparison.OrdinalIgnoreCase)
+            || (msg.Contains('1') && msg.Contains('5')))
         {
             return InvalidAnswer();
         }

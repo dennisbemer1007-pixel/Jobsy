@@ -164,12 +164,12 @@ internal static class G78ContrastScreenshotHarness
               const scale = document.querySelector('.answers .ans');
               const contrast = document.querySelector('.ll-g78-contrast');
               const labels = document.querySelectorAll('.answers .ans');
-              const info = document.querySelector('.ll-info-btn');
+              const coachImagine = document.querySelector('[data-testid=ll-g78-coach-imagine]');
               const payload = {
                 hasCard: !!card,
                 ansCount: labels.length,
                 hasContrast: !!contrast,
-                hasInfo: !!info,
+                hasCoachImagine: !!coachImagine,
                 cardRadius: card ? parseFloat(getComputedStyle(card).borderRadius) : 0,
                 ansRadius: scale ? parseFloat(getComputedStyle(scale).borderRadius) : 0,
                 overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -177,7 +177,7 @@ internal static class G78ContrastScreenshotHarness
                 innerW: window.innerWidth,
               };
               payload.ok = payload.hasCard && payload.hasContrast && payload.ansCount >= 5
-                && payload.hasInfo && payload.cardRadius >= 8 && payload.ansRadius > 0 && !payload.overflow;
+                && payload.hasCoachImagine && payload.cardRadius >= 8 && payload.ansRadius > 0 && !payload.overflow;
               return JSON.stringify(payload);
             }
             """);
@@ -186,10 +186,10 @@ internal static class G78ContrastScreenshotHarness
         Assert.True(ok, "G78 reis styles: " + diag);
     }
 
-    internal static PupilProgressStateDto ReisStateForItem(int itemId)
+    internal static PupilProgressStateDto ReisStateForItem(int itemId, string version = PupilG78ScoringVersions.V2)
     {
         var registry = new PupilQuestionSetRegistry();
-        var def = registry.GetGroep78(PupilG78ScoringVersions.V2);
+        var def = registry.GetGroep78(version);
         var item = def.Bank.GetById(itemId.ToString(System.Globalization.CultureInfo.InvariantCulture))
             ?? throw new InvalidOperationException("Item " + itemId);
         var itemIndex = item.GlobalIndex;
@@ -204,7 +204,7 @@ internal static class G78ContrastScreenshotHarness
             def.PlatesShed(itemIndex),
             false,
             itemId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "koraalrif",
+            item.WorldKey ?? "koraalrif",
             new Dictionary<string, int>(),
             true,
             false,
@@ -220,7 +220,7 @@ internal static class G78ContrastScreenshotHarness
             null,
             PupilJourneyTheme.ZeeExpeditie,
             DateTime.UtcNow,
-            PupilG78ScoringVersions.V2);
+            version);
     }
 
     internal static PupilResultPageDto BuildResultDto((PupilResult Result, PupilProgress Progress) fixture)
@@ -237,7 +237,8 @@ internal static class G78ContrastScreenshotHarness
             [],
             null,
             null,
-            QuestionSet: PupilQuestionSet.Groep78);
+            QuestionSet: PupilQuestionSet.Groep78,
+            G78Portrait: PupilG78Portrait.Build(fixture.Result, fixture.Progress));
     }
 
     private static IReadOnlyList<string> ParseLikes(string? likesJson)

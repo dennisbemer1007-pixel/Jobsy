@@ -97,12 +97,15 @@ public static class PupilG78StorySummaries
             sentences.Add(valueLine);
         }
 
-        var cultureLine = FactualTopCultureSummary(result, null);
-        if (cultureLine.Length > 0
-            && !ConflictsWithTiles(cultureLine, avoidTileSentences)
-            && !CultureLineClashesChangeTile(cultureLine, avoidTileSentences))
+        if (PupilG78ScoringCapabilities.MeasuresWorkEnvironment(result))
         {
-            sentences.Add(cultureLine);
+            var cultureLine = FactualTopCultureSummary(result, null);
+            if (cultureLine.Length > 0
+                && !ConflictsWithTiles(cultureLine, avoidTileSentences)
+                && !CultureLineClashesChangeTile(cultureLine, avoidTileSentences))
+            {
+                sentences.Add(cultureLine);
+            }
         }
 
         foreach (var clause in ValueMainClausesFromAnswers(answers, growthCategories, maxCount: 2, contrastV2))
@@ -124,7 +127,9 @@ public static class PupilG78StorySummaries
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
-        if (sentences.Count < 2 && !contrastV2)
+        if (sentences.Count < 2
+            && !contrastV2
+            && PupilG78ScoringCapabilities.MeasuresWorkEnvironment(result))
         {
             sentences.Add("Je weet goed wat je belangrijk vindt en waar je je op je gemak voelt.");
         }

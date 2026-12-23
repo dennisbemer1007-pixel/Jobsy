@@ -7,6 +7,10 @@ namespace Jobsy.Tests.Errors;
 
 public class ErrorCultureTests
 {
+    // Any test that starts the web app switches on all languages for the whole process.
+    // Not in the "JobsyLanguagesState" collection: these tests are synchronous and only need the default at the start.
+    public ErrorCultureTests() => JobsyLanguages.ResetEnabledForTests();
+
     [Theory]
     [InlineData("en", "en")]
     [InlineData("pl", "nl")]
@@ -151,7 +155,12 @@ public class ErrorCultureRenderTests
     [Fact]
     public async Task Disabled_arabic_cookie_falls_back_to_dutch_copy()
     {
-        await using var factory = new ErrorPagesWebFactory { EmployersEnabled = true };
+        // The factory enables the full catalog by default, so "disabled" has to be asked for.
+        await using var factory = new ErrorPagesWebFactory
+        {
+            EmployersEnabled = true,
+            EnabledCultures = "nl,en"
+        };
         using var client = factory.CreateHtmlClient();
         client.DefaultRequestHeaders.Add("Cookie", $"{CultureState.CookieName}=ar");
 

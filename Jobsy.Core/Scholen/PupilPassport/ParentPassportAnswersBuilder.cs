@@ -35,13 +35,16 @@ public static class ParentPassportAnswersBuilder
                     continue;
                 }
 
-                var labelKey = LabelKeyFor(def, value);
+                var labelKey = LabelKeyFor(def, world.WorldKey, value);
                 if (labelKey is null)
                 {
                     continue;
                 }
 
-                items.Add(new ParentPassportAnswerItemDto(item.TextKey, labelKey));
+                items.Add(new ParentPassportAnswerItemDto(
+                    item.TextKey,
+                    labelKey,
+                    PupilG78SessionCopy.IsV4(def.ScoringVersion) ? item.TextKeyB : null));
             }
 
             if (items.Count > 0)
@@ -54,9 +57,9 @@ public static class ParentPassportAnswersBuilder
         return new ParentPassportAnswersWebDto(sections.Count > 0, sections);
     }
 
-    private static string? LabelKeyFor(PupilQuestionSetDef def, int value)
+    private static string? LabelKeyFor(PupilQuestionSetDef def, string worldKey, int value)
     {
-        foreach (var (v, key) in def.AnswerLabels)
+        foreach (var (v, key) in def.AnswerScaleFor(worldKey).Labels)
         {
             if (v == value)
             {
@@ -86,7 +89,8 @@ public static class ParentPassportAnswersBuilder
     }
 }
 
-public sealed record ParentPassportAnswerItemDto(string QuestionTextKey, string AnswerLabelKey);
+/// <param name="QuestionTextKeyB">Right-hand sentence of a two-sided question; the answer label says left or right.</param>
+public sealed record ParentPassportAnswerItemDto(string QuestionTextKey, string AnswerLabelKey, string? QuestionTextKeyB = null);
 
 public sealed record ParentPassportAnswerSectionDto(
     string TitleKey,

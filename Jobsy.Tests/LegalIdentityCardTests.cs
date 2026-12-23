@@ -17,6 +17,7 @@ namespace Jobsy.Tests;
 /// The identity card only renders rows whose value is configured: an empty <c>Legal:*</c> value
 /// hides its line, never a placeholder (D1 / 02.6).
 /// </summary>
+[Collection("JobsyLanguagesState")]
 public class LegalIdentityCardTests : BunitContext
 {
     private readonly AmbientCultureScope _culture = new();

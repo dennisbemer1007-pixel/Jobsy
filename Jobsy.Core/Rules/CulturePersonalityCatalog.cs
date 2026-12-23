@@ -217,32 +217,51 @@ public sealed record CulturePersonalityScores(
     int? Agreeableness = null,
     int? EmotionalStability = null)
 {
+    /// <summary>
+    /// The older scans ask about every dimension and facet. The separate culture module (v4) asks about five
+    /// dimensions and the deep test adds <see cref="Flexibility"/>; both ask about no personality facet at all.
+    /// Any other gap means the scan was not finished.
+    /// </summary>
     public bool IsComplete =>
         Autonomy is not null
         && Informal is not null
         && Collaboration is not null
-        && Flexibility is not null
         && Innovation is not null
         && PeopleFirst is not null
-        && Openness is not null
+        && (HasNoFacets || (Flexibility is not null && HasAllFacets));
+
+    private bool HasAllFacets =>
+        Openness is not null
         && Conscientiousness is not null
         && Extraversion is not null
         && Agreeableness is not null
         && EmotionalStability is not null;
 
-    public int Get(string code) => code switch
+    private bool HasNoFacets =>
+        Openness is null
+        && Conscientiousness is null
+        && Extraversion is null
+        && Agreeableness is null
+        && EmotionalStability is null;
+
+    public int? TryGet(string code) => code switch
     {
-        CulturePersonalityCatalog.Autonomy => Autonomy ?? 55,
-        CulturePersonalityCatalog.Informal => Informal ?? 55,
-        CulturePersonalityCatalog.Collaboration => Collaboration ?? 55,
-        CulturePersonalityCatalog.Flexibility => Flexibility ?? 55,
-        CulturePersonalityCatalog.Innovation => Innovation ?? 55,
-        CulturePersonalityCatalog.PeopleFirst => PeopleFirst ?? 55,
-        CulturePersonalityCatalog.Openness => Openness ?? 55,
-        CulturePersonalityCatalog.Conscientiousness => Conscientiousness ?? 55,
-        CulturePersonalityCatalog.Extraversion => Extraversion ?? 55,
-        CulturePersonalityCatalog.Agreeableness => Agreeableness ?? 55,
-        CulturePersonalityCatalog.EmotionalStability => EmotionalStability ?? 55,
-        _ => 55
+        CulturePersonalityCatalog.Autonomy => Autonomy,
+        CulturePersonalityCatalog.Informal => Informal,
+        CulturePersonalityCatalog.Collaboration => Collaboration,
+        CulturePersonalityCatalog.Flexibility => Flexibility,
+        CulturePersonalityCatalog.Innovation => Innovation,
+        CulturePersonalityCatalog.PeopleFirst => PeopleFirst,
+        CulturePersonalityCatalog.Openness => Openness,
+        CulturePersonalityCatalog.Conscientiousness => Conscientiousness,
+        CulturePersonalityCatalog.Extraversion => Extraversion,
+        CulturePersonalityCatalog.Agreeableness => Agreeableness,
+        CulturePersonalityCatalog.EmotionalStability => EmotionalStability,
+        _ => null
     };
+
+    /// <summary>Only the dimensions this person answered. Use it before showing or ranking scores.</summary>
+    public IEnumerable<string> Known(IEnumerable<string> codes) => codes.Where(code => TryGet(code) is not null);
+
+    public int Get(string code) => TryGet(code) ?? 55;
 }

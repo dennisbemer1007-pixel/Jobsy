@@ -253,7 +253,7 @@ public sealed class DeepAnalysisService : IDeepAnalysisService
         else if (wasCompleted && complete)
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
-                userId, kind, AssessmentVariant.Deep, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken);
+                userId, kind, AssessmentVariant.Deep, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken: cancellationToken);
             if (noOp)
             {
                 var commercialNoOp = await _commercial.GetAsync(cancellationToken);
@@ -420,11 +420,12 @@ public sealed class DeepAnalysisService : IDeepAnalysisService
             culture.FlexibilityPercent = scores.Flexibility;
             culture.InnovationPercent = scores.Innovation;
             culture.PeopleFirstPercent = scores.PeopleFirst;
-            culture.OpennessPercent = scores.Openness;
-            culture.ConscientiousnessPercent = scores.Conscientiousness;
-            culture.ExtraversionPercent = scores.Extraversion;
-            culture.AgreeablenessPercent = scores.Agreeableness;
-            culture.EmotionalStabilityPercent = scores.EmotionalStability;
+            // The deep test no longer asks about these; keep what an older scan measured.
+            culture.OpennessPercent = scores.Openness ?? culture.OpennessPercent;
+            culture.ConscientiousnessPercent = scores.Conscientiousness ?? culture.ConscientiousnessPercent;
+            culture.ExtraversionPercent = scores.Extraversion ?? culture.ExtraversionPercent;
+            culture.AgreeablenessPercent = scores.Agreeableness ?? culture.AgreeablenessPercent;
+            culture.EmotionalStabilityPercent = scores.EmotionalStability ?? culture.EmotionalStabilityPercent;
             var existing = CulturePersonalityCatalog.ParseTags(culture.MatchTagsJson).ToList();
             foreach (var tag in tags.Concat(cultureTags))
             {
@@ -486,6 +487,12 @@ public sealed class DeepAnalysisService : IDeepAnalysisService
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (quick is null || !CandidateCompetencyStatuses.IsCompleted(quick.Status))
         {
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(quick.ModuleScoresJson))
+        {
+            // The deep analysis measures Big Five personality; these competencies were measured separately.
             return;
         }
 

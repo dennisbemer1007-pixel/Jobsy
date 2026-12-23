@@ -128,7 +128,11 @@ public sealed record PupilG78ScoringSnapshotDto(
     string RiasecScoresJson,
     string ValuesScoresJson,
     string? LikesJson,
-    string? VakScoresJson);
+    string? VakScoresJson,
+    string? ScoringVersion = null,
+    string? CultureScoresJson = null,
+    string? PersonalityScoresJson = null,
+    string? AnswersJson = null);
 
 public sealed record PupilG78JobSuggestionDto(
     string Title,
@@ -137,7 +141,12 @@ public sealed record PupilG78JobSuggestionDto(
     string Blurb,
     string? WhyFit = null,
     int MiniMeterParts = 0,
-    string? MiniMeterLabel = null);
+    string? MiniMeterLabel = null,
+    bool HasAnswerEvidence = false)
+{
+    /// <summary>g78-4 always gives five jobs, so there the pupil's own high answers decide, not a score limit.</summary>
+    public bool IsRealMatch => HasAnswerEvidence || MatchPercent >= 70;
+}
 
 public sealed record PupilJobExploreChipDto(string Label, string? DayEscoId);
 
@@ -160,7 +169,8 @@ public sealed record PupilResultPageDto(
     PupilQuestionSet QuestionSet = PupilQuestionSet.Vo,
     IReadOnlyList<PupilG78JobSuggestionDto>? JobSuggestions = null,
     IReadOnlyList<PupilJobExploreChipDto>? JobExploreChips = null,
-    PupilG78ScoringSnapshotDto? G78Scoring = null);
+    PupilG78ScoringSnapshotDto? G78Scoring = null,
+    PupilG78PortraitDto? G78Portrait = null);
 
 public sealed record PupilDreamJobRequest(string? Key, string? DisplayTitle = null);
 

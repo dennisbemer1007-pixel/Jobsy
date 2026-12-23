@@ -24,7 +24,7 @@ public static class WhoAmIStoryBuilder
             CareerTestCatalog.RiasecCodes.Select(c => (c, CareerCompassBuilder.TypeLabel(c), career.Get(c))),
             2);
         var cultureTop = TopLabels(
-            CulturePersonalityCatalog.CategoryCodes.Select(c => (c, CulturePersonalityCatalog.EverydayLabel(c), culture.Get(c))),
+            culture.Known(CulturePersonalityCatalog.CategoryCodes).Select(c => (c, CulturePersonalityCatalog.EverydayLabel(c), culture.Get(c))),
             2);
         var compTop = StrengthLabels(competence, competency, "nl");
         var valuesTop = values is { IsComplete: true }
@@ -123,7 +123,7 @@ public static class WhoAmIStoryBuilder
     {
         string Label(string code) => DimensionLabels.For(code, lang);
         var careerTop = TopLabels(CareerTestCatalog.RiasecCodes.Select(c => (c, Label(c), career.Get(c))), 2);
-        var cultureTop = TopLabels(CulturePersonalityCatalog.CategoryCodes.Select(c => (c, Label(c), culture.Get(c))), 2);
+        var cultureTop = TopLabels(culture.Known(CulturePersonalityCatalog.CategoryCodes).Select(c => (c, Label(c), culture.Get(c))), 2);
         var compTop = StrengthLabels(competence, competency, lang);
         var valuesTop = values is { IsComplete: true }
             ? TopLabels(SchwartzValuesCatalog.CategoryCodes.Select(c => (c, Label(c), values.Get(c))), 2)

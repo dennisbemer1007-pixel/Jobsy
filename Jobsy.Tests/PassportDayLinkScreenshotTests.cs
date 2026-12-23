@@ -108,7 +108,7 @@ public sealed class PassportDayLinkScreenshotTests
 
                 if (name == "g78-dit-ben-jij-jobs")
                 {
-                    await Assertions.Expect(page.Locator(".ll-g78-result-jobs .chip").First).ToBeVisibleAsync();
+                    await Assertions.Expect(page.Locator("[data-testid=ll-g78-result-job]").First).ToBeVisibleAsync();
                     await Assertions.Expect(page.Locator("[data-testid=\"occupation-day-passport-link\"]").First).ToContainTextAsync("Een dag als kok");
                 }
 

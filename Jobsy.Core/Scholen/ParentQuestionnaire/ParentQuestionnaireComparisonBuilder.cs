@@ -1,136 +1,65 @@
+using System.Globalization;
 using Jobsy.Core.Contracts.Scholen;
-using Jobsy.Core.PerspectiveComparison;
 
 namespace Jobsy.Core.Scholen.ParentQuestionnaire;
 
+/// <summary>Lays the parent's answers next to the child's. Same answers, same text; nothing is made up.</summary>
 public static class ParentQuestionnaireComparisonBuilder
 {
     public static ParentQuestionnaireComparisonDto Build(
-        IReadOnlyDictionary<string, int> subjectAnswers,
-        IReadOnlyDictionary<string, int> observerAnswers,
-        Func<string, string> resolve,
-        string childNameDisplay)
+        ParentQuestionnaireForm form,
+        IReadOnlyDictionary<string, ParentQuestionnaireChildAnswer> child,
+        IReadOnlyDictionary<string, int> parent,
+        string? language)
     {
-        var comparison = PerspectiveComparisonService.Compare(
-            ParentQuestionnaireCatalog.ItemIdsInOrder,
-            subjectAnswers,
-            observerAnswers);
-
-        var agreements = comparison.Agreements
-            .Select(a => ToAgreementItem(a, resolve))
-            .ToList();
-
-        var differences = comparison.Differences
-            .Select(d => ToDifferenceItem(d, resolve, childNameDisplay))
-            .ToList();
-
-        var talkStarters = differences
-            .Select(d => new ParentQuestionnaireTalkStarterDto(
-                resolve(ParentQuestionnaireCatalog.ConversationTopicKey(d.ItemId)),
-                resolve(ParentQuestionnaireCatalog.ConversationQuestionKey(d.ItemId))))
-            .ToList();
-
-        talkStarters.Add(new ParentQuestionnaireTalkStarterDto(
-            resolve("Ouder.PQ.Talk.MetaTopic"),
-            resolve("Ouder.PQ.Talk.MetaQuestion")));
-
-        var diffCount = comparison.DifferenceCount;
-        var headline = diffCount == 0
-            ? resolve("Ouder.PQ.Result.Headline.AllAgree")
-            : string.Format(resolve("Ouder.PQ.Result.Headline.WithDiff"), diffCount);
-
-        var lead = string.Format(
-            resolve("Ouder.PQ.Result.Lead"),
-            comparison.AgreementCount,
-            diffCount);
+        var items = form.Questions.Select(q => Item(q, child[q.Id], parent[q.Id], language)).ToList();
+        var same = items.Count(i => i.Kind == ParentComparisonKind.Same);
+        var headline = same switch
+        {
+            0 => "Ouder.PQ.Result.Headline.None",
+            _ when same == items.Count => "Ouder.PQ.Result.Headline.All",
+            1 => "Ouder.PQ.Result.Headline.One",
+            _ => "Ouder.PQ.Result.Headline.Some",
+        };
 
         return new ParentQuestionnaireComparisonDto(
-            Enabled: true,
-            Total: comparison.TotalItems,
-            AgreementCount: comparison.AgreementCount,
-            DifferenceCount: diffCount,
-            SummaryHeadline: headline,
-            SummaryLead: lead,
-            Agreements: agreements,
-            Differences: differences,
-            TalkStarters: talkStarters,
-            KeepPasportNote: resolve("Ouder.PQ.Result.KeepPasport"));
+            string.Format(CultureInfo.InvariantCulture, T(headline), same, items.Count),
+            T(same == items.Count ? "Ouder.PQ.Result.Lead.All" : "Ouder.PQ.Result.Lead"),
+            items,
+            T(same == items.Count ? "Ouder.PQ.Talk.Closing.All" : "Ouder.PQ.Talk.Closing"));
+
+        string T(string key) => ParentQuestionnaireUi.Get(key, language);
     }
 
-    private static ParentQuestionnaireComparisonItemDto ToAgreementItem(
-        PerspectiveComparisonAgreementItem item,
-        Func<string, string> resolve)
+    private static ParentQuestionnaireComparisonItemDto Item(
+        ParentQuestion question,
+        ParentQuestionnaireChildAnswer child,
+        int parentAnswer,
+        string? language)
     {
-        var index = ParentQuestionnaireCatalog.IndexOf(item.ItemId);
+        var text = question.Text(language);
+        var parentSide = ParentQuestionSides.Of(parentAnswer);
         return new ParentQuestionnaireComparisonItemDto(
-            item.ItemId,
-            index,
-            ThemeTag(index, item.ItemId, resolve),
-            resolve(ParentQuestionnaireCatalog.AgreementTitleKey(item.ItemId)),
-            SubjectPick: Pick(item.SubjectValue, item.ItemId, resolve, isParent: false),
-            ObserverPick: Pick(item.ObserverValue, item.ItemId, resolve, isParent: true),
-            Note: resolve(ParentQuestionnaireCatalog.AgreementBodyKey(item.ItemId)));
+            question.Id,
+            ParentQuestionnaireUi.Get($"Ouder.PQ.Theme.{question.Theme}", language),
+            text.Title,
+            Math.Abs((int)child.Side - (int)parentSide) switch
+            {
+                0 => ParentComparisonKind.Same,
+                1 => ParentComparisonKind.Near,
+                _ => ParentComparisonKind.Far,
+            },
+            Words(text, child.Side),
+            Words(text, parentSide),
+            child.Position,
+            ParentQuestionSides.PositionOf(parentAnswer),
+            text.TalkQuestion);
     }
 
-    private static ParentQuestionnaireComparisonItemDto ToDifferenceItem(
-        PerspectiveComparisonDifferenceItem item,
-        Func<string, string> resolve,
-        string childNameDisplay)
+    private static string Words(ParentQuestionText text, ParentQuestionSide side) => side switch
     {
-        var index = ParentQuestionnaireCatalog.IndexOf(item.ItemId);
-        return new ParentQuestionnaireComparisonItemDto(
-            item.ItemId,
-            index,
-            ThemeTag(index, item.ItemId, resolve),
-            resolve(ParentQuestionnaireCatalog.DifferenceTitleKey(item.ItemId)),
-            SubjectPick: Pick(item.SubjectValue, item.ItemId, resolve, isParent: false, childNameDisplay),
-            ObserverPick: Pick(item.ObserverValue, item.ItemId, resolve, isParent: true),
-            Note: resolve(ParentQuestionnaireCatalog.DifferenceNoteKey(item.ItemId)));
-    }
-
-    private static string ThemeTag(int index, string itemId, Func<string, string> resolve)
-        => string.Format(
-            resolve("Ouder.PQ.Result.ItemTag"),
-            index,
-            resolve(ParentQuestionnaireCatalog.ThemeKey(itemId)));
-
-    private static ParentQuestionnaireComparisonPickDto Pick(
-        int value,
-        string itemId,
-        Func<string, string> resolve,
-        bool isParent,
-        string? childNameDisplay = null)
-    {
-        var label = resolve(ParentQuestionnaireCatalog.ContrastAnswerLabelKey(value));
-        var pole = PerspectiveLikertSideRules.DominantPole(value);
-        var quote = pole is null
-            ? resolve("Ouder.PQ.Result.Quote.Neutral")
-            : QuoteForSide(itemId, pole.Value, resolve, isParent);
-
-        var who = isParent
-            ? resolve("Ouder.PQ.Result.Who.Parent")
-            : string.Format(resolve("Ouder.PQ.Result.Who.Child"), childNameDisplay ?? resolve("Ouder.PQ.ChildPlaceholder"));
-
-        return new ParentQuestionnaireComparisonPickDto(who, label, quote);
-    }
-
-    private static string QuoteForSide(string itemId, char side, Func<string, string> resolve, bool isParent)
-    {
-        var key = isParent
-            ? ParentQuestionnaireCatalog.ParentSideKey(itemId, side)
-            : ParentQuestionnaireCatalog.ChildSideKey(itemId, side);
-        var text = resolve(key);
-        return QuoteWrap(text);
-    }
-
-    internal static string QuoteWrap(string text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return "";
-        }
-
-        var trimmed = text.Trim().TrimEnd('.');
-        return $"\"{trimmed}.\"";
-    }
+        ParentQuestionSide.Low => text.Low,
+        ParentQuestionSide.High => text.High,
+        _ => text.Middle,
+    };
 }

@@ -12,6 +12,10 @@ public class CandidateDiscoveryOverviewTests
         => Assert.Equal(expected, CandidateDiscoveryOverviewService.CountValidAnswers(json));
 
     [Fact]
+    public void CountValidAnswers_accepts_the_sixth_step_only_for_the_new_values_scale()
+        => Assert.Equal(2, CandidateDiscoveryOverviewService.CountValidAnswers("{\"1\":6,\"2\":1,\"3\":7}", highestAnswer: 6));
+
+    [Fact]
     public void CountValidAnswers_treats_null_as_zero()
         => Assert.Equal(0, CandidateDiscoveryOverviewService.CountValidAnswers(null));
 

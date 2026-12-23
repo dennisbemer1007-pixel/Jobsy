@@ -16,6 +16,7 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
     private readonly ICandidateInsightsQueue _queue;
     private readonly IAssessmentResearchService _research;
     private readonly AssessmentSaveGuard _saveGuard;
+    private readonly PsychometricResponseBuffer _anonymousAnswers;
     private readonly ICandidateMatchSnapshotService _matchSnapshots;
     private readonly IFeatureFlags _flags;
 
@@ -26,8 +27,10 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
         IAssessmentResearchService research,
         ICandidateMatchSnapshotService matchSnapshots,
         AssessmentSaveGuard saveGuard,
-        IFeatureFlags flags)
+        IFeatureFlags flags,
+        PsychometricResponseBuffer anonymousAnswers)
     {
+        _anonymousAnswers = anonymousAnswers;
         _db = db;
         _commercial = commercial;
         _queue = queue;
@@ -53,6 +56,8 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
         bool complete,
         CancellationToken cancellationToken = default)
     {
+        using var turn = await AssessmentModuleSession.TakeTurnAsync(userId, cancellationToken);
+        IReadOnlyList<PsychometricResponse> anonymous = [];
         var row = await _db.CandidateCulturePersonalityProfiles
             .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (answers.Count == 0 && row is not null && CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -114,8 +119,15 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
         else if (wasCompleted && complete)
         {
             var noOp = await _saveGuard.CommitCompleteAsync(
-                userId, AssessmentKind.Culture, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken);
-            if (noOp && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCulture(answers, version)))
+                userId, AssessmentKind.Culture, AssessmentVariant.Quick, answersJson, null, baselineAnswersJson, baselineAnswersJson, cancellationToken: cancellationToken,
+                extendsScan: QuickScanAssessmentBridge.IsPureExtension(
+                    AssessmentKind.Culture,
+                    QuickScanAssessmentBridge.ParseAnswers(AssessmentKind.Culture, baselineAnswersJson, version),
+                    answers,
+                    version));
+            if (noOp
+                && ScoresMatch(row, QuickScanAssessmentBridge.ScoreCulture(answers, version))
+                && row.ModuleScoresJson == AssessmentModuleSession.ScoresJson(AssessmentKind.Culture, version, answers))
             {
                 var priceNoOp = DeepAnalysisPricing.For(await _commercial.GetAsync(cancellationToken), AssessmentKind.Culture);
                 return ToDto(row, priceNoOp);
@@ -137,6 +149,10 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             row.Status = CandidateCompetencyStatuses.Completed;
             row.MatchTagsJson = CulturePersonalityCatalog.SerializeTags(
                 QuickScanAssessmentBridge.DeriveCultureTags(preview, version));
+            anonymous = await AssessmentModuleSession.AnonymousAnswersAsync(
+                _db, userId, AssessmentKind.Culture, version, answers, wasCompleted, row.ModuleScoresJson, now, cancellationToken);
+            row.ModuleScoresJson = AssessmentModuleSession.ScoresJson(AssessmentKind.Culture, version, answers);
+            await _saveGuard.CloseRenewalAsync(userId, AssessmentKind.Culture, answersJson, row.ModuleScoresJson, cancellationToken);
             row.CompletedAtUtc = now;
         }
         else if (!CandidateCompetencyStatuses.IsCompleted(row.Status))
@@ -144,12 +160,14 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             ClearScores(row);
             row.Status = CandidateCompetencyStatuses.Draft;
             row.MatchTagsJson = "[]";
+            row.ModuleScoresJson = null;
             row.CompletedAtUtc = null;
         }
         // Completed + autosave: keep status/scores; AnswersJson above is the pending edit
         // until the candidate finishes again with complete:true (rescore).
 
         await _db.SaveChangesAsync(cancellationToken);
+        _anonymousAnswers.Add(anonymous);
         await _matchSnapshots.MarkInputsStaleAsync(userId, cancellationToken);
         if (complete)
         {
@@ -157,6 +175,7 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
                 _research,
                 userId,
                 AssessmentKind.Culture,
+                version,
                 answers,
                 itemDurationMs: null,
                 totalDurationMs: null,
@@ -273,7 +292,10 @@ public sealed class CandidateCulturePersonalityService : ICandidateCulturePerson
             preview,
             version,
             fullCount,
-            depthCount < fullCount);
+            depthCount < fullCount,
+            CandidateCompetencyStatuses.IsCompleted(row.Status)
+                ? AssessmentModuleScorer.Deserialize(row.ModuleScoresJson)
+                : null);
     }
 }
 

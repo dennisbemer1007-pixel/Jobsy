@@ -41,7 +41,7 @@ internal static class DiscoverySsrOverviewSummaries
     {
         var answered = DiscoverySsrJourneyState.AnsweredCount(kind, panel);
         var mini = OnboardingWizardCatalog.MiniLevelCount;
-        var full = OnboardingWizardCatalog.FullLevelCount(kind);
+        var full = JourneyTestFlow.FullLevelCount(kind, DiscoverySsrJourneyState.TestVersion(kind, panel));
         if (answered >= full)
         {
             return culture["Discovery.Overview.Done"];

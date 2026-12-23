@@ -5,73 +5,59 @@ namespace Jobsy.Web.Services;
 public sealed partial class JobsyApiClient
 {
     public Task<ParentQuestionnaireStatusDto?> GetParentQuestionnaireStatusAsync(CancellationToken ct = default)
-        => GetApiJsonAsync<ParentQuestionnaireStatusDto>("api/parent/questionnaire/status", ct);
+        => GetParentQuestionnaireAsync<ParentQuestionnaireStatusDto>("status", ct);
 
     public Task<ParentQuestionnaireQuestionDto?> GetParentQuestionnaireQuestionAsync(
-        string? itemId,
-        string? lang,
-        string? childName,
+        int number,
+        string language,
         CancellationToken ct = default)
-    {
-        var qs = BuildParentQuestionnaireQuery(itemId, lang, childName);
-        return GetApiJsonAsync<ParentQuestionnaireQuestionDto>($"api/parent/questionnaire/question{qs}", ct);
-    }
+        => GetParentQuestionnaireAsync<ParentQuestionnaireQuestionDto>($"question/{number}?lang={Uri.EscapeDataString(language)}", ct);
 
     public Task<ParentQuestionnaireComparisonDto?> GetParentQuestionnaireComparisonAsync(
-        string? lang,
-        string? childName,
+        string language,
         CancellationToken ct = default)
-    {
-        var qs = BuildParentQuestionnaireQuery(null, lang, childName);
-        return GetApiJsonAsync<ParentQuestionnaireComparisonDto>($"api/parent/questionnaire/comparison{qs}", ct);
-    }
+        => GetParentQuestionnaireAsync<ParentQuestionnaireComparisonDto>($"comparison?lang={Uri.EscapeDataString(language)}", ct);
 
-    public async Task<bool> SaveParentQuestionnaireAnswerAsync(
-        string itemId,
+    public async Task<ParentQuestionnaireStatusDto?> SaveParentQuestionnaireAnswerAsync(
+        int number,
         int value,
         CancellationToken ct = default)
     {
         using var response = await PostApiJsonAsync(
             "api/parent/questionnaire/answer",
-            new ParentQuestionnaireSaveRequest(itemId, value),
+            new ParentQuestionnaireSaveRequest(number, value),
             ct);
-        return response.IsSuccessStatusCode;
+        return response.IsSuccessStatusCode
+            ? await ReadApiJsonAsync<ParentQuestionnaireStatusDto>(response.Content, ct)
+            : null;
     }
 
-    public async Task<(byte[]? Bytes, string? FileName, int StatusCode)> GetParentConversationPdfAsync(
+    public async Task EraseParentQuestionnaireAsync(CancellationToken ct = default)
+    {
+        using var response = await _http.PostAsync("api/parent/questionnaire/erase", content: null, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<(byte[]? Bytes, string? FileName, int StatusCode)> GetParentConversationCardPdfAsync(
         string? query,
         CancellationToken ct = default)
     {
-        var path = string.IsNullOrEmpty(query) ? "/ouder/gesprekskaart/pdf" : $"/ouder/gesprekskaart/pdf{query}";
-        using var response = await _http.GetAsync(path, ct);
+        using var response = await _http.GetAsync($"/ouder/gesprekskaart/pdf{query}", ct);
         if (!response.IsSuccessStatusCode)
         {
             return (null, null, (int)response.StatusCode);
         }
 
         var bytes = await response.Content.ReadAsByteArrayAsync(ct);
-        var fileName = response.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? "gesprekskaart.pdf";
+        var fileName = response.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? "lobsy-gesprekskaart.pdf";
         return (bytes, fileName, (int)response.StatusCode);
     }
 
-    private static string BuildParentQuestionnaireQuery(string? itemId, string? lang, string? childName)
+    /// <summary>The API answers 404 while the feature is off; that is a normal answer here, not an error.</summary>
+    private async Task<T?> GetParentQuestionnaireAsync<T>(string path, CancellationToken ct)
+        where T : class
     {
-        var parts = new List<string>();
-        if (!string.IsNullOrWhiteSpace(itemId))
-        {
-            parts.Add($"itemId={Uri.EscapeDataString(itemId)}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(lang))
-        {
-            parts.Add($"lang={Uri.EscapeDataString(lang)}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(childName))
-        {
-            parts.Add($"childName={Uri.EscapeDataString(childName)}");
-        }
-
-        return parts.Count == 0 ? "" : "?" + string.Join("&", parts);
+        using var response = await _http.GetAsync($"api/parent/questionnaire/{path}", ct);
+        return response.IsSuccessStatusCode ? await ReadApiJsonAsync<T>(response.Content, ct) : null;
     }
 }

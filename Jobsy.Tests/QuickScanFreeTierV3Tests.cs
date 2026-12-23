@@ -20,9 +20,9 @@ public sealed class QuickScanFreeTierV3Tests
     }
 
     [Fact]
-    public void QuickScanVersionPolicy_assigns_v3_when_flag_on()
+    public void New_rows_get_the_separate_modules_and_stored_versions_are_kept()
     {
-        Assert.Equal(AssessmentTestVersions.V3, QuickScanVersionPolicy.ResolveVersionForNew(null, testsV2Enabled: true));
+        Assert.Equal(AssessmentTestVersions.V4, QuickScanVersionPolicy.ResolveVersionForNew(null, testsV2Enabled: true));
         Assert.Equal(AssessmentTestVersions.V2, QuickScanVersionPolicy.ResolveVersionForNew(AssessmentTestVersions.V2, testsV2Enabled: true));
         Assert.Equal(AssessmentTestVersions.V3, QuickScanVersionPolicy.ResolveVersionForNew(AssessmentTestVersions.V3, testsV2Enabled: true));
     }

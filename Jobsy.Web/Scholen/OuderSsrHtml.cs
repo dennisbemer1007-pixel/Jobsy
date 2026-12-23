@@ -12,14 +12,9 @@ public static class OuderSsrHtml
 {
     public const string PagePath = "/ouder";
 
-    public static string RenderDocument(
-        CultureState culture,
-        string pageTitle,
-        string bodyHtml,
-        bool ouderPortalPill = false,
-        string? stylesheetPath = null)
+    public static string RenderDocument(CultureState culture, string pageTitle, string bodyHtml)
     {
-        var styles = PageAssetCatalog.StylesheetsForPupilSsr(stylesheetPath ?? PagePath);
+        var styles = PageAssetCatalog.StylesheetsForPupilSsr(PagePath);
         var lang = culture.Language;
         var sb = new StringBuilder();
         sb.Append("<!DOCTYPE html><html lang=\"");
@@ -35,24 +30,22 @@ public static class OuderSsrHtml
             sb.Append("\" />");
         }
 
-        sb.Append("</head><body><div class=\"ll-shell\" lang=\"");
+        sb.Append("</head><body><div class=\"ll-shell ll-shell--ouder\" lang=\"");
         sb.Append(WebUtility.HtmlEncode(lang));
         sb.Append("\"><header class=\"ll-topbar\"><a class=\"ll-topbar__brand\" href=\"");
         sb.Append(PagePath);
         sb.Append("\"><img class=\"ll-topbar__logo\" src=\"/");
         sb.Append(Jobsy.Web.Media.BrandImages.Webp64);
-        sb.Append("\" width=\"28\" height=\"28\" alt=\"\" /><span>Lobsy</span></a>");
-        if (ouderPortalPill)
-        {
-            sb.Append("<span class=\"ll-topbar__pill\">Ouderportaal</span>");
-        }
-
-        sb.Append("</header><main class=\"ll-main\">");
+        sb.Append("\" width=\"28\" height=\"28\" alt=\"\" /><span>Lobsy</span></a></header><main class=\"ll-main\">");
         sb.Append(bodyHtml);
         sb.Append("</main><footer class=\"ll-legal\"><a href=\"");
         sb.Append(PublicRoutes.Privacy);
         sb.Append("\">");
         sb.Append(WebUtility.HtmlEncode(culture["Footer.Privacy"]));
+        sb.Append("</a><a href=\"");
+        sb.Append(PublicRoutes.Method);
+        sb.Append("\">");
+        sb.Append(WebUtility.HtmlEncode(culture["Footer.Method"]));
         sb.Append("</a><a href=\"");
         sb.Append(PublicRoutes.Accessibility);
         sb.Append("\">");
@@ -115,18 +108,15 @@ public static class OuderSsrHtml
         CultureState culture,
         PupilG78PassportWebDto passport,
         string? languageQuery,
-        string? inviteCardHtml = null)
+        string aboveHtml = "",
+        string belowHtml = "")
     {
         var passportHtml = PupilG78PassportSsrHtml.Render(passport, culture);
-        if (!string.IsNullOrEmpty(inviteCardHtml))
-        {
-            passportHtml = inviteCardHtml + passportHtml;
-        }
         var passportPdf = PdfHref("/ouder/pdf", languageQuery);
         var answersPdf = PdfHref("/ouder/antwoorden/pdf", languageQuery);
         return $"""
             <div class="ll-reis" data-testid="leerling-paspoort-page">
-            {passportHtml}
+            {aboveHtml}{passportHtml}{belowHtml}
             <nav class="lp-g78-paspoort-actions ouder-downloads" aria-label="{E(culture["Ouder.Downloads.Aria"])}">
             <a class="btn-secondary" href="/ouder/uitloggen">{E(culture["Ouder.Passport.OtherCode"])}</a>
             <a class="btn-secondary" href="{E(passportPdf)}">{E(culture["Ouder.Passport.Pdf"])}</a>

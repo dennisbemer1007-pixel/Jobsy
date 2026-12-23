@@ -361,7 +361,7 @@ public record PlatformFeatureDto(
     bool PassportPartnersEnabled = false,
     bool PassportPdfV2Enabled = false,
     bool PassportPdfDnaBlocksEnabled = true,
-    bool TestsV2Enabled = false,
+    bool TestsV2Enabled = true,
     bool TestItemExamplesEnabled = false,
     bool TestProgressInsightEnabled = false,
     bool PhoneVerificationEnabled = false,

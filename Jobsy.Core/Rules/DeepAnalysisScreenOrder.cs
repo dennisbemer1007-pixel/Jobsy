@@ -9,8 +9,8 @@ namespace Jobsy.Core.Rules;
 /// </summary>
 public static class DeepAnalysisScreenOrder
 {
-    public static IReadOnlyList<DeepAnalysisQuestion> For(AssessmentKind kind)
-        => Grouped(DeepAnalysisCatalog.QuestionsFor(kind), q => q.Domain);
+    public static IReadOnlyList<DeepAnalysisQuestion> For(AssessmentKind kind, IEnumerable<int>? answeredIds = null)
+        => Grouped(DeepAnalysisCatalog.QuestionsFor(kind, answeredIds), q => q.Domain);
 
     public static IReadOnlyList<T> Grouped<T>(IEnumerable<T> questions, Func<T, string> domainSelector)
     {

@@ -1,0 +1,76 @@
+@page "/methodiek"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@attribute [NoBlazorRuntime]
+@layout PublicLayout
+@using Jobsy.Web.Components.Public
+@using Jobsy.Web.Localization
+@inject CultureState Culture
+
+<PageTitle>@Culture["Method.Seo.Title"] · Lobsy</PageTitle>
+
+<HeadContent>
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/methodiek.css")" />
+</HeadContent>
+
+<div class="mth" data-testid="method-page">
+    <article class="mth__inner" aria-labelledby="method-title">
+        <header class="mth__hero">
+            <h1 id="method-title">@Culture["Method.Title"]</h1>
+            <p class="mth__lead"><EmphasizedText Text="@Culture["Method.Intro1"]" /></p>
+            <p><EmphasizedText Text="@Culture["Method.Intro2"]" /></p>
+        </header>
+
+        <section aria-labelledby="method-blocks">
+            <h2 id="method-blocks">@Culture["Method.Blocks.Title"]</h2>
+            <p>@Culture["Method.Blocks.Lead"]</p>
+            <ol class="mth__blocks">
+                @for (var i = 1; i <= 4; i++)
+                {
+                    <li class="mth__card" data-testid="method-block-@i">
+                        <span class="mth__no" aria-hidden="true">@i</span>
+                        <div>
+                            <h3>@Culture[$"Method.Block{i}.Title"]</h3>
+                            <p><EmphasizedText Text="@Culture[$"Method.Block{i}.Body"]" /></p>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <section aria-labelledby="method-is">
+            <h2 id="method-is">@Culture["Method.Is.Title"]</h2>
+            <ul class="mth__pair">
+                <li class="mth__card mth__card--yes" data-testid="method-is">
+                    <h3>@Culture["Method.Is.YesLabel"]</h3>
+                    <p><EmphasizedText Text="@Culture["Method.Is.Yes"]" /></p>
+                </li>
+                <li class="mth__card mth__card--no" data-testid="method-is-not">
+                    <h3>@Culture["Method.Is.NoLabel"]</h3>
+                    <p><EmphasizedText Text="@Culture["Method.Is.No"]" /></p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="mth__panel" aria-labelledby="method-honest">
+            <h2 id="method-honest">@Culture["Method.Honest.Title"]</h2>
+            <p>@Culture["Method.Honest.Body"]</p>
+        </section>
+
+        <section aria-labelledby="method-improve">
+            <h2 id="method-improve">@Culture["Method.Improve.Title"]</h2>
+            <p>@Culture["Method.Improve.Lead"]</p>
+            <ul class="mth__steps">
+                @for (var i = 1; i <= 3; i++)
+                {
+                    <li><EmphasizedText Text="@Culture[$"Method.Improve.Item{i}"]" /></li>
+                }
+            </ul>
+        </section>
+
+        <footer class="mth__contact">
+            <p>@Culture["Method.Contact.Body"]</p>
+            <a class="mth__cta" href="@PublicRoutes.Contact">@Culture["Method.Contact.Cta"]</a>
+        </footer>
+    </article>
+</div>
