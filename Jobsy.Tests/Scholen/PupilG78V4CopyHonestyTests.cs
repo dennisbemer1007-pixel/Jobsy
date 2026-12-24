@@ -127,7 +127,8 @@ public sealed class PupilG78V4CopyHonestyTests
     [Fact]
     public void No_pupil_reads_the_sentences_the_review_rejected()
     {
-        const string Rejected = "(?i)in paniek|waar anderen stoppen|dansje|vraagt en probeert|kijk je wat je ervan kunt leren|groepje kan bouwen|superhandig|cotan";
+        const string Rejected = "(?i)in paniek|waar anderen stoppen|dansje|vraagt en probeert|kijk je wat je ervan kunt leren|groepje kan bouwen|superhandig|cotan"
+            + "|je de tijd|een ander helpt én|helpen én iets moois|goede resultaten allebei|van je horen|meestal goed aan|denkt goed na";
         foreach (var answers in PupilG78V4Fixtures.DiversePupils(60))
         {
             var (result, progress) = PupilG78V4Fixtures.Completed(answers);
@@ -137,5 +138,64 @@ public sealed class PupilG78V4CopyHonestyTests
                 Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             }));
         }
+    }
+
+    /// <summary>A middle score means both sides are fine; it never says that the pupil helps, makes or does something.</summary>
+    [Theory]
+    [InlineData(D.EnvSamenVsAlleen, "waar je soms samen en soms zelfstandig werkt", "Je vindt samen werken fijn, en zelfstandig werken ook.")]
+    [InlineData(D.EnvStructuurVsVrijheid, "waar de regels duidelijk zijn en je ook zelf mag kiezen", "Je vindt duidelijke regels fijn, en zelf kiezen ook.")]
+    [InlineData(D.EnvRustVsDynamiek, "waar het soms rustig is en soms druk", "Je vindt rust fijn, en afwisseling ook.")]
+    [InlineData(D.EnvBetekenisVsResultaat, "waar iets doen voor een ander en een mooi resultaat allebei meetellen", "Je vindt iets doen voor een ander fijn, en een mooi resultaat ook.")]
+    public void A_middle_score_on_the_workplace_names_both_sides_and_claims_no_behaviour(string dimension, string place, string tile)
+    {
+        // The other workplace sliders are clear, so the middle one is what the closing sentence still has to tell.
+        var answers = PupilG78V4Fixtures.Answers(
+            3,
+            [.. D.Environment.Where(d => d != dimension && d != D.EnvBetekenisVsResultaat).Select(d => (d, 1))]);
+        var report = PupilG78V4Report.Build(PupilG78V4Profile.FromAnswers(answers));
+
+        Assert.Contains(place, report.Story[^1].Text, StringComparison.Ordinal);
+        Assert.Contains(tile, report.Tiles.SelectMany(t => t.Lines).Select(l => l.Text));
+    }
+
+    /// <summary>The reviewed pupil: free to choose, exactly in the middle on meaning or result, helping is not a main interest.</summary>
+    [Fact]
+    public void The_reviewed_pupil_reads_a_careful_closing_sentence()
+    {
+        var answers = PupilG78V4Fixtures.Answers(
+            3,
+            (D.Extraversie, 2),
+            (D.EnvSamenVsAlleen, 5),
+            (D.EnvStructuurVsVrijheid, 4),
+            (D.EnvRustVsDynamiek, 1));
+        var story = PupilG78V4Report.Build(PupilG78V4Profile.FromAnswers(answers)).Story;
+
+        Assert.Equal(
+            "Neem dit mee: op een plek waar je zelf mag kiezen hoe je iets doet, en waar iets doen voor een ander en een mooi resultaat allebei meetellen, kun jij lekker bezig zijn.",
+            story[^1].Text);
+    }
+
+    /// <summary>What a personality slider says, with the item that asks about it and the word both share.</summary>
+    [Theory]
+    [InlineData(D.Openheid, "Dan weet je dat het werkt", 9406, "weet dat die werkt")]
+    [InlineData(D.Openheid, "uitproberen", 9401, "uit te proberen")]
+    [InlineData(D.Openheid, "zelf bedenken", 9411, "verzin")]
+    [InlineData(D.Zorgvuldigheid, "netjes en precies", 9402, "netjes en precies")]
+    [InlineData(D.Zorgvuldigheid, "de uitleg lezen", 9407, "uitleg lees")]
+    [InlineData(D.Zorgvuldigheid, "begin je liever meteen", 9407, "begin liever meteen")]
+    [InlineData(D.Zorgvuldigheid, "afspraken nakomen", 9412, "afspraak.*nakom")]
+    [InlineData(D.Extraversie, "veel kinderen om je heen", 9403, "veel kinderen om mij heen")]
+    [InlineData(D.Extraversie, "zeggen wat je denkt", 9413, "zeg ik.*wat ik denk")]
+    [InlineData(D.Vriendelijkheid, "iedereen zich fijn voelt", 9414, "iedereen.*prettig voelt")]
+    [InlineData(D.Stabiliteit, "onverwachts blijf je meestal rustig", 9405, "onverwachts.*blijf ik meestal rustig")]
+    [InlineData(D.Stabiliteit, "blijft soms even in je hoofd", 9420, "lang nadenken")]
+    public void A_personality_slider_says_what_its_own_items_ask(string trait, string said, int itemId, string asked)
+    {
+        var copy = PupilG78V4ScaleTexts.For(trait);
+        Assert.Contains(said, $"{copy.Left} {copy.Middle} {copy.Right}", StringComparison.Ordinal);
+        var question = PupilG78V4Fixtures.Bank.Questions.Single(q => q.Id == itemId);
+        Assert.Equal(trait, question.Category);
+        Assert.True(PupilQuestionBankNlStringsG78V4.TryGet(question.TextKeyA, out var text));
+        Assert.Matches($"(?i)({asked})", text);
     }
 }

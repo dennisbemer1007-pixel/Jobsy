@@ -1,13 +1,17 @@
 # Lobsy Test-Herontwerp Blauwdruk (`g78-4` & Volwassenen)
 
-**Versie:** 1.2 (vaste rapportteksten aangescherpt, zie *Wijzigingen*)
-**Datum:** 23 december 2026
+**Versie:** 1.3 (vaste zinnen bij schuifbalken en middenscores aangescherpt, zie *Wijzigingen*)
+**Datum:** 24 december 2026
 **Doelgroep:** Groep 7/8 (`PupilG78ScoringVersions.V4 = "g78-4"`, item-ID's `9401–9480`) én Volwassenen / Kandidaten (`AssessmentTestCatalog`)
 **Status:** Klaar om letterlijk over te nemen in code (PR 2, PR 3 en PR 4 op `acceptatie`)
 
 ---
 
 ## Wijzigingen
+
+**1.3 (24 december 2026)** — alleen vaste rapportteksten, na een tweede onafhankelijke controle. De 80 vragen en de rekenregels zijn gelijk gebleven.
+- **Middenscore werkomgeving (2.2 A5):** de zin zegt dat beide kanten passen of meetellen. Hij zegt niet meer dat de leerling een ander helpt of iets moois maakt. Dezelfde woorden staan in de oudervergelijking.
+- **Schuifbalken persoonlijkheid (2.3):** elke zin sluit aan op de vier vragen van die eigenschap. Weg zijn: *"Daar neem je de tijd voor"*, *"Dat geeft houvast"*, *"van je horen"* en *"kun je goed aan"*.
 
 **1.2 (23 december 2026)** — alleen vaste rapportteksten, na een onafhankelijke controle van een ingevuld Paspoort. De 80 vragen en de rekenregels zijn gelijk gebleven.
 - **Competenties (2.1):** een kracht verschijnt vanaf gemiddeld `3,75`. Eén losse vraag kan dan nog laag zijn. Daarom zegt de tekst alleen iets over de hele schaal, niet over één vraag. Weg zijn: vergelijken met anderen, claims over paniek of overzicht, en *"altijd"*-taal.
@@ -373,7 +377,7 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
      Garandeer altijd **exact 4–5 niet-lege beroepen** (met veilige fallback als een filter te streng is) en per beroep één korte B1-zin die uitsluitend echte hoge antwoorden van deze leerling citeert.
 5. **Werkomgeving & Waarden (Lagune, 1–5 bipolair):**
    - `≤ 2,33` → duidelijke voorkeur voor de linkerpool (bijv. *"Samen in een team"*).
-   - `2,34 – 3,66` → *"Je vindt allebei fijn / goede mix"* (bijv. *"Zowel samen als af en toe rustig alleen"*).
+   - `2,34 – 3,66` → *"Je vindt allebei fijn / goede mix"* (bijv. *"Je vindt samen werken fijn, en zelfstandig werken ook"*). In "Dit ben jij" zegt een middenscore alleen dat beide kanten passen of meetellen, nooit dat de leerling iets doet. Bij Betekenis of resultaat: *"waar iets doen voor een ander en een mooi resultaat allebei meetellen"*.
    - `≥ 3,67` → duidelijke voorkeur voor de rechterpool (bijv. *"Rustig zelfstandig"*).
 6. **Samenhang & anti-tegenstrijdigheidscheck (verplichte lint-regel vóór PDF/HTML-render):**
    - *Regel 1:* Een competentie mag nooit zowel in *Krachten* als in *Groeipunten* staan.
@@ -396,12 +400,13 @@ Alle teksten zijn op B1-niveau, zonder percentages (`%`), motiverend, concreet e
 De balken staan op "Dit ben jij", in het Paspoort en op `/ouder`. Ze laten een plek zien, nooit een getal. Beide kanten zijn even goed.
 - **Persoonlijkheid:** links = gemiddelde `≤ 2,50`, rechts = `≥ 3,50`, anders midden. Botst een kant met een vaardigheid of voorkeur uit sectie 2.2 A6, dan staat er: *"Bij deze vragen koos je vaker voor deze kant: … In je andere antwoorden zie je ook iets anders. Dat kan allebei."*
 - **Werkomgeving:** links, midden en rechts volgen sectie 2.2 A5.
+- De zin gaat over de vier (persoonlijkheid) of drie (werkomgeving) vragen van die balk. Geen uitleg erbij die geen vraag meet, zoals ergens de tijd voor nemen.
 - Onder elke balk staan alleen antwoorden die de leerling zelf gaf.
 
 #### Openheid (`BigFiveOpenheid`)
 - **Uitleg:** Hoe graag je iets nieuws probeert.
 - **Kanten:** wat ik al ken ↔ iets nieuws
-- **Links:** Je kiest vaak voor wat je al kent. Dat geeft houvast.
+- **Links:** Je kiest vaak voor wat je al kent. Dan weet je dat het werkt.
 - **Midden:** Je houdt van wat je kent, en iets nieuws mag er ook bij.
 - **Rechts:** Je staat open voor iets nieuws. Dingen uitproberen of zelf bedenken past bij jou.
 
@@ -409,15 +414,15 @@ De balken staan op "Dit ben jij", in het Paspoort en op `/ouder`. Ze laten een p
 - **Uitleg:** Hoe netjes en precies je werkt.
 - **Kanten:** meteen beginnen ↔ netjes en precies
 - **Links:** Je begint graag snel. Heel precies werken hoeft voor jou niet altijd.
-- **Midden:** De ene keer neem je de tijd om precies te werken, de andere keer begin je snel.
-- **Rechts:** Je doet dingen graag goed en precies. Daar neem je de tijd voor.
+- **Midden:** De ene keer werk je heel netjes en precies, de andere keer begin je liever meteen.
+- **Rechts:** Je werkt graag netjes en precies. Eerst de uitleg lezen en afspraken nakomen horen daar ook bij.
 
 #### Extraversie (`BigFiveExtraversie`)
 - **Uitleg:** Hoe je omgaat met drukte en andere kinderen.
 - **Kanten:** liever rustig ↔ graag veel kinderen
 - **Links:** Rust past goed bij jou. Je hoeft niet altijd midden in de drukte te staan.
 - **Midden:** Drukte is soms leuk, en rust is soms fijn. Allebei past bij jou.
-- **Rechts:** Je vindt het leuk als er veel kinderen om je heen zijn. Je laat ook graag van je horen.
+- **Rechts:** Je vindt het leuk als er veel kinderen om je heen zijn. In een groep zeggen wat je denkt, past ook bij jou.
 
 #### Vriendelijkheid (`BigFiveVriendelijkheid`)
 - **Uitleg:** Hoe je op anderen let.
@@ -431,7 +436,7 @@ De balken staan op "Dit ben jij", in het Paspoort en op `/ouder`. Ze laten een p
 - **Kanten:** snel spanning ↔ vaak rustig
 - **Links:** Iets spannends voel je snel, en het blijft soms even in je hoofd. Dat hebben veel kinderen.
 - **Midden:** Soms blijf je kalm, en soms voel je iets spannends wat langer.
-- **Rechts:** Spannende dingen kun je meestal goed aan. Daarna ga je weer gewoon verder.
+- **Rechts:** Bij iets spannends of onverwachts blijf je meestal rustig. Daarna ga je weer gewoon verder.
 
 #### Samen of zelfstandig (`EnvSamenVsAlleen`)
 - **Uitleg:** Met wie je graag werkt.

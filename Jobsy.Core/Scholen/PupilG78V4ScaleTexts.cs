@@ -25,7 +25,7 @@ public static class PupilG78V4ScaleTexts
             "Hoe graag je iets nieuws probeert.",
             "wat ik al ken",
             "iets nieuws",
-            "Je kiest vaak voor wat je al kent. Dat geeft houvast.",
+            "Je kiest vaak voor wat je al kent. Dan weet je dat het werkt.",
             "Je houdt van wat je kent, en iets nieuws mag er ook bij.",
             "Je staat open voor iets nieuws. Dingen uitproberen of zelf bedenken past bij jou."),
         new(
@@ -35,8 +35,8 @@ public static class PupilG78V4ScaleTexts
             "meteen beginnen",
             "netjes en precies",
             "Je begint graag snel. Heel precies werken hoeft voor jou niet altijd.",
-            "De ene keer neem je de tijd om precies te werken, de andere keer begin je snel.",
-            "Je doet dingen graag goed en precies. Daar neem je de tijd voor."),
+            "De ene keer werk je heel netjes en precies, de andere keer begin je liever meteen.",
+            "Je werkt graag netjes en precies. Eerst de uitleg lezen en afspraken nakomen horen daar ook bij."),
         new(
             PupilG78V4Dimensions.Extraversie,
             "Extraversie",
@@ -45,7 +45,7 @@ public static class PupilG78V4ScaleTexts
             "graag veel kinderen",
             "Rust past goed bij jou. Je hoeft niet altijd midden in de drukte te staan.",
             "Drukte is soms leuk, en rust is soms fijn. Allebei past bij jou.",
-            "Je vindt het leuk als er veel kinderen om je heen zijn. Je laat ook graag van je horen."),
+            "Je vindt het leuk als er veel kinderen om je heen zijn. In een groep zeggen wat je denkt, past ook bij jou."),
         new(
             PupilG78V4Dimensions.Vriendelijkheid,
             "Vriendelijkheid",
@@ -63,7 +63,7 @@ public static class PupilG78V4ScaleTexts
             "vaak rustig",
             "Iets spannends voel je snel, en het blijft soms even in je hoofd. Dat hebben veel kinderen.",
             "Soms blijf je kalm, en soms voel je iets spannends wat langer.",
-            "Spannende dingen kun je meestal goed aan. Daarna ga je weer gewoon verder."),
+            "Bij iets spannends of onverwachts blijf je meestal rustig. Daarna ga je weer gewoon verder."),
         new(
             PupilG78V4Dimensions.EnvSamenVsAlleen,
             "Samen of zelfstandig",
