@@ -274,7 +274,7 @@ internal static class PupilG78V4StoryBuilder
         => (dimension, PupilG78V4Selection.Band(profile.Mean(dimension)!.Value)) switch
         {
             (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Left) => "waar je samen met anderen werkt",
-            (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Mix) => "waar je soms samen en soms alleen werkt",
+            (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Mix) => "waar je soms samen en soms zelfstandig werkt",
             (PupilG78V4Dimensions.EnvSamenVsAlleen, _) => "waar je zelfstandig aan de slag mag",
             (PupilG78V4Dimensions.EnvStructuurVsVrijheid, PupilG78V4Band.Left) => "waar duidelijk is wat de bedoeling is",
             (PupilG78V4Dimensions.EnvStructuurVsVrijheid, PupilG78V4Band.Mix) => "waar de regels duidelijk zijn en je ook zelf mag kiezen",
@@ -283,7 +283,7 @@ internal static class PupilG78V4StoryBuilder
             (PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Mix) => "waar het soms rustig is en soms druk",
             (PupilG78V4Dimensions.EnvRustVsDynamiek, _) => "waar veel gebeurt",
             (_, PupilG78V4Band.Left) => "waar je iets goeds doet voor een ander",
-            (_, PupilG78V4Band.Mix) => "waar je een ander helpt én iets moois maakt",
+            (_, PupilG78V4Band.Mix) => "waar iets doen voor een ander en een mooi resultaat allebei meetellen",
             _ => "waar je ziet dat je werk iets moois oplevert",
         };
 
@@ -424,7 +424,7 @@ internal static class PupilG78V4StoryBuilder
             (PupilG78V4Dimensions.Vriendelijkheid, false) => "Je bent vaak eerst met je eigen dingen bezig en denkt daarna aan een ander.",
             (PupilG78V4Dimensions.Vriendelijkheid, null) => "Vaak let je op anderen, en soms doe je eerst je eigen ding.",
             (PupilG78V4Dimensions.Stabiliteit, true) => "Je blijft meestal rustig, ook als iets tegenzit.",
-            (PupilG78V4Dimensions.Stabiliteit, false) => "Je voelt spanning snel en denkt goed na over wat er gebeurt.",
+            (PupilG78V4Dimensions.Stabiliteit, false) => "Je voelt spanning snel en denkt er soms nog even over na.",
             _ => "Soms blijf je rustig, soms voel je spanning.",
         };
 
@@ -440,7 +440,7 @@ internal static class PupilG78V4StoryBuilder
         => (dimension, PupilG78V4Selection.Band(profile.Mean(dimension)!.Value)) switch
         {
             (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Left) => "je werkt graag samen in een team",
-            (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Mix) => "je werkt zowel samen als af en toe rustig alleen",
+            (PupilG78V4Dimensions.EnvSamenVsAlleen, PupilG78V4Band.Mix) => "je vindt samen werken fijn, en zelfstandig werken ook",
             (PupilG78V4Dimensions.EnvSamenVsAlleen, _) => PupilG78V4Coherence.HasBand(
                 profile, PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Right)
                 ? "je werkt graag zelfstandig"
@@ -452,7 +452,7 @@ internal static class PupilG78V4StoryBuilder
             (PupilG78V4Dimensions.EnvRustVsDynamiek, PupilG78V4Band.Mix) => "je vindt rust fijn, en afwisseling ook",
             (PupilG78V4Dimensions.EnvRustVsDynamiek, _) => "je houdt van afwisseling en veel om je heen",
             (_, PupilG78V4Band.Left) => "je vindt het belangrijk om iets goeds te doen voor anderen",
-            (_, PupilG78V4Band.Mix) => "je vindt anderen helpen en goede resultaten allebei belangrijk",
+            (_, PupilG78V4Band.Mix) => "je vindt iets doen voor een ander fijn, en een mooi resultaat ook",
             _ => "je vindt het belangrijk om goed te worden in wat je doet",
         };
 

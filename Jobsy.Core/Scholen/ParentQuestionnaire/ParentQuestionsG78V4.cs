@@ -149,11 +149,11 @@ internal static class ParentQuestionsG78V4
         Sides(D.EnvBetekenisVsResultaat, ParentQuestionTheme.Work,
             new("Betekenis of resultaat", "Na hard werken: waar wordt jouw kind het blijst van?",
                 "Dat een ander er blij mee is.", "Dat er iets moois uit komt.",
-                "iets doen voor een ander", "een ander helpen én iets moois maken", "een mooi resultaat",
+                "iets doen voor een ander", "iets doen voor een ander én een mooi resultaat", "een mooi resultaat",
                 "Waar was jij laatst trots op?"),
             new("Meaning or result", "After working hard: what makes your child happiest?",
                 "That someone else is happy with it.", "That the result is beautiful.",
-                "doing something for someone else", "helping someone and a good result", "a good result",
+                "doing something for someone else", "doing something for someone else and a good result", "a good result",
                 "What were you proud of lately?")),
     ];
 

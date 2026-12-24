@@ -90,7 +90,7 @@ public sealed class PupilG78V4StoryTests
             "Je vindt het na een drukke schooldag fijn om even rustig alleen te zijn. Soms probeer je iets nieuws, soms kies je voor wat je al kent.",
             "Je krijgt energie van doen en maken. Ook onderzoeken en uitpluizen vind je leuk. Dat zie je terug in je antwoorden: je vindt iets kapots uit elkaar halen en weer maken superleuk, en proefjes doen leuk.",
             "Je sterkste kanten zijn problemen oplossen, en ook doorzetten. Dat merk je bijvoorbeeld zo: je zoekt bijna altijd rustig uit waar een probleem precies zit, en je blijft vaak op verschillende manieren proberen tot het lukt. In communiceren kun je nog groeien. Met kleine stapjes kom je al een heel eind.",
-            "En waar voel jij je thuis? Je kunt heel fijn rustig en zelfstandig werken, en je voelt je het best op een rustige plek. Neem dit mee: op een plek waar de regels duidelijk zijn en je ook zelf mag kiezen, en waar je een ander helpt én iets moois maakt, kun jij lekker bezig zijn.",
+            "En waar voel jij je thuis? Je kunt heel fijn rustig en zelfstandig werken, en je voelt je het best op een rustige plek. Neem dit mee: op een plek waar de regels duidelijk zijn en je ook zelf mag kiezen, en waar iets doen voor een ander en een mooi resultaat allebei meetellen, kun jij lekker bezig zijn.",
         ],
         Paragraphs(PupilG78V4Fixtures.Maker()));
 
