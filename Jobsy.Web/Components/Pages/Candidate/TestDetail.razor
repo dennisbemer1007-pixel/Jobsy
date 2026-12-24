@@ -593,7 +593,7 @@
     private bool CanRenew => _testsV2
         && _freeDone
         && _def?.Kind != AssessmentKind.Personality
-        && !AssessmentTestVersions.UsesModules(_quickScanVersion);
+        && AssessmentTestVersions.HasOlderResult(_quickScanVersion, _answeredCount);
 
     private int ResultQuestionCount => _module is not null && !_fromEarlierScan
         ? _module.FromStandard

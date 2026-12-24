@@ -32,6 +32,13 @@ public static class AssessmentTestVersions
     /// <summary>Scored with the separate modules instead of the older combined scans.</summary>
     public static bool UsesModules(int version) => Normalize(version) == V4;
 
+    /// <summary>
+    /// Whether a finished free test is from before the separate modules. The paid test marks the free row completed
+    /// even when the free test was never done; such a row has no answers and the default version.
+    /// </summary>
+    public static bool HasOlderResult(int version, int answeredCount)
+        => answeredCount > 0 && !UsesModules(version);
+
     /// <summary>Version for a row that does not exist yet.</summary>
     public static int ForNew(bool testsV2Enabled) => testsV2Enabled ? V4 : V1;
 
