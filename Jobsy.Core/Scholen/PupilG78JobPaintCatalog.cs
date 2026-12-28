@@ -38,6 +38,12 @@ public static class PupilG78JobPaintCatalog
             return null;
         }
 
+        // Passport embeds only for real groep 7/8 dream jobs; unknown keys keep the web card fallback.
+        if (PupilG78JobProfileCatalog.TryGet(jobKey) is null)
+        {
+            return null;
+        }
+
         var path = PaintImagePath(jobKey);
         return path[(path.LastIndexOf('/') + 1)..];
     }

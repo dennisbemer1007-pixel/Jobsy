@@ -28,7 +28,7 @@ public sealed class PupilWelcomeG78TextsTests
             { "Leerling.Welkom.Why.Sub", "De vragen gaan over jou. Er zijn geen foute antwoorden." },
             { "Leerling.Welkom.Why.1", "Je leert jezelf beter kennen." },
             { "Leerling.Welkom.Why.2", "Je ziet waar je goed in bent en waar je nog in kunt groeien." },
-            { "Leerling.Welkom.Why.3", "Het helpt je kiezen: welke school na groep 8 en welk werk je leuk lijkt." },
+            { "Leerling.Welkom.Why.3", "Het helpt je kiezen: welke school na groep 8 en welk werk je leuk vindt." },
             { "Leerling.Welkom.Why.4", "Je juf of meester en je ouders kunnen je daardoor beter helpen." },
             { "Leerling.Welkom.Parts.Title", "Dit ga je ontdekken" },
             { "Leerling.Welkom.Parts.Sub", "Je reis heeft 4 delen. Samen zijn dat {0} vragen." },

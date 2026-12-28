@@ -74,7 +74,7 @@ public sealed class PupilDitBenJijG78SsrTests
         var pupil = PupilG78V3PortraitFixtures.Mockup();
         var portrait = PupilG78Portrait.Build(pupil.Result, pupil.Progress);
         var withPhotos = Render(pupil, portrait);
-        Assert.Equal(4, Regex.Count(withPhotos, "<img class=\"dbj-job-card__img\" src=\"/images/beroepen/[^\"]+\\.webp"));
+        Assert.Equal(4, Regex.Count(withPhotos, "<img class=\"dbj-job-card__img\" src=\"/leerling/werelden/img/jobs/[^\"]+\\.jpg\""));
 
         var drawing = RenderJob("bestaat-niet");
         Assert.Matches("<img class=\"dbj-job-card__img\" src=\"/[^\"]+\" alt=\"\"", drawing);
