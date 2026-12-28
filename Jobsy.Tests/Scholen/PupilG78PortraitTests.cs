@@ -62,15 +62,15 @@ public sealed partial class PupilG78PortraitTests
             Assert.True(profile is not null, $"{job} has no profile.");
             Assert.False(string.IsNullOrWhiteSpace(profile.Pill), job);
 
-            var escoId = OccupationPhotoUrls.ParseEscoId(PupilDreamJobEscoCatalog.TryGetUri(job));
-            Assert.True(escoId is not null, $"{job} has no ESCO id.");
-            var file = escoId + OccupationPhotoUrls.Extension;
-            var web = File.ReadAllBytes(Path.Combine(root, "Jobsy.Web", "wwwroot", "images", "beroepen", file));
-            var embedded = File.ReadAllBytes(Path.Combine(root, "Jobsy.Infrastructure", "Assets", "Beroepen", file));
-            Assert.True(web.AsSpan().SequenceEqual(embedded), $"{job}: the passport photo differs from the web photo.");
+            var paintFile = PupilG78JobPaintCatalog.PaintFileName(job);
+            Assert.True(paintFile is not null, $"{job} has no paint file.");
+            var web = File.ReadAllBytes(Path.Combine(root, "Jobsy.Web", "wwwroot", "leerling", "werelden", "img", "jobs", paintFile));
+            var embedded = File.ReadAllBytes(Path.Combine(root, "Jobsy.Infrastructure", "Assets", "JobPaint", paintFile));
+            Assert.True(web.AsSpan().SequenceEqual(embedded), $"{job}: the passport paint differs from the web paint.");
 
             using var photo = SKBitmap.Decode(PupilPassportJobPhotos.TryGet(job));
-            Assert.InRange((double)photo.Width / photo.Height, 1.32, 1.35);
+            var ratio = (double)photo.Width / photo.Height;
+            Assert.True(ratio is >= 0.95 and <= 2.65, $"{job}: unexpected paint aspect {ratio:F2}");
         }
 
         Assert.Null(PupilPassportJobPhotos.TryGet("bestaat-niet"));

@@ -241,6 +241,43 @@
   transform: rotate(45deg);
 }
 
+/* Desktop coach: bubble above lobster — tail points to Lobsy's mouth */
+.ll-g78-shell .bubble.tail-b::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  background: var(--paper);
+  border-right: 2px solid var(--navy);
+  border-bottom: 2px solid var(--navy);
+  transform: rotate(45deg);
+}
+
+/* Mobile dock: bubble below portrait ring — tail points up to the kreeft */
+.ll-g78-shell .bubble.tail-u::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: var(--paper);
+  border-left: 2px solid var(--navy);
+  border-top: 2px solid var(--navy);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 719px) {
+  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u::after {
+    left: calc(100% - 42px);
+    margin-left: 0;
+  }
+}
+
 .ll-g78-shell .ring {
   width: 84px;
   height: 84px;

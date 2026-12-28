@@ -88,11 +88,14 @@ public static class PupilReisSsrHtml
         var worldTitleKey = groep78
             ? PupilJourneyTheme.WorldTitleKey(themeKey, worldKey)
             : world?.TitleKey ?? "Leerling.World.Reef.Title";
+        var kickerKey = groep78 && PupilG78SessionCopy.IsV4(def.ScoringVersion)
+            ? PupilG78V4ReisSection.KickerKey(worldKey)
+            : worldTitleKey;
         if (groep78)
         {
             var qInWorldMeta = def.IndexInWorld(state.CurrentIndex) + 1;
             var qWorldTotalMeta = def.Worlds.FirstOrDefault(w => string.Equals(w.WorldKey, worldKey, StringComparison.OrdinalIgnoreCase))?.ItemCount ?? 15;
-            sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(culture[worldTitleKey]));
+            sb.Append("<div class=\"qmeta\"><span class=\"kicker\">").Append(PupilLeerlingSsrParts.E(culture[kickerKey]));
             sb.Append("</span><span aria-hidden=\"true\">·</span><span>");
             sb.Append(PupilLeerlingSsrParts.E(string.Format(culture["Leerling.G78.Journey.QuestionMeta"], qInWorldMeta, qWorldTotalMeta)));
             sb.Append("</span></div>");
@@ -136,12 +139,6 @@ public static class PupilReisSsrHtml
         if (groep78)
         {
             sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(speakLabel, $"ll-q-{item.Id}", culture, "Leerling.G78.ReadQuestion"));
-
-            if (scalePrompt is not null && !preference)
-            {
-                sb.Append("<p class=\"ll-g78-scale-prompt\" data-testid=\"ll-g78-scale-prompt\">")
-                    .Append(PupilLeerlingSsrParts.E(scalePrompt)).Append("</p>");
-            }
 
             sb.Append(PupilGroep78SsrParts.Groep78AnswerScaleForm(def, culture, antiforgeryHtml, answerSavePath, item.Id, selected, error, preference ? scalePrompt : qLabel, scale));
             var prevAt = state.CurrentIndex > 0 ? state.CurrentIndex - 1 : (int?)null;

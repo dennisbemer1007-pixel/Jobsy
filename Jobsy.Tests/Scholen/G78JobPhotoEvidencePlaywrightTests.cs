@@ -32,11 +32,11 @@ using Microsoft.Playwright;
 
 namespace Jobsy.Tests.Scholen;
 
-/// <summary>G78 job-tile evidence for beroepsfoto fixes (brandweer / ESCO portraits).</summary>
+/// <summary>G78 job-tile evidence: themed Lobsy job paintings on dream-job picks.</summary>
 [Collection("PlaywrightSmoke")]
 public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunctionalWebAppFactory>, IAsyncLifetime
 {
-    private const string BrandweerEscoId = "a05d0a6d-7b60-445a-8dcb-282c7d5a6852";
+    private const string BrandweerPaintPath = "/leerling/werelden/img/jobs/helpen.jpg";
 
     private static readonly string ArtifactsDir = "/opt/cursor/artifacts/g78-fotos";
 
@@ -70,7 +70,7 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
     [Theory(Timeout = 300_000)]
     [InlineData(390, 844, "brandweer-job-tile-390.png")]
     [InlineData(1280, 900, "brandweer-job-tile-1280.png")]
-    public async Task Brandweer_job_pick_shows_firefighter_portrait(int width, int height, string fileName)
+    public async Task Brandweer_job_pick_shows_themed_painting(int width, int height, string fileName)
     {
         _ = TestContext.Current.CancellationToken;
         await EnableSchoolsAsync();
@@ -83,16 +83,6 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         });
         var page = await context.NewPageAsync();
         page.SetDefaultTimeout(90_000);
-
-        var portraitResponses = new List<IResponse>();
-        page.Response += (_, response) =>
-        {
-            if (response.Url.Contains(BrandweerEscoId, StringComparison.OrdinalIgnoreCase)
-                && response.Request.ResourceType is "image")
-            {
-                portraitResponses.Add(response);
-            }
-        };
 
         await page.Context.ClearCookiesAsync();
         await LoginAsync(
@@ -107,7 +97,7 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         Assert.True(await page.Locator(".ll-g78-shell").CountAsync() > 0, "Expected G78 shell wrapper for styled job tiles.");
 
         var brandweerPick = page.Locator(
-            $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='{BrandweerEscoId}'])");
+            $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='helpen.jpg'])");
         await brandweerPick.WaitForAsync();
         Assert.Equal(1, await brandweerPick.CountAsync());
 
@@ -116,7 +106,7 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
 
         var src = await img.GetAttributeAsync("src");
         Assert.False(string.IsNullOrWhiteSpace(src));
-        Assert.Contains($"/images/beroepen/{BrandweerEscoId}", src!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(BrandweerPaintPath, src!, StringComparison.OrdinalIgnoreCase);
 
         await img.EvaluateAsync(
             "el => new Promise((resolve, reject) => {"
@@ -126,14 +116,11 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
             + "})");
 
         var naturalWidth = await img.EvaluateAsync<int>("el => el.naturalWidth");
-        Assert.True(naturalWidth > 0, "Brandweer portrait naturalWidth should be > 0.");
+        Assert.True(naturalWidth > 0, "Brandweer painting naturalWidth should be > 0.");
 
         var expectedPath = PupilGroep78JobPaint.PickCardImagePath("brandweer", out var escoPhoto);
-        Assert.True(escoPhoto);
-        Assert.Contains(BrandweerEscoId, expectedPath, StringComparison.OrdinalIgnoreCase);
-
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        Assert.Contains(portraitResponses, r => r.Status == (int)HttpStatusCode.OK);
+        Assert.False(escoPhoto);
+        Assert.Contains("helpen.jpg", expectedPath, StringComparison.OrdinalIgnoreCase);
 
         var btnRadius = await page
             .Locator(".ll-dream-pick .btn.btn-main")

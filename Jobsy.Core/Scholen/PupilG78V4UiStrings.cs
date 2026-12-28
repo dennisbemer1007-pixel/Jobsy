@@ -9,7 +9,7 @@ public static class PupilG78V4UiStrings
     public static readonly IReadOnlyDictionary<string, string> Nl = Build(
         [
             ("Agreement", "Past dit bij jou?", ["Helemaal niet", "Een beetje niet", "Soms wel, soms niet", "Best wel", "Helemaal wel"]),
-            ("Interest", "Hoe leuk lijkt dit jou?", ["Helemaal niet leuk", "Niet zo leuk", "Wel oké", "Leuk", "Superleuk"]),
+            ("Interest", "Hoe leuk vind jij dit?", ["Helemaal niet leuk", "Niet zo leuk", "Wel oké", "Leuk", "Superleuk"]),
             ("Frequency", "Hoe vaak doe jij dit?", ["Bijna nooit", "Af en toe", "Soms", "Vaak", "Bijna altijd"]),
             ("Preference", "Wat past het best bij jou?", ["Duidelijk links", "Liever links", "Allebei even fijn", "Liever rechts", "Duidelijk rechts"]),
         ],
@@ -17,6 +17,10 @@ public static class PupilG78V4UiStrings
         {
             ["Leerling.G78V4.Side.Left"] = "Links",
             ["Leerling.G78V4.Side.Right"] = "Rechts",
+            ["Leerling.G78V4.ReisSection.koraalrif"] = "Hoe ben jij?",
+            ["Leerling.G78V4.ReisSection.schatgrot"] = "Beroepentest",
+            ["Leerling.G78V4.ReisSection.vuurtoren"] = "Wat doe je vaak?",
+            ["Leerling.G78V4.ReisSection.lagune"] = "Waar voel je je thuis?",
             ["Leerling.World.Lighthouse.Sub.G78V4"] = "Wat doe je vaak?",
             ["Leerling.Welkom.Part.1.Body.G78V4"] = "Hoe je bent: rustig of druk, precies of snel, en wat je doet als iets spannend is.",
             ["Leerling.Welkom.Part.3.Title.G78V4"] = "Wat doe je vaak?",
@@ -38,6 +42,10 @@ public static class PupilG78V4UiStrings
         {
             ["Leerling.G78V4.Side.Left"] = "Left",
             ["Leerling.G78V4.Side.Right"] = "Right",
+            ["Leerling.G78V4.ReisSection.koraalrif"] = "What you are like",
+            ["Leerling.G78V4.ReisSection.schatgrot"] = "What kind of work you like",
+            ["Leerling.G78V4.ReisSection.vuurtoren"] = "What you often do",
+            ["Leerling.G78V4.ReisSection.lagune"] = "Where you feel at home",
             ["Leerling.World.Lighthouse.Sub.G78V4"] = "What do you often do?",
             ["Leerling.Welkom.Part.1.Body.G78V4"] = "What you are like: calm or lively, precise or quick, and what you do when something is exciting.",
             ["Leerling.Welkom.Part.3.Title.G78V4"] = "What do you often do?",
