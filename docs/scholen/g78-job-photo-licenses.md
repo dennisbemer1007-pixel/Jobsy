@@ -9,7 +9,7 @@ Overige catalogusberoepen blijven de oorspronkelijke ESCO-webp gebruiken.
 | `architect.webp` | architect | [#41265074](https://www.pexels.com/photo/41265074/) | Nico Kusuma Jaya (Pexels #41265074) |
 | `fotograaf.webp` | fotograaf | [#14738660](https://www.pexels.com/photo/14738660/) | Günay Bozkurt (Pexels #14738660) |
 | `bakker.webp` | bakker | [#37293603](https://www.pexels.com/photo/37293603/) | Zakaria Boumliha (Pexels #37293603) |
-| `bioloog.webp` | bioloog | [#8890958](https://www.pexels.com/photo/8890958/) | Yaroslav Shuraev (Pexels #8890958) |
+| `bioloog.webp` | bioloog | [#9768440](https://www.pexels.com/photo/9768440/) | Ron Lach (Pexels #9768440) |
 | `wetenschapper.webp` | wetenschapper | [#9769128](https://www.pexels.com/photo/9769128/) | Ron Lach (Pexels #9769128) |
 | `verpleegkundige.webp` | verpleegkundige | [#5215024](https://www.pexels.com/photo/5215024/) | Max Fischer (Pexels #5215024) |
 | `verzorgende-ig.webp` | verzorgende-ig | [#6129496](https://www.pexels.com/photo/6129496/) | RDNE Stock project (Pexels #6129496) |

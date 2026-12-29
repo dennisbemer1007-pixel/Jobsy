@@ -138,6 +138,65 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
     }
 
     [Theory(Timeout = 300_000)]
+    [InlineData(390, 844, "bioloog-job-tile-390.png")]
+    [InlineData(1280, 900, "bioloog-job-tile-1280.png")]
+    public async Task Bioloog_job_pick_shows_young_worker_photo(int width, int height, string fileName)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/droombaan?pick=1", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
+
+        var bioloogPick = page.Locator(
+                "[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/leerling/werelden/img/jobs/'])")
+            .Filter(new() { HasText = "Bioloog" });
+        await bioloogPick.WaitForAsync();
+        Assert.Equal(1, await bioloogPick.CountAsync());
+
+        var img = bioloogPick.Locator(".jpick-paint img").First;
+        await img.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+
+        var src = await img.GetAttributeAsync("src");
+        Assert.False(string.IsNullOrWhiteSpace(src));
+        Assert.Contains("/leerling/werelden/img/jobs/bioloog.webp", src!, StringComparison.OrdinalIgnoreCase);
+
+        await img.EvaluateAsync(
+            "el => new Promise((resolve, reject) => {"
+            + "if (el.complete && el.naturalWidth > 0) { resolve(true); return; }"
+            + "el.addEventListener('load', () => resolve(true), { once: true });"
+            + "el.addEventListener('error', () => reject(new Error('image load error')), { once: true });"
+            + "})");
+
+        var expectedPath = PupilGroep78JobPaint.PickCardImagePath("bioloog", out var escoPhoto);
+        Assert.True(escoPhoto);
+        Assert.Contains("jobs/bioloog.webp", expectedPath, StringComparison.OrdinalIgnoreCase);
+
+        await bioloogPick.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactsDir, fileName)
+        });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
     [InlineData(390, 844, "droombaan-job-picks-390.png")]
     [InlineData(1280, 900, "droombaan-job-picks-1280.png")]
     public async Task Droombaan_job_picks_show_webp_photos(int width, int height, string fileName)
