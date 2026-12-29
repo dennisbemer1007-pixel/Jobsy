@@ -1,5 +1,7 @@
 using Bunit;
+using Jobsy.Core.Media;
 using Jobsy.Core.Contracts.Scholen;
+using Jobsy.Core.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
 using Jobsy.Core.Scholen.PupilPassport;
@@ -34,18 +36,21 @@ public sealed class PupilDroombaanGroep78SsrTests : BunitContext
     ];
 
     [Fact]
-    public void Demo_class_five_jobs_use_sport_zorg_and_onderzoek_paintings_not_brandweer()
+    public void Demo_class_five_jobs_use_esco_or_override_paths()
     {
         Assert.All(DemoClassJobKeys, k =>
-            Assert.DoesNotContain("helpen", PupilGroep78JobPaint.PaintImagePath(k), StringComparison.Ordinal));
-        Assert.Equal("/leerling/werelden/img/jobs/sport.jpg", PupilGroep78JobPaint.PaintImagePath("personal-trainer"));
-        Assert.Equal("/leerling/werelden/img/jobs/sport-hero.jpg", PupilGroep78JobPaint.PaintImagePath("profsporter"));
-        Assert.EndsWith("zorg-dieren-hero.jpg", PupilGroep78JobPaint.PaintImagePath("fysiotherapeut"), StringComparison.Ordinal);
-        Assert.EndsWith("zorg-dieren.jpg", PupilGroep78JobPaint.PaintImagePath("dierenverzorger"), StringComparison.Ordinal);
-        Assert.EndsWith("onderzoek.jpg", PupilGroep78JobPaint.PaintImagePath("bioloog"), StringComparison.Ordinal);
-        Assert.NotEqual(
-            PupilGroep78JobPaint.PaintImagePath("personal-trainer"),
-            PupilGroep78JobPaint.PaintImagePath("profsporter"));
+        {
+            Assert.True(PupilG78JobPhotoCatalog.TryGetWebPhotoPath(k, out var path, out _), k);
+            Assert.Equal(PupilGroep78JobPaint.PaintImagePath(k), path);
+            if (PupilG78JobPhotoCatalog.HasYoungWorkerOverride(k))
+            {
+                Assert.Equal($"/leerling/werelden/img/jobs/{k}.webp", path);
+            }
+            else
+            {
+                Assert.StartsWith(OccupationPhotoUrls.LocalPrefix, path, StringComparison.Ordinal);
+            }
+        });
     }
 
     [Fact]

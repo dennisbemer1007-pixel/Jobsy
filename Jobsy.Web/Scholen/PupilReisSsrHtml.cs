@@ -88,8 +88,8 @@ public static class PupilReisSsrHtml
         var worldTitleKey = groep78
             ? PupilJourneyTheme.WorldTitleKey(themeKey, worldKey)
             : world?.TitleKey ?? "Leerling.World.Reef.Title";
-        var kickerKey = groep78 && PupilG78SessionCopy.IsV4(def.ScoringVersion)
-            ? PupilG78V4ReisSection.KickerKey(worldKey)
+        var kickerKey = groep78
+            ? PupilG78ReisQuestionKicker.CultureKey(worldKey)
             : worldTitleKey;
         if (groep78)
         {

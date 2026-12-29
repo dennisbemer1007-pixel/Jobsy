@@ -1,18 +1,20 @@
 using System.Collections.Concurrent;
+using Jobsy.Core.Media;
 using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.Matching;
 using Jobsy.Infrastructure.Media;
 using SkiaSharp;
 
 namespace Jobsy.Infrastructure.Scholen.Passport;
 
 /// <summary>
-/// Job images for the passport: themed Lobsy paintings (same as groep 7/8 web cards).
-/// Embedded, because the API image does not contain Jobsy.Web's wwwroot;
-/// a test keeps them equal to <c>wwwroot/leerling/werelden/img/jobs</c>.
+/// Job images for the passport: ESCO embed (<c>Assets/Beroepen</c>) or young-worker override (<c>Assets/JobPhoto</c>).
+/// A test keeps embeds equal to wwwroot (<c>images/beroepen</c> or <c>leerling/werelden/img/jobs</c>).
 /// </summary>
 internal static class PupilPassportJobPhotos
 {
-    internal const string ResourcePrefix = "Jobsy.Infrastructure.Assets.JobPaint.";
+    internal const string BeroepenPrefix = "Jobsy.Infrastructure.Assets.Beroepen.";
+    internal const string JobPhotoPrefix = "Jobsy.Infrastructure.Assets.JobPhoto.";
 
     /// <summary>Same framing as the web cards: 4:3, <c>object-position: center 12%</c> for illustrations.</summary>
     private const double AspectRatio = 4.0 / 3.0;
@@ -23,20 +25,24 @@ internal static class PupilPassportJobPhotos
     /// <summary>The cropped job image, or null when this job has none.</summary>
     internal static byte[]? TryGet(string? jobKey)
     {
-        var file = PupilG78JobPaintCatalog.PaintFileName(jobKey);
+        var file = PupilG78JobPhotoCatalog.PassportPhotoFileName(jobKey);
         if (file is null)
         {
             return null;
         }
 
-        var image = Cropped.GetOrAdd(file, Load);
+        var cacheKey = (PupilG78JobPhotoCatalog.HasYoungWorkerOverride(jobKey) ? "job:" : "esco:") + file;
+        var image = Cropped.GetOrAdd(cacheKey, _ => Load(jobKey, file));
         return image.Length == 0 ? null : image;
     }
 
-    private static byte[] Load(string fileName)
+    private static byte[] Load(string? jobKey, string fileName)
     {
+        var prefix = PupilG78JobPhotoCatalog.HasYoungWorkerOverride(jobKey)
+            ? JobPhotoPrefix
+            : BeroepenPrefix;
         using var stream = typeof(PupilPassportJobPhotos).Assembly
-            .GetManifestResourceStream($"{ResourcePrefix}{fileName}");
+            .GetManifestResourceStream($"{prefix}{fileName}");
         if (stream is null)
         {
             return [];

@@ -26,8 +26,8 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
         Assert.Contains(sheets, s => s.Contains("tokens.css", StringComparison.OrdinalIgnoreCase));
 
         var g78Extra = PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/reis");
-        Assert.Single(g78Extra);
-        Assert.Contains("leerling-werelden-kies.css", g78Extra[0], StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(g78Extra, s => s.Contains("leerling-werelden-kies.css", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(g78Extra, s => s.Contains("leerling-g78-lobster.css", StringComparison.OrdinalIgnoreCase));
     }
 
     [Theory]
@@ -145,7 +145,21 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
         {
             Assert.Equal(0, await page.Locator(".ll-question__head .ll-info-btn").CountAsync());
             Assert.Equal(0, await page.Locator("[data-testid=ll-question-imagine]").CountAsync());
-            await page.Locator("[data-testid=ll-g78-coach-imagine]").First.WaitForAsync();
+            await page.WaitForFunctionAsync(
+                """
+                () => {
+                  const nodes = document.querySelectorAll('[data-testid=ll-g78-coach-imagine]');
+                  for (const el of nodes) {
+                    const style = getComputedStyle(el);
+                    if (style.display === 'none' || style.visibility === 'hidden') continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.width > 4 && r.height > 4) return true;
+                  }
+                  return false;
+                }
+                """,
+                null,
+                new PageWaitForFunctionOptions { Timeout = 30_000 });
 
             var coachOverlap = await page.EvaluateAsync<bool>(
                 """
@@ -309,6 +323,95 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 FullPage = false
             });
         }
+    }
+
+    [Theory]
+    [InlineData(390, 844, "reis-legacy-coach-390.png")]
+    [InlineData(1280, 900, "reis-legacy-coach-1280.png")]
+    public async Task G78_reis_legacy_coach_tail_b_evidence_screenshots(int width, int height, string fileName)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        var repoRoot = RepoRoot();
+        var artifactDir = Path.Combine("/opt/cursor/artifacts/g78-pr-1546-evidence");
+        Directory.CreateDirectory(artifactDir);
+
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var def = registry.Get(PupilQuestionSet.Groep78);
+        var state = new PupilProgressStateDto(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            "7A",
+            "TEST-1",
+            PupilCodeStatus.InProgress,
+            0,
+            60,
+            0,
+            0,
+            false,
+            "9001",
+            "koraalrif",
+            new Dictionary<string, int>(),
+            true,
+            false,
+            false,
+            false,
+            false,
+            [],
+            [],
+            null,
+            null,
+            PupilQuestionSet.Groep78,
+            JourneyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+
+        var body = PupilReisSsrHtml.BuildBody(
+            state,
+            def,
+            culture,
+            registry,
+            "",
+            "/leerling/reis/answer",
+            null,
+            groep78: true,
+            PupilJourneyTheme.ZeeExpeditie);
+
+        Assert.Contains("bubble tail-b", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("bubble--variant-a", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("g78-coach-bubble-a.js", body, StringComparison.Ordinal);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var page = await browser.NewPageAsync(new BrowserNewPageOptions
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        await InstallWwwrootRoutingAsync(page, repoRoot);
+        await page.SetContentAsync(
+            "<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><base href=\"http://127.0.0.1/\"></head><body class=\"ll-g78-shell t-zee\">"
+            + body
+            + "</body></html>");
+        await AddPupilReisStylesAsync(page, repoRoot, groep78: true);
+        await page.WaitForFunctionAsync("() => document.fonts.ready.then(() => true)");
+
+        var titleWeight = await page.Locator("#ll-q-title").EvaluateAsync<string>(
+            "(el) => getComputedStyle(el).fontWeight + '|' + getComputedStyle(el).fontFamily");
+        Assert.Contains("700", titleWeight, StringComparison.Ordinal);
+
+        if (width >= 720)
+        {
+            await Assertions.Expect(page.Locator(".ll-g78-coach .bubble.tail-b")).ToBeVisibleAsync();
+        }
+        else
+        {
+            await Assertions.Expect(page.Locator(".ll-g78-coach-mobile .bubble.tail-u")).ToBeVisibleAsync();
+        }
+
+        await page.ScreenshotAsync(new PageScreenshotOptions
+        {
+            Path = Path.Combine(artifactDir, fileName),
+            FullPage = true
+        });
     }
 
     private static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)

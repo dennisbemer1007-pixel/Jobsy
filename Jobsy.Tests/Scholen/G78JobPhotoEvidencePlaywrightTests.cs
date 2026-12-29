@@ -32,11 +32,11 @@ using Microsoft.Playwright;
 
 namespace Jobsy.Tests.Scholen;
 
-/// <summary>G78 job-tile evidence: themed Lobsy job paintings on dream-job picks.</summary>
+/// <summary>G78 job-tile evidence: photorealistic local job photos on dream-job picks.</summary>
 [Collection("PlaywrightSmoke")]
 public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunctionalWebAppFactory>, IAsyncLifetime
 {
-    private const string BrandweerPaintPath = "/leerling/werelden/img/jobs/helpen.jpg";
+    private const string BrandweerPhotoPath = "/images/beroepen/";
 
     private static readonly string ArtifactsDir = "/opt/cursor/artifacts/g78-fotos";
 
@@ -70,11 +70,11 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
     [Theory(Timeout = 300_000)]
     [InlineData(390, 844, "brandweer-job-tile-390.png")]
     [InlineData(1280, 900, "brandweer-job-tile-1280.png")]
-    public async Task Brandweer_job_pick_shows_themed_painting(int width, int height, string fileName)
+    public async Task Brandweer_job_pick_shows_young_job_photo(int width, int height, string fileName)
     {
         _ = TestContext.Current.CancellationToken;
         await EnableSchoolsAsync();
-        var seed = await SeedForBrandweerJobPickAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
         var baseUrl = EnsureWeb();
 
         await using var context = await _browser!.NewContextAsync(new()
@@ -97,7 +97,8 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         Assert.True(await page.Locator(".ll-g78-shell").CountAsync() > 0, "Expected G78 shell wrapper for styled job tiles.");
 
         var brandweerPick = page.Locator(
-            $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='helpen.jpg'])");
+            "[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/images/beroepen/'])")
+            .Filter(new() { HasText = "Brandweer" });
         await brandweerPick.WaitForAsync();
         Assert.Equal(1, await brandweerPick.CountAsync());
 
@@ -106,7 +107,8 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
 
         var src = await img.GetAttributeAsync("src");
         Assert.False(string.IsNullOrWhiteSpace(src));
-        Assert.Contains(BrandweerPaintPath, src!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(BrandweerPhotoPath, src!, StringComparison.OrdinalIgnoreCase);
+        Assert.True(await brandweerPick.Locator(".jpick-paint--esco").CountAsync() > 0);
 
         await img.EvaluateAsync(
             "el => new Promise((resolve, reject) => {"
@@ -116,11 +118,11 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
             + "})");
 
         var naturalWidth = await img.EvaluateAsync<int>("el => el.naturalWidth");
-        Assert.True(naturalWidth > 0, "Brandweer painting naturalWidth should be > 0.");
+        Assert.True(naturalWidth > 0, "Brandweer job photo naturalWidth should be > 0.");
 
         var expectedPath = PupilGroep78JobPaint.PickCardImagePath("brandweer", out var escoPhoto);
-        Assert.False(escoPhoto);
-        Assert.Contains("helpen.jpg", expectedPath, StringComparison.OrdinalIgnoreCase);
+        Assert.True(escoPhoto);
+        Assert.Contains(BrandweerPhotoPath, expectedPath, StringComparison.OrdinalIgnoreCase);
 
         var btnRadius = await page
             .Locator(".ll-dream-pick .btn.btn-main")
@@ -128,6 +130,247 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         Assert.False(string.Equals(btnRadius, "0px", StringComparison.Ordinal), "Styled primary button expected.");
 
         await brandweerPick.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactsDir, fileName)
+        });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(390, 844, "bioloog-job-tile-390.png")]
+    [InlineData(1280, 900, "bioloog-job-tile-1280.png")]
+    public async Task Bioloog_job_pick_shows_young_worker_photo(int width, int height, string fileName)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/droombaan?pick=1", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
+
+        var bioloogPick = page.Locator(
+                "[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/leerling/werelden/img/jobs/'])")
+            .Filter(new() { HasText = "Bioloog" });
+        await bioloogPick.WaitForAsync();
+        Assert.Equal(1, await bioloogPick.CountAsync());
+
+        var img = bioloogPick.Locator(".jpick-paint img").First;
+        await img.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+
+        var src = await img.GetAttributeAsync("src");
+        Assert.False(string.IsNullOrWhiteSpace(src));
+        Assert.Contains("/leerling/werelden/img/jobs/bioloog.webp", src!, StringComparison.OrdinalIgnoreCase);
+
+        await img.EvaluateAsync(
+            "el => new Promise((resolve, reject) => {"
+            + "if (el.complete && el.naturalWidth > 0) { resolve(true); return; }"
+            + "el.addEventListener('load', () => resolve(true), { once: true });"
+            + "el.addEventListener('error', () => reject(new Error('image load error')), { once: true });"
+            + "})");
+
+        var expectedPath = PupilGroep78JobPaint.PickCardImagePath("bioloog", out var escoPhoto);
+        Assert.True(escoPhoto);
+        Assert.Contains("jobs/bioloog.webp", expectedPath, StringComparison.OrdinalIgnoreCase);
+        Assert.False(PupilGroep78JobPaint.UseEscoContainFrame("bioloog"));
+        Assert.Equal(0, await bioloogPick.Locator(".jpick-paint--esco").CountAsync());
+        var objectFit = await img.EvaluateAsync<string>("el => getComputedStyle(el).objectFit");
+        Assert.Equal("cover", objectFit);
+
+        await bioloogPick.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactsDir, fileName)
+        });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(1280, 900)]
+    public async Task Young_worker_override_tiles_fill_paint_with_cover_not_esco_mat(int width, int height)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/droombaan?pick=1", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
+
+        foreach (var jobKey in PupilG78JobPhotoCatalog.YoungWorkerOverrideKeys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            var pick = page.Locator(
+                    $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/leerling/werelden/img/jobs/{jobKey}.webp'])")
+                .First;
+            if (await pick.CountAsync() == 0)
+            {
+                continue;
+            }
+
+            Assert.Equal(0, await pick.Locator(".jpick-paint--esco").CountAsync());
+            var img = pick.Locator(".jpick-paint img").First;
+            var objectFit = await img.EvaluateAsync<string>("el => getComputedStyle(el).objectFit");
+            Assert.Equal("cover", objectFit);
+        }
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(390, 844, "droombaan-job-picks-390.png")]
+    [InlineData(1280, 900, "droombaan-job-picks-1280.png")]
+    public async Task Droombaan_job_picks_show_webp_photos(int width, int height, string fileName)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/droombaan?pick=1", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
+
+        var imgs = page.Locator("[data-testid=ll-g78-job-picks] .jpick-paint img");
+        Assert.True(await imgs.CountAsync() >= 5);
+        var pickSrcs = await page.Locator("[data-testid=ll-g78-job-picks]").EvaluateAsync<string[]>(
+            "root => [...root.querySelectorAll('.jpick-paint img')].map(e => e.getAttribute('src') || '')");
+        Assert.All(pickSrcs, src =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(src));
+            Assert.EndsWith(".webp", src, StringComparison.OrdinalIgnoreCase);
+        });
+
+        await page.Locator("[data-testid=ll-g78-job-picks]").ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactsDir, fileName)
+        });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(390, 844, "paspoort-job-photos-390.png")]
+    [InlineData(1280, 900, "paspoort-job-photos-1280.png")]
+    public async Task Paspoort_shows_embedded_job_photos(int width, int height, string fileName)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        await EnablePassportV2Async();
+        var seed = await SeedCompletedG78Async("dierenarts", PupilJourneyTheme.ZeeExpeditie);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/paspoort", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.Locator("[data-testid=leerling-paspoort-page]").WaitForAsync();
+
+        await page.Locator(".lp-g78__jobs .lp-g78__job").First.WaitForAsync();
+        Assert.True(await page.Locator(".lp-g78__jobs .lp-g78__job").CountAsync() >= 1);
+
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(ArtifactsDir, fileName),
+            FullPage = true
+        });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(390, 844, "dit-ben-jij-jobs-390.png")]
+    [InlineData(1280, 900, "dit-ben-jij-jobs-1280.png")]
+    public async Task Dit_ben_jij_result_jobs_use_webp(int width, int height, string fileName)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/dit-ben-jij", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.Locator("[data-testid=ll-g78-result-jobs]").WaitForAsync();
+
+        var jobImgs = page.Locator("[data-testid=ll-g78-result-jobs] .dbj-job-card__img");
+        Assert.Equal(4, await jobImgs.CountAsync());
+        var jobSrcs = await page.Locator("[data-testid=ll-g78-result-jobs]").EvaluateAsync<string[]>(
+            "root => [...root.querySelectorAll('.dbj-job-card__img')].map(e => e.getAttribute('src') || '')");
+        Assert.All(jobSrcs, src =>
+        {
+            Assert.True(
+                src.StartsWith("/leerling/werelden/img/jobs/", StringComparison.Ordinal)
+                || src.StartsWith("/images/beroepen/", StringComparison.Ordinal),
+                $"Unexpected job image src: {src}");
+            Assert.EndsWith(".webp", src, StringComparison.OrdinalIgnoreCase);
+        });
+
+        await page.Locator("[data-testid=ll-g78-result-jobs]").ScreenshotAsync(new()
         {
             Path = Path.Combine(ArtifactsDir, fileName)
         });
@@ -233,7 +476,29 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         await db.SaveChangesAsync();
     }
 
-    private async Task<Seed> SeedForBrandweerJobPickAsync()
+    private async Task EnablePassportV2Async()
+    {
+        await using var scope = _api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+        var row = await db.PlatformFeatureSettings.FirstOrDefaultAsync();
+        if (row is null)
+        {
+            db.PlatformFeatureSettings.Add(new PlatformFeatureSettings
+            {
+                Id = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),
+                SchoolsEnabled = true,
+                PupilPassportV2Enabled = true
+            });
+        }
+        else
+        {
+            row.PupilPassportV2Enabled = true;
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<Seed> SeedCompletedG78Async(string dreamJobKey, string? journeyThemeKey = PupilJourneyTheme.ZeeExpeditie)
     {
         await using var scope = _api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
@@ -286,9 +551,9 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
             CurrentIndex = bank.AllItems.Count,
             LikesJson = """["buiten","sport","natuur","dieren"]""",
             DislikesJson = """["lang-stilzitten"]""",
-            DreamJobKey = PupilDreamJobFit.UndecidedKey,
-            JourneyThemeKey = PupilJourneyTheme.ZeeExpeditie,
-            JourneyThemeChosenAtUtc = now,
+            DreamJobKey = dreamJobKey,
+            JourneyThemeKey = journeyThemeKey,
+            JourneyThemeChosenAtUtc = string.IsNullOrWhiteSpace(journeyThemeKey) ? null : now,
             ChipsSavedAtUtc = now,
             StartedAtUtc = now.AddMinutes(-30),
             UpdatedAtUtc = now,

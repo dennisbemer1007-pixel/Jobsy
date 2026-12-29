@@ -1,4 +1,5 @@
 using Jobsy.Core.Enums;
+using Jobsy.Core.Media;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.Matching;
 using Jobsy.Core.Scholen.PupilPassport;
@@ -29,6 +30,7 @@ internal static class PupilGroep78JobPaint
         var blurb = PupilPassportLocalizedCopy.JobBlurb(jobKey, PupilQuestionSet.Groep78, language);
         return (domain, blurb);
     }
+
     internal static string PickCardImagePath(string jobKey, out bool escoPhoto)
     {
         if (TryGetJobTileImage(jobKey, out var imagePath, out escoPhoto))
@@ -37,10 +39,10 @@ internal static class PupilGroep78JobPaint
         }
 
         escoPhoto = false;
-        return PaintImagePath(jobKey);
+        return "";
     }
 
-    /// <summary>Same image as droombaan <c>jpick-paint</c>: themed Lobsy job painting (no stock portraits on the journey).</summary>
+    /// <summary>ESCO webp or young-worker override for catalog jobs only.</summary>
     internal static bool TryGetJobTileImage(string? jobKey, out string imagePath, out bool escoPhoto)
     {
         imagePath = "";
@@ -50,11 +52,23 @@ internal static class PupilGroep78JobPaint
             return false;
         }
 
-        imagePath = PaintImagePath(jobKey);
+        if (!PupilG78JobPhotoCatalog.TryGetWebPhotoPath(jobKey, out imagePath, out _))
+        {
+            return false;
+        }
+
+        escoPhoto = true;
         return !string.IsNullOrWhiteSpace(imagePath);
     }
 
-    internal static string PaintImagePath(string jobKey) => PupilG78JobPaintCatalog.PaintImagePath(jobKey);
+    /// <summary>
+    /// ESCO webp tiles use <c>object-fit:contain</c> on a cream mat; young-worker overrides are 4:3 and fill the square with cover.
+    /// </summary>
+    internal static bool UseEscoContainFrame(string jobKey)
+        => TryGetJobTileImage(jobKey, out _, out _)
+           && !PupilG78JobPhotoCatalog.HasYoungWorkerOverride(jobKey);
+
+    internal static string PaintImagePath(string jobKey) => PupilG78JobPhotoCatalog.PhotoImagePath(jobKey);
 
     internal static string PaintThemeClass(string? journeyThemeKey)
     {
