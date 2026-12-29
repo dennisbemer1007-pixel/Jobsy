@@ -437,11 +437,51 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 $"{slug}-{tag}: mobile coach bubble must not cover answer chips");
             Assert.Contains("184", tailMetrics.GetProperty("labelRgb").GetString() ?? "", StringComparison.Ordinal);
 
+            if (tag == "1280")
+            {
+                var cardBox = await page.Locator(".ll-reis--g78 .q-layout > .card").BoundingBoxAsync();
+                var bubbleBox = await page.Locator(".ll-g78-coach .bubble--variant-a").BoundingBoxAsync();
+                var lobBox = await page.Locator(".ll-g78-coach .lob--variant-a").BoundingBoxAsync();
+                Assert.NotNull(cardBox);
+                Assert.InRange(cardBox.Width, 400, 470);
+                Assert.NotNull(bubbleBox);
+                Assert.InRange(bubbleBox.Width, 380, 440);
+                Assert.NotNull(lobBox);
+                Assert.InRange(lobBox.Width, 280, 340);
+            }
+            else
+            {
+                var mobBubble = await page.Locator(".ll-g78-coach-mobile .bubble--variant-a").BoundingBoxAsync();
+                var mobLob = await page.Locator(".ll-g78-coach-mobile .lob--variant-a").BoundingBoxAsync();
+                Assert.NotNull(mobBubble);
+                Assert.True(mobBubble.Width >= 290);
+                Assert.NotNull(mobLob);
+                Assert.InRange(mobLob.Width, 210, 250);
+            }
+
+            var shotPath = Path.Combine(artifactDir, $"coach-variant-a-{slug}-{tag}.png");
             await page.ScreenshotAsync(new PageScreenshotOptions
             {
-                Path = Path.Combine(artifactDir, $"coach-variant-a-{slug}-{tag}.png"),
+                Path = shotPath,
                 FullPage = true
             });
+
+            var mockupName = (slug, tag) switch
+            {
+                ("tuin", "390") => "coach-variant-a-tuin-390.png",
+                ("tuin", "1280") => "coach-variant-a-zee-1280.png",
+                (_, "1280") => "variant-a-1280.png",
+                _ => "variant-a-390.png",
+            };
+            var mockupPath = Path.Combine("/home/ubuntu/.cursor/projects/agent-repos-Jobsy/assets", mockupName);
+            if (File.Exists(mockupPath))
+            {
+                File.Copy(
+                    mockupPath,
+                    Path.Combine(artifactDir, $"mockup-reference-{tag}.png"),
+                    overwrite: true);
+            }
+
             await page.CloseAsync();
         }
     }

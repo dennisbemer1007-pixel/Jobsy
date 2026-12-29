@@ -117,7 +117,7 @@ public static class PupilGroep78SsrParts
         sb.Append(CoachBubbleContentMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml));
         sb.Append("<img class=\"lob lob--variant-a\" src=\"/leerling/werelden/img/")
             .Append(PupilLeerlingSsrParts.E(lobsterImage))
-            .Append("\" width=\"250\" height=\"250\" alt=\"\" decoding=\"async\" /></div>");
+            .Append("\" width=\"320\" height=\"320\" alt=\"\" decoding=\"async\" /></div>");
         return sb.ToString();
     }
 
