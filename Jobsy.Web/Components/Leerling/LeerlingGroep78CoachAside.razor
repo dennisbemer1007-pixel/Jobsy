@@ -1,26 +1,23 @@
 @namespace Jobsy.Web.Components.Leerling
 @inject CultureState Culture
 
-<aside class="ll-g78-coach d-only" aria-label="Lobsy" data-testid="ll-g78-coach">
-    <div class="ll-g78-coach-figure" data-ll-g78-coach-bubble data-ll-g78-coach-layout="desktop">
-        <svg class="ll-g78-coach-bubble-svg" aria-hidden="true"></svg>
-        <div class="bubble bubble--variant-a">
-            <span class="who">Lobsy</span>
-            @ChildContent
-            @if (ShowSpeak)
-            {
-                <div class="bt">
-                    <LeerlingSpeak Text="@SpeakText" SpeechKey="@SpeechKey" />
-                </div>
-            }
-        </div>
-        <img class="lob lob--variant-a" src="/leerling/werelden/img/kreeft-welkom.png" width="250" height="250" alt="" decoding="async" />
+<aside class="ll-g78-coach d-only" aria-label="Lobsy">
+    <div class="bubble tail-b">
+        <span class="who">Lobsy</span>
+        @ChildContent
+        @if (ShowSpeak)
+        {
+            <div class="bt">
+                <LeerlingSpeak Text="@SpeakText" SpeechKey="@SpeechKey" />
+            </div>
+        }
     </div>
+    <img class="lob" src="/leerling/werelden/img/kreeft-welkom.png" width="250" height="250" alt="" />
 </aside>
-<div class="m-only ll-g78-coach-mobile ll-g78-coach-mobile--variant-a" data-testid="ll-g78-coach-mobile">
-    <div class="ll-g78-coach-figure" data-ll-g78-coach-bubble data-ll-g78-coach-layout="mobile">
-        <svg class="ll-g78-coach-bubble-svg" aria-hidden="true"></svg>
-        <div class="bubble bubble--variant-a">
+<div class="m-only ll-g78-coach-mobile">
+    <div class="guide">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="bubble tail-u">
             <span class="who">Lobsy</span>
             @ChildContent
             @if (ShowSpeak)
@@ -30,7 +27,6 @@
                 </div>
             }
         </div>
-        <img class="lob lob--variant-a" src="/leerling/werelden/img/kreeft-welkom.png" width="250" height="250" alt="" decoding="async" />
     </div>
 </div>
 

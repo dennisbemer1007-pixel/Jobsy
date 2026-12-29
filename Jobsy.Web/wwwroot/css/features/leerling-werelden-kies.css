@@ -64,7 +64,7 @@
 }
 
 .ll-g78-shell .brand small {
-  font-family: var(--g78-font-ui);
+  font-family: "Lexend", sans-serif;
   font-weight: 400;
   font-size: 13px;
   letter-spacing: 0.14em;
@@ -242,107 +242,8 @@
   transform: rotate(45deg);
 }
 
-/* Variant A: SVG speech bubble (g78-coach-bubble-a.js) — no CSS tail chips */
-.ll-g78-shell .ll-g78-coach-figure {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.ll-g78-shell .ll-g78-coach-bubble-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-  z-index: 1;
-}
-
-.ll-g78-shell .bubble.bubble--variant-a {
-  position: relative;
-  z-index: 2;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 16px 18px 14px;
-  font-size: 18px;
-  line-height: 1.43;
-  letter-spacing: 0.002em;
-  color: #14213a;
-  width: 100%;
-  max-width: 100%;
-  font-family: var(--font-body);
-}
-
-.ll-g78-shell .bubble.bubble--variant-a .who {
-  color: #b8431f;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  margin-bottom: 6px;
-}
-
-.ll-g78-shell .bubble.bubble--variant-a .bt {
-  margin-top: 14px;
-  color: #4c5a70;
-}
-
-.ll-g78-shell .ll-g78-coach .lob--variant-a {
-  position: relative;
-  z-index: 2;
-  width: 320px;
-  max-width: 100%;
-  height: auto;
-  margin-top: 0;
-  transform: scaleX(-1);
-  object-fit: contain;
-}
-
-.ll-g78-shell .ll-g78-coach-mobile--variant-a {
-  position: static !important;
-  left: auto !important;
-  right: auto !important;
-  width: 100%;
-  max-width: 100%;
-  margin: 20px auto 0;
-  padding: 0 10px 8px;
-  box-sizing: border-box;
-}
-
-.ll-g78-shell .ll-g78-coach-mobile--variant-a .ll-g78-coach-figure {
-  align-items: stretch;
-  max-width: none;
-  width: 100%;
-  min-height: 320px;
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-
-.ll-g78-shell .ll-g78-coach-mobile--variant-a .bubble.bubble--variant-a {
-  font-size: 17px;
-  padding: 26px 32px 24px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.ll-g78-shell .ll-g78-coach-mobile--variant-a .lob--variant-a {
-  width: 230px;
-  max-width: 72vw;
-  margin: 6px auto 0;
-  display: block;
-}
-
-@media (max-width: 719px) {
-  .ll-g78-shell .ll-reis--g78 .q-layout > .ll-g78-coach-mobile--variant-a {
-    grid-column: 1 / -1;
-    order: 10;
-  }
-}
-
-/* Legacy tail chips (non–variant-A only) */
-.ll-g78-shell .bubble.tail-b:not(.bubble--variant-a)::after {
+/* Desktop coach: bubble above lobster — tail points to Lobsy's mouth */
+.ll-g78-shell .bubble.tail-b::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -356,7 +257,8 @@
   transform: rotate(45deg);
 }
 
-.ll-g78-shell .bubble.tail-u:not(.bubble--variant-a)::after {
+/* Mobile dock: bubble below portrait ring — tail points up to the kreeft */
+.ll-g78-shell .bubble.tail-u::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -371,7 +273,7 @@
 }
 
 @media (max-width: 719px) {
-  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u:not(.bubble--variant-a)::after {
+  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u::after {
     left: calc(100% - 42px);
     margin-left: 0;
   }
@@ -700,48 +602,6 @@
     line-height: 1.35;
   }
 
-  /* Variant A mockup: full-width bubble + large lobster (not legacy sticky mini-coach). */
-  .ll-g78-shell .ll-g78-coach-mobile--variant-a {
-    position: static !important;
-    right: auto !important;
-    left: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: visible;
-    margin: 20px auto 0;
-    padding: 0 10px 8px;
-    box-sizing: border-box;
-  }
-
-  .ll-g78-shell .ll-g78-coach-mobile--variant-a .guide {
-    flex-direction: column;
-    align-items: stretch;
-    max-width: 100% !important;
-    width: 100% !important;
-    padding-left: 0;
-  }
-
-  .ll-g78-shell .ll-g78-coach-mobile--variant-a .bubble.bubble--variant-a {
-    max-width: none !important;
-    width: 100% !important;
-    font-size: 17px;
-    line-height: 1.43;
-  }
-
-  .ll-g78-shell .ll-g78-coach-mobile--variant-a .ll-g78-coach-figure {
-    width: 100%;
-    max-width: none;
-    min-height: 320px;
-    margin: 0 auto;
-  }
-
-  .ll-g78-shell .ll-g78-coach-mobile--variant-a .lob--variant-a {
-    width: 230px;
-    max-width: 72vw;
-    margin: 6px auto 0;
-    display: block;
-  }
-
   .ll-g78-shell .band::after {
     height: 50px;
   }
@@ -801,7 +661,6 @@
 .ll-g78-shell .ll-reis--g78 .ll-card,
 .ll-g78-shell .ll-reis--g78 .card,
 .ll-g78-shell .wrap .card {
-  font-family: var(--g78-font-ui);
   background: var(--paper);
   border: 2px solid color-mix(in srgb, var(--brass2) 55%, transparent);
   border-radius: 18px;
@@ -1078,7 +937,7 @@
   border-radius: 50%;
   background: var(--teal);
   border-color: color-mix(in srgb, var(--teal) 55%, var(--navy));
-  font-family: var(--g78-font-ui);
+  font-family: "Lexend", sans-serif;
   font-size: 1.05rem;
   font-weight: 700;
   box-shadow: 0 2px 0 color-mix(in srgb, var(--navy) 20%, transparent);
@@ -1654,64 +1513,6 @@
   margin-top: 10px;
 }
 
-@media (min-width: 720px) {
-  .ll-g78-shell .ll-reis--g78 .q-layout,
-  .ll-g78-shell .ll-result--g78 .q-layout {
-    grid-template-columns: 500px minmax(380px, 1fr);
-    gap: 28px 40px;
-    max-width: 1120px;
-    margin-inline: auto;
-    align-items: start;
-  }
-
-  .ll-g78-shell .ll-reis--g78 .q-layout > .card.ll-question,
-  .ll-g78-shell .ll-result--g78 .q-layout > .card {
-    max-width: 500px;
-    width: 100%;
-  }
-
-  .ll-g78-shell .ll-reis--g78 .answers {
-    gap: 8px;
-  }
-
-  .ll-g78-shell .ll-reis--g78 .answers--words .ans {
-    white-space: nowrap;
-    font-size: 15px;
-    padding: 10px 6px;
-  }
-
-  .ll-g78-shell .ll-reis--g78 .ll-g78-coach.d-only,
-  .ll-g78-shell .ll-result--g78 .ll-g78-coach.d-only {
-    margin-top: 0;
-    max-width: 600px;
-    width: 100%;
-    justify-self: end;
-  }
-
-  .ll-g78-shell .ll-g78-coach.d-only .ll-g78-coach-figure {
-    min-height: 480px;
-    min-width: 420px;
-    width: 100%;
-    padding-top: 4px;
-  }
-
-  .ll-g78-shell .ll-g78-coach.d-only .bubble.bubble--variant-a {
-    width: 420px;
-    max-width: 100%;
-    padding: 25px 26px 23px;
-    font-size: 21px;
-  }
-
-  .ll-g78-shell .ll-g78-coach.d-only .lob--variant-a {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 320px;
-    max-width: none;
-    height: auto;
-  }
-}
-
 .ll-g78-shell .ll-g78-coach-imagine {
   margin: 0;
 }
@@ -1733,7 +1534,7 @@
   align-self: start;
 }
 
-.ll-g78-shell .ll-g78-coach .lob:not(.lob--variant-a) {
+.ll-g78-shell .ll-g78-coach .lob {
   width: 220px;
   height: auto;
   margin-top: 18px;
@@ -2027,7 +1828,7 @@
 
   .ll-g78-shell h1.island-lead,
   .ll-g78-shell .island-lead {
-    font-family: var(--g78-font-ui);
+    font-family: "Lexend", sans-serif;
     font-size: 24px;
   }
 
@@ -3278,7 +3079,7 @@
 
 .ll-g78-shell h1.island-lead,
 .ll-g78-shell .island-lead {
-  font-family: var(--g78-font-ui);
+  font-family: "Lexend", sans-serif;
   font-weight: 600;
   font-size: 30px;
   line-height: 1.32;
@@ -4122,13 +3923,9 @@
 }
 
 .ll-g78-shell .ll-dream-check *,
-.ll-g78-shell .ll-g78-coach-mobile:not(.ll-g78-coach-mobile--variant-a) * {
+.ll-g78-shell .ll-g78-coach-mobile * {
   box-sizing: border-box;
   max-width: 100%;
-}
-
-.ll-g78-shell .ll-g78-coach-mobile--variant-a * {
-  box-sizing: border-box;
 }
 
 .ll-g78-shell .jpick.sel,
@@ -4160,7 +3957,7 @@
 }
 
 .ll-g78-shell .jpick-explore-title {
-  font-family: var(--g78-font-ui);
+  font-family: "Lexend", "Segoe UI", system-ui, sans-serif;
   font-weight: 700;
   font-size: 17px;
   letter-spacing: 0;
@@ -4310,7 +4107,7 @@
 }
 
 .ll-g78-shell .ll-dream-check__result .ll-result__sub {
-  font-family: var(--g78-font-ui);
+  font-family: Lexend, sans-serif;
   font-size: 1.15rem;
   margin: 16px 0 8px;
 }
@@ -4333,7 +4130,7 @@
 }
 
 .ll-g78-contrast__intro {
-  font-family: var(--g78-font-ui);
+  font-family: Lexend, sans-serif;
   font-size: 1.05rem;
   margin: 0 0 12px;
   color: var(--ink);

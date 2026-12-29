@@ -247,15 +247,19 @@ public sealed class G78PuzzleIntroScreenshotTests
     {
         if (viewportWidth <= 600)
         {
-            var mobileCoach = page.Locator("[data-testid=ll-g78-coach-mobile] .lob--variant-a");
-            await Assertions.Expect(mobileCoach).ToBeVisibleAsync();
-            await page.WaitForFunctionAsync(
-                """() => document.querySelector('[data-testid=ll-g78-coach-mobile] [data-ll-g78-coach-bubble-ready="1"]')""",
-                null,
-                new() { Timeout = 30_000 });
-            var welkomOk = await page.EvaluateAsync<bool>(
-                "async () => (await fetch('/leerling/werelden/img/kreeft-welkom.png')).ok");
-            Assert.True(welkomOk, "Mobile variant-A coach uses kreeft-welkom.png.");
+            await Assertions.Expect(page.Locator(".ll-g78-coach-mobile .ring")).ToBeVisibleAsync();
+            var portraitOk = await page.EvaluateAsync<bool>(
+                "async () => (await fetch('/leerling/werelden/img/kreeft-portret.png')).ok");
+            Assert.True(portraitOk, "Mobile coach uses kreeft-portret.png (served on acceptatie under /leerling/werelden/img/).");
+            var ringUsesPortrait = await page.EvaluateAsync<bool>(
+                """
+                () => {
+                  const ring = document.querySelector('.ll-g78-coach-mobile .ring');
+                  if (!ring) return false;
+                  return getComputedStyle(ring).backgroundImage.includes('kreeft-portret.png');
+                }
+                """);
+            Assert.True(ringUsesPortrait, "Mobile coach ring CSS must reference kreeft-portret.png.");
             return;
         }
 

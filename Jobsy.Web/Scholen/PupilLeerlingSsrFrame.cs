@@ -130,8 +130,6 @@ public static class PupilLeerlingSsrFrame
         if (options.UseGroep78Shell)
         {
             sb.Append("<script src=\"");
-            sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/g78-coach-bubble-a.js"));
-            sb.Append("\" defer></script><script src=\"");
             sb.Append(WwwrootAssetCatalog.UrlLeadingSlash("js/leerling-g78-nickname.js"));
             sb.Append("\" defer></script>");
             if (options.HasLobsterCoach)

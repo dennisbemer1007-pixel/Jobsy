@@ -88,8 +88,9 @@ public static class PupilGroep78SsrParts
         sb.Append(stepAttr);
         sb.Append(hiddenAttr);
         sb.Append('>');
-        sb.Append(CoachFigureMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, layout: "desktop", lobsterImage));
-        sb.Append("</aside>");
+        sb.Append(CoachBubbleMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, tailClass: "tail-b"));
+        sb.Append("<img class=\"lob\" src=\"/leerling/werelden/img/").Append(PupilLeerlingSsrParts.E(lobsterImage));
+        sb.Append("\" width=\"250\" height=\"250\" alt=\"\" /></aside>");
         if (!mobileGuideFirst)
         {
             sb.Append(MobileCoachGuide(culture, bubbleText, speakText, speechKey, stepAttr, hiddenAttr, bubbleIsHtml));
@@ -101,35 +102,16 @@ public static class PupilGroep78SsrParts
     private static string CoachBubbleInner(string bubbleText, bool bubbleIsHtml)
         => bubbleIsHtml ? bubbleText : PupilLeerlingSsrParts.E(bubbleText);
 
-    private static string CoachFigureMarkup(
+    private static string CoachBubbleMarkup(
         string bubbleText,
         string speakText,
         string speechKey,
         CultureState culture,
         bool bubbleIsHtml,
-        string layout,
-        string lobsterImage)
+        string tailClass)
     {
         var sb = new StringBuilder();
-        sb.Append("<div class=\"ll-g78-coach-figure\" data-ll-g78-coach-bubble data-ll-g78-coach-layout=\"")
-            .Append(PupilLeerlingSsrParts.E(layout)).Append("\">");
-        sb.Append("<svg class=\"ll-g78-coach-bubble-svg\" aria-hidden=\"true\"></svg>");
-        sb.Append(CoachBubbleContentMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml));
-        sb.Append("<img class=\"lob lob--variant-a\" src=\"/leerling/werelden/img/")
-            .Append(PupilLeerlingSsrParts.E(lobsterImage))
-            .Append("\" width=\"320\" height=\"320\" alt=\"\" decoding=\"async\" /></div>");
-        return sb.ToString();
-    }
-
-    private static string CoachBubbleContentMarkup(
-        string bubbleText,
-        string speakText,
-        string speechKey,
-        CultureState culture,
-        bool bubbleIsHtml)
-    {
-        var sb = new StringBuilder();
-        sb.Append("<div class=\"bubble bubble--variant-a\"><span class=\"who\">Lobsy</span>");
+        sb.Append("<div class=\"bubble ").Append(tailClass).Append("\"><span class=\"who\">Lobsy</span>");
         sb.Append(CoachBubbleInner(bubbleText, bubbleIsHtml));
         sb.Append("""<div class="bt">""").Append(Groep78SpeakButton(speakText, speechKey, culture));
         sb.Append("<span class=\"speak-label\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.Wereld.ReadAloud"])).Append("</span></div></div>");
@@ -146,12 +128,12 @@ public static class PupilGroep78SsrParts
         bool bubbleIsHtml)
     {
         var sb = new StringBuilder();
-        sb.Append("<div class=\"m-only ll-g78-coach-mobile ll-g78-coach-mobile--variant-a\" data-testid=\"ll-g78-coach-mobile\"");
+        sb.Append("<div class=\"m-only ll-g78-coach-mobile\" data-testid=\"ll-g78-coach-mobile\"");
         sb.Append(stepAttr);
         sb.Append(hiddenAttr);
-        sb.Append('>');
-        sb.Append(CoachFigureMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, layout: "mobile", "kreeft-welkom.png"));
-        sb.Append("</div>");
+        sb.Append("><div class=\"guide\"><div class=\"ring\" aria-hidden=\"true\"></div>");
+        sb.Append(CoachBubbleMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, tailClass: "tail-u"));
+        sb.Append("</div></div>");
         return sb.ToString();
     }
 
