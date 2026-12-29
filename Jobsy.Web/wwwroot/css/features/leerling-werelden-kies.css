@@ -1048,7 +1048,7 @@
 .ll-g78-shell h1.qtitle,
 .ll-g78-shell .qtitle {
   font-family: var(--g78-font-ui);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 32px;
   line-height: 1.3;
   margin: 0;
@@ -1649,7 +1649,7 @@
 @media (min-width: 720px) {
   .ll-g78-shell .ll-reis--g78 .q-layout,
   .ll-g78-shell .ll-result--g78 .q-layout {
-    grid-template-columns: 445px minmax(0, 1fr);
+    grid-template-columns: 500px minmax(0, 1fr);
     gap: 28px 40px;
     max-width: 1120px;
     margin-inline: auto;
@@ -1658,8 +1658,18 @@
 
   .ll-g78-shell .ll-reis--g78 .q-layout > .card.ll-question,
   .ll-g78-shell .ll-result--g78 .q-layout > .card {
-    max-width: 445px;
+    max-width: 500px;
     width: 100%;
+  }
+
+  .ll-g78-shell .ll-reis--g78 .answers {
+    gap: 8px;
+  }
+
+  .ll-g78-shell .ll-reis--g78 .answers--words .ans {
+    white-space: nowrap;
+    font-size: 15px;
+    padding: 10px 6px;
   }
 
   .ll-g78-shell .ll-reis--g78 .ll-g78-coach.d-only,

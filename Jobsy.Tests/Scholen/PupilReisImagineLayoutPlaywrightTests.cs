@@ -443,7 +443,7 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 var bubbleBox = await page.Locator(".ll-g78-coach .bubble--variant-a").BoundingBoxAsync();
                 var lobBox = await page.Locator(".ll-g78-coach .lob--variant-a").BoundingBoxAsync();
                 Assert.NotNull(cardBox);
-                Assert.InRange(cardBox.Width, 400, 470);
+                Assert.InRange(cardBox.Width, 460, 520);
                 Assert.NotNull(bubbleBox);
                 Assert.InRange(bubbleBox.Width, 380, 440);
                 Assert.NotNull(lobBox);
