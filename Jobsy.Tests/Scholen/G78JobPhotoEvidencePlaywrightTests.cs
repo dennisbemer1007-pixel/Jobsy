@@ -36,7 +36,7 @@ namespace Jobsy.Tests.Scholen;
 [Collection("PlaywrightSmoke")]
 public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunctionalWebAppFactory>, IAsyncLifetime
 {
-    private const string BrandweerPhotoPath = "/leerling/werelden/img/jobs/helpen.webp";
+    private const string BrandweerPhotoPath = "/images/beroepen/";
 
     private static readonly string ArtifactsDir = "/opt/cursor/artifacts/g78-fotos";
 
@@ -97,7 +97,8 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         Assert.True(await page.Locator(".ll-g78-shell").CountAsync() > 0, "Expected G78 shell wrapper for styled job tiles.");
 
         var brandweerPick = page.Locator(
-            $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='helpen.webp'])");
+            "[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/images/beroepen/'])")
+            .Filter(new() { HasText = "Brandweer" });
         await brandweerPick.WaitForAsync();
         Assert.Equal(1, await brandweerPick.CountAsync());
 
@@ -121,7 +122,7 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
 
         var expectedPath = PupilGroep78JobPaint.PickCardImagePath("brandweer", out var escoPhoto);
         Assert.True(escoPhoto);
-        Assert.Contains("helpen.webp", expectedPath, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(BrandweerPhotoPath, expectedPath, StringComparison.OrdinalIgnoreCase);
 
         var btnRadius = await page
             .Locator(".ll-dream-pick .btn.btn-main")
@@ -254,7 +255,10 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
             "root => [...root.querySelectorAll('.dbj-job-card__img')].map(e => e.getAttribute('src') || '')");
         Assert.All(jobSrcs, src =>
         {
-            Assert.StartsWith("/leerling/werelden/img/jobs/", src, StringComparison.Ordinal);
+            Assert.True(
+                src.StartsWith("/leerling/werelden/img/jobs/", StringComparison.Ordinal)
+                || src.StartsWith("/images/beroepen/", StringComparison.Ordinal),
+                $"Unexpected job image src: {src}");
             Assert.EndsWith(".webp", src, StringComparison.OrdinalIgnoreCase);
         });
 

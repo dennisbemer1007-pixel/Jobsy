@@ -22,7 +22,7 @@ public sealed class PupilReisSsrImagineTests
         var imagine = culture["LeerlingQ.9001.Voorbeeld"];
         var state = Groep78State("9001");
 
-        var html = PupilReisSsrHtml.BuildBody(
+        var body = PupilReisSsrHtml.BuildBody(
             state,
             def,
             culture,
@@ -33,6 +33,13 @@ public sealed class PupilReisSsrImagineTests
             groep78: true,
             themeKey: PupilJourneyTheme.ZeeExpeditie);
 
+        var html = PupilLeerlingSsrFrame.RenderDocument(
+            "Reis",
+            body,
+            new ClaimsPrincipal(new ClaimsIdentity("pupil")),
+            useGroep78Shell: true,
+            journeyThemeKey: PupilJourneyTheme.ZeeExpeditie);
+
         var imagineBody = SpokenText.CapitalizeFirstSentence(
             SpokenText.WithoutRepeatedLead(culture["Leerling.Reis.Imagine"], imagine));
         Assert.Contains("data-testid=\"ll-g78-coach-imagine\"", html, StringComparison.Ordinal);
@@ -42,6 +49,11 @@ public sealed class PupilReisSsrImagineTests
         Assert.DoesNotContain("data-ll-imagine-toggle", html, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"ll-info\"", html, StringComparison.Ordinal);
         Assert.StartsWith("Een", imagineBody, StringComparison.Ordinal);
+        Assert.Contains("bubble--variant-a", html, StringComparison.Ordinal);
+        Assert.Contains("data-ll-g78-coach-bubble", html, StringComparison.Ordinal);
+        Assert.Contains("g78-coach-bubble-a.js", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("bubble tail-b", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("bubble tail-u", html, StringComparison.Ordinal);
     }
 
     [Fact]

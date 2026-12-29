@@ -311,6 +311,184 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
         }
     }
 
+    /// <summary>Dennis variant A — SVG tail ends at Lobsy mouth (zee + tuin) at 390 and 1280.</summary>
+    [Theory]
+    [InlineData(PupilJourneyTheme.ZeeExpeditie, "t-zee", "zee")]
+    [InlineData(PupilJourneyTheme.Eilandtuin, "t-tuin", "tuin")]
+    public async Task G78_coach_variant_a_tail_reaches_mouth_evidence(string journeyThemeKey, string themeClass, string slug)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        var repoRoot = RepoRoot();
+        var artifactDir = Path.Combine("/opt/cursor/artifacts/g78-coach-variant-a");
+        Directory.CreateDirectory(artifactDir);
+
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var def = registry.Get(PupilQuestionSet.Groep78);
+        const string itemId = "9001";
+        var state = new PupilProgressStateDto(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            "7A",
+            "TEST-1",
+            PupilCodeStatus.InProgress,
+            0,
+            60,
+            0,
+            0,
+            false,
+            itemId,
+            "koraalrif",
+            new Dictionary<string, int>(),
+            true,
+            false,
+            false,
+            false,
+            false,
+            [],
+            [],
+            null,
+            null,
+            PupilQuestionSet.Groep78,
+            JourneyThemeKey: journeyThemeKey);
+
+        var body = PupilReisSsrHtml.BuildBody(
+            state,
+            def,
+            culture,
+            registry,
+            "",
+            "/leerling/reis/answer",
+            null,
+            groep78: true,
+            journeyThemeKey);
+
+        var bodyClass = "ll-g78-shell " + themeClass;
+        var html = "<!DOCTYPE html><html lang=\"nl\"><head><meta charset=\"utf-8\">"
+            + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+            + "<base href=\"http://127.0.0.1/\">"
+            + "</head><body class=\"" + bodyClass + "\">" + body + "</body></html>";
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+
+        foreach (var (width, height, tag) in new[] { (390, 844, "390"), (1280, 900, "1280") })
+        {
+            var page = await browser.NewPageAsync(new BrowserNewPageOptions
+            {
+                ViewportSize = new ViewportSize { Width = width, Height = height }
+            });
+            await InstallWwwrootRoutingAsync(page, repoRoot);
+            await page.SetContentAsync(html);
+            await AddPupilReisStylesAsync(page, repoRoot, groep78: true);
+            await page.AddScriptTagAsync(new PageAddScriptTagOptions
+            {
+                Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "g78-coach-bubble-a.js")
+            });
+            await page.AddScriptTagAsync(new PageAddScriptTagOptions
+            {
+                Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js")
+            });
+
+            await page.WaitForFunctionAsync(
+                """
+                async () => {
+                  const visible = (el) => {
+                    if (!el || el.hidden) return false;
+                    const s = getComputedStyle(el);
+                    if (s.display === 'none' || s.visibility === 'hidden') return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width > 8 && r.height > 8;
+                  };
+                  const mobileRoot = document.querySelector('[data-testid=ll-g78-coach-mobile]');
+                  const desktopRoot = document.querySelector('[data-testid=ll-g78-coach]');
+                  const coachRoot = visible(mobileRoot) ? mobileRoot : desktopRoot;
+                  const lob = coachRoot?.querySelector('.lob');
+                  if (!lob) return false;
+                  if (!lob.complete || lob.naturalWidth <= 0) {
+                    await new Promise((resolve, reject) => {
+                      lob.addEventListener('load', resolve, { once: true });
+                      lob.addEventListener('error', reject, { once: true });
+                    });
+                  }
+                  if (window.llG78CoachBubbleRedraw) window.llG78CoachBubbleRedraw();
+                  return !!document.querySelector('[data-ll-g78-coach-bubble-ready="1"]');
+                }
+                """,
+                null,
+                new PageWaitForFunctionOptions { Timeout = 30_000 });
+
+            var tailMetrics = await page.EvaluateAsync<JsonElement>(
+                """
+                () => {
+                  const visible = (el) => {
+                    if (!el || el.hidden) return false;
+                    const s = getComputedStyle(el);
+                    if (s.display === 'none' || s.visibility === 'hidden') return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width > 8 && r.height > 8;
+                  };
+                  const mobileRoot = document.querySelector('[data-testid=ll-g78-coach-mobile]');
+                  const desktopRoot = document.querySelector('[data-testid=ll-g78-coach]');
+                  const coachRoot = visible(mobileRoot) ? mobileRoot : desktopRoot;
+                  const fig = coachRoot?.querySelector('[data-ll-g78-coach-bubble]');
+                  if (!fig) return { ok: false, reason: 'no figure' };
+                  const path = fig.querySelector('.ll-g78-coach-bubble-svg path');
+                  const lob = fig.querySelector('.lob');
+                  const who = fig.querySelector('.bubble--variant-a .who');
+                  if (!path || !lob || !who) return { ok: false, reason: 'missing path, lob or label' };
+                  const labelColor = getComputedStyle(who).color;
+                  const rootRect = fig.getBoundingClientRect();
+                  const lr = lob.getBoundingClientRect();
+                  const mx = lr.left - rootRect.left + lr.width * 0.505;
+                  const my = lr.top - rootRect.top + lr.height * 0.266;
+                  const total = path.getTotalLength();
+                  let dist = Infinity;
+                  for (let i = 0; i <= 40; i++) {
+                    const pt = path.getPointAtLength((total * i) / 40);
+                    dist = Math.min(dist, Math.hypot(pt.x - mx, pt.y - my));
+                  }
+                  const answers = document.querySelector('.answers');
+                  const bubble = fig.querySelector('.bubble--variant-a');
+                  let overlapsAnswers = false;
+                  if (answers && bubble && window.innerWidth < 720) {
+                    const br = bubble.getBoundingClientRect();
+                    for (const el of answers.querySelectorAll('.ans')) {
+                      const r = el.getBoundingClientRect();
+                      const gap = 4;
+                      if (r.left < br.right - gap && r.right > br.left + gap
+                        && r.top < br.bottom - gap && r.bottom > br.top + gap) {
+                        overlapsAnswers = true;
+                        break;
+                      }
+                    }
+                  }
+                  return {
+                    ok: dist <= 30,
+                    dist,
+                    overlapsAnswers,
+                    labelRgb: labelColor,
+                    hasVariantA: fig.querySelector('.bubble--variant-a') !== null
+                  };
+                }
+                """);
+
+            Assert.True(tailMetrics.GetProperty("ok").GetBoolean(), $"{slug}-{tag}: tail should end at mouth (dist={tailMetrics})");
+            Assert.False(
+                tailMetrics.TryGetProperty("overlapsAnswers", out var ov) && ov.GetBoolean(),
+                $"{slug}-{tag}: mobile coach bubble must not cover answer chips");
+            Assert.Contains("184", tailMetrics.GetProperty("labelRgb").GetString() ?? "", StringComparison.Ordinal);
+
+            await page.ScreenshotAsync(new PageScreenshotOptions
+            {
+                Path = Path.Combine(artifactDir, $"coach-variant-a-{slug}-{tag}.png"),
+                FullPage = true
+            });
+            await page.CloseAsync();
+        }
+    }
+
     private static async Task InstallWwwrootRoutingAsync(IPage page, string repoRoot)
     {
         var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");

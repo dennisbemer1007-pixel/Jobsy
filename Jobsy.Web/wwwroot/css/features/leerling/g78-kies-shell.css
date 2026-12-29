@@ -241,8 +241,10 @@
   transform: rotate(45deg);
 }
 
-/* Desktop coach: bubble above lobster — tail points to Lobsy's mouth */
-.ll-g78-shell .bubble.tail-b::after {
+/* Variant A coach bubble: see leerling-werelden-kies.css + g78-coach-bubble-a.js */
+
+/* Desktop coach: bubble above lobster — tail points to Lobsy's mouth (legacy, not variant A) */
+.ll-g78-shell .bubble.tail-b:not(.bubble--variant-a)::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -256,8 +258,8 @@
   transform: rotate(45deg);
 }
 
-/* Mobile dock: bubble below portrait ring — tail points up to the kreeft */
-.ll-g78-shell .bubble.tail-u::after {
+/* Mobile dock: bubble below portrait ring — tail points up to the kreeft (legacy) */
+.ll-g78-shell .bubble.tail-u:not(.bubble--variant-a)::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -272,7 +274,7 @@
 }
 
 @media (max-width: 719px) {
-  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u::after {
+  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u:not(.bubble--variant-a)::after {
     left: calc(100% - 42px);
     margin-left: 0;
   }

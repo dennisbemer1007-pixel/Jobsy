@@ -56,22 +56,40 @@ public sealed partial class PupilG78PortraitTests
     public void Every_dream_job_has_a_profile_and_the_same_photo_on_the_web_and_in_the_passport()
     {
         var root = RepoRoot();
-        foreach (var job in PupilDreamJobRoutes.All.Select(r => r.JobKey).Distinct())
+        foreach (var job in PupilG78JobProfileCatalog.All.Select(p => p.JobKey).Distinct())
         {
             var profile = PupilG78JobProfileCatalog.TryGet(job);
             Assert.True(profile is not null, $"{job} has no profile.");
             Assert.False(string.IsNullOrWhiteSpace(profile.Pill), job);
 
+            Assert.True(PupilG78JobPhotoCatalog.TryGetWebPhotoPath(job, out var webPath, out _), job);
             var photoFile = PupilG78JobPhotoCatalog.PhotoFileName(job);
             Assert.True(photoFile is not null, $"{job} has no job photo file.");
             Assert.EndsWith(".webp", photoFile, StringComparison.OrdinalIgnoreCase);
-            var web = File.ReadAllBytes(Path.Combine(root, "Jobsy.Web", "wwwroot", "leerling", "werelden", "img", "jobs", photoFile));
-            var embedded = File.ReadAllBytes(Path.Combine(root, "Jobsy.Infrastructure", "Assets", "JobPhoto", photoFile));
+
+            string webDisk;
+            string embedDisk;
+            if (PupilG78JobPhotoCatalog.HasYoungWorkerOverride(job))
+            {
+                webDisk = Path.Combine(root, "Jobsy.Web", "wwwroot", "leerling", "werelden", "img", "jobs", photoFile);
+                embedDisk = Path.Combine(root, "Jobsy.Infrastructure", "Assets", "JobPhoto", photoFile);
+            }
+            else
+            {
+                webDisk = Path.Combine(root, "Jobsy.Web", "wwwroot", "images", "beroepen", photoFile);
+                embedDisk = Path.Combine(root, "Jobsy.Infrastructure", "Assets", "Beroepen", photoFile);
+            }
+
+            Assert.True(File.Exists(webDisk), $"{job}: missing web photo {webDisk}");
+            Assert.True(webPath!.EndsWith(photoFile, StringComparison.OrdinalIgnoreCase)
+                        || webPath.Contains(photoFile, StringComparison.OrdinalIgnoreCase), job);
+            var web = File.ReadAllBytes(webDisk);
+            var embedded = File.ReadAllBytes(embedDisk);
             Assert.True(web.AsSpan().SequenceEqual(embedded), $"{job}: the passport photo differs from the web photo.");
 
             using var photo = SKBitmap.Decode(PupilPassportJobPhotos.TryGet(job));
             var ratio = (double)photo.Width / photo.Height;
-            Assert.True(ratio is >= 0.95 and <= 2.65, $"{job}: unexpected paint aspect {ratio:F2}");
+            Assert.InRange(ratio, 1.32, 1.35);
         }
 
         Assert.Null(PupilPassportJobPhotos.TryGet("bestaat-niet"));

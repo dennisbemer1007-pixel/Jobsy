@@ -1,4 +1,5 @@
 using Jobsy.Core.Enums;
+using Jobsy.Core.Media;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.Matching;
 using Jobsy.Core.Scholen.PupilPassport;
@@ -29,6 +30,7 @@ internal static class PupilGroep78JobPaint
         var blurb = PupilPassportLocalizedCopy.JobBlurb(jobKey, PupilQuestionSet.Groep78, language);
         return (domain, blurb);
     }
+
     internal static string PickCardImagePath(string jobKey, out bool escoPhoto)
     {
         if (TryGetJobTileImage(jobKey, out var imagePath, out escoPhoto))
@@ -37,20 +39,24 @@ internal static class PupilGroep78JobPaint
         }
 
         escoPhoto = false;
-        return PaintImagePath(jobKey);
+        return "";
     }
 
-    /// <summary>Local photorealistic job photo (same path for web tiles and passport).</summary>
+    /// <summary>ESCO webp or young-worker override for catalog jobs only.</summary>
     internal static bool TryGetJobTileImage(string? jobKey, out string imagePath, out bool escoPhoto)
     {
         imagePath = "";
         escoPhoto = false;
-        if (string.IsNullOrWhiteSpace(jobKey) || PupilG78JobProfileCatalog.TryGet(jobKey) is null)
+        if (string.IsNullOrWhiteSpace(jobKey))
         {
             return false;
         }
 
-        imagePath = PaintImagePath(jobKey);
+        if (!PupilG78JobPhotoCatalog.TryGetWebPhotoPath(jobKey, out imagePath, out _))
+        {
+            return false;
+        }
+
         escoPhoto = true;
         return !string.IsNullOrWhiteSpace(imagePath);
     }

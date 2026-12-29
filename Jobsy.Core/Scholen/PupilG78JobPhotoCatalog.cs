@@ -1,73 +1,112 @@
+using Jobsy.Core.Media;
+using Jobsy.Core.Scholen.Matching;
+
 namespace Jobsy.Core.Scholen;
 
 /// <summary>
-/// Local photorealistic job photos for groep 7/8 cards (young workers, Pexels).
-/// Shared by web tiles and passport embeds. See docs/scholen/g78-job-photo-licenses.md.
+/// Groep 7/8 job photos: default ESCO webp (<c>/images/beroepen/{id}.webp</c>),
+/// with local young-worker overrides under <c>/leerling/werelden/img/jobs/{jobKey}.webp</c>.
+/// See docs/scholen/g78-job-photo-licenses.md for override credits.
 /// </summary>
 public static class PupilG78JobPhotoCatalog
 {
-    /// <summary>Path under wwwroot, e.g. <c>/leerling/werelden/img/jobs/helpen.webp</c>.</summary>
-    public static string PhotoImagePath(string jobKey)
+    private const string LocalJobsPrefix = "/leerling/werelden/img/jobs/";
+
+    /// <summary>Jobs with a curated Pexels replacement (older or mismatched ESCO photo).</summary>
+    public static IReadOnlySet<string> YoungWorkerOverrideKeys { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        var key = jobKey.ToLowerInvariant();
-        var (stem, hero) = key switch
-        {
-            "dierenverzorger" => ("zorg-dieren", false),
-            "dierenarts" => ("zorg-dieren", true),
-            "bioloog" or "wetenschapper" => ("onderzoek", false),
-            "boswachter" => ("onderzoek", true),
-            "grafisch-ontwerper" or "muzikant" => ("creatief", false),
-            "fotograaf" or "contentmaker" or "acteur" => ("creatief", true),
-            "hovenier" => ("buiten-groen", false),
-            "brandweer" or "verpleegkundige" => ("helpen", false),
-            "politie" => ("helpen", true),
-            "fysiotherapeut" => ("zorg-dieren", true),
-            "personal-trainer" => ("sport", false),
-            "profsporter" => ("sport", true),
-            "kok" or "bakker" => ("creatief", true),
-            "programmeur" or "ict-medewerker" or "game-developer" => ("onderzoek", true),
-            _ => PhotoStemFromBeroepssoort(jobKey)
-        };
+        "installateur",
+        "architect",
+        "fotograaf",
+        "bakker",
+        "bioloog",
+        "wetenschapper",
+        "verpleegkundige",
+        "verzorgende-ig",
+        "apotheker",
+        "makelaar",
+        "marketeer",
+        "evenementenorganisator",
+        "cabinepersoneel",
+    };
 
-        var file = hero ? $"{stem}-hero.webp" : $"{stem}.webp";
-        return $"/leerling/werelden/img/jobs/{file}";
-    }
+    public static bool HasYoungWorkerOverride(string? jobKey)
+        => !string.IsNullOrWhiteSpace(jobKey)
+           && YoungWorkerOverrideKeys.Contains(jobKey.Trim());
 
-    /// <summary>Backward-compatible alias for tests and droombaan paint CSS class names.</summary>
-    public static string PaintImagePath(string jobKey) => PhotoImagePath(jobKey);
-
-    /// <summary>Filename only (<c>helpen.webp</c>) for embedded passport assets.</summary>
-    public static string? PhotoFileName(string? jobKey)
+    /// <summary>Public URL for web tiles (override file or ESCO).</summary>
+    public static bool TryGetWebPhotoPath(string? jobKey, out string path, out bool isEscoUrl)
     {
-        if (string.IsNullOrWhiteSpace(jobKey))
+        path = "";
+        isEscoUrl = false;
+        if (PupilG78JobProfileCatalog.TryGet(jobKey) is null)
         {
-            return null;
+            return false;
         }
 
+        var key = jobKey!.ToLowerInvariant();
+        if (HasYoungWorkerOverride(key))
+        {
+            path = $"{LocalJobsPrefix}{key}.webp";
+            isEscoUrl = true;
+            return true;
+        }
+
+        var escoUrl = ResolveEscoPhotoUrl(key);
+        if (escoUrl is null)
+        {
+            return false;
+        }
+
+        path = escoUrl;
+        isEscoUrl = true;
+        return true;
+    }
+
+    /// <summary>Backward-compatible alias used by paint helpers.</summary>
+    public static string PhotoImagePath(string jobKey)
+    {
+        if (TryGetWebPhotoPath(jobKey, out var path, out _))
+        {
+            return path;
+        }
+
+        return "";
+    }
+
+    public static string PaintImagePath(string jobKey) => PhotoImagePath(jobKey);
+
+    /// <summary>
+    /// Passport / embed filename: <c>{jobKey}.webp</c> for overrides,
+    /// <c>{esco-id}.webp</c> for default ESCO (under Assets/Beroepen).
+    /// </summary>
+    public static string? PassportPhotoFileName(string? jobKey)
+    {
         if (PupilG78JobProfileCatalog.TryGet(jobKey) is null)
         {
             return null;
         }
 
-        var path = PhotoImagePath(jobKey);
-        return path[(path.LastIndexOf('/') + 1)..];
+        var key = jobKey!.ToLowerInvariant();
+        if (HasYoungWorkerOverride(key))
+        {
+            return $"{key}.webp";
+        }
+
+        var escoId = OccupationPhotoUrls.ParseEscoId(PupilDreamJobEscoCatalog.TryGetUri(key));
+        return escoId is null ? null : $"{escoId}{OccupationPhotoUrls.Extension}";
     }
+
+    public static string? PhotoFileName(string? jobKey) => PassportPhotoFileName(jobKey);
 
     public static string? PaintFileName(string? jobKey) => PhotoFileName(jobKey);
 
-    private static (string Stem, bool Hero) PhotoStemFromBeroepssoort(string jobKey)
+    public static bool UsesBeroepenEmbed(string? jobKey)
+        => PupilG78JobProfileCatalog.TryGet(jobKey) is not null && !HasYoungWorkerOverride(jobKey);
+
+    public static string? ResolveEscoPhotoUrl(string jobKey)
     {
-        var beroep = PupilG78CareerScoring.PrimaryBeroepssoortKey(jobKey);
-        return beroep switch
-        {
-            "dieren-leven" or "zorg-mensen" => ("zorg-dieren", false),
-            "exact-wetenschap" => ("onderzoek", false),
-            "creatief-design" => ("creatief", false),
-            "media-digital" => ("creatief", true),
-            "natuur-buiten" => ("buiten-groen", false),
-            "veiligheid-hulp" => ("helpen", false),
-            "sport-bewegen" => ("sport", false),
-            _ => ("onderzoek", false)
-        };
+        var uri = PupilDreamJobEscoCatalog.TryGetUri(jobKey);
+        return OccupationPhotoUrls.ResolveUrl(uri, null);
     }
 }

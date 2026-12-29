@@ -1,32 +1,93 @@
 {
-  "helpen": {
-    "pexels_id": 7217987,
-    "credit": "Pavel Danilyuk (Pexels #7217987)",
-    "focus_y": 0.22
+  "installateur": {
+    "jobKey": "installateur",
+    "file": "installateur.webp",
+    "pexels_id": 5691618,
+    "credit": "cottonbro studio (Pexels #5691618)",
+    "url": "https://www.pexels.com/photo/5691618/"
   },
-  "zorg-dieren": {
-    "pexels_id": 6235110,
-    "credit": "Karola Glynn (Pexels #6235110)",
-    "focus_y": 0.35
+  "architect": {
+    "jobKey": "architect",
+    "file": "architect.webp",
+    "pexels_id": 7937679,
+    "credit": "Kampus Production (Pexels #7937679)",
+    "url": "https://www.pexels.com/photo/7937679/"
   },
-  "onderzoek": {
-    "pexels_id": 2280568,
-    "credit": "ThisIsEngineering (Pexels #2280568)",
-    "focus_y": 0.28
+  "fotograaf": {
+    "jobKey": "fotograaf",
+    "file": "fotograaf.webp",
+    "pexels_id": 1264211,
+    "credit": "Khaled Reese (Pexels #1264211)",
+    "url": "https://www.pexels.com/photo/1264211/"
   },
-  "creatief": {
-    "pexels_id": 3182813,
-    "credit": "fauxels (Pexels #3182813)",
-    "focus_y": 0.32
+  "bakker": {
+    "jobKey": "bakker",
+    "file": "bakker.webp",
+    "pexels_id": 209206,
+    "credit": "Monica Silvestre (Pexels #209206)",
+    "url": "https://www.pexels.com/photo/209206/"
   },
-  "buiten-groen": {
-    "pexels_id": 3259622,
-    "credit": "lukas (Pexels #3259622)",
-    "focus_y": 0.3
+  "bioloog": {
+    "jobKey": "bioloog",
+    "file": "bioloog.webp",
+    "pexels_id": 9212948,
+    "credit": "Markus Spiske (Pexels #9212948)",
+    "url": "https://www.pexels.com/photo/9212948/"
   },
-  "sport": {
-    "pexels_id": 841286,
-    "credit": "Andrea Piacquadio (Pexels #841286)",
-    "focus_y": 0.25
+  "wetenschapper": {
+    "jobKey": "wetenschapper",
+    "file": "wetenschapper.webp",
+    "pexels_id": 2280571,
+    "credit": "ThisIsEngineering (Pexels #2280571)",
+    "url": "https://www.pexels.com/photo/2280571/"
+  },
+  "verpleegkundige": {
+    "jobKey": "verpleegkundige",
+    "file": "verpleegkundige.webp",
+    "pexels_id": 4386467,
+    "credit": "RDN Stock project (Pexels #4386467)",
+    "url": "https://www.pexels.com/photo/4386467/"
+  },
+  "verzorgende-ig": {
+    "jobKey": "verzorgende-ig",
+    "file": "verzorgende-ig.webp",
+    "pexels_id": 3768131,
+    "credit": "Andrea Piacquadio (Pexels #3768131)",
+    "url": "https://www.pexels.com/photo/3768131/"
+  },
+  "apotheker": {
+    "jobKey": "apotheker",
+    "file": "apotheker.webp",
+    "pexels_id": 3683077,
+    "credit": "Tima Miroshnichenko (Pexels #3683077)",
+    "url": "https://www.pexels.com/photo/3683077/"
+  },
+  "makelaar": {
+    "jobKey": "makelaar",
+    "file": "makelaar.webp",
+    "pexels_id": 106399,
+    "credit": "Lisa Fotios (Pexels #106399)",
+    "url": "https://www.pexels.com/photo/106399/"
+  },
+  "marketeer": {
+    "jobKey": "marketeer",
+    "file": "marketeer.webp",
+    "pexels_id": 6476589,
+    "credit": "RDNE Stock project (Pexels #6476589)",
+    "url": "https://www.pexels.com/photo/6476589/"
+  },
+  "evenementenorganisator": {
+    "jobKey": "evenementenorganisator",
+    "file": "evenementenorganisator.webp",
+    "pexels_id": 3184433,
+    "credit": "fauxels (Pexels #3184433)",
+    "url": "https://www.pexels.com/photo/3184433/"
+  },
+  "cabinepersoneel": {
+    "jobKey": "cabinepersoneel",
+    "file": "cabinepersoneel.webp",
+    "pexels_id": 3771837,
+    "credit": "Andrea Piacquadio (Pexels #3771837)",
+    "url": "https://www.pexels.com/photo/3771837/"
   }
 }

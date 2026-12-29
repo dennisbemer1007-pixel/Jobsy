@@ -192,7 +192,7 @@
     "v": "20261028-59"
   },
   "css/features/leerling-werelden-kies.css": {
-    "sha256": "086b8d93005590c896fde9fd606efba91cc86359c3b1b2dbc3a5f756647e5b16",
+    "sha256": "31da9357d7a25ee1ac4b3c7d48de615118d50b51c1ecf15eb9af651ce0b0c79c",
     "v": "20261223-01"
   },
   "css/features/lobsy-assistant-panel.css": {
@@ -518,6 +518,10 @@
   "js/feedback.js": {
     "sha256": "22dc7ae506a6078bbfddac9bc300ed45fbc0284251595b3c644e77c125a33cae",
     "v": "20261002-ch10"
+  },
+  "js/g78-coach-bubble-a.js": {
+    "sha256": "fbaa70eb3c4190e894e1d866483321196bff19a271bdfed3fac12ae99c4b7bce",
+    "v": "20261229-01"
   },
   "js/gratis-dna.js": {
     "sha256": "42103d155e90b7cf9dbb2a74eb71ed64b597ccb1658275cc14ac55124325cdda",

@@ -241,8 +241,98 @@
   transform: rotate(45deg);
 }
 
-/* Desktop coach: bubble above lobster — tail points to Lobsy's mouth */
-.ll-g78-shell .bubble.tail-b::after {
+/* Variant A: SVG speech bubble (g78-coach-bubble-a.js) — no CSS tail chips */
+.ll-g78-shell .ll-g78-coach-figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.ll-g78-shell .ll-g78-coach-bubble-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.ll-g78-shell .bubble.bubble--variant-a {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 16px 18px 14px;
+  font-size: 18px;
+  line-height: 1.43;
+  letter-spacing: 0.002em;
+  color: #14213a;
+  width: 100%;
+  max-width: 100%;
+}
+
+.ll-g78-shell .bubble.bubble--variant-a .who {
+  color: #b8431f;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.ll-g78-shell .bubble.bubble--variant-a .bt {
+  margin-top: 14px;
+  color: #4c5a70;
+}
+
+.ll-g78-shell .ll-g78-coach .lob--variant-a {
+  position: relative;
+  z-index: 2;
+  width: min(250px, 100%);
+  height: auto;
+  margin-top: 8px;
+  transform: scaleX(-1);
+}
+
+.ll-g78-shell .ll-g78-coach-mobile--variant-a {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100%;
+  max-width: 100%;
+  margin: 20px auto 0;
+  padding: 0 12px 8px;
+  box-sizing: border-box;
+}
+
+.ll-g78-shell .ll-g78-coach-mobile--variant-a .ll-g78-coach-figure {
+  align-items: center;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.ll-g78-shell .ll-g78-coach-mobile--variant-a .bubble.bubble--variant-a {
+  font-size: 17px;
+  padding: 18px 20px 16px;
+  width: 100%;
+}
+
+.ll-g78-shell .ll-g78-coach-mobile--variant-a .lob--variant-a {
+  width: min(310px, 92vw);
+  margin-top: 4px;
+}
+
+@media (max-width: 719px) {
+  .ll-g78-shell .ll-reis--g78 .q-layout > .ll-g78-coach-mobile--variant-a {
+    grid-column: 1 / -1;
+    order: 10;
+  }
+}
+
+/* Legacy tail chips (non–variant-A only) */
+.ll-g78-shell .bubble.tail-b:not(.bubble--variant-a)::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -256,8 +346,7 @@
   transform: rotate(45deg);
 }
 
-/* Mobile dock: bubble below portrait ring — tail points up to the kreeft */
-.ll-g78-shell .bubble.tail-u::after {
+.ll-g78-shell .bubble.tail-u:not(.bubble--variant-a)::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -272,7 +361,7 @@
 }
 
 @media (max-width: 719px) {
-  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u::after {
+  .ll-g78-shell .ll-g78-coach-mobile .bubble.tail-u:not(.bubble--variant-a)::after {
     left: calc(100% - 42px);
     margin-left: 0;
   }
