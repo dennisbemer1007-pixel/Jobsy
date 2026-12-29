@@ -61,6 +61,13 @@ internal static class PupilGroep78JobPaint
         return !string.IsNullOrWhiteSpace(imagePath);
     }
 
+    /// <summary>
+    /// ESCO webp tiles use <c>object-fit:contain</c> on a cream mat; young-worker overrides are 4:3 and fill the square with cover.
+    /// </summary>
+    internal static bool UseEscoContainFrame(string jobKey)
+        => TryGetJobTileImage(jobKey, out _, out _)
+           && !PupilG78JobPhotoCatalog.HasYoungWorkerOverride(jobKey);
+
     internal static string PaintImagePath(string jobKey) => PupilG78JobPhotoCatalog.PhotoImagePath(jobKey);
 
     internal static string PaintThemeClass(string? journeyThemeKey)

@@ -26,4 +26,22 @@ public sealed class PupilGroep78JobPaintTests
     {
         Assert.False(PupilGroep78JobPaint.TryGetJobTileImage("bestaat-niet", out _, out _));
     }
+
+    [Theory]
+    [InlineData("brandweer", true)]
+    [InlineData("hovenier", true)]
+    [InlineData("bioloog", false)]
+    [InlineData("fotograaf", false)]
+    public void Esco_contain_frame_only_for_default_esco_photos(string jobKey, bool useEscoFrame)
+    {
+        Assert.Equal(useEscoFrame, PupilGroep78JobPaint.UseEscoContainFrame(jobKey));
+    }
+
+    [Fact]
+    public void Young_worker_override_job_pick_uses_cover_not_esco_mat()
+    {
+        var html = PupilGroep78MockHtml.JobPickPaintFigure("bioloog", null);
+        Assert.DoesNotMatch("""class="[^"]*\bjpick-paint--esco\b""", html);
+        Assert.Contains("/leerling/werelden/img/jobs/bioloog.webp", html, StringComparison.Ordinal);
+    }
 }

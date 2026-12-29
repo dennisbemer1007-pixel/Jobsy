@@ -187,11 +187,60 @@ public sealed class G78JobPhotoEvidencePlaywrightTests : IClassFixture<RoleFunct
         var expectedPath = PupilGroep78JobPaint.PickCardImagePath("bioloog", out var escoPhoto);
         Assert.True(escoPhoto);
         Assert.Contains("jobs/bioloog.webp", expectedPath, StringComparison.OrdinalIgnoreCase);
+        Assert.False(PupilGroep78JobPaint.UseEscoContainFrame("bioloog"));
+        Assert.Equal(0, await bioloogPick.Locator(".jpick-paint--esco").CountAsync());
+        var objectFit = await img.EvaluateAsync<string>("el => getComputedStyle(el).objectFit");
+        Assert.Equal("cover", objectFit);
 
         await bioloogPick.ScreenshotAsync(new()
         {
             Path = Path.Combine(ArtifactsDir, fileName)
         });
+
+        await page.CloseAsync();
+    }
+
+    [Theory(Timeout = 300_000)]
+    [InlineData(1280, 900)]
+    public async Task Young_worker_override_tiles_fill_paint_with_cover_not_esco_mat(int width, int height)
+    {
+        _ = TestContext.Current.CancellationToken;
+        await EnableSchoolsAsync();
+        var seed = await SeedCompletedG78Async(PupilDreamJobFit.UndecidedKey);
+        var baseUrl = EnsureWeb();
+
+        await using var context = await _browser!.NewContextAsync(new()
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = height }
+        });
+        var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(90_000);
+
+        await page.Context.ClearCookiesAsync();
+        await LoginAsync(
+            page,
+            $"{baseUrl}/leerling?schoolId={seed.SchoolId:D}&classId={seed.ClassId:D}",
+            seed.PlainCode,
+            seed.ClassId);
+
+        await page.GotoAsync($"{baseUrl}/leerling/droombaan?pick=1", new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.Locator("[data-testid=ll-g78-job-picks]").WaitForAsync();
+
+        foreach (var jobKey in PupilG78JobPhotoCatalog.YoungWorkerOverrideKeys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            var pick = page.Locator(
+                    $"[data-testid=ll-g78-job-picks] label.jpick:has(img[src*='/leerling/werelden/img/jobs/{jobKey}.webp'])")
+                .First;
+            if (await pick.CountAsync() == 0)
+            {
+                continue;
+            }
+
+            Assert.Equal(0, await pick.Locator(".jpick-paint--esco").CountAsync());
+            var img = pick.Locator(".jpick-paint img").First;
+            var objectFit = await img.EvaluateAsync<string>("el => getComputedStyle(el).objectFit");
+            Assert.Equal("cover", objectFit);
+        }
 
         await page.CloseAsync();
     }

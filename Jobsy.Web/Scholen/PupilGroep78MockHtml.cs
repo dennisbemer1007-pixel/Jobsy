@@ -204,9 +204,9 @@ internal static class PupilGroep78MockHtml
 
     internal static string JobPickPaintFigure(string jobKey, string? journeyThemeKey, string? ariaLabel = null)
     {
-        var img = PupilGroep78JobPaint.PickCardImagePath(jobKey, out var escoPhoto);
+        var img = PupilGroep78JobPaint.PickCardImagePath(jobKey, out _);
         var paintClass = PupilGroep78JobPaint.PaintThemeClass(journeyThemeKey);
-        var escoClass = escoPhoto ? " jpick-paint--esco" : "";
+        var escoClass = PupilGroep78JobPaint.UseEscoContainFrame(jobKey) ? " jpick-paint--esco" : "";
         var figureAria = string.IsNullOrWhiteSpace(ariaLabel)
             ? ""
             : $""" role="img" aria-label="{PupilLeerlingSsrParts.E(ariaLabel)}" """;
