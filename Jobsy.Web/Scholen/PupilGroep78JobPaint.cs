@@ -40,21 +40,22 @@ internal static class PupilGroep78JobPaint
         return PaintImagePath(jobKey);
     }
 
-    /// <summary>Same image as droombaan <c>jpick-paint</c>: themed Lobsy job painting (no stock portraits on the journey).</summary>
+    /// <summary>Local photorealistic job photo (same path for web tiles and passport).</summary>
     internal static bool TryGetJobTileImage(string? jobKey, out string imagePath, out bool escoPhoto)
     {
         imagePath = "";
         escoPhoto = false;
-        if (string.IsNullOrWhiteSpace(jobKey))
+        if (string.IsNullOrWhiteSpace(jobKey) || PupilG78JobProfileCatalog.TryGet(jobKey) is null)
         {
             return false;
         }
 
         imagePath = PaintImagePath(jobKey);
+        escoPhoto = true;
         return !string.IsNullOrWhiteSpace(imagePath);
     }
 
-    internal static string PaintImagePath(string jobKey) => PupilG78JobPaintCatalog.PaintImagePath(jobKey);
+    internal static string PaintImagePath(string jobKey) => PupilG78JobPhotoCatalog.PhotoImagePath(jobKey);
 
     internal static string PaintThemeClass(string? journeyThemeKey)
     {

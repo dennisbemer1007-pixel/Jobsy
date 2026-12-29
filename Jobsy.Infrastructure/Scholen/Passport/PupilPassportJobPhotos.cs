@@ -6,13 +6,13 @@ using SkiaSharp;
 namespace Jobsy.Infrastructure.Scholen.Passport;
 
 /// <summary>
-/// Job images for the passport: themed Lobsy paintings (same as groep 7/8 web cards).
+/// Job images for the passport: local photorealistic webp (same files as groep 7/8 web cards).
 /// Embedded, because the API image does not contain Jobsy.Web's wwwroot;
 /// a test keeps them equal to <c>wwwroot/leerling/werelden/img/jobs</c>.
 /// </summary>
 internal static class PupilPassportJobPhotos
 {
-    internal const string ResourcePrefix = "Jobsy.Infrastructure.Assets.JobPaint.";
+    internal const string ResourcePrefix = "Jobsy.Infrastructure.Assets.JobPhoto.";
 
     /// <summary>Same framing as the web cards: 4:3, <c>object-position: center 12%</c> for illustrations.</summary>
     private const double AspectRatio = 4.0 / 3.0;
@@ -23,7 +23,7 @@ internal static class PupilPassportJobPhotos
     /// <summary>The cropped job image, or null when this job has none.</summary>
     internal static byte[]? TryGet(string? jobKey)
     {
-        var file = PupilG78JobPaintCatalog.PaintFileName(jobKey);
+        var file = PupilG78JobPhotoCatalog.PhotoFileName(jobKey);
         if (file is null)
         {
             return null;

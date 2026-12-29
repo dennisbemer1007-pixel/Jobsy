@@ -38,11 +38,11 @@ public sealed class PupilDroombaanGroep78SsrTests : BunitContext
     {
         Assert.All(DemoClassJobKeys, k =>
             Assert.DoesNotContain("helpen", PupilGroep78JobPaint.PaintImagePath(k), StringComparison.Ordinal));
-        Assert.Equal("/leerling/werelden/img/jobs/sport.jpg", PupilGroep78JobPaint.PaintImagePath("personal-trainer"));
-        Assert.Equal("/leerling/werelden/img/jobs/sport-hero.jpg", PupilGroep78JobPaint.PaintImagePath("profsporter"));
-        Assert.EndsWith("zorg-dieren-hero.jpg", PupilGroep78JobPaint.PaintImagePath("fysiotherapeut"), StringComparison.Ordinal);
-        Assert.EndsWith("zorg-dieren.jpg", PupilGroep78JobPaint.PaintImagePath("dierenverzorger"), StringComparison.Ordinal);
-        Assert.EndsWith("onderzoek.jpg", PupilGroep78JobPaint.PaintImagePath("bioloog"), StringComparison.Ordinal);
+        Assert.Equal("/leerling/werelden/img/jobs/sport.webp", PupilGroep78JobPaint.PaintImagePath("personal-trainer"));
+        Assert.Equal("/leerling/werelden/img/jobs/sport-hero.webp", PupilGroep78JobPaint.PaintImagePath("profsporter"));
+        Assert.EndsWith("zorg-dieren-hero.webp", PupilGroep78JobPaint.PaintImagePath("fysiotherapeut"), StringComparison.Ordinal);
+        Assert.EndsWith("zorg-dieren.webp", PupilGroep78JobPaint.PaintImagePath("dierenverzorger"), StringComparison.Ordinal);
+        Assert.EndsWith("onderzoek.webp", PupilGroep78JobPaint.PaintImagePath("bioloog"), StringComparison.Ordinal);
         Assert.NotEqual(
             PupilGroep78JobPaint.PaintImagePath("personal-trainer"),
             PupilGroep78JobPaint.PaintImagePath("profsporter"));

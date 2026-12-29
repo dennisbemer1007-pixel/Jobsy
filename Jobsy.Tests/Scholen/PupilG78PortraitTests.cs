@@ -62,11 +62,12 @@ public sealed partial class PupilG78PortraitTests
             Assert.True(profile is not null, $"{job} has no profile.");
             Assert.False(string.IsNullOrWhiteSpace(profile.Pill), job);
 
-            var paintFile = PupilG78JobPaintCatalog.PaintFileName(job);
-            Assert.True(paintFile is not null, $"{job} has no paint file.");
-            var web = File.ReadAllBytes(Path.Combine(root, "Jobsy.Web", "wwwroot", "leerling", "werelden", "img", "jobs", paintFile));
-            var embedded = File.ReadAllBytes(Path.Combine(root, "Jobsy.Infrastructure", "Assets", "JobPaint", paintFile));
-            Assert.True(web.AsSpan().SequenceEqual(embedded), $"{job}: the passport paint differs from the web paint.");
+            var photoFile = PupilG78JobPhotoCatalog.PhotoFileName(job);
+            Assert.True(photoFile is not null, $"{job} has no job photo file.");
+            Assert.EndsWith(".webp", photoFile, StringComparison.OrdinalIgnoreCase);
+            var web = File.ReadAllBytes(Path.Combine(root, "Jobsy.Web", "wwwroot", "leerling", "werelden", "img", "jobs", photoFile));
+            var embedded = File.ReadAllBytes(Path.Combine(root, "Jobsy.Infrastructure", "Assets", "JobPhoto", photoFile));
+            Assert.True(web.AsSpan().SequenceEqual(embedded), $"{job}: the passport photo differs from the web photo.");
 
             using var photo = SKBitmap.Decode(PupilPassportJobPhotos.TryGet(job));
             var ratio = (double)photo.Width / photo.Height;

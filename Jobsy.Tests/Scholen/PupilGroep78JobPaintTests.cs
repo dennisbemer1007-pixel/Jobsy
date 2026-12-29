@@ -12,7 +12,7 @@ public sealed class PupilGroep78JobPaintTests
         Assert.NotEqual(fotograaf, grafisch);
         Assert.Contains("creatief", fotograaf, StringComparison.Ordinal);
         Assert.Contains("creatief", grafisch, StringComparison.Ordinal);
-        Assert.EndsWith("-hero.jpg", fotograaf, StringComparison.Ordinal);
+        Assert.EndsWith("-hero.webp", fotograaf, StringComparison.Ordinal);
         Assert.DoesNotContain("-hero", grafisch, StringComparison.Ordinal);
     }
 }

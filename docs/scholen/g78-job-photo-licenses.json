@@ -1,0 +1,32 @@
+{
+  "helpen": {
+    "pexels_id": 7217987,
+    "credit": "Pavel Danilyuk (Pexels #7217987)",
+    "focus_y": 0.22
+  },
+  "zorg-dieren": {
+    "pexels_id": 6235110,
+    "credit": "Karola Glynn (Pexels #6235110)",
+    "focus_y": 0.35
+  },
+  "onderzoek": {
+    "pexels_id": 2280568,
+    "credit": "ThisIsEngineering (Pexels #2280568)",
+    "focus_y": 0.28
+  },
+  "creatief": {
+    "pexels_id": 3182813,
+    "credit": "fauxels (Pexels #3182813)",
+    "focus_y": 0.32
+  },
+  "buiten-groen": {
+    "pexels_id": 3259622,
+    "credit": "lukas (Pexels #3259622)",
+    "focus_y": 0.3
+  },
+  "sport": {
+    "pexels_id": 841286,
+    "credit": "Andrea Piacquadio (Pexels #841286)",
+    "focus_y": 0.25
+  }
+}
