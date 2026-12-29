@@ -16,7 +16,8 @@ WWW = ROOT / "Jobsy.Web/wwwroot/leerling/werelden/img/jobs"
 EMBED = ROOT / "Jobsy.Infrastructure/Assets/JobPhoto"
 DOCS_JSON = ROOT / "docs/scholen/g78-job-photo-licenses.json"
 DOCS_MD = ROOT / "docs/scholen/g78-job-photo-licenses.md"
-SIZE = 1200
+OUT_W = 1200
+OUT_H = 900
 
 OVERRIDES = [
     "installateur",
@@ -35,16 +36,20 @@ OVERRIDES = [
 ]
 
 
-def fetch_square(pexels_id: int, focus_y: float) -> bytes:
-    url = f"https://images.pexels.com/photos/{pexels_id}/pexels-photo-{pexels_id}.jpeg?auto=compress&cs=tinysrgb&w={SIZE}"
+def fetch_portrait(pexels_id: int, focus_y: float) -> bytes:
+    """4:3 portrait crop (matches ESCO tiles / passport framing)."""
+    url = f"https://images.pexels.com/photos/{pexels_id}/pexels-photo-{pexels_id}.jpeg?auto=compress&cs=tinysrgb&w=1800"
     r = requests.get(url, timeout=120, headers={"User-Agent": "Jobsy-g78-override-fetch/1"})
     r.raise_for_status()
     im = Image.open(BytesIO(r.content)).convert("RGB")
     w, h = im.size
-    side = min(w, h)
-    top = int(max(0, min(h - side, (h - side) * focus_y * 2)))
-    left = (w - side) // 2
-    im = im.crop((left, top, left + side, top + side)).resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+    crop_h = int(round(w * 3 / 4))
+    if crop_h > h:
+        scale = crop_h / h
+        im = im.resize((int(w * scale), crop_h), Image.Resampling.LANCZOS)
+        w, h = im.size
+    top = int(max(0, min(h - crop_h, (h - crop_h) * focus_y * 2.2)))
+    im = im.crop((0, top, w, top + crop_h)).resize((OUT_W, OUT_H), Image.Resampling.LANCZOS)
     out = BytesIO()
     im.save(out, format="WEBP", quality=88, method=6)
     return out.getvalue()
@@ -60,7 +65,7 @@ def main() -> int:
             print(f"missing source for {key}", file=sys.stderr)
             return 1
         meta = src[key]
-        data = fetch_square(int(meta["pexels_id"]), float(meta.get("focus_y", 0.3)))
+        data = fetch_portrait(int(meta["pexels_id"]), float(meta.get("focus_y", 0.22)))
         name = f"{key}.webp"
         (WWW / name).write_bytes(data)
         (EMBED / name).write_bytes(data)
