@@ -132,7 +132,7 @@ public static class PupilGroep78SsrParts
         sb.Append(stepAttr);
         sb.Append(hiddenAttr);
         sb.Append("><div class=\"guide\"><div class=\"ring\" aria-hidden=\"true\"></div>");
-        sb.Append(CoachBubbleMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, tailClass: "tail-l"));
+        sb.Append(CoachBubbleMarkup(bubbleText, speakText, speechKey, culture, bubbleIsHtml, tailClass: "tail-u"));
         sb.Append("</div></div>");
         return sb.ToString();
     }

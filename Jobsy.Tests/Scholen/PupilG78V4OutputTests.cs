@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Jobsy.Core.Contracts.Scholen;
 using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Enums;
+using Jobsy.Core.Rules;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.PupilPassport;
 using Jobsy.Core.Scholen.QuestionSets;
@@ -107,16 +108,47 @@ public sealed partial class PupilG78V4OutputTests
         Assert.DoesNotContain("LeerlingQ.", text, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Reis_never_shows_internal_construct_or_scale_codes()
+    {
+        var banned = new[]
+        {
+            PupilG78V4Dimensions.Openheid,
+            PupilG78V4Dimensions.PlannenEnOrganiseren,
+            PupilG78V4Dimensions.EnvBetekenisVsResultaat,
+            CareerTestCatalog.Realistic,
+            CareerTestCatalog.Enterprising,
+            "BigFive",
+            "EnvSamen",
+        };
+        foreach (var item in Def.Bank.AllItems)
+        {
+            var html = Reis(item.Id);
+            var visible = Tags().Replace(html, " ");
+            foreach (var code in banned)
+            {
+                Assert.DoesNotContain(code, visible, StringComparison.Ordinal);
+            }
+
+            Assert.DoesNotContain("ll-g78-scale-prompt", html, StringComparison.Ordinal);
+        }
+    }
+
     [Theory]
-    [InlineData("9401", "Past dit bij jou?", "Helemaal wel")]
-    [InlineData("9421", "Hoe leuk lijkt dit jou?", "Superleuk")]
-    [InlineData("9445", "Hoe vaak doe jij dit?", "Bijna altijd")]
-    [InlineData("9469", null, "Duidelijk rechts")]
-    public void Reis_shows_the_scale_of_the_world_and_stel_je_voor_in_the_bubble(string itemId, string? prompt, string lastAnswer)
+    [InlineData("9401", "Hoe ben jij?", "Past dit bij jou?", "Helemaal wel")]
+    [InlineData("9421", "Beroepentest", "Hoe leuk vind jij dit?", "Superleuk")]
+    [InlineData("9445", "Wat doe je vaak?", "Hoe vaak doe jij dit?", "Bijna altijd")]
+    [InlineData("9469", "Waar voel je je thuis?", null, "Duidelijk rechts")]
+    public void Reis_shows_the_scale_of_the_world_and_stel_je_voor_in_the_bubble(
+        string itemId,
+        string sectionKicker,
+        string? prompt,
+        string lastAnswer)
     {
         var html = Reis(itemId);
         var visible = Tags().Replace(html, " ");
         Assert.DoesNotContain('%', visible);
+        Assert.Contains($"<span class=\"kicker\">{System.Net.WebUtility.HtmlEncode(sectionKicker)}</span>", html, StringComparison.Ordinal);
         Assert.Contains($"</span>{lastAnswer}</button>", html, StringComparison.Ordinal);
         Assert.Equal(5, Regex.Count(html, "data-ll-answer-value="));
         Assert.DoesNotContain("ll-info-btn", html, StringComparison.Ordinal);
@@ -126,12 +158,8 @@ public sealed partial class PupilG78V4OutputTests
         Assert.Contains("Stel je voor", bubble, StringComparison.Ordinal);
         Assert.Contains(System.Net.WebUtility.HtmlEncode(imagine[^30..]), bubble, StringComparison.Ordinal);
 
-        Assert.Equal(prompt is not null, html.Contains("ll-g78-scale-prompt", StringComparison.Ordinal));
-        if (prompt is not null)
-        {
-            Assert.Contains(prompt, visible, StringComparison.Ordinal);
-        }
-        else
+        Assert.DoesNotContain("ll-g78-scale-prompt", html, StringComparison.Ordinal);
+        if (prompt is null)
         {
             Assert.Contains("data-testid=\"ll-g78-side-left\"", html, StringComparison.Ordinal);
             Assert.Contains("data-testid=\"ll-g78-side-right\"", html, StringComparison.Ordinal);

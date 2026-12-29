@@ -569,7 +569,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Island.LikesTitle"] = "Wat jij leuk vindt";
         nl["Leerling.G78.Island.LikesLead"] = "Even rust. Waar word jij blij van?";
         nl["Leerling.G78.Island.DislikesTitle"] = "Wat jij niet leuk vindt";
-        nl["Leerling.G78.Island.DislikesLead"] = "Even verder. Kies wat jíj liever niet doet — mag ook helemaal niets.";
+        nl["Leerling.G78.Island.DislikesLead"] = "Even verder. Kies wat jíj liever niet doet. Mag ook helemaal niets.";
         nl["Leerling.G78.Island.CoachLikes"] = "Je bent halverwege. Kies wat jij leuk vindt. Je mag ook niks kiezen.";
         nl["Leerling.G78.Island.CoachDislikes"] = "Kies wat jij niet leuk vindt. Ook leeg mag.";
         nl["Leerling.G78.Island.Done"] = "Klaar, verder!";
@@ -679,8 +679,8 @@ public static class UiStringsScholen
         nl["Leerling.G78.Dream.ExploreLead"] = "Deze beroepen passen niet speciaal bij je antwoorden. Ze zijn wel leuk om te ontdekken.";
         nl["Leerling.G78.Dream.NoneNext"] = "Dan ga je naar <b>Check je droombaan</b>. Daar zoek je zelf een beroep. Dat mag — je hoeft nu niet te kiezen.";
         nl["Leerling.G78.Dream.JourneyMeta"] = "<b>Klaar!</b> · tijd om een beroep te kiezen";
-        nl["Leerling.G78.Dream.Coach"] = "Kijk rustig naar deze beroepen. Tik op een beroep om te lezen waarom het bij je past. Kies er één, of tik op: Ik vind er geen leuk. Druk daarna op Bevestigen.";
-        nl["Leerling.G78.Dream.Coach.None"] = "Dat weet ik nog niet! Je antwoorden wijzen nog niet één kant op. Dat mag. Kijk eens bij deze beroepen, of zoek zelf een beroep dat je leuk lijkt.";
+        nl["Leerling.G78.Dream.Coach"] = "Kijk rustig naar deze beroepen. Tik op een beroep om te lezen waarom het bij je past. Kies er één, of tik op Ik vind er geen leuk. Druk daarna op Bevestigen.";
+        nl["Leerling.G78.Dream.Coach.None"] = "Dat weet ik nog niet! Je antwoorden wijzen nog niet één kant op. Dat mag. Kijk eens bij deze beroepen, of zoek zelf een beroep dat je leuk vindt.";
         nl["Leerling.G78.Dream.CheckJourneyMeta"] = "<b>Check je droombaan</b> · zoek of kies";
         nl["Leerling.G78.Dream.CheckKicker"] = "Zoek of kies";
         nl["Leerling.G78.Dream.CheckCoach"] = "Typ een beroep of kies er één uit de lijst. Druk op Bewaar. Dan zie je wat je al hebt en wat je nog kunt leren.";
@@ -711,7 +711,7 @@ public static class UiStringsScholen
         nl["Leerling.Welkom.Why.Sub"] = "De vragen gaan over jou. Er zijn geen foute antwoorden.";
         nl["Leerling.Welkom.Why.1"] = "Je leert jezelf beter kennen.";
         nl["Leerling.Welkom.Why.2"] = "Je ziet waar je goed in bent en waar je nog in kunt groeien.";
-        nl["Leerling.Welkom.Why.3"] = "Het helpt je kiezen: welke school na groep 8 en welk werk je leuk lijkt.";
+        nl["Leerling.Welkom.Why.3"] = "Het helpt je kiezen: welke school na groep 8 en welk werk je leuk vindt.";
         nl["Leerling.Welkom.Why.4"] = "Je juf of meester en je ouders kunnen je daardoor beter helpen.";
         nl["Leerling.Welkom.Parts.Title"] = "Dit ga je ontdekken";
         nl["Leerling.Welkom.Parts.Sub"] = "Je reis heeft 4 delen. Samen zijn dat {0} vragen.";
