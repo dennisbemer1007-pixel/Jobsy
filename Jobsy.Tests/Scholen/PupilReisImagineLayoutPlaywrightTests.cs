@@ -391,6 +391,8 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js")
             });
 
+            await page.WaitForFunctionAsync("() => document.fonts.ready.then(() => true)");
+
             await page.WaitForFunctionAsync(
                 """
                 async () => {
@@ -439,6 +441,16 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
 
             if (tag == "1280")
             {
+                var titleStyle = await page.Locator("#ll-q-title").EvaluateAsync<string>(
+                    """
+                    (el) => {
+                      const s = getComputedStyle(el);
+                      return s.fontWeight + '|' + s.fontFamily;
+                    }
+                    """);
+                Assert.Contains("700", titleStyle, StringComparison.Ordinal);
+                Assert.Contains("Nunito Sans", titleStyle, StringComparison.OrdinalIgnoreCase);
+
                 var cardBox = await page.Locator(".ll-reis--g78 .q-layout > .card").BoundingBoxAsync();
                 var bubbleBox = await page.Locator(".ll-g78-coach .bubble--variant-a").BoundingBoxAsync();
                 var lobBox = await page.Locator(".ll-g78-coach .lob--variant-a").BoundingBoxAsync();
@@ -447,7 +459,8 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 Assert.NotNull(bubbleBox);
                 Assert.InRange(bubbleBox.Width, 380, 440);
                 Assert.NotNull(lobBox);
-                Assert.InRange(lobBox.Width, 280, 340);
+                Assert.InRange(lobBox.Width, 300, 340);
+                Assert.InRange(lobBox.Height, 280, 360);
             }
             else
             {
