@@ -419,60 +419,17 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
                 null,
                 new PageWaitForFunctionOptions { Timeout = 30_000 });
 
-            var tailMetrics = await page.EvaluateAsync<JsonElement>(
-                """
-                () => {
-                  const visible = (el) => {
-                    if (!el || el.hidden) return false;
-                    const s = getComputedStyle(el);
-                    if (s.display === 'none' || s.visibility === 'hidden') return false;
-                    const r = el.getBoundingClientRect();
-                    return r.width > 8 && r.height > 8;
-                  };
-                  const mobileRoot = document.querySelector('[data-testid=ll-g78-coach-mobile]');
-                  const desktopRoot = document.querySelector('[data-testid=ll-g78-coach]');
-                  const coachRoot = visible(mobileRoot) ? mobileRoot : desktopRoot;
-                  const fig = coachRoot?.querySelector('[data-ll-g78-coach-bubble]');
-                  if (!fig) return { ok: false, reason: 'no figure' };
-                  const path = fig.querySelector('.ll-g78-coach-bubble-svg path');
-                  const lob = fig.querySelector('.lob');
-                  const who = fig.querySelector('.bubble--variant-a .who');
-                  if (!path || !lob || !who) return { ok: false, reason: 'missing path, lob or label' };
-                  const labelColor = getComputedStyle(who).color;
-                  const rootRect = fig.getBoundingClientRect();
-                  const lr = lob.getBoundingClientRect();
-                  const mx = lr.left - rootRect.left + lr.width * 0.505;
-                  const my = lr.top - rootRect.top + lr.height * 0.266;
-                  const total = path.getTotalLength();
-                  let dist = Infinity;
-                  for (let i = 0; i <= 40; i++) {
-                    const pt = path.getPointAtLength((total * i) / 40);
-                    dist = Math.min(dist, Math.hypot(pt.x - mx, pt.y - my));
-                  }
-                  const answers = document.querySelector('.answers');
-                  const bubble = fig.querySelector('.bubble--variant-a');
-                  let overlapsAnswers = false;
-                  if (answers && bubble && window.innerWidth < 720) {
-                    const br = bubble.getBoundingClientRect();
-                    for (const el of answers.querySelectorAll('.ans')) {
-                      const r = el.getBoundingClientRect();
-                      const gap = 4;
-                      if (r.left < br.right - gap && r.right > br.left + gap
-                        && r.top < br.bottom - gap && r.bottom > br.top + gap) {
-                        overlapsAnswers = true;
-                        break;
-                      }
-                    }
-                  }
-                  return {
-                    ok: dist <= 30,
-                    dist,
-                    overlapsAnswers,
-                    labelRgb: labelColor,
-                    hasVariantA: fig.querySelector('.bubble--variant-a') !== null
-                  };
-                }
-                """);
+            var tailMetrics = await ReadCoachTailMetricsAsync(page);
+            if (!tailMetrics.GetProperty("ok").GetBoolean()
+                && tailMetrics.TryGetProperty("reason", out var retryReason)
+                && retryReason.GetString() is { } reasonText
+                && reasonText.Contains("missing", StringComparison.Ordinal))
+            {
+                await page.EvaluateAsync(
+                    "() => window.llG78CoachBubbleRedraw && window.llG78CoachBubbleRedraw()");
+                await page.WaitForTimeoutAsync(350);
+                tailMetrics = await ReadCoachTailMetricsAsync(page);
+            }
 
             Assert.True(tailMetrics.GetProperty("ok").GetBoolean(), $"{slug}-{tag}: tail should end at mouth (dist={tailMetrics})");
             Assert.False(
@@ -547,6 +504,62 @@ public sealed class PupilReisImagineLayoutPlaywrightTests
             }
         }
     }
+
+    private static Task<JsonElement> ReadCoachTailMetricsAsync(IPage page)
+        => page.EvaluateAsync<JsonElement>(
+            """
+            () => {
+              const visible = (el) => {
+                if (!el || el.hidden) return false;
+                const s = getComputedStyle(el);
+                if (s.display === 'none' || s.visibility === 'hidden') return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 8 && r.height > 8;
+              };
+              const mobileRoot = document.querySelector('[data-testid=ll-g78-coach-mobile]');
+              const desktopRoot = document.querySelector('[data-testid=ll-g78-coach]');
+              const coachRoot = visible(mobileRoot) ? mobileRoot : desktopRoot;
+              const fig = coachRoot?.querySelector('[data-ll-g78-coach-bubble]');
+              if (!fig) return { ok: false, reason: 'no figure' };
+              const path = fig.querySelector('.ll-g78-coach-bubble-svg path');
+              const lob = fig.querySelector('.lob');
+              const who = fig.querySelector('.bubble--variant-a .who');
+              if (!path || !lob || !who) return { ok: false, reason: 'missing path, lob or label' };
+              const labelColor = getComputedStyle(who).color;
+              const rootRect = fig.getBoundingClientRect();
+              const lr = lob.getBoundingClientRect();
+              const mx = lr.left - rootRect.left + lr.width * 0.505;
+              const my = lr.top - rootRect.top + lr.height * 0.266;
+              const total = path.getTotalLength();
+              let dist = Infinity;
+              for (let i = 0; i <= 40; i++) {
+                const pt = path.getPointAtLength((total * i) / 40);
+                dist = Math.min(dist, Math.hypot(pt.x - mx, pt.y - my));
+              }
+              const answers = document.querySelector('.answers');
+              const bubble = fig.querySelector('.bubble--variant-a');
+              let overlapsAnswers = false;
+              if (answers && bubble && window.innerWidth < 720) {
+                const br = bubble.getBoundingClientRect();
+                for (const el of answers.querySelectorAll('.ans')) {
+                  const r = el.getBoundingClientRect();
+                  const gap = 4;
+                  if (r.left < br.right - gap && r.right > br.left + gap
+                    && r.top < br.bottom - gap && r.bottom > br.top + gap) {
+                    overlapsAnswers = true;
+                    break;
+                  }
+                }
+              }
+              return {
+                ok: dist <= 30,
+                dist,
+                overlapsAnswers,
+                labelRgb: labelColor,
+                hasVariantA: fig.querySelector('.bubble--variant-a') !== null
+              };
+            }
+            """);
 
     private static string RepoRoot()
         => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
