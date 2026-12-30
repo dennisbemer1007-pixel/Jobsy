@@ -305,7 +305,7 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
 
     private sealed class MunicipalitiesOnFlags : IFeatureFlags
     {
-        private static readonly FeatureFlagSnapshot Snap = new(false, true, MunicipalitiesEnabled: true);
+        private static readonly FeatureFlagSnapshot Snap = new(false, true, SchoolsEnabled: true, MunicipalitiesEnabled: true);
 
         public ValueTask<FeatureFlagSnapshot> GetAsync(CancellationToken cancellationToken = default)
             => ValueTask.FromResult(Snap);

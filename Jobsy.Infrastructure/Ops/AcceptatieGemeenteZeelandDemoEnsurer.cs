@@ -37,7 +37,8 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
     public static readonly Guid LoginUserId = Id("user:gemeente");
     public static readonly Guid HrUserId = Id("user:hr");
 
-    private const int SeekersPerKern = 12;
+    private const int SeekersPerKern = 30;
+    private const int VacanciesPerKern = 22;
 
     private static readonly JsonSerializerOptions CamelJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -490,12 +491,12 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         var index = 0;
         foreach (var kern in Kernen)
         {
-            for (var n = 0; n < 6; n++, index++)
+            for (var n = 0; n < VacanciesPerKern; n++, index++)
             {
                 var employer = Employers[Spread(index, 5, Employers.Count)];
                 var sector = n == 0 ? employer.Sector : Sectors[Spread(index, 23, Sectors.Length)];
                 var kind = index % 9;
-                var closed = index % 7 == 3;
+                var closed = index % 4 == 3;
                 var status = closed ? VacancyStatus.Fulfilled : VacancyStatus.Active;
                 var published = now.AddDays(-(20 + Spread(index, 29, 300)));
                 DateTime? closedAt = closed ? published.AddDays(9 + Spread(index, 31, 40)) : null;
@@ -789,7 +790,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         await EnsureSnapshotAsync(db, userId, i, completed, hasCar, near, now, ct);
-        if (completed && i % 4 == 0)
+        if (completed && i % 3 != 2)
         {
             await EnsureApplicationAsync(db, user, i, near, completedAt!.Value, now, ct);
         }
@@ -913,10 +914,10 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
             createdAt = now.AddDays(-1);
         }
 
-        var status = (i % 12) switch
+        var status = (i % 6) switch
         {
             0 => ApplicationStatus.Hired,
-            4 => ApplicationStatus.EmployerContacting,
+            3 => ApplicationStatus.EmployerContacting,
             _ => ApplicationStatus.Pending,
         };
         var app = await db.Applications.FirstOrDefaultAsync(a => a.Id == id, ct);
