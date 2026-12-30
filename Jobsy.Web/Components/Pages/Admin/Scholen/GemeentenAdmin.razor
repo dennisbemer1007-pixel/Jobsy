@@ -9,6 +9,7 @@
 @inject JobsyApiClient Api
 @inject NavigationManager Nav
 @inject CultureState Culture
+@inject UserFacingError Errors
 
 <PageTitle>Gemeenten · Lobsy</PageTitle>
 
@@ -231,7 +232,7 @@
         {
             _list = (await Api.GetAdminMunicipalitiesAsync()).ToList();
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException)
         {
             Show(false, "De gemeenten konden niet worden geladen.");
         }
@@ -298,17 +299,18 @@
         _message = message;
     }
 
-    private async Task RunAsync(Func<Task<string>> action)
+    private async Task RunAsync(Func<Task<(bool Ok, string Message)>> action)
     {
         _busy = true;
         _message = null;
         try
         {
-            Show(true, await action());
+            var (ok, message) = await action();
+            Show(ok, message);
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException or TaskCanceledException)
         {
-            Show(false, ex.Message);
+            Show(false, Errors.Describe(ex));
         }
         finally
         {
@@ -323,7 +325,7 @@
         _create.HrEmail = null;
         await LoadListAsync();
         await OpenAsync(created.Id);
-        return $"Gemeente {created.Name} is aangemaakt.";
+        return (true, $"Gemeente {created.Name} is aangemaakt.");
     });
 
     private Task SaveSettingsAsync() => RunAsync(async () =>
@@ -332,7 +334,7 @@
         await Api.UpdateAdminMunicipalityAsync(id, new AdminUpdateMunicipalityRequest(_settings.Name.Trim(), string.IsNullOrWhiteSpace(_settings.HrEmail) ? null : _settings.HrEmail.Trim(), _settings.KernKm, _settings.Opportunity));
         await LoadListAsync();
         await OpenAsync(id);
-        return "Instellingen opgeslagen.";
+        return (true, "Instellingen opgeslagen.");
     });
 
     private Task SaveRegionsAsync() => RunAsync(async () =>
@@ -344,7 +346,7 @@
             .ToList();
         await Api.SetAdminMunicipalityRegionsAsync(id, new AdminSetMunicipalityRegionsRequest(regions));
         await OpenAsync(id);
-        return "Regio’s en kernen opgeslagen.";
+        return (true, "Regio’s en kernen opgeslagen.");
     });
 
     private Task LinkAsync() => RunAsync(async () =>
@@ -353,12 +355,12 @@
         var result = await Api.LinkAdminMunicipalitySchoolAsync(id, new AdminLinkSchoolRequest(_link.Brin.Trim(), Guid.TryParse(_link.RegionId, out var r) ? r : null, string.IsNullOrWhiteSpace(_link.Place) ? null : _link.Place.Trim()));
         if (!result.Ok)
         {
-            throw new InvalidOperationException(result.Message);
+            return (false, result.Message);
         }
 
         await LoadListAsync();
         await OpenAsync(id);
-        return result.Message;
+        return (true, result.Message);
     });
 
     private Task UnlinkAsync(Guid schoolId) => RunAsync(async () =>
@@ -367,7 +369,7 @@
         await Api.UnlinkAdminMunicipalitySchoolAsync(id, schoolId);
         await LoadListAsync();
         await OpenAsync(id);
-        return "School ontkoppeld.";
+        return (true, "School ontkoppeld.");
     });
 
     private Task CreateUserAsync() => RunAsync(async () =>
@@ -376,11 +378,11 @@
         var result = await Api.CreateAdminMunicipalityUserAsync(id, new AdminCreateMunicipalityUserRequest(_user.Email.Trim(), _user.Name.Trim()));
         if (!result.Ok)
         {
-            throw new InvalidOperationException(result.Message);
+            return (false, result.Message);
         }
 
         await LoadListAsync();
         await OpenAsync(id);
-        return result.Message;
+        return (true, result.Message);
     });
 }

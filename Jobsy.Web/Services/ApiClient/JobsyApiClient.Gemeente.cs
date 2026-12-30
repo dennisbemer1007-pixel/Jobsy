@@ -73,7 +73,7 @@ public sealed partial class JobsyApiClient
         if (!response.IsSuccessStatusCode)
         {
             var text = await response.Content.ReadAsStringAsync(ct);
-            throw new InvalidOperationException(ActionError(text));
+            throw new ApiErrorException(ApiErrorException.Validation, (int)response.StatusCode, userMessage: ActionError(text));
         }
 
         return await ReadApiJsonAsync<T>(response.Content, ct)

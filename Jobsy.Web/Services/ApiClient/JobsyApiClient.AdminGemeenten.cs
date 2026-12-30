@@ -33,7 +33,10 @@ public sealed partial class JobsyApiClient
     {
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException(ActionError(await response.Content.ReadAsStringAsync(ct)));
+            throw new ApiErrorException(
+                ApiErrorException.Validation,
+                (int)response.StatusCode,
+                userMessage: ActionError(await response.Content.ReadAsStringAsync(ct)));
         }
     }
 }
