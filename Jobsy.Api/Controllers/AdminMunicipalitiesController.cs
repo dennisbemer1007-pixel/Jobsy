@@ -19,29 +19,40 @@ public sealed class AdminMunicipalitiesController(IMunicipalityAdminService admi
     public async Task<ActionResult<AdminMunicipalityDto>> Create(
         [FromBody] AdminCreateMunicipalityRequest request,
         CancellationToken cancellationToken)
-        => Ok(await admin.CreateAsync(request, cancellationToken));
-
-    [HttpGet("{municipalityId:guid}/scholen")]
-    public async Task<ActionResult<IReadOnlyList<AdminMunicipalitySchoolLinkDto>>> GetSchools(
-        Guid municipalityId,
-        CancellationToken cancellationToken)
-        => Ok(await admin.GetSchoolLinksAsync(municipalityId, cancellationToken));
-
-    [HttpPut("{municipalityId:guid}/scholen")]
-    public async Task<IActionResult> SetSchools(
-        Guid municipalityId,
-        [FromBody] AdminSetMunicipalitySchoolLinksRequest request,
-        CancellationToken cancellationToken)
     {
-        await admin.SetSchoolLinksAsync(municipalityId, request, cancellationToken);
-        return NoContent();
+        try
+        {
+            return Ok(await admin.CreateAsync(request, cancellationToken));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
-    [HttpGet("{municipalityId:guid}/regios")]
-    public async Task<ActionResult<IReadOnlyList<AdminMunicipalityRegionDto>>> GetRegions(
+    [HttpGet("{municipalityId:guid}")]
+    public async Task<ActionResult<AdminMunicipalityDetailDto>> Get(Guid municipalityId, CancellationToken cancellationToken)
+    {
+        var detail = await admin.GetAsync(municipalityId, cancellationToken);
+        return detail is null ? NotFound() : Ok(detail);
+    }
+
+    [HttpPut("{municipalityId:guid}")]
+    public async Task<IActionResult> Update(
         Guid municipalityId,
+        [FromBody] AdminUpdateMunicipalityRequest request,
         CancellationToken cancellationToken)
-        => Ok(await admin.GetRegionsAsync(municipalityId, cancellationToken));
+    {
+        try
+        {
+            await admin.UpdateAsync(municipalityId, request, cancellationToken);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 
     [HttpPut("{municipalityId:guid}/regios")]
     public async Task<IActionResult> SetRegions(
@@ -49,17 +60,35 @@ public sealed class AdminMunicipalitiesController(IMunicipalityAdminService admi
         [FromBody] AdminSetMunicipalityRegionsRequest request,
         CancellationToken cancellationToken)
     {
-        await admin.SetRegionsAsync(municipalityId, request, cancellationToken);
+        try
+        {
+            await admin.SetRegionsAsync(municipalityId, request, cancellationToken);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("{municipalityId:guid}/scholen")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> LinkSchool(
+        Guid municipalityId,
+        [FromBody] AdminLinkSchoolRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await admin.LinkSchoolAsync(municipalityId, request, cancellationToken));
+
+    [HttpDelete("{municipalityId:guid}/scholen/{schoolId:guid}")]
+    public async Task<IActionResult> UnlinkSchool(Guid municipalityId, Guid schoolId, CancellationToken cancellationToken)
+    {
+        await admin.UnlinkSchoolAsync(municipalityId, schoolId, cancellationToken);
         return NoContent();
     }
 
     [HttpPost("{municipalityId:guid}/gebruikers")]
-    public async Task<ActionResult<object>> CreateUser(
+    public async Task<ActionResult<MunicipalityActionResultDto>> CreateUser(
         Guid municipalityId,
         [FromBody] AdminCreateMunicipalityUserRequest request,
         CancellationToken cancellationToken)
-    {
-        var userId = await admin.CreateUserAsync(municipalityId, request, cancellationToken);
-        return Ok(new { userId });
-    }
+        => Ok(await admin.CreateUserAsync(municipalityId, request, cancellationToken));
 }

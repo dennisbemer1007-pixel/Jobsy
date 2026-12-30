@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Jobsy.Api.Security;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Gemeente;
@@ -17,26 +16,30 @@ public sealed class MunicipalityVacanciesController(
     IMunicipalityVacancyService vacancies) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<MunicipalityVacancyListDto>> List(CancellationToken cancellationToken)
+    public async Task<ActionResult<MunicipalityVacanciesPageDto>> List(CancellationToken cancellationToken)
+        => Ok(await vacancies.GetPageAsync(await MunicipalityIdAsync(cancellationToken), cancellationToken));
+
+    [HttpGet("{vacancyId:guid}")]
+    public async Task<ActionResult<MunicipalityVacancyFormDto>> Get(Guid vacancyId, CancellationToken cancellationToken)
     {
-        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(ParseUserId(), cancellationToken);
-        return Ok(await vacancies.GetListAsync(municipalityId, cancellationToken));
+        var form = await vacancies.GetFormAsync(await MunicipalityIdAsync(cancellationToken), vacancyId, cancellationToken);
+        return form is null ? NotFound() : Ok(form);
     }
 
     [HttpPost]
-    public async Task<ActionResult<object>> Save(
-        [FromBody] MunicipalityVacancyDraftRequest request,
+    public async Task<ActionResult<MunicipalityVacancySaveResultDto>> Save(
+        [FromBody] MunicipalityVacancySaveRequest request,
         CancellationToken cancellationToken)
-    {
-        var userId = ParseUserId();
-        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(userId, cancellationToken);
-        var id = await vacancies.SaveVacancyAsync(municipalityId, userId, request, cancellationToken);
-        return Ok(new { id });
-    }
+        => Ok(await vacancies.SaveAsync(await MunicipalityIdAsync(cancellationToken), MunicipalityClaims.UserId(User), request, cancellationToken));
 
-    private Guid ParseUserId()
-    {
-        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-        return Guid.Parse(sub!);
-    }
+    [HttpPost("{vacancyId:guid}/sluiten")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> Close(Guid vacancyId, CancellationToken cancellationToken)
+        => Ok(await vacancies.CloseAsync(await MunicipalityIdAsync(cancellationToken), vacancyId, cancellationToken));
+
+    [HttpPost("{vacancyId:guid}/heropenen")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> Reopen(Guid vacancyId, CancellationToken cancellationToken)
+        => Ok(await vacancies.ReopenAsync(await MunicipalityIdAsync(cancellationToken), vacancyId, cancellationToken));
+
+    private Task<Guid> MunicipalityIdAsync(CancellationToken cancellationToken)
+        => scope.RequireMunicipalityIdForUserAsync(MunicipalityClaims.UserId(User), cancellationToken);
 }

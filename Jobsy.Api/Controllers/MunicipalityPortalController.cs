@@ -18,43 +18,39 @@ public sealed class MunicipalityPortalController(
 {
     [HttpGet("dashboard")]
     public async Task<ActionResult<MunicipalityDashboardDto>> GetDashboard(
-        [FromQuery] string audience = "samen",
-        [FromQuery] string? schoolId = null,
-        [FromQuery] string? kern = null,
-        [FromQuery] string? group = null,
-        [FromQuery] string? regioId = null,
-        [FromQuery] string? period = null,
-        [FromQuery] DateOnly? periodFrom = null,
-        [FromQuery] DateOnly? periodTo = null,
+        [FromQuery] string? tab = null,
+        [FromQuery] Guid? regio = null,
+        [FromQuery] string? periode = null,
+        [FromQuery] string? van = null,
+        [FromQuery] string? tot = null,
+        [FromQuery] string? vergelijk = null,
+        [FromQuery] Guid? school = null,
+        [FromQuery] string? test = null,
+        [FromQuery] string? soort = null,
+        [FromQuery] string? sector = null,
         CancellationToken cancellationToken = default)
     {
-        var userId = ParseUserId();
-        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(userId, cancellationToken);
-        var aud = ParseAudience(audience);
-        var dto = await dashboard.GetDashboardAsync(
-            municipalityId,
-            aud,
-            regioId,
-            schoolId,
-            kern,
-            group,
-            period,
-            periodFrom,
-            periodTo,
-            cancellationToken);
-        return Ok(dto);
+        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(MunicipalityClaims.UserId(User), cancellationToken);
+        var query = new MunicipalityDashboardQuery(
+            MunicipalityCatalog.NormalizeTab(tab),
+            regio,
+            periode,
+            van,
+            tot,
+            vergelijk,
+            school,
+            test,
+            soort,
+            sector);
+        return Ok(await dashboard.GetDashboardAsync(municipalityId, query, cancellationToken));
     }
+}
 
-    private Guid ParseUserId()
+internal static class MunicipalityClaims
+{
+    public static Guid UserId(ClaimsPrincipal user)
     {
-        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-        return Guid.Parse(sub!);
+        var sub = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+        return Guid.TryParse(sub, out var id) ? id : throw new UnauthorizedAccessException("Geen gebruiker.");
     }
-
-    private static MunicipalityAudience ParseAudience(string raw) => raw.Trim().ToLowerInvariant() switch
-    {
-        "leerlingen" or "pupils" => MunicipalityAudience.Pupils,
-        "werkzoekenden" or "jobseekers" => MunicipalityAudience.JobSeekers,
-        _ => MunicipalityAudience.Together
-    };
 }

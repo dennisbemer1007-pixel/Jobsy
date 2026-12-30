@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Jobsy.Api.Security;
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Contracts.Gemeente;
@@ -9,45 +8,42 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jobsy.Api.Controllers;
 
 [ApiController]
-[Route("api/municipality")]
+[Route("api/municipality/scholen")]
 [Authorize(Policy = JobsyPolicies.RequireMunicipality)]
 [MunicipalityFeatureGate]
 public sealed class MunicipalitySchoolsController(
     IMunicipalityScopeService scope,
     IMunicipalitySchoolPortalService schools) : ControllerBase
 {
-    [HttpGet("scholen")]
+    [HttpGet]
     public async Task<ActionResult<MunicipalitySchoolsPageDto>> GetSchools(CancellationToken cancellationToken)
-    {
-        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(ParseUserId(), cancellationToken);
-        return Ok(await schools.GetSchoolsPageAsync(municipalityId, cancellationToken));
-    }
+        => Ok(await schools.GetSchoolsPageAsync(await MunicipalityIdAsync(cancellationToken), cancellationToken));
 
-    [HttpPost("scholen")]
-    public async Task<ActionResult<object>> CreateSchool(
-        [FromBody] MunicipalityCreateSchoolRequest request,
+    [HttpGet("brin")]
+    public async Task<ActionResult<MunicipalityBrinCheckDto>> CheckBrin([FromQuery] string? code, CancellationToken cancellationToken)
+        => Ok(await schools.CheckBrinAsync(await MunicipalityIdAsync(cancellationToken), code, cancellationToken));
+
+    [HttpPost]
+    public async Task<ActionResult<MunicipalityActionResultDto>> AddOrLink(
+        [FromBody] MunicipalitySchoolRequest request,
         CancellationToken cancellationToken)
-    {
-        var userId = ParseUserId();
-        var municipalityId = await scope.RequireMunicipalityIdForUserAsync(userId, cancellationToken);
-        try
-        {
-            var schoolId = await schools.CreateSchoolAndInviteDirectorAsync(
-                municipalityId,
-                userId,
-                request,
-                cancellationToken);
-            return Ok(new { schoolId });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
+        => Ok(await schools.AddOrLinkSchoolAsync(await MunicipalityIdAsync(cancellationToken), MunicipalityClaims.UserId(User), request, cancellationToken));
 
-    private Guid ParseUserId()
-    {
-        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-        return Guid.Parse(sub!);
-    }
+    [HttpPost("{schoolId:guid}/uitnodiging")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> ResendInvite(Guid schoolId, CancellationToken cancellationToken)
+        => Ok(await schools.ResendInviteAsync(await MunicipalityIdAsync(cancellationToken), MunicipalityClaims.UserId(User), schoolId, cancellationToken));
+
+    [HttpPost("{schoolId:guid}/directeur")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> ChangeDirector(
+        Guid schoolId,
+        [FromBody] MunicipalityDirectorRequest request,
+        CancellationToken cancellationToken)
+        => Ok(await schools.ChangeDirectorAsync(await MunicipalityIdAsync(cancellationToken), MunicipalityClaims.UserId(User), schoolId, request, cancellationToken));
+
+    [HttpPost("{schoolId:guid}/ontkoppelen")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> Unlink(Guid schoolId, CancellationToken cancellationToken)
+        => Ok(await schools.UnlinkAsync(await MunicipalityIdAsync(cancellationToken), schoolId, cancellationToken));
+
+    private Task<Guid> MunicipalityIdAsync(CancellationToken cancellationToken)
+        => scope.RequireMunicipalityIdForUserAsync(MunicipalityClaims.UserId(User), cancellationToken);
 }

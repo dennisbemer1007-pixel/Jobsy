@@ -1,3 +1,4 @@
+using Jobsy.Core.Enums;
 using Jobsy.Core.Gemeente;
 using Jobsy.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,7 @@ public sealed class MunicipalityScopeService(JobsyDbContext db) : IMunicipalityS
     public async Task<Guid> RequireMunicipalityIdForUserAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var municipalityId = await db.Users.AsNoTracking()
-            .Where(u => u.Id == userId)
+            .Where(u => u.Id == userId && u.IsActive && u.Role == UserRole.Municipality)
             .Select(u => u.MunicipalityId)
             .FirstOrDefaultAsync(cancellationToken);
 
