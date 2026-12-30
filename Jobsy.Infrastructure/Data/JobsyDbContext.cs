@@ -167,6 +167,7 @@ public class JobsyDbContext : DbContext
     public DbSet<MunicipalitySchoolLink> MunicipalitySchoolLinks => Set<MunicipalitySchoolLink>();
     public DbSet<MunicipalityRegion> MunicipalityRegions => Set<MunicipalityRegion>();
     public DbSet<MunicipalityRegionPlace> MunicipalityRegionPlaces => Set<MunicipalityRegionPlace>();
+    public DbSet<MunicipalitySchoolConsentEvent> MunicipalitySchoolConsentEvents => Set<MunicipalitySchoolConsentEvent>();
     public DbSet<School> Schools => Set<School>();
     public DbSet<SchoolClass> SchoolClasses => Set<SchoolClass>();
     public DbSet<TeacherClassAssignment> TeacherClassAssignments => Set<TeacherClassAssignment>();
@@ -305,6 +306,9 @@ public class JobsyDbContext : DbContext
                 .HasColumnType("geometry(Point, 4326)")
                 .IsRequired(false);
             entity.HasIndex(e => e.CompanyId);
+            entity.Property(e => e.HrContactEmail).HasMaxLength(256);
+            entity.Property(e => e.OpportunityDreamJobKeysJson).HasMaxLength(2000).HasDefaultValue("[]");
+            entity.Property(e => e.KernMaxDistanceKm).HasDefaultValue(8);
             entity.HasOne(e => e.Company)
                 .WithMany()
                 .HasForeignKey(e => e.CompanyId)
@@ -315,6 +319,11 @@ public class JobsyDbContext : DbContext
         {
             entity.HasKey(e => new { e.MunicipalityId, e.SchoolId });
             entity.HasIndex(e => e.SchoolId).IsUnique();
+            entity.Property(e => e.ConsentStatus).HasConversion<int>();
+            entity.Property(e => e.ConsentTextVersion).HasMaxLength(32);
+            entity.Property(e => e.PlaceName).HasMaxLength(200);
+            entity.Property(e => e.DirectorName).HasMaxLength(200);
+            entity.Property(e => e.DirectorEmail).HasMaxLength(256);
             entity.HasOne(e => e.Municipality)
                 .WithMany(m => m.SchoolLinks)
                 .HasForeignKey(e => e.MunicipalityId)
@@ -332,6 +341,15 @@ public class JobsyDbContext : DbContext
                 .WithMany(m => m.Regions)
                 .HasForeignKey(e => e.MunicipalityId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MunicipalitySchoolConsentEvent>(entity =>
+        {
+            entity.ToTable("MunicipalitySchoolConsentEvents");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Decision).HasConversion<int>();
+            entity.Property(e => e.TextVersion).HasMaxLength(32).IsRequired();
+            entity.HasIndex(e => new { e.SchoolId, e.AtUtc });
         });
 
         modelBuilder.Entity<MunicipalityRegionPlace>(entity =>

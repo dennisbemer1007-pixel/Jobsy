@@ -5438,8 +5438,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("HrContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("KernMaxDistanceKm")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(8);
 
                     b.Property<int>("MatchRadiusKm")
                         .HasColumnType("integer");
@@ -5448,6 +5457,13 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<string>("OpportunityDreamJobKeysJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasDefaultValue("[]");
 
                     b.HasKey("Id");
 
@@ -5488,9 +5504,48 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
+
                     b.HasKey("RegionId", "PlaceName");
 
                     b.ToTable("MunicipalityRegionPlaces", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalitySchoolConsentEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Decision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MunicipalityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TextVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SchoolId", "AtUtc");
+
+                    b.ToTable("MunicipalitySchoolConsentEvents", (string)null);
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.MunicipalitySchoolLink", b =>
@@ -5501,8 +5556,39 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ConsentDecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ConsentDecidedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ConsentStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConsentTextVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("DirectorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("DirectorName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("InvitedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("LinkedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PlaceName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("RegionId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("SchoolKindLabel")
                         .HasColumnType("text");
@@ -8255,8 +8341,23 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CompetencyGrowCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CompetencyScoredCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CompetencyStrongCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("CompletedCount")
                         .HasColumnType("integer");
+
+                    b.Property<string>("CompletedPerMonthJson")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("DreamJobCountsJson")
                         .IsRequired()
@@ -8285,6 +8386,13 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("StartedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SubjectLikeCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SubjectScoredCount")
                         .HasColumnType("integer");
 
                     b.Property<string>("TopCultureCountsJson")
@@ -8412,8 +8520,23 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("CompetencyGrowCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CompetencyScoredCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CompetencyStrongCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("CompletedCount")
                         .HasColumnType("integer");
+
+                    b.Property<string>("CompletedPerMonthJson")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("DreamJobCountsJson")
                         .IsRequired()
@@ -8439,6 +8562,13 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("StartedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SubjectLikeCountsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SubjectScoredCount")
                         .HasColumnType("integer");
 
                     b.Property<string>("TopCultureCountsJson")

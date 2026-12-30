@@ -1,6 +1,6 @@
 namespace Jobsy.Core.Entities;
 
-/// <summary>Named region within a municipality (group of kernen/plaatsen).</summary>
+/// <summary>Deelgebied within a municipality area (group of kernen/plaatsen).</summary>
 public class MunicipalityRegion
 {
     public Guid Id { get; set; }
@@ -17,6 +17,10 @@ public class MunicipalityRegionPlace
     public Guid RegionId { get; set; }
     public MunicipalityRegion Region { get; set; } = null!;
 
-    /// <summary>Place name (kern), matched case-insensitively to <see cref="Entities.Scholen.School.City"/> and vacature plaats.</summary>
+    /// <summary>Kern name, matched case-insensitively to the school link kern and the gemeente vacature plaats.</summary>
     public string PlaceName { get; set; } = string.Empty;
+
+    /// <summary>Kern centre used to assign homes and vacancies to this kern (only the kern is ever shown).</summary>
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
 }

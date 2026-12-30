@@ -77,6 +77,13 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
                 .ToListAsync(cancellationToken);
         var resultsByClass = results.GroupBy(r => r.SchoolClassId)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<PupilResult>)g.ToList());
+        var completedCodeIds = results.Select(r => r.PupilCodeId).ToList();
+        var vakScoresByCode = completedCodeIds.Count == 0
+            ? new Dictionary<Guid, string?>()
+            : await _db.PupilProgresses.AsNoTracking()
+                .Where(p => completedCodeIds.Contains(p.PupilCodeId))
+                .Select(p => new { p.PupilCodeId, p.VakScoresJson })
+                .ToDictionaryAsync(p => p.PupilCodeId, p => p.VakScoresJson, cancellationToken);
 
         var snapshotAt = _clock.GetUtcNow().UtcDateTime.Date; // date precision only
         var snapshotAtUtc = DateTime.SpecifyKind(snapshotAt, DateTimeKind.Utc);
@@ -103,6 +110,9 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
             var startedCount = codes.Count(c => c.Status != PupilCodeStatus.NotStarted);
             var completedCount = classResults.Count;
             var raw = ClassResultsAggregator.CountRaw(classResults);
+            var content = SchoolAggregateContentCounts.Count(
+                classResults,
+                classResults.Select(r => vakScoresByCode.GetValueOrDefault(r.PupilCodeId)).ToList());
             var bucket = new ClassBucket(
                 schoolClass.Name,
                 schoolClass.Level,
@@ -111,7 +121,8 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
                 pupilCount,
                 startedCount,
                 completedCount,
-                raw);
+                raw,
+                content);
             classBuckets.Add(bucket);
 
             if (completedCount < SchoolAnonymity.MinGroupSize)
@@ -119,7 +130,7 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
                 continue;
             }
 
-            _db.SchoolClassAggregates.Add(new SchoolClassAggregate
+            var classAggregate = new SchoolClassAggregate
             {
                 Id = Guid.NewGuid(),
                 SchoolId = schoolId,
@@ -137,7 +148,9 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
                 CompetenceBandCountsJson = ToJson(raw.CompetenceBands),
                 DreamJobCountsJson = ToJson(ClassResultsAggregator.CollapseSparseDreamJobs(raw.DreamJobs)),
                 SnapshotAtUtc = snapshotAtUtc
-            });
+            };
+            content.ApplyTo(classAggregate);
+            _db.SchoolClassAggregates.Add(classAggregate);
             written++;
         }
 
@@ -159,7 +172,7 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
             var bands = ClassResultsAggregator.MergeCounts(setBuckets.Select(b => b.Raw.CompetenceBands));
             var dreams = ClassResultsAggregator.MergeCounts(setBuckets.Select(b => b.Raw.DreamJobs));
 
-            _db.SchoolYearAggregates.Add(new SchoolYearAggregate
+            var yearAggregate = new SchoolYearAggregate
             {
                 Id = Guid.NewGuid(),
                 SchoolId = schoolId,
@@ -174,7 +187,9 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
                 CompetenceBandCountsJson = ToJson(bands),
                 DreamJobCountsJson = ToJson(ClassResultsAggregator.CollapseSparseDreamJobs(dreams)),
                 SnapshotAtUtc = snapshotAtUtc
-            });
+            };
+            SchoolAggregateContentCounts.Merge(setBuckets.Select(b => b.Content)).ApplyTo(yearAggregate);
+            _db.SchoolYearAggregates.Add(yearAggregate);
             written++;
         }
 
@@ -274,5 +289,6 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
         int PupilCount,
         int StartedCount,
         int CompletedCount,
-        RawResultCounts Raw);
+        RawResultCounts Raw,
+        SchoolAggregateContentCounts Content);
 }

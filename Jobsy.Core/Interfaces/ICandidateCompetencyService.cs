@@ -57,4 +57,5 @@ public sealed record CandidateMatchedVacancyDto(
     IReadOnlyList<string> Why,
     IReadOnlyList<string> Gaps,
     bool IsBroadMatch = false,
-    string? MatchRationale = null);
+    string? MatchRationale = null,
+    IReadOnlyList<string>? GapCodes = null);

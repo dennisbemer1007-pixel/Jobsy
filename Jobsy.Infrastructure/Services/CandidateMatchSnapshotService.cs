@@ -318,7 +318,8 @@ public sealed class CandidateMatchSnapshotService : ICandidateMatchSnapshotServi
                 why,
                 match.Gaps.Select(g => g.Text).ToList(),
                 match.IsBroadMatch,
-                match.MatchRationale));
+                match.MatchRationale,
+                match.Gaps.Select(g => $"{g.Kind}:{g.Code}").ToList()));
         }
 
         var dislikeCodes = await LoadDislikeCodesAsync(userId, cancellationToken);
