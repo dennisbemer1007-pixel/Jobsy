@@ -9,10 +9,12 @@ public enum MunicipalityAudience
 
 public enum MunicipalitySchoolParticipationStatus
 {
-  /// <summary>Consent given and group size allows disclosure.</summary>
+    /// <summary>Consent given and group size allows disclosure.</summary>
     Visible,
+
     /// <summary>School linked but has not consented to share aggregates.</summary>
     NoConsent,
+
     /// <summary>Consent given but completed count &lt; k-anonymity threshold.</summary>
     TooSmall
 }
