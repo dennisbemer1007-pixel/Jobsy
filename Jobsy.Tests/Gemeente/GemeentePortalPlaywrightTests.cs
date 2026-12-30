@@ -137,6 +137,17 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                 Path = Path.Combine(outDir, $"gemeente-vacatures-{suffix}.png"),
                 FullPage = true
             });
+
+            var scholenReturn = Uri.EscapeDataString("/gemeente/scholen");
+            await page.GotoAsync(
+                $"{baseUrl}/__test/staff?user={_seed.UserId:D}&role=Municipality&return={scholenReturn}",
+                new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
+            await page.Locator(".gm-title-row h1").First.WaitForAsync(new() { Timeout = 120_000 });
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(outDir, $"gemeente-scholen-{suffix}.png"),
+                FullPage = true
+            });
         }
     }
 

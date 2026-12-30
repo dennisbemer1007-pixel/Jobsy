@@ -27,11 +27,9 @@ public static class GemeenteScholenSsrHtml
         sb.Append(E(data.SchoolYearLabel));
         sb.Append("</p>");
 
-        sb.Append("<div class=\"gm-privacy\"><span aria-hidden=\"true\">🔒</span><div><b>");
-        sb.Append(E("Je ziet nooit namen of losse antwoorden."));
-        sb.Append("</b> ");
-        sb.Append(E(culture["Gemeente.Footer.Aggregates"]));
-        sb.Append(" Bij minder dan 5 personen tonen we niets. Cijfers van één school zie je alleen als die school toestemming geeft.</div></div>");
+        sb.Append("<div class=\"gm-privacy\"><span aria-hidden=\"true\">🔒</span><div>");
+        sb.Append(E(culture["Gemeente.ScholenPrivacyLead"]));
+        sb.Append("</div></div>");
 
         sb.Append("<div class=\"sch-admin-toolbar\" style=\"margin-bottom:14px\"><a class=\"gm-btn\" href=\"#toevoegen\">");
         sb.Append(E("School toevoegen"));

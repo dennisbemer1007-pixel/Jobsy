@@ -17,10 +17,13 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
     public async Task<MunicipalityDashboardDto> GetDashboardAsync(
         Guid municipalityId,
         MunicipalityAudience audience,
+        string? regioId,
         string? schoolId,
         string? kern,
         string? group,
         string? period,
+        DateOnly? periodFrom,
+        DateOnly? periodTo,
         CancellationToken cancellationToken = default)
     {
         var municipality = await db.Municipalities.AsNoTracking()
@@ -28,18 +31,32 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
             .FirstOrDefaultAsync(m => m.Id == municipalityId && m.IsActive, cancellationToken)
             ?? throw new InvalidOperationException("Gemeente niet gevonden.");
 
+        var regions = await db.MunicipalityRegions.AsNoTracking()
+            .Where(r => r.MunicipalityId == municipalityId)
+            .Include(r => r.Places)
+            .OrderBy(r => r.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        var regionPlaces = ResolveRegionPlaces(regions, regioId);
+
         var links = await db.MunicipalitySchoolLinks.AsNoTracking()
             .Where(l => l.MunicipalityId == municipalityId)
             .Join(db.Schools.AsNoTracking(), l => l.SchoolId, s => s.Id, (l, s) => new SchoolLink(s, l.ShareStatisticsWithMunicipality))
             .ToListAsync(cancellationToken);
 
-        var schoolYearStart = ResolveSchoolYearStart(period);
+        var resolvedPeriod = MunicipalityPeriod.Resolve(period, periodFrom, periodTo, DateTime.UtcNow);
+        var schoolYearStart = resolvedPeriod.PrimarySchoolYearStart;
         var schoolYearLabel = SchoolYear.Label(schoolYearStart);
         var center = municipality.CenterLocation ?? municipality.Company.Location;
 
-        var filterSchoolIds = FilterSchoolIds(links, schoolId, kern);
+        var filterSchoolIds = FilterSchoolIds(links, schoolId, kern, regionPlaces);
+        var regionScopedSchoolIds = FilterSchoolIds(links, schoolId: null, kern: null, regionPlaces);
         var consentedSchoolIds = links
             .Where(l => l.ShareStatisticsWithMunicipality && filterSchoolIds.Contains(l.School.Id))
+            .Select(l => l.School.Id)
+            .ToHashSet();
+        var consentedForDropdown = links
+            .Where(l => l.ShareStatisticsWithMunicipality && regionScopedSchoolIds.Contains(l.School.Id))
             .Select(l => l.School.Id)
             .ToHashSet();
 
@@ -58,20 +75,30 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
 
         var consentedAggregates = aggregates.Where(a => consentedSchoolIds.Contains(a.SchoolId!.Value)).ToList();
 
-        var pupilsCompleted = consentedAggregates.Sum(a => a.CompletedCount);
-        var pupilsTotal = consentedAggregates.Sum(a => a.PupilCount);
+        var (pupilsCompleted, pupilsTotal) = resolvedPeriod.IsSchoolYearScoped
+            ? (consentedAggregates.Sum(a => a.CompletedCount), consentedAggregates.Sum(a => a.PupilCount))
+            : await CountPupilsInPeriodAsync(consentedSchoolIds, resolvedPeriod, group, cancellationToken);
         var participatingSchools = links.Count(l =>
             aggregates.Any(a => a.SchoolId == l.School.Id && a.CompletedCount > 0));
 
-        var candidateIds = await LoadMunicipalityCandidateIdsAsync(center, municipality.MatchRadiusKm, cancellationToken);
+        var candidateIds = await LoadMunicipalityCandidateIdsAsync(
+            center, municipality.MatchRadiusKm, regionPlaces, cancellationToken);
         var jobSeekersCompleted = audience != MunicipalityAudience.Pupils
             ? await db.CandidateOnboardings.AsNoTracking()
-                .CountAsync(o => candidateIds.Contains(o.UserId) && o.CompletedAtUtc != null, cancellationToken)
+                .CountAsync(
+                    o => candidateIds.Contains(o.UserId)
+                         && o.CompletedAtUtc != null
+                         && o.CompletedAtUtc >= resolvedPeriod.RangeStartUtc
+                         && o.CompletedAtUtc < resolvedPeriod.RangeEndUtc,
+                    cancellationToken)
             : 0;
 
-        var municipalityVacancyIds = await LoadMunicipalityVacancyIdsAsync(center, municipality.MatchRadiusKm, municipality.CompanyId, cancellationToken);
+        var municipalityVacancyIds = await LoadMunicipalityVacancyIdsAsync(
+            center, municipality.MatchRadiusKm, municipality.CompanyId, regionPlaces, cancellationToken);
         var applicationsQuery = db.Applications.AsNoTracking()
-            .Where(a => municipalityVacancyIds.Contains(a.VacancyId));
+            .Where(a => municipalityVacancyIds.Contains(a.VacancyId)
+                        && a.CreatedAt >= resolvedPeriod.RangeStartUtc
+                        && a.CreatedAt < resolvedPeriod.RangeEndUtc);
         var applicationsTotal = audience != MunicipalityAudience.Pupils
             ? await applicationsQuery.CountAsync(cancellationToken)
             : 0;
@@ -85,7 +112,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
         var schoolRows = BuildSchoolRows(links, aggregates, filterSchoolIds, group);
         var reachByKern = showPupils ? BuildReachByKern(links, aggregates) : [];
         var testsPerMonth = showPupils
-            ? await BuildTestsPerMonthAsync(consentedSchoolIds, schoolYearStart, group, cancellationToken)
+            ? await BuildTestsPerMonthAsync(consentedSchoolIds, resolvedPeriod, group, cancellationToken)
             : [];
 
         var dreamCounts = showPupils
@@ -115,7 +142,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
             : null;
 
         var funnel = showJobSeekers
-            ? await BuildJobSeekerFunnelAsync(candidateIds, cancellationToken)
+            ? await BuildJobSeekerFunnelAsync(candidateIds, resolvedPeriod, cancellationToken)
             : null;
 
         var appsBySector = showJobSeekers
@@ -130,11 +157,23 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
             ? await BuildAbroadTalentAsync(municipality.CompanyId, dreamCounts, candidateIds, audience, cancellationToken)
             : [];
 
-        var filters = BuildFilters(links, aggregates, schoolYearStart);
+        var linksForFilterOptions = regionPlaces is null
+            ? links
+            : links.Where(l => regionPlaces.Contains(l.School.City)).ToList();
+        var aggregatesForOptions = aggregates.Where(a => linksForFilterOptions.Any(l => l.School.Id == a.SchoolId)).ToList();
+        var filters = BuildFilters(linksForFilterOptions, aggregatesForOptions, regions, consentedForDropdown, schoolYearStart);
+
+        string? pupilPeriodNote = !resolvedPeriod.IsSchoolYearScoped && showPupils
+            ? $"Leerlingcijfers tellen tests afgerond in {resolvedPeriod.DisplayLabel}."
+            : resolvedPeriod.IsSchoolYearScoped && showPupils
+                ? $"Leerlingcijfers sluiten aan op schooljaar {schoolYearLabel}."
+                : null;
 
         return new MunicipalityDashboardDto(
             municipality.Name,
             schoolYearLabel,
+            resolvedPeriod.DisplayLabel,
+            pupilPeriodNote,
             filters,
             new MunicipalityKpiDto(
                 participatingSchools,
@@ -166,19 +205,36 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
             showJobSeekers);
     }
 
-    private static int ResolveSchoolYearStart(string? period)
+    private static HashSet<string>? ResolveRegionPlaces(
+        IReadOnlyList<MunicipalityRegion> regions,
+        string? regioId)
     {
-        if (string.Equals(period, "vorig-schooljaar", StringComparison.OrdinalIgnoreCase))
+        if (!Guid.TryParse(regioId, out var rid))
         {
-            return SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow)) - 1;
+            return null;
         }
 
-        return SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow));
+        var region = regions.FirstOrDefault(r => r.Id == rid);
+        if (region is null || region.Places.Count == 0)
+        {
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        return region.Places.Select(p => p.PlaceName).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static HashSet<Guid> FilterSchoolIds(IReadOnlyList<SchoolLink> links, string? schoolId, string? kern)
+    private static HashSet<Guid> FilterSchoolIds(
+        IReadOnlyList<SchoolLink> links,
+        string? schoolId,
+        string? kern,
+        HashSet<string>? regionPlaces)
     {
         IEnumerable<SchoolLink> q = links;
+        if (regionPlaces is not null)
+        {
+            q = q.Where(l => regionPlaces.Contains(l.School.City));
+        }
+
         if (Guid.TryParse(schoolId, out var sid))
         {
             q = q.Where(l => l.School.Id == sid);
@@ -195,9 +251,12 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
     private static MunicipalityFilterOptionsDto BuildFilters(
         IReadOnlyList<SchoolLink> links,
         IReadOnlyList<SchoolClassAggregate> aggregates,
+        IReadOnlyList<MunicipalityRegion> regions,
+        HashSet<Guid> consentedSchoolIds,
         int schoolYearStart)
     {
         var schools = links
+            .Where(l => l.ShareStatisticsWithMunicipality && consentedSchoolIds.Contains(l.School.Id))
             .OrderBy(l => l.School.Name, StringComparer.OrdinalIgnoreCase)
             .Select(l => new MunicipalityOptionDto(l.School.Id.ToString("D"), l.School.Name))
             .ToList();
@@ -218,11 +277,57 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
         var periods = new List<MunicipalityOptionDto>
         {
             new("dit-schooljaar", "Dit schooljaar"),
-            new("vorig-schooljaar", "Vorig schooljaar")
+            new("vorig-schooljaar", "Vorig schooljaar"),
+            new("afgelopen-3-maanden", "Afgelopen 3 maanden"),
+            new("afgelopen-12-maanden", "Afgelopen 12 maanden"),
+            new("aangepast", "Aangepaste periode")
         };
 
+        var regionOptions = regions
+            .OrderBy(r => r.SortOrder)
+            .Select(r => new MunicipalityOptionDto(r.Id.ToString("D"), r.Name))
+            .ToList();
+        regionOptions.Insert(0, new MunicipalityOptionDto("", "Alle regio's"));
+
         _ = schoolYearStart;
-        return new MunicipalityFilterOptionsDto(schools, kernen, groups, periods);
+        return new MunicipalityFilterOptionsDto(schools, kernen, groups, periods, regionOptions);
+    }
+
+    private async Task<(int Completed, int Total)> CountPupilsInPeriodAsync(
+        HashSet<Guid> consentedSchoolIds,
+        MunicipalityPeriod period,
+        string? group,
+        CancellationToken cancellationToken)
+    {
+        if (consentedSchoolIds.Count == 0)
+        {
+            return (0, 0);
+        }
+
+        var classQuery = db.SchoolClasses.AsNoTracking()
+            .Where(c => consentedSchoolIds.Contains(c.SchoolId));
+        if (!string.IsNullOrWhiteSpace(group))
+        {
+            classQuery = classQuery.Where(c => c.Name == group);
+        }
+
+        var classIds = await classQuery.Select(c => c.Id).ToListAsync(cancellationToken);
+        if (classIds.Count == 0)
+        {
+            return (0, 0);
+        }
+
+        var completed = await db.PupilResults.AsNoTracking()
+            .CountAsync(
+                r => classIds.Contains(r.SchoolClassId)
+                     && r.CompletedAtUtc >= period.RangeStartUtc
+                     && r.CompletedAtUtc < period.RangeEndUtc,
+                cancellationToken);
+
+        var total = await db.PupilCodes.AsNoTracking()
+            .CountAsync(c => classIds.Contains(c.SchoolClassId), cancellationToken);
+
+        return (completed, total);
     }
 
     private static IReadOnlyList<MunicipalitySchoolRowDto> BuildSchoolRows(
@@ -304,7 +409,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
 
     private async Task<IReadOnlyList<MunicipalityMonthCountDto>> BuildTestsPerMonthAsync(
         HashSet<Guid> consentedSchoolIds,
-        int schoolYearStart,
+        MunicipalityPeriod period,
         string? group,
         CancellationToken cancellationToken)
     {
@@ -326,13 +431,10 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
             return [];
         }
 
-        var yearStart = new DateTime(schoolYearStart, 8, 1, 0, 0, 0, DateTimeKind.Utc);
-        var yearEnd = new DateTime(schoolYearStart + 1, 8, 1, 0, 0, 0, DateTimeKind.Utc);
-
         var results = await db.PupilResults.AsNoTracking()
             .Where(r => classIds.Contains(r.SchoolClassId)
-                        && r.CompletedAtUtc >= yearStart
-                        && r.CompletedAtUtc < yearEnd)
+                        && r.CompletedAtUtc >= period.RangeStartUtc
+                        && r.CompletedAtUtc < period.RangeEndUtc)
             .Select(r => r.CompletedAtUtc)
             .ToListAsync(cancellationToken);
 
@@ -354,6 +456,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
     private async Task<HashSet<Guid>> LoadMunicipalityCandidateIdsAsync(
         GeoPoint center,
         int radiusKm,
+        HashSet<string>? regionPlaces,
         CancellationToken cancellationToken)
     {
         var adultsCutoff = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
@@ -363,32 +466,64 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
                         && u.HomeLocation != null
                         && u.DateOfBirth != null
                         && u.DateOfBirth <= adultsCutoff)
-            .Select(u => new { u.Id, u.HomeLocation })
+            .Select(u => new { u.Id, u.HomeLocation, u.PreferencesJson })
             .ToListAsync(cancellationToken);
 
         return users
             .Where(u => u.HomeLocation is not null && GeoDistance.IsWithinKm(center, u.HomeLocation, radiusKm))
+            .Where(u => regionPlaces is null || PlaceMentionedInPreferences(u.PreferencesJson, regionPlaces))
             .Select(u => u.Id)
             .ToHashSet();
+    }
+
+    private static bool PlaceMentionedInPreferences(string? json, HashSet<string> regionPlaces)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        foreach (var place in regionPlaces)
+        {
+            if (json.Contains(place, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<HashSet<Guid>> LoadMunicipalityVacancyIdsAsync(
         GeoPoint center,
         int radiusKm,
         Guid municipalityCompanyId,
+        HashSet<string>? regionPlaces,
         CancellationToken cancellationToken)
     {
         var vacancies = await db.Vacancies.AsNoTracking()
             .Where(v => v.Status == VacancyStatus.Active || v.Status == VacancyStatus.Archived
                         || v.CompanyId == municipalityCompanyId)
-            .Select(v => new { v.Id, v.Location, v.CompanyId, v.Status })
+            .Select(v => new { v.Id, v.Location, v.CompanyId, v.Status, v.CategoryFieldsJson })
             .ToListAsync(cancellationToken);
 
         return vacancies
             .Where(v => v.CompanyId == municipalityCompanyId
                         || (v.Status == VacancyStatus.Active && GeoDistance.IsWithinKm(center, v.Location, radiusKm)))
+            .Where(v => regionPlaces is null || VacancyInRegion(v.CategoryFieldsJson, regionPlaces))
             .Select(v => v.Id)
             .ToHashSet();
+    }
+
+    private static bool VacancyInRegion(string? categoryFieldsJson, HashSet<string> regionPlaces)
+    {
+        var place = MunicipalityVacancyService.ReadPlaceForFilter(categoryFieldsJson);
+        if (string.IsNullOrWhiteSpace(place))
+        {
+            return false;
+        }
+
+        return regionPlaces.Contains(place);
     }
 
     private static IReadOnlyList<MunicipalityBarDto> BuildRareDreamJobs(
@@ -636,6 +771,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
 
     private async Task<MunicipalityJobSeekerFunnelDto?> BuildJobSeekerFunnelAsync(
         HashSet<Guid> candidateIds,
+        MunicipalityPeriod period,
         CancellationToken cancellationToken)
     {
         if (candidateIds.Count < SchoolAnonymity.MinGroupSize)
@@ -646,14 +782,27 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db) : IMunicipal
         var onboardings = await db.CandidateOnboardings.AsNoTracking()
             .Where(o => candidateIds.Contains(o.UserId))
             .ToListAsync(cancellationToken);
-        var started = onboardings.Count;
-        var completed = onboardings.Count(o => o.CompletedAtUtc != null);
+        var started = onboardings.Count(o =>
+            o.StartedAtUtc >= period.RangeStartUtc && o.StartedAtUtc < period.RangeEndUtc);
+        var completed = onboardings.Count(o =>
+            o.CompletedAtUtc is not null
+            && o.CompletedAtUtc >= period.RangeStartUtc
+            && o.CompletedAtUtc < period.RangeEndUtc);
         var applied = await db.Applications.AsNoTracking()
-            .CountAsync(a => a.CandidateUserId != null && candidateIds.Contains(a.CandidateUserId.Value), cancellationToken);
+            .CountAsync(
+                a => a.CandidateUserId != null
+                     && candidateIds.Contains(a.CandidateUserId.Value)
+                     && a.CreatedAt >= period.RangeStartUtc
+                     && a.CreatedAt < period.RangeEndUtc,
+                cancellationToken);
         var hired = await db.Applications.AsNoTracking()
-            .CountAsync(a => a.CandidateUserId != null
-                              && candidateIds.Contains(a.CandidateUserId.Value)
-                              && a.Status == ApplicationStatus.Hired, cancellationToken);
+            .CountAsync(
+                a => a.CandidateUserId != null
+                     && candidateIds.Contains(a.CandidateUserId.Value)
+                     && a.Status == ApplicationStatus.Hired
+                     && a.CreatedAt >= period.RangeStartUtc
+                     && a.CreatedAt < period.RangeEndUtc,
+                cancellationToken);
 
         if (started < SchoolAnonymity.MinGroupSize)
         {

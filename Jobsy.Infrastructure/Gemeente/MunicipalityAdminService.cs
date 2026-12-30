@@ -2,6 +2,8 @@ using Jobsy.Core.Contracts.Gemeente;
 using Jobsy.Core.Entities;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Gemeente;
+using Jobsy.Core.Interfaces;
+using Jobsy.Core.Security;
 using Jobsy.Infrastructure.Data;
 using Jobsy.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +13,7 @@ namespace Jobsy.Infrastructure.Gemeente;
 
 public sealed class MunicipalityAdminService(
     JobsyDbContext db,
+    IOneTimeLinkService links,
     ILogger<MunicipalityAdminService> logger) : IMunicipalityAdminService
 {
     public async Task<IReadOnlyList<AdminMunicipalityDto>> ListAsync(CancellationToken cancellationToken = default)
@@ -116,7 +119,68 @@ public sealed class MunicipalityAdminService(
         };
         db.Users.Add(user);
         await db.SaveChangesAsync(cancellationToken);
+
+        await links.CreateAsync(
+            OneTimeLinkPurpose.SetPassword,
+            user.Id,
+            companyId: user.CompanyId,
+            email,
+            OneTimeLinkRules.SetPasswordLifetime,
+            createdByUserId: null,
+            cancellationToken);
+
         logger.LogInformation("Gemeente-gebruiker aangemaakt voor municipality {MunicipalityId}", municipalityId);
         return user.Id;
+    }
+
+    public async Task<IReadOnlyList<AdminMunicipalityRegionDto>> GetRegionsAsync(
+        Guid municipalityId,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await db.MunicipalityRegions.AsNoTracking()
+            .Where(r => r.MunicipalityId == municipalityId)
+            .Include(r => r.Places)
+            .OrderBy(r => r.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(r => new AdminMunicipalityRegionDto(
+            r.Id,
+            r.Name,
+            r.Places.Select(p => p.PlaceName).ToList())).ToList();
+    }
+
+    public async Task SetRegionsAsync(
+        Guid municipalityId,
+        AdminSetMunicipalityRegionsRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await db.MunicipalityRegions
+            .Where(r => r.MunicipalityId == municipalityId)
+            .Include(r => r.Places)
+            .ToListAsync(cancellationToken);
+        db.MunicipalityRegions.RemoveRange(existing);
+
+        var order = 0;
+        foreach (var region in request.Regions)
+        {
+            var entity = new MunicipalityRegion
+            {
+                Id = region.Id == Guid.Empty ? Guid.NewGuid() : region.Id,
+                MunicipalityId = municipalityId,
+                Name = region.Name.Trim(),
+                SortOrder = order++
+            };
+            db.MunicipalityRegions.Add(entity);
+            foreach (var place in region.Places.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                db.MunicipalityRegionPlaces.Add(new MunicipalityRegionPlace
+                {
+                    RegionId = entity.Id,
+                    PlaceName = place.Trim()
+                });
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

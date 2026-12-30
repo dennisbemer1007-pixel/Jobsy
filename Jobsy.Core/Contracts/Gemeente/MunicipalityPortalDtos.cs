@@ -6,13 +6,16 @@ public sealed record MunicipalityFilterOptionsDto(
     IReadOnlyList<MunicipalityOptionDto> Schools,
     IReadOnlyList<MunicipalityOptionDto> Kernen,
     IReadOnlyList<MunicipalityOptionDto> Groups,
-    IReadOnlyList<MunicipalityOptionDto> Periods);
+    IReadOnlyList<MunicipalityOptionDto> Periods,
+    IReadOnlyList<MunicipalityOptionDto> Regions);
 
 public sealed record MunicipalityOptionDto(string Value, string Label);
 
 public sealed record MunicipalityDashboardDto(
     string MunicipalityName,
     string SchoolYearLabel,
+    string PeriodLabel,
+    string? PupilPeriodScopeNote,
     MunicipalityFilterOptionsDto Filters,
     MunicipalityKpiDto Kpis,
     IReadOnlyList<MunicipalitySchoolRowDto> Schools,
@@ -137,3 +140,38 @@ public sealed record AdminSetMunicipalitySchoolLinksRequest(
     IReadOnlyList<AdminMunicipalitySchoolLinkDto> Schools);
 
 public sealed record AdminCreateMunicipalityUserRequest(string Email, string FullName);
+
+public sealed record AdminMunicipalityRegionDto(Guid Id, string Name, IReadOnlyList<string> Places);
+
+public sealed record AdminSetMunicipalityRegionsRequest(IReadOnlyList<AdminMunicipalityRegionDto> Regions);
+
+public sealed record MunicipalitySchoolsPageDto(
+    string MunicipalityName,
+    string SchoolYearLabel,
+    MunicipalitySchoolsSummaryDto Summary,
+    IReadOnlyList<MunicipalitySchoolListRowDto> Schools);
+
+public sealed record MunicipalitySchoolsSummaryDto(
+    int TotalSchools,
+    int ParticipatingSchools,
+    int SchoolsSharingStatistics,
+    int OpenDirectorInvites);
+
+public sealed record MunicipalitySchoolListRowDto(
+    Guid SchoolId,
+    string SchoolName,
+    string Kern,
+    string KindLabel,
+    string ParticipationStatus,
+    int? TestsCompleted,
+    int? TestsTotal,
+    string ShareWithMunicipalityStatus,
+    string DirectorStatus);
+
+public sealed record MunicipalityCreateSchoolRequest(
+    string Name,
+    string City,
+    string SchoolKind,
+    string? BrinCode,
+    string DirectorName,
+    string DirectorEmail);

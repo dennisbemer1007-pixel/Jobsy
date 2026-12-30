@@ -40,6 +40,10 @@ public static class UiStringsGemeente
         Add("Gemeente.DashboardTitle", "Dashboard", "Dashboard");
         Add("Gemeente.DashboardLead", "Hoe doen scholen en werkzoekenden in de gemeente het, en waar is sturing nodig?", "How are schools and job seekers doing in the municipality, and where is guidance needed?");
         Add("Gemeente.VacaturesTitle", "Vacatures", "Vacancies");
+        Add("Gemeente.VacaturesLead", "Beheer de vacatures van de gemeente op de banenkaart.", "Manage your municipality vacancies on the job map.");
+        Add("Gemeente.ScholenPrivacyLead",
+            "Je ziet nooit namen of losse antwoorden. Bij minder dan 5 personen tonen we niets. Cijfers van één school zie je alleen als die school toestemming geeft.",
+            "You never see names or individual answers. Below 5 people we show nothing. School-level figures require that school's consent.");
         Add("Gemeente.LoadFailed", "Gegevens laden mislukt. Probeer het opnieuw.", "Failed to load data. Please try again.");
     }
 }

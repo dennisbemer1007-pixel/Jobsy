@@ -24,6 +24,7 @@ public class Municipality
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public ICollection<MunicipalitySchoolLink> SchoolLinks { get; set; } = new List<MunicipalitySchoolLink>();
+    public ICollection<MunicipalityRegion> Regions { get; set; } = new List<MunicipalityRegion>();
 }
 
 /// <summary>Links a school to a municipality. Statistics require explicit consent.</summary>
@@ -36,6 +37,9 @@ public class MunicipalitySchoolLink
 
     /// <summary>When true, anonymised school aggregates may appear on the municipality dashboard.</summary>
     public bool ShareStatisticsWithMunicipality { get; set; }
+
+    /// <summary>Display label from gemeente onboarding (e.g. Basisschool).</summary>
+    public string? SchoolKindLabel { get; set; }
 
     public DateTime LinkedAtUtc { get; set; } = DateTime.UtcNow;
 }

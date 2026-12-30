@@ -33,6 +33,8 @@ public static class GemeenteVacaturesSsrHtml
         sb.Append("<div class=\"gm-title-row\"><h1>");
         sb.Append(E(culture["Gemeente.VacaturesTitle"]));
         sb.Append("</h1></div><p class=\"gm-sub\">");
+        sb.Append(E(culture["Gemeente.VacaturesLead"]));
+        sb.Append("</p><p class=\"sch-page-meta\">");
         sb.Append(E(data.MunicipalityName));
         sb.Append("</p>");
 

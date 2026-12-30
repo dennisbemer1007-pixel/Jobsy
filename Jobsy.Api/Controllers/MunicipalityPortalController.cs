@@ -22,7 +22,10 @@ public sealed class MunicipalityPortalController(
         [FromQuery] string? schoolId = null,
         [FromQuery] string? kern = null,
         [FromQuery] string? group = null,
+        [FromQuery] string? regioId = null,
         [FromQuery] string? period = null,
+        [FromQuery] DateOnly? periodFrom = null,
+        [FromQuery] DateOnly? periodTo = null,
         CancellationToken cancellationToken = default)
     {
         var userId = ParseUserId();
@@ -31,10 +34,13 @@ public sealed class MunicipalityPortalController(
         var dto = await dashboard.GetDashboardAsync(
             municipalityId,
             aud,
+            regioId,
             schoolId,
             kern,
             group,
             period,
+            periodFrom,
+            periodTo,
             cancellationToken);
         return Ok(dto);
     }

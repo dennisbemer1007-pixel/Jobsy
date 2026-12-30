@@ -37,6 +37,22 @@ public sealed class AdminMunicipalitiesController(IMunicipalityAdminService admi
         return NoContent();
     }
 
+    [HttpGet("{municipalityId:guid}/regios")]
+    public async Task<ActionResult<IReadOnlyList<AdminMunicipalityRegionDto>>> GetRegions(
+        Guid municipalityId,
+        CancellationToken cancellationToken)
+        => Ok(await admin.GetRegionsAsync(municipalityId, cancellationToken));
+
+    [HttpPut("{municipalityId:guid}/regios")]
+    public async Task<IActionResult> SetRegions(
+        Guid municipalityId,
+        [FromBody] AdminSetMunicipalityRegionsRequest request,
+        CancellationToken cancellationToken)
+    {
+        await admin.SetRegionsAsync(municipalityId, request, cancellationToken);
+        return NoContent();
+    }
+
     [HttpPost("{municipalityId:guid}/gebruikers")]
     public async Task<ActionResult<object>> CreateUser(
         Guid municipalityId,

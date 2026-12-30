@@ -169,6 +169,8 @@ public sealed class MunicipalityVacancyService(
         _ => VacancyKind.Regular
     };
 
+    internal static string? ReadPlaceForFilter(string? json) => ReadPlace(json);
+
     private static string? ReadPlace(string? json)
     {
         if (string.IsNullOrWhiteSpace(json))

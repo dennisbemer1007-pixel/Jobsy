@@ -7,6 +7,7 @@ using Jobsy.Core.Gemeente;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.ValueObjects;
 using Jobsy.Infrastructure.Data;
+using Jobsy.Core.Features;
 using Jobsy.Infrastructure.Gemeente;
 using Jobsy.Core.Options;
 using Jobsy.Infrastructure.Services;
@@ -20,6 +21,17 @@ namespace Jobsy.Tests.Gemeente;
 
 public sealed class MunicipalityPortalTests
 {
+    [Fact]
+    public void Municipality_role_is_not_treated_as_employer_side_only()
+    {
+        var user = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+        [
+            new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, JobsyRoles.Municipality)
+        ],
+        "test"));
+
+        Assert.False(FeatureRoutes.IsEmployerSideOnly(user));
+    }
     [Fact]
     public async Task Dashboard_masks_school_without_consent()
     {
