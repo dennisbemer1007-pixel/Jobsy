@@ -196,7 +196,7 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     MunicipalityId = table.Column<Guid>(type: "uuid", nullable: false),
                     SchoolId = table.Column<Guid>(type: "uuid", nullable: false),
                     Decision = table.Column<int>(type: "integer", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DecidedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
                     TextVersion = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     AtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },

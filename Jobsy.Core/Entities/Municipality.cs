@@ -83,7 +83,7 @@ public class MunicipalitySchoolConsentEvent
     public Guid MunicipalityId { get; set; }
     public Guid SchoolId { get; set; }
     public MunicipalityConsentStatus Decision { get; set; }
-    public Guid UserId { get; set; }
+    public Guid DecidedByUserId { get; set; }
     public string TextVersion { get; set; } = string.Empty;
     public DateTime AtUtc { get; set; }
 }

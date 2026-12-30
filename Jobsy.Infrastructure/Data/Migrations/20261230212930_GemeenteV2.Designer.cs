@@ -5541,7 +5541,7 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid>("DecidedByUserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");

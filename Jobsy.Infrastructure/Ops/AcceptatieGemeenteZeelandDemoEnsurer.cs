@@ -388,7 +388,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
                         MunicipalityId = MunicipalityId,
                         SchoolId = schoolId,
                         Decision = s.Consent,
-                        UserId = directorId,
+                        DecidedByUserId = directorId,
                         TextVersion = ConsentTextVersion,
                         AtUtc = decidedAt,
                     });

@@ -79,7 +79,7 @@ public sealed class SchoolMunicipalityConsentService(
             MunicipalityId = link.MunicipalityId,
             SchoolId = schoolId,
             Decision = decision,
-            UserId = actorUserId,
+            DecidedByUserId = actorUserId,
             TextVersion = MunicipalityConsentText.CurrentVersion,
             AtUtc = now
         });
