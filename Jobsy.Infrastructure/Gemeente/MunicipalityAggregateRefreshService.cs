@@ -22,12 +22,14 @@ public sealed class MunicipalityAggregateRefreshJob(
             return 0;
         }
 
+        var year = SchoolYear.Current(DateOnly.FromDateTime(utcNow));
+        // A snapshot without classes would replace the stored year totals with nothing.
         var schoolIds = await db.MunicipalitySchoolLinks.AsNoTracking()
-            .Where(l => l.ConsentStatus == MunicipalityConsentStatus.Granted)
+            .Where(l => l.ConsentStatus == MunicipalityConsentStatus.Granted
+                        && db.SchoolClasses.Any(c => c.SchoolId == l.SchoolId && c.SchoolYearStart == year))
             .Select(l => l.SchoolId)
             .Distinct()
             .ToListAsync(cancellationToken);
-        var year = SchoolYear.Current(DateOnly.FromDateTime(utcNow));
         var rows = 0;
         foreach (var schoolId in schoolIds)
         {

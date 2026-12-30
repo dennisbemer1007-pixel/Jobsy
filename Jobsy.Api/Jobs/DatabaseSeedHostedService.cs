@@ -87,6 +87,7 @@ public sealed class DatabaseSeedHostedService : BackgroundService
         await TryEnsureAcceptatieSollicitatiesDemoAsync(stoppingToken);
         await TryEnsureAcceptatieScholenClass2ACodesAsync(stoppingToken);
         await TryEnsureAcceptatieScholenMboHboDemoAsync(stoppingToken);
+        await TryEnsureAcceptatieGemeenteZeelandDemoAsync(stoppingToken);
 
         try
         {
@@ -226,6 +227,25 @@ public sealed class DatabaseSeedHostedService : BackgroundService
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "Acceptatie MBO/HBO demo ensure failed; API continues.");
+        }
+    }
+
+    private async Task TryEnsureAcceptatieGemeenteZeelandDemoAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            if (!AcceptatieConfigurationExtensions.IsAcceptatieDeployment(_configuration))
+            {
+                return;
+            }
+
+            using var scope = _services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+            await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(db, _configuration, _logger, cancellationToken: stoppingToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Acceptatie gemeente Zeeland demo ensure failed; API continues.");
         }
     }
 
