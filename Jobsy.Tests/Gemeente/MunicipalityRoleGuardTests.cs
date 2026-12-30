@@ -87,14 +87,26 @@ public sealed class MunicipalityRoleGuardTests
         var admin = new Jobsy.Infrastructure.Gemeente.MunicipalityAdminService(
             db,
             linkService,
+            new NoGeocoder(),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<Jobsy.Infrastructure.Gemeente.MunicipalityAdminService>.Instance);
 
-        var userId = await admin.CreateUserAsync(
+        var result = await admin.CreateUserAsync(
             municipalityId,
             new Jobsy.Core.Contracts.Gemeente.AdminCreateMunicipalityUserRequest("nieuw@gemeente.test", "Nieuw account"));
 
-        var row = await db.OneTimeLinks.SingleAsync(l => l.UserId == userId);
+        Assert.True(result.Ok, result.Message);
+        var user = await db.Users.SingleAsync(u => u.Email == "nieuw@gemeente.test");
+        Assert.Equal(UserRole.Municipality, user.Role);
+        Assert.Equal(municipalityId, user.MunicipalityId);
+        Assert.Null(user.CompanyId);
+        var row = await db.OneTimeLinks.SingleAsync(l => l.UserId == user.Id);
         Assert.Equal(OneTimeLinkPurpose.SetPassword, row.Purpose);
+    }
+
+    private sealed class NoGeocoder : Jobsy.Core.Interfaces.IGeocodingService
+    {
+        public Task<Jobsy.Core.Interfaces.GeocodingResult?> GeocodeAsync(string addressQuery, CancellationToken cancellationToken = default)
+            => Task.FromResult<Jobsy.Core.Interfaces.GeocodingResult?>(null);
     }
 
     private static JobsyDbContext CreateDb()

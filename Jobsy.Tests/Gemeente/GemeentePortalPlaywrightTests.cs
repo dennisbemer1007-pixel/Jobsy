@@ -28,6 +28,9 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Playwright;
 using Jobsy.Infrastructure.Features;
+using Jobsy.Infrastructure.Ops;
+using Jobsy.Core.Gemeente;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jobsy.Tests.Gemeente;
 
@@ -43,7 +46,6 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
     private GemeenteWebFactory? _web;
     private IPlaywright? _playwright;
     private IBrowser? _browser;
-    private GemeenteSeed? _seed;
 
     public GemeentePortalPlaywrightTests(RoleFunctionalWebAppFactory api) => _api = api;
 
@@ -58,7 +60,7 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new() { Headless = true });
         await EnableMunicipalitiesAsync();
-        _seed = await SeedMunicipalityPortalAsync();
+        await SeedZeelandAsync();
         _web = new GemeenteWebFactory(_api.Server.CreateHandler());
         _ = _web.ServerAddress;
     }
@@ -77,11 +79,11 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         }
     }
 
-    [Fact(Timeout = 600_000)]
-    public async Task Capture_dashboard_and_vacatures_when_env_set()
+    [Fact(Timeout = 900_000)]
+    public async Task Capture_dashboard_beheer_and_school_consent_when_env_set()
     {
         _ = TestContext.Current.CancellationToken;
-        if (!ShouldRun || _browser is null || _web is null || _seed is null)
+        if (!ShouldRun || _browser is null || _web is null)
         {
             return;
         }
@@ -89,65 +91,54 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         var outDir = Environment.GetEnvironmentVariable("JOBSY_WALKTHROUGH_ARTIFACTS") ?? "/opt/cursor/artifacts";
         Directory.CreateDirectory(outDir);
         var baseUrl = _web.ServerAddress.TrimEnd('/');
+        var gemeente = AcceptatieGemeenteZeelandDemoEnsurer.LoginUserId;
+        var director = AcceptatieGemeenteZeelandDemoEnsurer.Id("director:vuurtoren");
+        var pages = new List<(string Name, Guid User, string Role, string Path, string Ready)>();
+        foreach (var (tab, _) in MunicipalityCatalog.Tabs)
+        {
+            pages.Add(($"gemeente-tab-{tab}", gemeente, JobsyRoles.Municipality, $"/gemeente/dashboard/{tab}", ".v2-tabs"));
+        }
+
+        pages.Add(("gemeente-scholen-beheren", gemeente, JobsyRoles.Municipality, "/gemeente/scholen", "h1"));
+        pages.Add(("gemeente-vacatures", gemeente, JobsyRoles.Municipality, "/gemeente/vacatures", "h1"));
+        pages.Add(("gemeente-hoe-tellen-we-dit", gemeente, JobsyRoles.Municipality, "/gemeente/hoe-tellen-we-dit", "h1"));
+        pages.Add(("school-toestemming-gemeente", director, JobsyRoles.SchoolAdmin, "/school/privacy", "#gemeente"));
 
         foreach (var (width, height, suffix) in new[] { (1280, 900, "1280"), (390, 844, "390") })
         {
-            await using var context = await _browser.NewContextAsync(new()
+            foreach (var p in pages)
             {
-                ViewportSize = new ViewportSize { Width = width, Height = height },
-                IgnoreHTTPSErrors = true
-            });
-            var page = await context.NewPageAsync();
-            var dashReturn = Uri.EscapeDataString("/gemeente");
-            await page.GotoAsync(
-                $"{baseUrl}/__test/staff?user={_seed.UserId:D}&role=Municipality&return={dashReturn}",
-                new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
-            await page.Locator(".gm-title-row h1, .sch-shell h1").First.WaitForAsync(new() { Timeout = 120_000 });
-            await page.ScreenshotAsync(new()
-            {
-                Path = Path.Combine(outDir, $"gemeente-dashboard-{suffix}.png"),
-                FullPage = true
-            });
+                await using var context = await _browser.NewContextAsync(new()
+                {
+                    ViewportSize = new ViewportSize { Width = width, Height = height },
+                    IgnoreHTTPSErrors = true
+                });
+                var page = await context.NewPageAsync();
+                var errors = new List<string>();
+                page.Console += (_, msg) =>
+                {
+                    if (msg.Type == "error")
+                    {
+                        errors.Add(msg.Text);
+                    }
+                };
+                await page.GotoAsync(
+                    $"{baseUrl}/__test/staff?user={p.User:D}&role={p.Role}&return={Uri.EscapeDataString(p.Path)}",
+                    new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
+                await page.Locator(p.Ready).First.WaitForAsync(new() { Timeout = 120_000 });
+                Assert.DoesNotContain("konden niet worden geladen", await page.ContentAsync(), StringComparison.OrdinalIgnoreCase);
+                if (p.Name.StartsWith("school-", StringComparison.Ordinal))
+                {
+                    await page.Locator("#gemeente").ScrollIntoViewIfNeededAsync();
+                    await page.Locator("#gemeente").ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png") });
+                }
+                else
+                {
+                    await page.ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png"), FullPage = true });
+                }
 
-            if (width >= 1000)
-            {
-                await page.EvaluateAsync(
-                    "y => window.scrollTo(0, y)",
-                    await page.EvaluateAsync<int>("() => Math.floor(document.body.scrollHeight / 3)"));
-                await page.ScreenshotAsync(new()
-                {
-                    Path = Path.Combine(outDir, $"gemeente-dashboard-mid-{suffix}.png"),
-                    FullPage = false
-                });
-                await page.EvaluateAsync("() => window.scrollTo(0, document.body.scrollHeight)");
-                await page.ScreenshotAsync(new()
-                {
-                    Path = Path.Combine(outDir, $"gemeente-dashboard-foot-{suffix}.png"),
-                    FullPage = false
-                });
+                Assert.Empty(errors);
             }
-
-            var vacReturn = Uri.EscapeDataString("/gemeente/vacatures");
-            await page.GotoAsync(
-                $"{baseUrl}/__test/staff?user={_seed.UserId:D}&role=Municipality&return={vacReturn}",
-                new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
-            await page.Locator(".gm-title-row h1, .sch-shell h1").First.WaitForAsync(new() { Timeout = 120_000 });
-            await page.ScreenshotAsync(new()
-            {
-                Path = Path.Combine(outDir, $"gemeente-vacatures-{suffix}.png"),
-                FullPage = true
-            });
-
-            var scholenReturn = Uri.EscapeDataString("/gemeente/scholen");
-            await page.GotoAsync(
-                $"{baseUrl}/__test/staff?user={_seed.UserId:D}&role=Municipality&return={scholenReturn}",
-                new() { WaitUntil = WaitUntilState.Load, Timeout = 120_000 });
-            await page.Locator(".gm-title-row h1").First.WaitForAsync(new() { Timeout = 120_000 });
-            await page.ScreenshotAsync(new()
-            {
-                Path = Path.Combine(outDir, $"gemeente-scholen-{suffix}.png"),
-                FullPage = true
-            });
         }
     }
 
@@ -162,11 +153,13 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
             {
                 Id = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeef"),
                 MunicipalitiesEnabled = true,
+                SchoolsEnabled = true,
             });
         }
         else
         {
             row.MunicipalitiesEnabled = true;
+            row.SchoolsEnabled = true;
         }
 
         await db.SaveChangesAsync();
@@ -175,78 +168,15 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         scope.ServiceProvider.GetService<IFeatureFlags>()?.Invalidate();
     }
 
-    private async Task<GemeenteSeed> SeedMunicipalityPortalAsync()
+    private async Task SeedZeelandAsync()
     {
         await using var scope = _api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
-        var companyId = Guid.NewGuid();
-        var municipalityId = Guid.NewGuid();
-        var userId = Guid.NewGuid();
-        var schoolId = Guid.NewGuid();
-        db.Companies.Add(new Company
-        {
-            Id = companyId,
-            Name = "Gemeente Screenshotstad",
-            KvkNumber = "76543210",
-            Type = CompanyType.Employer,
-            Location = new GeoPoint(51.99, 4.21),
-            VerificationStatus = CompanyVerificationStatus.Verified
-        });
-        db.Municipalities.Add(new Municipality
-        {
-            Id = municipalityId,
-            Name = "Gemeente Screenshotstad",
-            CompanyId = companyId,
-            IsActive = true,
-            CreatedAtUtc = DateTime.UtcNow
-        });
-        db.Schools.Add(new School
-        {
-            Id = schoolId,
-            Name = "Scholen screenshot",
-            City = "Naaldwijk",
-            IsActive = true,
-            CreatedAtUtc = DateTime.UtcNow,
-            CreatedByUserId = _api.AdminId
-        });
-        db.MunicipalitySchoolLinks.Add(new MunicipalitySchoolLink
-        {
-            MunicipalityId = municipalityId,
-            SchoolId = schoolId,
-            ShareStatisticsWithMunicipality = true,
-            LinkedAtUtc = DateTime.UtcNow
-        });
-        var year = SchoolYear.Current(DateOnly.FromDateTime(DateTime.UtcNow));
-        db.SchoolClassAggregates.Add(new SchoolClassAggregate
-        {
-            Id = Guid.NewGuid(),
-            SchoolId = schoolId,
-            SchoolYearStart = year,
-            ClassLabel = "8A",
-            Level = SchoolLevel.Groep78,
-            QuestionSet = PupilQuestionSet.Groep78,
-            Year = 8,
-            PupilCount = 28,
-            CompletedCount = 22,
-            DreamJobCountsJson = """{"Dierenarts":12,"Leraar":8}""",
-            CompetenceBandCountsJson = """{"Samenwerken":{"strong":18},"Doorzetten":{"strong":15}}"""
-        });
-        db.Users.Add(new User
-        {
-            Id = userId,
-            Email = "gemeente-screenshot@test.local",
-            FullName = "Gemeente screenshot",
-            Role = UserRole.Municipality,
-            MunicipalityId = municipalityId,
-            CompanyId = companyId,
-            IsActive = true,
-            SessionVersion = 0
-        });
-        await db.SaveChangesAsync();
-        return new GemeenteSeed(userId, municipalityId);
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Lobsy:DeploymentEnvironment"] = "Acceptatie" })
+            .Build();
+        Assert.True(await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(db, config, NullLogger.Instance));
     }
-
-    private sealed record GemeenteSeed(Guid UserId, Guid MunicipalityId);
 
     private sealed class GemeenteWebFactory : WebWebApplicationFactory
     {
@@ -270,7 +200,8 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                     ["ApiBaseUrl"] = "http://api.test/",
                     ["CLOUDFLARE_ORIGIN_SECRET"] = "",
                     ["JobsyAuth:Jwt:PrivateKeyPem"] = Jobsy.Core.Security.JobsyAccessToken.DevelopmentPrivateKeyPem,
-                    ["JobsyFeatures:MunicipalitiesEnabled"] = "true"
+                    ["JobsyFeatures:MunicipalitiesEnabled"] = "true",
+                    ["JobsyFeatures:SchoolsEnabled"] = "true"
                 });
             });
             builder.ConfigureTestServices(services =>
