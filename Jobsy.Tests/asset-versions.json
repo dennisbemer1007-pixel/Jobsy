@@ -132,7 +132,7 @@
     "v": "20261006-02"
   },
   "css/features/gemeente.css": {
-    "sha256": "ef48c6bb5742565f67c63fc710c58968f5e89b999916dfb38467c3f778c2fdd2",
+    "sha256": "9f4433ab8f89f57148e0abd9f079b0789888efdb779adc8cfb7c0453c8ce05f2",
     "v": "20261230-01"
   },
   "css/features/gevoelig-werkervaring.css": {
@@ -364,7 +364,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "f1a386d4e8d615f718b6c2bd4b40f2d9284ed4f5d4d70f488fea8fa3524c2673",
+    "sha256": "4f0ba4140f68d854cafe2a5b17438b2b24946ae39ec8829ab90dbfb88712da5c",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {

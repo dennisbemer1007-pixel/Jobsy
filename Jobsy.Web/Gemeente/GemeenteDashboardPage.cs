@@ -770,15 +770,15 @@ public static class GemeenteDashboardPage
         }
         else
         {
-            sb.Append("<div class=\"v2-table-wrap\"><table class=\"v2-table v2-table--mobile-detail\"><thead><tr><th scope=\"col\">Sector</th><th scope=\"col\" class=\"num\">Open</th><th scope=\"col\" class=\"num\">Sollicitaties</th><th scope=\"col\" class=\"num\">Na 14 dagen geen reactie</th><th scope=\"col\" class=\"num\">Gemiddeld dagen tot vervuld</th></tr></thead><tbody>");
+            sb.Append("<div class=\"v2-table-wrap\"><table class=\"v2-table v2-table--compact v2-table--mobile-detail\"><thead><tr><th scope=\"col\">Sector</th><th scope=\"col\" class=\"num\">Open</th><th scope=\"col\" class=\"num\">Sollicitaties</th><th scope=\"col\" class=\"num\">Na 14 dagen geen reactie</th><th scope=\"col\" class=\"num\" title=\"Gemiddeld aantal dagen tot vervuld\">Gem. vervuld</th></tr></thead><tbody>");
             foreach (var s in v.Sectors)
             {
-                var avg = s.AvgDaysToFill is null ? "–" : s.AvgDaysToFill.IsHidden ? "minder dan 5 vervuld" : $"{s.AvgDaysToFill.Value} dagen";
+                var avg = s.AvgDaysToFill is null ? "–" : s.AvgDaysToFill.IsHidden ? "minder dan 5" : $"{s.AvgDaysToFill.Value} dagen";
                 sb.Append("<tr><td class=\"m-head\"><strong>").Append(E(s.Sector)).Append("</strong></td>");
                 KindCell(sb, "Open", E(Fmt(s.Open)));
                 KindCell(sb, "Sollicitaties", E(Fmt(s.Applications)));
                 KindCell(sb, "Na 14 dagen geen reactie", NoReactionPill(s.NoReaction));
-                KindCell(sb, "Gemiddeld dagen tot vervuld", E(avg));
+                KindCell(sb, "Gem. vervuld", E(avg));
                 sb.Append("</tr>");
             }
 

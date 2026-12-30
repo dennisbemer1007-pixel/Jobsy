@@ -59,14 +59,14 @@ public static class SchoolMunicipalityConsentSsr
                 .Append("<input type=\"hidden\" name=\"municipalityId\" value=\"").Append(c.MunicipalityId.ToString("D")).Append("\" />");
             if (c.Status == "granted")
             {
-                sb.Append("<button type=\"submit\" class=\"btn-secondary\" name=\"share\" value=\"false\">Toestemming intrekken</button>");
+                sb.Append("<button type=\"submit\" class=\"btn-compact sch-gm-consent__secondary\" name=\"share\" value=\"false\">Toestemming intrekken</button>");
             }
             else
             {
                 sb.Append("<button type=\"submit\" class=\"btn-primary\" name=\"share\" value=\"true\">Ja, deel de totalen</button>");
                 if (c.Status == "pending")
                 {
-                    sb.Append("<button type=\"submit\" class=\"btn-secondary\" name=\"share\" value=\"false\">Nee, nu niet</button>");
+                    sb.Append("<button type=\"submit\" class=\"btn-compact sch-gm-consent__secondary\" name=\"share\" value=\"false\">Nee, nu niet</button>");
                 }
             }
 

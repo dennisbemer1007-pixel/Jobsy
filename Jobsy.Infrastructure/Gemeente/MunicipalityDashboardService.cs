@@ -872,6 +872,11 @@ internal sealed class MunicipalityDashboardBuilder
             {
                 other += extra.Value;
             }
+
+            if (dreamRows.Count > 0 && undecided >= MunicipalityPrivacy.MinCount)
+            {
+                dreamRows.Add(CountRow("Weet ik nog niet", undecided, n, "muted"));
+            }
         }
 
         var opportunityKeys = ParseKeys(_data.Municipality.OpportunityDreamJobKeysJson);

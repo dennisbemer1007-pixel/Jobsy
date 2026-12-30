@@ -269,6 +269,7 @@ body { overflow-x: hidden; }
 }
 .v2-filter { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 1 1 150px; max-width: 220px; }
 .v2-filter label { font-size: 0.74rem; font-weight: 700; color: var(--v2-muted); }
+.v2-filter[hidden] { display: none; }
 .v2-select {
   appearance: none;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230A2044' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 11px center;
@@ -502,6 +503,9 @@ body { overflow-x: hidden; }
 .v2-table td { padding: 10px 10px; border-bottom: 1px solid var(--v2-line-soft); color: var(--v2-ink); vertical-align: middle; }
 .v2-table tr:last-child td { border-bottom: 0; }
 .v2-table th.num, .v2-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-table th.num { white-space: normal; line-height: 1.25; }
+.v2-table--compact th, .v2-table--compact td { padding-left: 6px; padding-right: 6px; }
+.v2-table--compact td.num { white-space: normal; }
 .v2-pill {
   display: inline-flex; align-items: center; gap: 5px;
   font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap;

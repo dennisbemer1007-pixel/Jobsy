@@ -264,7 +264,7 @@ public static class MunicipalityCatalog
         ("Innovatie", "Innovatie / probleemoplossen", "Of je nieuwe wegen zoekt als iets vastloopt."),
     ];
 
-    public const int JobSeekerStrongMinPercent = 70;
+    public const int JobSeekerStrongMinPercent = Rules.CompetencySkillBands.StrongMin;
     public const int MatchWindowDays = 30;
     public const int NoReactionDays = 14;
     public const double BikeMinutes = 30;
