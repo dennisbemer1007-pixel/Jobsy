@@ -113,5 +113,8 @@ public enum PlatformFeature
     /// Employer Loopbaan-APK for teams (employee codes, manager sheet, comparison). Default false.
     /// Requires <see cref="Employers"/> when enabled.
     /// </summary>
-    EmployerLoopbaanApk
+    EmployerLoopbaanApk,
+
+    /// <summary>Municipality portal (dashboard, vacatures). Default false until enabled in platform settings.</summary>
+    Municipalities
 }

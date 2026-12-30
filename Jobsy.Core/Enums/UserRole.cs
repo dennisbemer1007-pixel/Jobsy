@@ -17,5 +17,8 @@ public enum UserRole
     /// <summary>School administrator (Lobsy voor scholen). Mandatory 2FA.</summary>
     SchoolAdmin = 8,
     /// <summary>Teacher (Lobsy voor scholen). Mandatory 2FA; sees only assigned classes.</summary>
-    Teacher = 9
+    Teacher = 9,
+
+    /// <summary>Municipality dashboard (Lobsy voor gemeenten). Sees only anonymous totals for linked area.</summary>
+    Municipality = 10
 }

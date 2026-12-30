@@ -78,7 +78,8 @@ public sealed class FeatureFlags : IFeatureFlags
                 snap.UwvFeaturesEnabled,
                 ActivityLogEnabled: snap.ActivityLogEnabled,
                 CandidateCoachTonePreferencesEnabled: snap.CandidateCoachTonePreferencesEnabled,
-                EmployerLoopbaanApkEnabled: snap.EmployerLoopbaanApkEnabled);
+                EmployerLoopbaanApkEnabled: snap.EmployerLoopbaanApkEnabled,
+                MunicipalitiesEnabled: snap.MunicipalitiesEnabled);
             _cache.Set(CacheKey, flags, CacheTtl);
             return flags;
         }

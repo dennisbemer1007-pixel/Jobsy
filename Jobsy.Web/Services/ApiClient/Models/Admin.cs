@@ -240,6 +240,7 @@ public sealed class PlatformFeatureItem
     public bool CandidateInsightsUnlockPerBranch { get; set; }
     // moves into PlatformSettingsCatalog group "Scholen"
     public bool SchoolsEnabled { get; set; }
+    public bool MunicipalitiesEnabled { get; set; }
     public bool SchoolPerCodeResultsEnabled { get; set; } = true;
     public int SchoolRetentionCutoffMonth { get; set; } = 7;
     public int SchoolRetentionCutoffDay { get; set; } = 31;
@@ -310,6 +311,7 @@ public sealed class PlatformFeaturePatch
     public int? CandidateInsightsUnlockDays { get; set; }
     public bool? CandidateInsightsUnlockPerBranch { get; set; }
     public bool? SchoolsEnabled { get; set; }
+    public bool? MunicipalitiesEnabled { get; set; }
     public bool? SchoolPerCodeResultsEnabled { get; set; }
     public int? SchoolRetentionCutoffMonth { get; set; }
     public int? SchoolRetentionCutoffDay { get; set; }

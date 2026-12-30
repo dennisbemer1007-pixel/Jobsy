@@ -230,6 +230,8 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             row.EmployerLoopbaanApkEnabled = employerLoopbaanApk;
         }
 
+        ApplyAdminBoolUpdate(row, "MunicipalitiesEnabled", update.MunicipalitiesEnabled, v => row.MunicipalitiesEnabled = v);
+
         if (update.LoopbaanApkBasisPrice is not null)
         {
             row.LoopbaanApkBasisPrice = string.IsNullOrWhiteSpace(update.LoopbaanApkBasisPrice)
@@ -481,6 +483,17 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             false,
             "ParentQuestionnaireEnabled");
 
+    private bool ResolveMunicipalitiesEnabled(PlatformFeatureSettings? row)
+    {
+        var stored = row?.MunicipalitiesEnabled ?? false;
+        if (bool.TryParse(_configuration["JobsyFeatures:MunicipalitiesEnabled"], out var configured))
+        {
+            stored = configured;
+        }
+
+        return ResolveAdminBool(row, "MunicipalitiesEnabled", stored, stored, configurationKey: null);
+    }
+
     private bool ResolveAdminBool(
         PlatformFeatureSettings? row,
         string key,
@@ -665,6 +678,7 @@ public sealed class PlatformFeatureService : IPlatformFeatureService
             ResolveTestDepthValueMockupEnabled(row),
             ResolveG78ContrastQuestionsEnabled(row),
             ResolveParentQuestionnaireEnabled(row),
+            ResolveMunicipalitiesEnabled(row),
             AdminOverriddenFlagKeys: PlatformFeatureFlagOverrides.Parse(row?.AdminFlagOverridesJson).OrderBy(k => k, StringComparer.Ordinal).ToList(),
             CandidateApplyRateLimitRules.ResolvePerMinute(row?.CandidateApplyPerMinuteLimit),
             CandidateApplyRateLimitRules.ResolvePerHour(row?.CandidateApplyPerHourLimit),

@@ -752,6 +752,17 @@ public static class PlatformSettingsCatalog
             ConfirmWhen: PlatformSettingConfirmWhen.Both));
 
         list.Add(new PlatformSettingDescriptor(
+            Key: "MunicipalitiesEnabled",
+            Group: GroupScholen,
+            TitleKey: "AdminSettings.MunicipalitiesEnabled.Title",
+            DescriptionKey: "AdminSettings.MunicipalitiesEnabled.Desc",
+            Kind: PlatformSettingKind.Bool,
+            Read: s => s.MunicipalitiesEnabled,
+            Write: v => new PlatformFeatureUpdate(MunicipalitiesEnabled: ToBool(v)),
+            ShowOnDashboard: true,
+            ConfirmWhen: PlatformSettingConfirmWhen.Both));
+
+        list.Add(new PlatformSettingDescriptor(
             Key: "SchoolPerCodeResultsEnabled",
             Group: GroupScholen,
             TitleKey: "AdminSettings.Schools.PerCode.Title",
@@ -999,6 +1010,7 @@ public static class PlatformSettingsCatalog
         int? insightsUnlockDays = null;
         bool? insightsPerBranch = null;
         bool? schoolsEnabled = null;
+        bool? municipalitiesEnabled = null;
         bool? schoolPerCode = null;
         int? schoolRetentionMonth = null;
         int? schoolRetentionDay = null;
@@ -1071,6 +1083,7 @@ public static class PlatformSettingsCatalog
             if (p.CandidateInsightsUnlockDays is not null) insightsUnlockDays = p.CandidateInsightsUnlockDays;
             if (p.CandidateInsightsUnlockPerBranch is not null) insightsPerBranch = p.CandidateInsightsUnlockPerBranch;
             if (p.SchoolsEnabled is not null) schoolsEnabled = p.SchoolsEnabled;
+            if (p.MunicipalitiesEnabled is not null) municipalitiesEnabled = p.MunicipalitiesEnabled;
             if (p.SchoolPerCodeResultsEnabled is not null) schoolPerCode = p.SchoolPerCodeResultsEnabled;
             if (p.SchoolRetentionCutoffMonth is not null) schoolRetentionMonth = p.SchoolRetentionCutoffMonth;
             if (p.SchoolRetentionCutoffDay is not null) schoolRetentionDay = p.SchoolRetentionCutoffDay;
@@ -1237,6 +1250,7 @@ public static class PlatformSettingsCatalog
             CandidateInsightsUnlockDays: insightsUnlockDays,
             CandidateInsightsUnlockPerBranch: insightsPerBranch,
             SchoolsEnabled: schoolsEnabled,
+            MunicipalitiesEnabled: municipalitiesEnabled,
             SchoolPerCodeResultsEnabled: schoolPerCode,
             SchoolRetentionCutoffMonth: schoolRetentionMonth,
             SchoolRetentionCutoffDay: schoolRetentionDay,

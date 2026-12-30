@@ -13,6 +13,7 @@ public static class JobsyPolicies
     public const string RequireSchoolAdmin = "RequireSchoolAdmin";
     public const string RequireTeacher = "RequireTeacher";
     public const string RequireSchoolStaff = "RequireSchoolStaff";
+    public const string RequireMunicipality = "RequireMunicipality";
     public const string RequireApiKey = "RequireApiKey";
 
     /// <summary>Pupil code session (scheme <c>Pupil</c> only — never staff/candidate cookies).</summary>

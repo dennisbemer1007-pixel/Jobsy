@@ -84,6 +84,9 @@ public class Vacancy
     /// </summary>
     public bool SuitableFor65Plus { get; set; }
 
+    /// <summary>Gemeente vacature: also recruiting abroad (dashboard buitenland-tabel).</summary>
+    public bool RecruitsAbroad { get; set; }
+
     /// <summary>
     /// Stage-exclusiviteit (masterdata). Alleen relevant bij <see cref="VacancyKind.Internship"/>.
     /// Null / open-optie = zichtbaar en solliciteerbaar voor iedereen.

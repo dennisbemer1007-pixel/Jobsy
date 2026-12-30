@@ -80,6 +80,7 @@ public static class FeatureFlagRegistry
             Def("VacancyContentModerationEnabled", FeatureFlagAdminGroup.Werkgever, null, exposedOnPublicEndpoint: false, defaultValue: true),
 
             Def("SchoolsEnabled", FeatureFlagAdminGroup.Scholen, PlatformFeature.Schools, pub, false),
+            Def("MunicipalitiesEnabled", FeatureFlagAdminGroup.Scholen, PlatformFeature.Municipalities, pub, false, "JobsyFeatures:MunicipalitiesEnabled"),
             Def("PupilPassportV2Enabled", FeatureFlagAdminGroup.Scholen, PlatformFeature.PupilPassportV2, pub, false, "JobsyFeatures:PupilPassportV2Enabled"),
             Def("StudentPassportEnabled", FeatureFlagAdminGroup.Scholen, PlatformFeature.StudentPassport, pub, false, "Jobsy:StudentPassportEnabled"),
             Def("G78ContrastQuestionsEnabled", FeatureFlagAdminGroup.Scholen, null, exposedOnPublicEndpoint: false, defaultValue: false),

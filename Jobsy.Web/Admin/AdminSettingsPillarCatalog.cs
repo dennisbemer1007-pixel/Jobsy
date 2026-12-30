@@ -8,6 +8,7 @@ public static class AdminSettingsPillarCatalog
         {
             // Scholen (7)
             ["SchoolsEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.ScholenOnOff"),
+            ["MunicipalitiesEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.ScholenOnOff"),
             ["PupilPassportV2Enabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Paspoorten"),
             ["StudentPassportEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.Paspoorten"),
             ["G78ContrastQuestionsEnabled"] = (AdminSettingsPillar.Scholen, "AdminPillar.Settings.Group.VragenResultaten"),

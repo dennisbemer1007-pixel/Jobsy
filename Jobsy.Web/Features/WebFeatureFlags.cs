@@ -91,7 +91,8 @@ public sealed class WebFeatureFlags : IFeatureFlags
                 dto?.UwvFeaturesEnabled ?? true,
                 dto?.ActivityLogEnabled ?? false,
                 dto?.CandidateCoachTonePreferencesEnabled ?? false,
-                dto?.EmployerLoopbaanApkEnabled ?? false);
+                dto?.EmployerLoopbaanApkEnabled ?? false,
+                MunicipalitiesEnabled: dto?.MunicipalitiesEnabled ?? false);
             flags = ApplyAcceptatieConfigOverrides(flags);
             _lastKnown = flags;
             _cache.Set(CacheKey, flags, CacheTtl);
@@ -254,5 +255,8 @@ public sealed class WebFeatureFlags : IFeatureFlags
 
         [JsonPropertyName("candidateCoachTonePreferencesEnabled")]
         public bool CandidateCoachTonePreferencesEnabled { get; set; }
+
+        [JsonPropertyName("municipalitiesEnabled")]
+        public bool MunicipalitiesEnabled { get; set; }
     }
 }

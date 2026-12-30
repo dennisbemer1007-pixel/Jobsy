@@ -5423,6 +5423,101 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.ToTable("MinimumWageRates");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.Municipality", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Point>("CenterLocation")
+                        .HasColumnType("geometry(Point, 4326)");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MatchRadiusKm")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.ToTable("Municipalities");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MunicipalityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MunicipalityId");
+
+                    b.ToTable("MunicipalityRegions", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegionPlace", b =>
+                {
+                    b.Property<Guid>("RegionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PlaceName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("RegionId", "PlaceName");
+
+                    b.ToTable("MunicipalityRegionPlaces", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalitySchoolLink", b =>
+                {
+                    b.Property<Guid>("MunicipalityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SchoolKindLabel")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("ShareStatisticsWithMunicipality")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("MunicipalityId", "SchoolId");
+
+                    b.HasIndex("SchoolId")
+                        .IsUnique();
+
+                    b.ToTable("MunicipalitySchoolLinks");
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.NotificationPreference", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -6321,6 +6416,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
                     b.Property<int>("MinimumSessionVersion")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("MunicipalitiesEnabled")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("OccupationDayInLifeEnabled")
                         .HasColumnType("boolean");
@@ -9616,6 +9714,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("MfaLockoutUntilUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("MunicipalityId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("OpenForWork")
                         .HasColumnType("boolean");
 
@@ -9752,6 +9853,8 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("IsSystemAdminAccount");
 
                     b.HasIndex("IsTestAccount");
+
+                    b.HasIndex("MunicipalityId");
 
                     b.HasIndex("ReferredByAmbassadeurUserId");
 
@@ -10118,6 +10221,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
                     b.Property<Guid?>("ReadyMarkedByUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("RecruitsAbroad")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("RequestedExtend")
                         .HasColumnType("boolean");
@@ -12356,6 +12462,56 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.Municipality", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegion", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Municipality", "Municipality")
+                        .WithMany("Regions")
+                        .HasForeignKey("MunicipalityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Municipality");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegionPlace", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.MunicipalityRegion", "Region")
+                        .WithMany("Places")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalitySchoolLink", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Municipality", "Municipality")
+                        .WithMany("SchoolLinks")
+                        .HasForeignKey("MunicipalityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Jobsy.Core.Entities.Scholen.School", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Municipality");
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.NotificationPreference", b =>
                 {
                     b.HasOne("Jobsy.Core.Entities.User", "User")
@@ -13239,6 +13395,11 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Jobsy.Core.Entities.Municipality", "Municipality")
+                        .WithMany()
+                        .HasForeignKey("MunicipalityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Jobsy.Core.Entities.User", "ReferredByAmbassadeurUser")
                         .WithMany()
                         .HasForeignKey("ReferredByAmbassadeurUserId")
@@ -13250,6 +13411,8 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Company");
+
+                    b.Navigation("Municipality");
 
                     b.Navigation("ReferredByAmbassadeurUser");
                 });
@@ -13684,6 +13847,18 @@ namespace Jobsy.Infrastructure.Data.Migrations
             modelBuilder.Entity("Jobsy.Core.Entities.KandidatenkaartInviteCampaign", b =>
                 {
                     b.Navigation("Deliveries");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Municipality", b =>
+                {
+                    b.Navigation("Regions");
+
+                    b.Navigation("SchoolLinks");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegion", b =>
+                {
+                    b.Navigation("Places");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Region", b =>

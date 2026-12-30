@@ -299,6 +299,35 @@ public static partial class PageAssetCatalog
         return list;
     }
 
+    private static readonly string[] GemeenteSsrCoreCss =
+    [
+        WwwrootAssetCatalog.UrlLeadingSlash("css/tokens.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/app.min.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/stijl-a.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/form-fields.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/enterprise-ui.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/scholen.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/gemeente.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-ssr-chrome.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-assistant-panel.css"),
+    ];
+
+    public static IReadOnlyList<string> StylesheetsForGemeenteSsr(string? rawPath = null)
+    {
+        var list = new List<string>(GemeenteSsrCoreCss.Length + 4);
+        list.AddRange(GemeenteSsrCoreCss);
+        foreach (var url in RouteStylesheets(rawPath))
+        {
+            if (!list.Contains(url, StringComparer.Ordinal))
+            {
+                list.Add(url);
+            }
+        }
+
+        return list;
+    }
+
     public static IReadOnlyList<string> StylesheetsFor(Area areas, string? rawPath = null)
     {
         var list = new List<string>(BlazorCoreCss.Length + 24);

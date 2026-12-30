@@ -44,6 +44,10 @@ public class User
     /// </summary>
     public Guid? SchoolId { get; set; }
 
+    /// <summary>Municipality for <see cref="UserRole.Municipality"/>. One municipality per account.</summary>
+    public Guid? MunicipalityId { get; set; }
+    public Municipality? Municipality { get; set; }
+
     public DateOnly? DateOfBirth { get; set; }
     public bool OpenForWork { get; set; }
 

@@ -481,6 +481,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
                     CandidateInsightsUnlockDays: request.CandidateInsightsUnlockDays,
                     CandidateInsightsUnlockPerBranch: request.CandidateInsightsUnlockPerBranch,
                     SchoolsEnabled: request.SchoolsEnabled,
+                    MunicipalitiesEnabled: request.MunicipalitiesEnabled,
                     SchoolPerCodeResultsEnabled: request.SchoolPerCodeResultsEnabled,
                     SchoolRetentionCutoffMonth: request.SchoolRetentionCutoffMonth,
                     SchoolRetentionCutoffDay: request.SchoolRetentionCutoffDay,
@@ -602,6 +603,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
         Add("CandidateInsightsUnlockDays", before.CandidateInsightsUnlockDays.ToString(), after.CandidateInsightsUnlockDays.ToString());
         Add("CandidateInsightsUnlockPerBranch", before.CandidateInsightsUnlockPerBranch.ToString(), after.CandidateInsightsUnlockPerBranch.ToString());
         Add("SchoolsEnabled", before.SchoolsEnabled.ToString(), after.SchoolsEnabled.ToString());
+        Add("MunicipalitiesEnabled", before.MunicipalitiesEnabled.ToString(), after.MunicipalitiesEnabled.ToString());
         Add("SchoolPerCodeResultsEnabled", before.SchoolPerCodeResultsEnabled.ToString(), after.SchoolPerCodeResultsEnabled.ToString());
         Add("SchoolRetentionCutoffMonth", before.SchoolRetentionCutoffMonth.ToString(), after.SchoolRetentionCutoffMonth.ToString());
         Add("SchoolRetentionCutoffDay", before.SchoolRetentionCutoffDay.ToString(), after.SchoolRetentionCutoffDay.ToString());
@@ -708,7 +710,8 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
             occupationDayInLifeEnabled = snap.OccupationDayInLifeEnabled,
             testEditModeEnabled = snap.TestEditModeEnabled,
             samplePdfEnabled = snap.SamplePdfEnabled,
-            testDepthValueMockupEnabled = snap.TestDepthValueMockupEnabled
+            testDepthValueMockupEnabled = snap.TestDepthValueMockupEnabled,
+            municipalitiesEnabled = snap.MunicipalitiesEnabled
         });
     }
 
@@ -1008,6 +1011,7 @@ CandidateInsightsEnabled: request.CandidateInsightsEnabled,
             snap.CandidateInsightsUnlockDays,
             snap.CandidateInsightsUnlockPerBranch,
             snap.SchoolsEnabled,
+            snap.MunicipalitiesEnabled,
             snap.SchoolPerCodeResultsEnabled,
             snap.SchoolRetentionCutoffMonth,
             snap.SchoolRetentionCutoffDay,

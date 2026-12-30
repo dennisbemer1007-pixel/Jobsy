@@ -46,7 +46,8 @@ public sealed record FeatureFlagSnapshot(
     bool UwvFeaturesEnabled = true,
     bool ActivityLogEnabled = false,
     bool CandidateCoachTonePreferencesEnabled = false,
-    bool EmployerLoopbaanApkEnabled = false)
+    bool EmployerLoopbaanApkEnabled = false,
+    bool MunicipalitiesEnabled = false)
 {
     public static FeatureFlagSnapshot Defaults { get; } = new(
         EmployersEnabled: false,
@@ -88,6 +89,7 @@ public sealed record FeatureFlagSnapshot(
         PlatformFeature.ActivityLog => ActivityLogEnabled,
         PlatformFeature.CandidateCoachTonePreferences => CandidateCoachTonePreferencesEnabled,
         PlatformFeature.EmployerLoopbaanApk => EmployerLoopbaanApkEnabled,
+        PlatformFeature.Municipalities => MunicipalitiesEnabled,
         _ => false
     };
 }

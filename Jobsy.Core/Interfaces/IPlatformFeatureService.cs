@@ -88,6 +88,7 @@ public sealed record PlatformFeatureSnapshot(
     bool G78ContrastQuestionsEnabled = false,
     /// <summary>Parent 20-question observer flow on /ouder. Default false.</summary>
     bool ParentQuestionnaireEnabled = false,
+    bool MunicipalitiesEnabled = false,
     IReadOnlyList<string>? AdminOverriddenFlagKeys = null,
     int CandidateApplyPerMinuteLimit = CandidateApplyRateLimitRules.DefaultPerMinute,
     int CandidateApplyPerHourLimit = CandidateApplyRateLimitRules.DefaultPerHour,
@@ -181,6 +182,7 @@ public sealed record PlatformFeatureUpdate(
     bool? TestDepthValueMockupEnabled = null,
     bool? G78ContrastQuestionsEnabled = null,
     bool? ParentQuestionnaireEnabled = null,
+    bool? MunicipalitiesEnabled = null,
     IReadOnlyList<string>? ClearAdminFlagOverrideKeys = null,
     int? CandidateApplyPerMinuteLimit = null,
     int? CandidateApplyPerHourLimit = null,
