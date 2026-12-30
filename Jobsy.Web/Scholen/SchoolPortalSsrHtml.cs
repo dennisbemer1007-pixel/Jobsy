@@ -1327,7 +1327,8 @@ public static class SchoolPortalSsrHtml
         CultureState culture,
         string? deleteError,
         string? deleteDone,
-        string deleteConfirmValue)
+        string deleteConfirmValue,
+        string? municipalityConsentHtml = null)
     {
         var sb = new StringBuilder();
         sb.Append("<header class=\"sch-page-header\"><h1>");
@@ -1335,6 +1336,7 @@ public static class SchoolPortalSsrHtml
         sb.Append("</h1><p class=\"muted\">");
         sb.Append(E(culture["School.Privacy.Lead"]));
         sb.Append("</p></header>");
+        sb.Append(municipalityConsentHtml);
 
         sb.Append("<section class=\"sch-card\"><h2>");
         sb.Append(E(culture["School.Privacy.Agreement"]));

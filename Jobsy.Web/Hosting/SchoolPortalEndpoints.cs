@@ -53,7 +53,7 @@ public static class SchoolPortalEndpoints
                     var dash = await api.GetSchoolDashboardAsync(ct);
                     return dash is null
                         ? SchoolPortalRender.ErrorBody(culture["School.LoadFailed"])
-                        : SchoolPortalSsrHtml.Dashboard(dash, culture);
+                        : SchoolMunicipalityConsentSsr.HomeBanner(await LoadMunicipalityConsentsAsync(api, features, ct)) + SchoolPortalSsrHtml.Dashboard(dash, culture);
                 }
                 catch
                 {
@@ -451,15 +451,50 @@ public static class SchoolPortalEndpoints
                     "1" => culture["School.Privacy.DeleteYearDone"],
                     _ => null
                 };
+                var antiforgeryField = SchoolPortalSsrHelpers.AntiforgeryField(tokens);
+                var consents = await LoadMunicipalityConsentsAsync(api, features, ct);
+                var gemeente = http.Request.Query["gemeente"].ToString();
+                var consentHtml = SchoolMunicipalityConsentSsr.Block(
+                    consents,
+                    antiforgeryField,
+                    gemeente switch
+                    {
+                        "ok" => "Je keuze is opgeslagen.",
+                        "fout" => PortalActionError.Fallback,
+                        _ => null,
+                    },
+                    gemeente == "ok");
                 return SchoolPortalSsrHtml.Privacy(
                     privacy,
-                    SchoolPortalSsrHelpers.AntiforgeryField(tokens),
+                    antiforgeryField,
                     culture,
                     ResolveFormError(http),
                     done,
-                    "");
+                    "",
+                    consentHtml);
             },
             ct);
+
+    /// <summary>Gemeente sharing questions for this school; empty when the feature is off or the school is not linked.</summary>
+    internal static async Task<IReadOnlyList<Jobsy.Core.Contracts.Gemeente.SchoolMunicipalityConsentDto>> LoadMunicipalityConsentsAsync(
+        JobsyApiClient api,
+        IFeatureFlags features,
+        CancellationToken ct)
+    {
+        if (!await Jobsy.Core.Gemeente.MunicipalityFeatureGate.IsEnabledAsync(features, ct))
+        {
+            return [];
+        }
+
+        try
+        {
+            return await api.GetSchoolMunicipalityConsentAsync(ct);
+        }
+        catch (HttpRequestException)
+        {
+            return [];
+        }
+    }
 
     private static async Task<List<SchoolClassFormSsrHtml.TeacherOption>> LoadTeacherOptionsAsync(
         JobsyApiClient api,
