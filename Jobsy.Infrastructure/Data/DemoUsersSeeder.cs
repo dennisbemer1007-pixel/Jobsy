@@ -37,11 +37,7 @@ public static class DemoCandidateIds
 public static class DemoGemeenteIds
 {
     public static readonly Guid CompanyId = Guid.Parse("88888888-8888-8888-8888-888888888888");
-    public static readonly Guid MunicipalityId = Guid.Parse("88888888-8888-8888-8888-888888888887");
-    public static readonly Guid MunicipalUserId = Guid.Parse("cccccccc-2222-2222-2222-222222222222");
-    public static readonly Guid RegionalUserId = MunicipalUserId;
-    public static readonly Guid RegionWestId = Guid.Parse("88888888-8888-8888-8888-888888888881");
-    public static readonly Guid RegionOostId = Guid.Parse("88888888-8888-8888-8888-888888888882");
+    public static readonly Guid RegionalUserId = Guid.Parse("cccccccc-2222-2222-2222-222222222222");
 }
 
 internal static class DemoUsersSeeder
@@ -776,75 +772,17 @@ internal static class DemoUsersSeeder
             added++;
         }
 
-        if (!await db.Municipalities.AnyAsync(m => m.Id == DemoGemeenteIds.MunicipalityId))
-        {
-            db.Municipalities.Add(new Municipality
-            {
-                Id = DemoGemeenteIds.MunicipalityId,
-                Name = "Gemeente Westland (demo)",
-                CompanyId = DemoGemeenteIds.CompanyId,
-                CenterLocation = new GeoPoint(51.994, 4.209),
-                MatchRadiusKm = 22,
-                IsActive = true,
-                CreatedAtUtc = DateTime.UtcNow
-            });
-            added++;
-        }
-
-        if (!await db.MunicipalitySchoolLinks.AnyAsync(l => l.MunicipalityId == DemoGemeenteIds.MunicipalityId))
-        {
-            db.MunicipalitySchoolLinks.Add(new MunicipalitySchoolLink
-            {
-                MunicipalityId = DemoGemeenteIds.MunicipalityId,
-                SchoolId = DemoSchoolIds.SchoolId,
-                ShareStatisticsWithMunicipality = true,
-                LinkedAtUtc = DateTime.UtcNow
-            });
-            added++;
-        }
-
-        if (!await db.MunicipalityRegions.AnyAsync(r => r.MunicipalityId == DemoGemeenteIds.MunicipalityId))
-        {
-            db.MunicipalityRegions.Add(new MunicipalityRegion
-            {
-                Id = DemoGemeenteIds.RegionWestId,
-                MunicipalityId = DemoGemeenteIds.MunicipalityId,
-                Name = "Westland West",
-                SortOrder = 1,
-                Places =
-                [
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionWestId, PlaceName = "Naaldwijk" },
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionWestId, PlaceName = "Monster" },
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionWestId, PlaceName = "'s-Gravenzande" }
-                ]
-            });
-            db.MunicipalityRegions.Add(new MunicipalityRegion
-            {
-                Id = DemoGemeenteIds.RegionOostId,
-                MunicipalityId = DemoGemeenteIds.MunicipalityId,
-                Name = "Westland Oost",
-                SortOrder = 2,
-                Places =
-                [
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionOostId, PlaceName = "De Lier" },
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionOostId, PlaceName = "Maasland" },
-                    new MunicipalityRegionPlace { RegionId = DemoGemeenteIds.RegionOostId, PlaceName = "Wateringen" }
-                ]
-            });
-            added++;
-        }
-
         added += await EnsureUserAsync(db, new User
         {
-            Id = DemoGemeenteIds.MunicipalUserId,
+            Id = DemoGemeenteIds.RegionalUserId,
             Email = "gemeente@jobsy.local",
-            FullName = "Demo Gemeente",
-            Role = UserRole.Municipality,
-            MunicipalityId = DemoGemeenteIds.MunicipalityId,
+            FullName = "Demo Gemeente Regio",
+            Role = UserRole.RegionalManager,
             CompanyId = DemoGemeenteIds.CompanyId,
             IsActive = true
         });
 
+        await EnsureMembershipAsync(db, DemoGemeenteIds.RegionalUserId, DemoGemeenteIds.CompanyId);
         return added;
     }
 }
