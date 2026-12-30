@@ -107,7 +107,7 @@ public sealed partial class MunicipalityVacancyService(
             MunicipalityCatalog.CategoryField(v.CategoryFieldsJson, PlaceFieldKey) ?? string.Empty,
             WageText(v) ?? string.Empty,
             HoursText(v) ?? string.Empty,
-            v.EndDate == default ? string.Empty : v.EndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            v.EndDate == default ? string.Empty : v.EndDate.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture),
             v.Description);
     }
 

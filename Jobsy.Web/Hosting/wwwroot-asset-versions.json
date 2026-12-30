@@ -132,7 +132,7 @@
     "v": "20261006-02"
   },
   "css/features/gemeente.css": {
-    "sha256": "2c164b07e63cd52f8bc34a5dc4391dc04ffe0bce5f55521a293874193d1328d7",
+    "sha256": "ef48c6bb5742565f67c63fc710c58968f5e89b999916dfb38467c3f778c2fdd2",
     "v": "20261230-01"
   },
   "css/features/gevoelig-werkervaring.css": {
@@ -364,7 +364,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "27e092ff485eee7f3b8c33e02caa153239c025388ac5a8ead84f77800d4ee26f",
+    "sha256": "f1a386d4e8d615f718b6c2bd4b40f2d9284ed4f5d4d70f488fea8fa3524c2673",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {
@@ -522,6 +522,10 @@
   "js/feedback.js": {
     "sha256": "22dc7ae506a6078bbfddac9bc300ed45fbc0284251595b3c644e77c125a33cae",
     "v": "20261002-ch10"
+  },
+  "js/gemeente-portal.js": {
+    "sha256": "65adcda3c4c09c7dc8c45aa962a1d9e90bc474369e82ea123a3b3746f784db14",
+    "v": "20261230-02"
   },
   "js/gratis-dna.js": {
     "sha256": "42103d155e90b7cf9dbb2a74eb71ed64b597ccb1658275cc14ac55124325cdda",

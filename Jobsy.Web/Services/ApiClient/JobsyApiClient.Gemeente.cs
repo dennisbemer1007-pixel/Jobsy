@@ -4,94 +4,79 @@ namespace Jobsy.Web.Services;
 
 public sealed partial class JobsyApiClient
 {
-    public async Task<MunicipalityDashboardDto?> GetMunicipalityDashboardAsync(
-        string audience = "samen",
-        string? regioId = null,
-        string? schoolId = null,
-        string? kern = null,
-        string? group = null,
-        string? period = null,
-        DateOnly? periodFrom = null,
-        DateOnly? periodTo = null,
-        CancellationToken ct = default)
+    public async Task<MunicipalityDashboardDto?> GetMunicipalityDashboardAsync(MunicipalityDashboardQuery query, CancellationToken ct = default)
     {
-        var query = new List<string> { $"audience={Uri.EscapeDataString(audience)}" };
-        if (!string.IsNullOrWhiteSpace(regioId))
+        var parts = new List<string> { $"tab={Uri.EscapeDataString(query.Tab)}" };
+        void Add(string key, string? value)
         {
-            query.Add($"regioId={Uri.EscapeDataString(regioId)}");
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                parts.Add($"{key}={Uri.EscapeDataString(value)}");
+            }
         }
 
-        if (!string.IsNullOrWhiteSpace(schoolId))
-        {
-            query.Add($"schoolId={Uri.EscapeDataString(schoolId)}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(kern))
-        {
-            query.Add($"kern={Uri.EscapeDataString(kern)}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(group))
-        {
-            query.Add($"group={Uri.EscapeDataString(group)}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(period))
-        {
-            query.Add($"period={Uri.EscapeDataString(period)}");
-        }
-
-        if (periodFrom is not null)
-        {
-            query.Add($"periodFrom={periodFrom:yyyy-MM-dd}");
-        }
-
-        if (periodTo is not null)
-        {
-            query.Add($"periodTo={periodTo:yyyy-MM-dd}");
-        }
-
-        var url = "api/municipality/dashboard?" + string.Join('&', query);
-        return await GetApiJsonAsync<MunicipalityDashboardDto>(url, ct);
+        Add("regio", query.RegionId?.ToString());
+        Add("periode", query.Period);
+        Add("van", query.FromMonth);
+        Add("tot", query.ToMonth);
+        Add("vergelijk", query.Compare);
+        Add("school", query.SchoolId?.ToString());
+        Add("test", query.Test);
+        Add("soort", query.VacancyKind);
+        Add("sector", query.Sector);
+        return await GetApiJsonAsync<MunicipalityDashboardDto>("api/municipality/dashboard?" + string.Join('&', parts), ct);
     }
 
-    public async Task<MunicipalityVacancyListDto?> GetMunicipalityVacanciesAsync(CancellationToken ct = default)
-        => await GetApiJsonAsync<MunicipalityVacancyListDto>("api/municipality/vacatures", ct);
+    public Task<MunicipalitySchoolsPageDto?> GetMunicipalitySchoolsAsync(CancellationToken ct = default)
+        => GetApiJsonAsync<MunicipalitySchoolsPageDto>("api/municipality/scholen", ct);
 
-    public async Task<MunicipalitySchoolsPageDto?> GetMunicipalitySchoolsAsync(CancellationToken ct = default)
-        => await GetApiJsonAsync<MunicipalitySchoolsPageDto>("api/municipality/scholen", ct);
+    public Task<MunicipalityBrinCheckDto?> CheckMunicipalityBrinAsync(string code, CancellationToken ct = default)
+        => GetApiJsonAsync<MunicipalityBrinCheckDto>("api/municipality/scholen/brin?code=" + Uri.EscapeDataString(code), ct);
 
-    public async Task<Guid?> CreateMunicipalitySchoolAsync(
-        MunicipalityCreateSchoolRequest request,
-        CancellationToken ct = default)
+    public Task<MunicipalityActionResultDto> AddMunicipalitySchoolAsync(MunicipalitySchoolRequest request, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>("api/municipality/scholen", request, ct);
+
+    public Task<MunicipalityActionResultDto> ResendMunicipalitySchoolInviteAsync(Guid schoolId, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/municipality/scholen/{schoolId}/uitnodiging", new { }, ct);
+
+    public Task<MunicipalityActionResultDto> ChangeMunicipalitySchoolDirectorAsync(Guid schoolId, MunicipalityDirectorRequest request, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/municipality/scholen/{schoolId}/directeur", request, ct);
+
+    public Task<MunicipalityActionResultDto> UnlinkMunicipalitySchoolAsync(Guid schoolId, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/municipality/scholen/{schoolId}/ontkoppelen", new { }, ct);
+
+    public Task<MunicipalityVacanciesPageDto?> GetMunicipalityVacanciesAsync(CancellationToken ct = default)
+        => GetApiJsonAsync<MunicipalityVacanciesPageDto>("api/municipality/vacatures", ct);
+
+    public Task<MunicipalityVacancyFormDto?> GetMunicipalityVacancyAsync(Guid id, CancellationToken ct = default)
+        => GetApiJsonAsync<MunicipalityVacancyFormDto>($"api/municipality/vacatures/{id}", ct);
+
+    public Task<MunicipalityVacancySaveResultDto> SaveMunicipalityVacancyAsync(MunicipalityVacancySaveRequest request, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityVacancySaveResultDto>("api/municipality/vacatures", request, ct);
+
+    public Task<MunicipalityActionResultDto> CloseMunicipalityVacancyAsync(Guid id, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/municipality/vacatures/{id}/sluiten", new { }, ct);
+
+    public Task<MunicipalityActionResultDto> ReopenMunicipalityVacancyAsync(Guid id, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/municipality/vacatures/{id}/heropenen", new { }, ct);
+
+    public async Task<IReadOnlyList<SchoolMunicipalityConsentDto>> GetSchoolMunicipalityConsentAsync(CancellationToken ct = default)
+        => await GetApiJsonAsync<List<SchoolMunicipalityConsentDto>>("api/school/gemeente-delen", ct) ?? [];
+
+    public Task<MunicipalityActionResultDto> DecideSchoolMunicipalityConsentAsync(SchoolMunicipalityConsentRequest request, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>("api/school/gemeente-delen", request, ct);
+
+    private async Task<T> PostGemeenteAsync<T>(string url, object body, CancellationToken ct)
+        where T : class
     {
-        var response = await PostApiJsonAsync("api/municipality/scholen", request, ct);
+        var response = await PostApiJsonAsync(url, body, ct);
         if (!response.IsSuccessStatusCode)
         {
-            var body = await response.Content.ReadAsStringAsync(ct);
-            throw new InvalidOperationException(ActionError(body));
+            var text = await response.Content.ReadAsStringAsync(ct);
+            throw new InvalidOperationException(ActionError(text));
         }
 
-        var payload = await ReadApiJsonAsync<SaveSchoolResponse>(response.Content, ct);
-        return payload?.SchoolId;
+        return await ReadApiJsonAsync<T>(response.Content, ct)
+               ?? throw new InvalidOperationException("Leeg antwoord.");
     }
-
-    private sealed record SaveSchoolResponse(Guid SchoolId);
-
-    public async Task<Guid?> SaveMunicipalityVacancyAsync(
-        MunicipalityVacancyDraftRequest request,
-        CancellationToken ct = default)
-    {
-        var response = await PostApiJsonAsync("api/municipality/vacatures", request, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            var body = await response.Content.ReadAsStringAsync(ct);
-            throw new InvalidOperationException(ActionError(body));
-        }
-
-        var payload = await ReadApiJsonAsync<SaveVacancyResponse>(response.Content, ct);
-        return payload?.Id;
-    }
-
-    private sealed record SaveVacancyResponse(Guid Id);
 }
