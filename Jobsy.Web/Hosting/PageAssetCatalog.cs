@@ -307,6 +307,15 @@ public static partial class PageAssetCatalog
     /// <summary>The gemeente portal ships one self-contained stylesheet (fonts, tokens and components).</summary>
     public static IReadOnlyList<string> StylesheetsForGemeenteSsr() => GemeenteSsrCss;
 
+    private static readonly string[] ProvincieSsrCss =
+    [
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/gemeente.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/provincie.css"),
+    ];
+
+    /// <summary>The province portal uses the gemeente stylesheet plus its own additions.</summary>
+    public static IReadOnlyList<string> StylesheetsForProvincieSsr() => ProvincieSsrCss;
+
     public static readonly string GemeentePortalScript = WwwrootAssetCatalog.UrlLeadingSlash("js/gemeente-portal.js");
 
     public static IReadOnlyList<string> StylesheetsFor(Area areas, string? rawPath = null)
