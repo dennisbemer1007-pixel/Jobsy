@@ -13,7 +13,7 @@
 
 <PageTitle>Gemeenten · Lobsy</PageTitle>
 
-<AdminPageShell Title="Gemeenten" Lead="Gemeenten aanmaken, het gebied met regio’s en kernen instellen, scholen koppelen, gebruikers uitnodigen en kansberoepen kiezen." Wide="true">
+<AdminPageShell Title="Gemeenten" Lead="Gemeenten en provincies aanmaken, gemeenten aan een provincie koppelen, het gebied met regio’s en kernen instellen, scholen koppelen, gebruikers uitnodigen en kansberoepen kiezen." Wide="true">
     <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
 
     @if (!string.IsNullOrEmpty(_message))
@@ -51,6 +51,8 @@
             <button type="submit" class="btn-primary" disabled="@_busy">Gemeente aanmaken</button>
         </EditForm>
     </section>
+
+    <ProvinciesAdminSection Changed="LoadListAsync" />
 
     @if (_detail is { } d)
     {
@@ -169,7 +171,7 @@
         {
             <section class="gm-admin-section" data-testid="gm-admin-demo">
                 <h2>Demogegevens</h2>
-                <p class="muted">Alleen op acceptatie. We wissen de nepgegevens van deze demogemeente (werkzoekenden, sollicitaties, klassen en testresultaten) en vullen ze opnieuw. Andere gegevens blijven staan.</p>
+                <p class="muted">Alleen op acceptatie. We wissen de nepgegevens van de hele demoprovincie waar deze gemeente bij hoort (werkzoekenden, sollicitaties, klassen en testresultaten) en vullen ze opnieuw. Andere gegevens blijven staan.</p>
                 <div class="gm-admin-actions">
                     @if (_confirmReset)
                     {

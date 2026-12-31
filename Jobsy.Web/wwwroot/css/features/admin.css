@@ -2575,6 +2575,21 @@ html[data-lobsy-keyboard] .admin-dash__titles h1:focus-visible {
     padding-left: 1.1rem;
 }
 
+.gm-admin-subsection {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border, #e3e0d8);
+}
+
+.gm-admin-subsection h3 {
+    margin: 1rem 0 .5rem;
+    font-size: 1rem;
+}
+
+.gm-admin-subsection h3:first-child {
+    margin-top: 0;
+}
+
 tr.is-selected td {
     background: var(--surface-muted, #f6f3ec);
 }

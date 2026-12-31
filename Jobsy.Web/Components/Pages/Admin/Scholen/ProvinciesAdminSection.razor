@@ -1,0 +1,274 @@
+@using Jobsy.Core.Contracts.Gemeente
+@using Jobsy.Web.Components.Admin.Ui
+@inject JobsyApiClient Api
+@inject UserFacingError Errors
+
+<section class="gm-admin-section" data-testid="gm-admin-provincies">
+    <h2>Provincies</h2>
+    <p class="muted">Een provincie kijkt alleen mee met de totalen van de gemeenten die je hier koppelt. Alleen de Lobsy-beheerder koppelt gemeenten aan een provincie.</p>
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <p class="state-message @(_messageOk ? "" : "error")" role="status">@_message</p>
+    }
+
+    <AdminDataTable Loading="_loading" Empty="_list.Count == 0" EmptyText="Nog geen provincies.">
+        <Header>
+            <th scope="col">Naam</th>
+            <th scope="col">Gekoppelde gemeenten</th>
+            <th scope="col"><span class="visually-hidden">Openen</span></th>
+        </Header>
+        <Rows>
+            @foreach (var p in _list)
+            {
+                <tr class="@(p.Id == _detail?.Id ? "is-selected" : "")">
+                    <td><strong>@p.Name</strong></td>
+                    <td>@p.Linked van @p.Total</td>
+                    <td><button type="button" class="btn-secondary btn-compact" @onclick="() => OpenAsync(p.Id)">Beheren</button></td>
+                </tr>
+            }
+        </Rows>
+    </AdminDataTable>
+
+    <EditForm Model="_create" OnValidSubmit="CreateAsync" FormName="pv-create" class="gm-admin-inline">
+        <label>Naam provincie <InputText class="admin-filter-input" @bind-Value="_create.Name" required placeholder="Provincie Zeeland" /></label>
+        <label>Alle gemeenten in de provincie (komma’s) <InputText class="admin-filter-input" @bind-Value="_create.Names" placeholder="Goes, Middelburg, Sluis" /></label>
+        <button type="submit" class="btn-primary" disabled="@_busy">Provincie aanmaken</button>
+    </EditForm>
+
+    @if (_detail is { } d)
+    {
+        <div class="gm-admin-subsection" data-testid="gm-admin-provincie-detail">
+            <h3>@d.Name: gekoppelde gemeenten (@d.Linked.Count van @d.MunicipalityNames.Count)</h3>
+            <AdminDataTable Loading="false" Empty="d.Linked.Count == 0" EmptyText="Nog geen gemeenten gekoppeld.">
+                <Header>
+                    <th scope="col">Gemeente</th>
+                    <th scope="col"><span class="visually-hidden">Acties</span></th>
+                </Header>
+                <Rows>
+                    @foreach (var g in d.Linked)
+                    {
+                        <tr>
+                            <td>@g.Name</td>
+                            <td>
+                                @if (_confirmUnlink == g.Id)
+                                {
+                                    <button type="button" class="btn-primary btn-compact" disabled="@_busy" @onclick="() => UnlinkAsync(g.Id)">Ja, ontkoppelen</button>
+                                    <button type="button" class="btn-secondary btn-compact" @onclick="() => _confirmUnlink = null">Annuleren</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn-secondary btn-compact" @onclick="() => _confirmUnlink = g.Id">Ontkoppelen</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </Rows>
+            </AdminDataTable>
+            @if (NotConnected(d) is { Count: > 0 } open)
+            {
+                <p class="muted">Nog niet aangesloten: @string.Join(", ", open).</p>
+            }
+
+            @if (d.Available.Count > 0)
+            {
+                <div class="gm-admin-inline">
+                    <label>
+                        Gemeente koppelen
+                        <select class="admin-filter-input" @bind="_linkId">
+                            <option value="">Kies een gemeente</option>
+                            @foreach (var g in d.Available)
+                            {
+                                <option value="@g.Id">@g.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <button type="button" class="btn-primary" disabled="@(_busy || !Guid.TryParse(_linkId, out _))" @onclick="LinkAsync">Gemeente koppelen</button>
+                </div>
+            }
+            else
+            {
+                <p class="muted">Er zijn geen losse gemeenten om te koppelen. Maak eerst een gemeente aan.</p>
+            }
+
+            <h3>Gebruikers (@d.Users.Count)</h3>
+            <ul class="gm-admin-users">
+                @foreach (var u in d.Users)
+                {
+                    <li><strong>@u.FullName</strong> · @u.Email</li>
+                }
+            </ul>
+            <EditForm Model="_user" OnValidSubmit="CreateUserAsync" FormName="pv-user" class="gm-admin-inline">
+                <label>Naam <InputText class="admin-filter-input" @bind-Value="_user.Name" required /></label>
+                <label>E-mailadres <InputText class="admin-filter-input" type="email" @bind-Value="_user.Email" required /></label>
+                <button type="submit" class="btn-primary" disabled="@_busy">Gebruiker uitnodigen</button>
+            </EditForm>
+            <p class="muted">De gebruiker krijgt een mail om een wachtwoord in te stellen. Een provincie kan niets wijzigen: geen scholen, geen vacatures.</p>
+
+            @if (_demo?.CanReset == true)
+            {
+                <div class="gm-admin-actions" data-testid="gm-admin-provincie-demo">
+                    @if (_confirmReset)
+                    {
+                        <button type="button" class="btn-primary" disabled="@_busy" @onclick="ResetDemoAsync">Ja, hele demoprovincie opnieuw vullen</button>
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = false">Annuleren</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = true">Demo opnieuw vullen</button>
+                    }
+                </div>
+                <p class="muted">Alleen op acceptatie. We wissen de nepgegevens van alle demogemeenten in deze provincie en vullen ze opnieuw.</p>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private sealed class CreateModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Names { get; set; }
+    }
+
+    private sealed class UserModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+
+    private List<AdminProvinceDto> _list = [];
+    private AdminProvinceDetailDto? _detail;
+    private AdminMunicipalityDemoDto? _demo;
+    private readonly CreateModel _create = new();
+    private UserModel _user = new();
+    private string? _linkId;
+    private Guid? _confirmUnlink;
+    private bool _confirmReset;
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+    private bool _messageOk;
+
+    protected override async Task OnInitializedAsync() => await LoadListAsync();
+
+    private static List<string> NotConnected(AdminProvinceDetailDto d)
+        => d.MunicipalityNames.Where(n => d.Linked.All(l => !string.Equals(l.Name, n, StringComparison.OrdinalIgnoreCase))).ToList();
+
+    private async Task LoadListAsync()
+    {
+        _loading = true;
+        try
+        {
+            _list = (await Api.GetAdminProvincesAsync()).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException)
+        {
+            Show(false, "De provincies konden niet worden geladen.");
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        _confirmUnlink = null;
+        _confirmReset = false;
+        _linkId = null;
+        _user = new UserModel();
+        try
+        {
+            _detail = await Api.GetAdminProvinceAsync(id);
+            _demo = _detail is null ? null : await Api.GetAdminProvinceDemoAsync(id);
+        }
+        catch (HttpRequestException)
+        {
+            _detail = null;
+            _demo = null;
+            Show(false, "Deze provincie is niet gevonden.");
+        }
+    }
+
+    private void Show(bool ok, string message)
+    {
+        _messageOk = ok;
+        _message = message;
+    }
+
+    private async Task RunAsync(Func<Task<(bool Ok, string Message)>> action)
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var (ok, message) = await action();
+            Show(ok, message);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException or TaskCanceledException)
+        {
+            Show(false, Errors.Describe(ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RefreshAsync(Guid id)
+    {
+        await LoadListAsync();
+        await OpenAsync(id);
+        await Changed.InvokeAsync();
+    }
+
+    private Task CreateAsync() => RunAsync(async () =>
+    {
+        var names = (_create.Names ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var created = await Api.CreateAdminProvinceAsync(new AdminCreateProvinceRequest(_create.Name.Trim(), names));
+        _create.Name = string.Empty;
+        _create.Names = null;
+        await RefreshAsync(created.Id);
+        return (true, $"{created.Name} is aangemaakt.");
+    });
+
+    private Task LinkAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Id;
+        var result = await Api.LinkAdminProvinceGemeenteAsync(id, Guid.Parse(_linkId!));
+        await RefreshAsync(id);
+        return (result.Ok, result.Message);
+    });
+
+    private Task UnlinkAsync(Guid municipalityId) => RunAsync(async () =>
+    {
+        var id = _detail!.Id;
+        await Api.UnlinkAdminProvinceGemeenteAsync(id, municipalityId);
+        await RefreshAsync(id);
+        return (true, "Gemeente ontkoppeld. De provincie ziet de cijfers van deze gemeente niet meer.");
+    });
+
+    private Task CreateUserAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Id;
+        var result = await Api.CreateAdminProvinceUserAsync(id, new AdminCreateMunicipalityUserRequest(_user.Email.Trim(), _user.Name.Trim()));
+        if (result.Ok)
+        {
+            await RefreshAsync(id);
+        }
+
+        return (result.Ok, result.Message);
+    });
+
+    private Task ResetDemoAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Id;
+        _confirmReset = false;
+        var result = await Api.ResetAdminProvinceDemoAsync(id);
+        await RefreshAsync(id);
+        return (result.Ok, result.Message);
+    });
+}
