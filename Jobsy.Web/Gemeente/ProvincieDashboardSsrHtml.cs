@@ -382,7 +382,7 @@ public static class ProvincieDashboardPage
 
         if (g.Tiles.Count > 0 && ProvinceCatalog.LayoutFor(c.D.ProvinceName) is { } layout)
         {
-            var map = new StringBuilder($"""<div class="p-map" aria-label="Overzicht van gemeenten in {E(c.Short)}">""");
+            var map = new StringBuilder($"""<div class="p-map" style="--p-map-cols:{layout.Columns}" aria-label="Overzicht van gemeenten in {E(c.Short)}">""");
             foreach (var t in g.Tiles)
             {
                 var style = $"grid-row:{t.Row};grid-column:{t.Column} / span {t.Span};";
