@@ -57,7 +57,7 @@ public sealed class InternalDevRoutesMiddlewareTests
         {
             nextCalled = true;
             return Task.CompletedTask;
-        }, new StubEnv(isDevelopment: true));
+        }, new StubEnv(Environments.Development));
 
         await middleware.InvokeAsync(context);
         Assert.True(nextCalled);
