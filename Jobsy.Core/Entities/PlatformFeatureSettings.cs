@@ -175,6 +175,9 @@ public class PlatformFeatureSettings
     /// <summary>Lobsy Loopbaan-APK for employers (MBO-style employee flow). Default false.</summary>
     public bool EmployerLoopbaanApkEnabled { get; set; }
 
+    /// <summary>Lobsy voor gemeenten (dashboard + vacatures). Default false.</summary>
+    public bool MunicipalitiesEnabled { get; set; }
+
     /// <summary>Admin-filled price label for Loopbaan-APK Basis (empty = op aanvraag).</summary>
     public string? LoopbaanApkBasisPrice { get; set; }
 

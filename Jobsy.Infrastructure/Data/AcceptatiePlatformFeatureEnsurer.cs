@@ -27,6 +27,47 @@ public static class AcceptatiePlatformFeatureEnsurer
         await EnsureSchoolsEnabledAsync(db, configuration, logger, cancellationToken);
         await EnsurePupilPassportV2EnabledAsync(db, configuration, logger, cancellationToken);
         await EnsureTestItemExamplesEnabledAsync(db, configuration, logger, cancellationToken);
+        await EnsureMunicipalitiesEnabledAsync(db, configuration, logger, cancellationToken);
+    }
+
+    internal static async Task EnsureMunicipalitiesEnabledAsync(
+        JobsyDbContext db,
+        IConfiguration configuration,
+        ILogger logger,
+        CancellationToken cancellationToken = default)
+    {
+        if (!AcceptatieConfigurationExtensions.IsAcceptatieDeployment(configuration))
+        {
+            return;
+        }
+
+        if (!configuration.GetValue("JobsyFeatures:MunicipalitiesEnabled", false))
+        {
+            return;
+        }
+
+        var row = await db.PlatformFeatureSettings.FirstOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            row = new PlatformFeatureSettings { Id = PlatformSettingsId };
+            row.MunicipalitiesEnabled = true;
+            db.PlatformFeatureSettings.Add(row);
+            await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Acceptatie: created platform settings with MunicipalitiesEnabled=true.");
+            return;
+        }
+
+        var overrides = PlatformFeatureFlagOverrides.Parse(row.AdminFlagOverridesJson);
+        var lockedOff = overrides.Contains("MunicipalitiesEnabled") && !row.MunicipalitiesEnabled;
+        if (!row.MunicipalitiesEnabled || lockedOff)
+        {
+            row.MunicipalitiesEnabled = true;
+            row.AdminFlagOverridesJson =
+                PlatformFeatureFlagOverrides.RemoveKey(row.AdminFlagOverridesJson, "MunicipalitiesEnabled");
+            await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "Acceptatie: synced MunicipalitiesEnabled=true (removed admin override lock when present).");
+        }
     }
 
     internal static async Task EnsureEmployersEnabledAsync(

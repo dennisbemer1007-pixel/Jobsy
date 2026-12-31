@@ -1,0 +1,388 @@
+@page "/admin/scholen/gemeenten"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Core.Contracts.Gemeente
+@using Jobsy.Web.Components.Admin.Shell
+@using Jobsy.Web.Components.Admin.Ui
+@using Jobsy.Web.Navigation
+@using Microsoft.AspNetCore.WebUtilities
+@inject JobsyApiClient Api
+@inject NavigationManager Nav
+@inject CultureState Culture
+@inject UserFacingError Errors
+
+<PageTitle>Gemeenten · Lobsy</PageTitle>
+
+<AdminPageShell Title="Gemeenten" Lead="Gemeenten aanmaken, het gebied met regio’s en kernen instellen, scholen koppelen, gebruikers uitnodigen en kansberoepen kiezen." Wide="true">
+    <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <p class="state-message @(_messageOk ? "" : "error")" role="status">@_message</p>
+    }
+
+    <section class="gm-admin-section">
+        <h2>Alle gemeenten</h2>
+        <AdminDataTable Loading="_loading" Empty="_list.Count == 0" EmptyText="Nog geen gemeenten.">
+            <Header>
+                <th scope="col">Naam</th>
+                <th scope="col">Werkgeversaccount HR</th>
+                <th scope="col">Scholen</th>
+                <th scope="col">Gebruikers</th>
+                <th scope="col"><span class="visually-hidden">Openen</span></th>
+            </Header>
+            <Rows>
+                @foreach (var m in _list)
+                {
+                    <tr class="@(m.Id == _detail?.Municipality.Id ? "is-selected" : "")">
+                        <td><strong>@m.Name</strong></td>
+                        <td>@(m.CompanyName ?? "–") @(string.IsNullOrEmpty(m.HrContactEmail) ? "" : $"({m.HrContactEmail})")</td>
+                        <td>@m.LinkedSchoolCount</td>
+                        <td>@m.UserCount</td>
+                        <td><button type="button" class="btn-secondary btn-compact" @onclick="() => OpenAsync(m.Id)">Beheren</button></td>
+                    </tr>
+                }
+            </Rows>
+        </AdminDataTable>
+
+        <EditForm Model="_create" OnValidSubmit="CreateAsync" FormName="gm-create" class="gm-admin-inline">
+            <label>Naam gemeente <InputText class="admin-filter-input" @bind-Value="_create.Name" required /></label>
+            <label>E-mail van het HR-werkgeversaccount <InputText class="admin-filter-input" type="email" @bind-Value="_create.HrEmail" /></label>
+            <button type="submit" class="btn-primary" disabled="@_busy">Gemeente aanmaken</button>
+        </EditForm>
+    </section>
+
+    @if (_detail is { } d)
+    {
+        <section class="gm-admin-section">
+            <h2>@d.Municipality.Name: instellingen</h2>
+            <EditForm Model="_settings" OnValidSubmit="SaveSettingsAsync" FormName="gm-settings">
+                <div class="gm-admin-grid">
+                    <label>Naam <InputText class="admin-filter-input" @bind-Value="_settings.Name" required /></label>
+                    <label>E-mail HR-werkgeversaccount <InputText class="admin-filter-input" type="email" @bind-Value="_settings.HrEmail" /></label>
+                    <label>Maximale afstand tot een kern (km, 1 tot 30) <InputNumber class="admin-filter-input" @bind-Value="_settings.KernKm" min="1" max="30" /></label>
+                </div>
+                <fieldset class="gm-admin-fieldset">
+                    <legend>Kansberoepen (maximaal 10, gekozen: @_settings.Opportunity.Count)</legend>
+                    <div class="gm-admin-checks">
+                        @foreach (var o in d.DreamJobOptions)
+                        {
+                            var key = o.Value;
+                            <label class="gm-admin-check">
+                                <input type="checkbox" checked="@_settings.Opportunity.Contains(key)" disabled="@(!_settings.Opportunity.Contains(key) && _settings.Opportunity.Count >= 10)"
+                                       @onchange="e => ToggleOpportunity(key, e.Value is true)" />
+                                @o.Label
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn-primary" disabled="@_busy">Instellingen opslaan</button>
+            </EditForm>
+        </section>
+
+        <section class="gm-admin-section">
+            <h2>Regio’s en kernen</h2>
+            <p class="muted">Eén regel per regio. Kernen gescheiden door komma’s. Bij opslaan zoeken we de ligging van nieuwe kernen op.</p>
+            @for (var i = 0; i < _regions.Count; i++)
+            {
+                var row = _regions[i];
+                <div class="gm-admin-region">
+                    <label>Regio <input class="admin-filter-input" @bind="row.Name" /></label>
+                    <label class="gm-admin-region__places">Kernen <input class="admin-filter-input" @bind="row.Places" placeholder="Middelburg, Vlissingen, Veere" /></label>
+                    <button type="button" class="btn-secondary btn-compact" @onclick="() => _regions.Remove(row)">Verwijderen</button>
+                </div>
+            }
+            <div class="gm-admin-actions">
+                <button type="button" class="btn-secondary" @onclick="() => _regions.Add(new RegionRow())">Regio toevoegen</button>
+                <button type="button" class="btn-primary" disabled="@_busy" @onclick="SaveRegionsAsync">Regio’s opslaan</button>
+            </div>
+        </section>
+
+        <section class="gm-admin-section">
+            <h2>Gekoppelde scholen (@d.Schools.Count)</h2>
+            <AdminDataTable Loading="false" Empty="d.Schools.Count == 0" EmptyText="Nog geen scholen gekoppeld.">
+                <Header>
+                    <th scope="col">School</th>
+                    <th scope="col">BRIN</th>
+                    <th scope="col">Regio · Kern</th>
+                    <th scope="col">Toestemming</th>
+                    <th scope="col"><span class="visually-hidden">Acties</span></th>
+                </Header>
+                <Rows>
+                    @foreach (var s in d.Schools)
+                    {
+                        <tr>
+                            <td>@s.SchoolName</td>
+                            <td>@(s.BrinCode ?? "–")</td>
+                            <td>@string.Join(" · ", new[] { s.RegionName, s.PlaceName }.Where(x => !string.IsNullOrWhiteSpace(x)))</td>
+                            <td>@ConsentLabel(s.ConsentStatus)</td>
+                            <td>
+                                @if (_confirmUnlink == s.SchoolId)
+                                {
+                                    <button type="button" class="btn-primary btn-compact" @onclick="() => UnlinkAsync(s.SchoolId)">Ja, ontkoppelen</button>
+                                    <button type="button" class="btn-secondary btn-compact" @onclick="() => _confirmUnlink = null">Annuleren</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn-secondary btn-compact" @onclick="() => _confirmUnlink = s.SchoolId">Ontkoppelen</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </Rows>
+            </AdminDataTable>
+            <EditForm Model="_link" OnValidSubmit="LinkAsync" FormName="gm-link" class="gm-admin-inline">
+                <label>BRIN-nummer <InputText class="admin-filter-input" @bind-Value="_link.Brin" maxlength="4" required /></label>
+                <label>
+                    Regio
+                    <InputSelect class="admin-filter-input" @bind-Value="_link.RegionId">
+                        <option value="">Geen regio</option>
+                        @foreach (var r in d.Regions)
+                        {
+                            <option value="@r.Id">@r.Name</option>
+                        }
+                    </InputSelect>
+                </label>
+                <label>Kern <InputText class="admin-filter-input" @bind-Value="_link.Place" /></label>
+                <button type="submit" class="btn-primary" disabled="@_busy">School koppelen</button>
+            </EditForm>
+            <p class="muted">De school bestaat al in Lobsy. De directeur geeft daarna zelf toestemming in het schoolportaal.</p>
+        </section>
+
+        <section class="gm-admin-section">
+            <h2>Gebruikers (@d.Users.Count)</h2>
+            <ul class="gm-admin-users">
+                @foreach (var u in d.Users)
+                {
+                    <li><strong>@u.FullName</strong> · @u.Email</li>
+                }
+            </ul>
+            <EditForm Model="_user" OnValidSubmit="CreateUserAsync" FormName="gm-user" class="gm-admin-inline">
+                <label>Naam <InputText class="admin-filter-input" @bind-Value="_user.Name" required /></label>
+                <label>E-mailadres <InputText class="admin-filter-input" type="email" @bind-Value="_user.Email" required /></label>
+                <button type="submit" class="btn-primary" disabled="@_busy">Gebruiker uitnodigen</button>
+            </EditForm>
+            <p class="muted">De gebruiker krijgt een mail om een wachtwoord in te stellen.</p>
+        </section>
+    }
+</AdminPageShell>
+
+@code {
+    private sealed class CreateModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? HrEmail { get; set; }
+    }
+
+    private sealed class SettingsModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? HrEmail { get; set; }
+        public int KernKm { get; set; } = 10;
+        public List<string> Opportunity { get; set; } = [];
+    }
+
+    private sealed class RegionRow
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Places { get; set; } = string.Empty;
+    }
+
+    private sealed class LinkModel
+    {
+        public string Brin { get; set; } = string.Empty;
+        public string? RegionId { get; set; }
+        public string? Place { get; set; }
+    }
+
+    private sealed class UserModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+
+    private List<AdminMunicipalityDto> _list = [];
+    private AdminMunicipalityDetailDto? _detail;
+    private readonly CreateModel _create = new();
+    private SettingsModel _settings = new();
+    private List<RegionRow> _regions = [];
+    private LinkModel _link = new();
+    private UserModel _user = new();
+    private Guid? _confirmUnlink;
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+    private bool _messageOk;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadListAsync();
+        var qs = QueryHelpers.ParseQuery(Nav.ToAbsoluteUri(Nav.Uri).Query);
+        if (qs.TryGetValue("id", out var id) && Guid.TryParse(id, out var gid))
+        {
+            await OpenAsync(gid);
+        }
+    }
+
+    private async Task LoadListAsync()
+    {
+        _loading = true;
+        try
+        {
+            _list = (await Api.GetAdminMunicipalitiesAsync()).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException)
+        {
+            Show(false, "De gemeenten konden niet worden geladen.");
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        _confirmUnlink = null;
+        try
+        {
+            _detail = await Api.GetAdminMunicipalityAsync(id);
+        }
+        catch (HttpRequestException)
+        {
+            _detail = null;
+        }
+
+        if (_detail is not { } d)
+        {
+            Show(false, "Deze gemeente is niet gevonden.");
+            return;
+        }
+
+        _settings = new SettingsModel
+        {
+            Name = d.Municipality.Name,
+            HrEmail = d.Municipality.HrContactEmail,
+            KernKm = d.Municipality.KernMaxDistanceKm,
+            Opportunity = d.OpportunityDreamJobKeys.ToList(),
+        };
+        _regions = d.Regions.Select(r => new RegionRow { Id = r.Id, Name = r.Name, Places = string.Join(", ", r.Places) }).ToList();
+        _link = new LinkModel();
+        _user = new UserModel();
+        Nav.NavigateTo($"/admin/scholen/gemeenten?id={id}", replace: true);
+    }
+
+    private void ToggleOpportunity(string key, bool on)
+    {
+        if (on && !_settings.Opportunity.Contains(key) && _settings.Opportunity.Count < 10)
+        {
+            _settings.Opportunity.Add(key);
+        }
+        else if (!on)
+        {
+            _settings.Opportunity.Remove(key);
+        }
+    }
+
+    private static string ConsentLabel(string status) => status switch
+    {
+        "granted" => "Toestemming gegeven",
+        "withdrawn" => "Ingetrokken",
+        "declined" => "Niet gedeeld",
+        _ => "Nog geen keuze",
+    };
+
+    private void Show(bool ok, string message)
+    {
+        _messageOk = ok;
+        _message = message;
+    }
+
+    private async Task RunAsync(Func<Task<(bool Ok, string Message)>> action)
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var (ok, message) = await action();
+            Show(ok, message);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException or TaskCanceledException)
+        {
+            Show(false, Errors.Describe(ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task CreateAsync() => RunAsync(async () =>
+    {
+        var created = await Api.CreateAdminMunicipalityAsync(new AdminCreateMunicipalityRequest(_create.Name.Trim(), string.IsNullOrWhiteSpace(_create.HrEmail) ? null : _create.HrEmail.Trim()));
+        _create.Name = string.Empty;
+        _create.HrEmail = null;
+        await LoadListAsync();
+        await OpenAsync(created.Id);
+        return (true, $"Gemeente {created.Name} is aangemaakt.");
+    });
+
+    private Task SaveSettingsAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        await Api.UpdateAdminMunicipalityAsync(id, new AdminUpdateMunicipalityRequest(_settings.Name.Trim(), string.IsNullOrWhiteSpace(_settings.HrEmail) ? null : _settings.HrEmail.Trim(), _settings.KernKm, _settings.Opportunity));
+        await LoadListAsync();
+        await OpenAsync(id);
+        return (true, "Instellingen opgeslagen.");
+    });
+
+    private Task SaveRegionsAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        var regions = _regions
+            .Where(r => !string.IsNullOrWhiteSpace(r.Name))
+            .Select(r => new AdminMunicipalityRegionDto(r.Id, r.Name.Trim(), r.Places.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+            .ToList();
+        await Api.SetAdminMunicipalityRegionsAsync(id, new AdminSetMunicipalityRegionsRequest(regions));
+        await OpenAsync(id);
+        return (true, "Regio’s en kernen opgeslagen.");
+    });
+
+    private Task LinkAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        var result = await Api.LinkAdminMunicipalitySchoolAsync(id, new AdminLinkSchoolRequest(_link.Brin.Trim(), Guid.TryParse(_link.RegionId, out var r) ? r : null, string.IsNullOrWhiteSpace(_link.Place) ? null : _link.Place.Trim()));
+        if (!result.Ok)
+        {
+            return (false, result.Message);
+        }
+
+        await LoadListAsync();
+        await OpenAsync(id);
+        return (true, result.Message);
+    });
+
+    private Task UnlinkAsync(Guid schoolId) => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        await Api.UnlinkAdminMunicipalitySchoolAsync(id, schoolId);
+        await LoadListAsync();
+        await OpenAsync(id);
+        return (true, "School ontkoppeld.");
+    });
+
+    private Task CreateUserAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        var result = await Api.CreateAdminMunicipalityUserAsync(id, new AdminCreateMunicipalityUserRequest(_user.Email.Trim(), _user.Name.Trim()));
+        if (!result.Ok)
+        {
+            return (false, result.Message);
+        }
+
+        await LoadListAsync();
+        await OpenAsync(id);
+        return (true, result.Message);
+    });
+}

@@ -299,6 +299,16 @@ public static partial class PageAssetCatalog
         return list;
     }
 
+    private static readonly string[] GemeenteSsrCss =
+    [
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/gemeente.css"),
+    ];
+
+    /// <summary>The gemeente portal ships one self-contained stylesheet (fonts, tokens and components).</summary>
+    public static IReadOnlyList<string> StylesheetsForGemeenteSsr() => GemeenteSsrCss;
+
+    public static readonly string GemeentePortalScript = WwwrootAssetCatalog.UrlLeadingSlash("js/gemeente-portal.js");
+
     public static IReadOnlyList<string> StylesheetsFor(Area areas, string? rawPath = null)
     {
         var list = new List<string>(BlazorCoreCss.Length + 24);

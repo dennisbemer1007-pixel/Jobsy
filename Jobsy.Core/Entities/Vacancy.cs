@@ -84,6 +84,9 @@ public class Vacancy
     /// </summary>
     public bool SuitableFor65Plus { get; set; }
 
+    /// <summary>Gemeente vacature: also recruiting abroad (dashboard buitenland-tabel).</summary>
+    public bool RecruitsAbroad { get; set; }
+
     /// <summary>
     /// Stage-exclusiviteit (masterdata). Alleen relevant bij <see cref="VacancyKind.Internship"/>.
     /// Null / open-optie = zichtbaar en solliciteerbaar voor iedereen.
@@ -99,6 +102,12 @@ public class Vacancy
     /// True only for acceptatie CLI-seeded sample vacancies. Never set via API/UI.
     /// </summary>
     public bool IsTestData { get; set; }
+
+    /// <summary>
+    /// Acceptatie demo vacancy that belongs to one gemeente dashboard only. A query filter hides it
+    /// everywhere else (banenkaart, search, other employers); never set via API/UI.
+    /// </summary>
+    public Guid? DemoMunicipalityId { get; set; }
 
     /// <summary>
     /// UTC expiry of the paid highlight. When in the past, the vacancy is no longer treated as featured

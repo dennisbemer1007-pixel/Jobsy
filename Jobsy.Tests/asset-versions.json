@@ -28,7 +28,7 @@
     "v": "20261004-10"
   },
   "css/features/admin.css": {
-    "sha256": "5252994bbe365464b017cf79e5f51cfcae27737fb8d5f0931b67e2f2d9298b18",
+    "sha256": "c38959a6d18c001530bbaf5e5abc48cceb06ad0d33fa750bbe299c8064c3d3e1",
     "v": "20261018-11"
   },
   "css/features/applications.css": {
@@ -130,6 +130,10 @@
   "css/features/future-jobs.css": {
     "sha256": "a4bb8e12f1e3bc07fc2d3cbe8a7686e26968aff22b1efe16e7c0c30f5defd863",
     "v": "20261006-02"
+  },
+  "css/features/gemeente.css": {
+    "sha256": "00ff6c9a28ad566079b40a86deffa4acdb754d455dc76ff795353c0e24edc3f5",
+    "v": "20261230-01"
   },
   "css/features/gevoelig-werkervaring.css": {
     "sha256": "27db073965f754d9f2d81712ec3aaede06c59e7109f731dd48821759d1dab889",
@@ -360,7 +364,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "27e092ff485eee7f3b8c33e02caa153239c025388ac5a8ead84f77800d4ee26f",
+    "sha256": "4f0ba4140f68d854cafe2a5b17438b2b24946ae39ec8829ab90dbfb88712da5c",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {
@@ -518,6 +522,10 @@
   "js/feedback.js": {
     "sha256": "22dc7ae506a6078bbfddac9bc300ed45fbc0284251595b3c644e77c125a33cae",
     "v": "20261002-ch10"
+  },
+  "js/gemeente-portal.js": {
+    "sha256": "65adcda3c4c09c7dc8c45aa962a1d9e90bc474369e82ea123a3b3746f784db14",
+    "v": "20261230-02"
   },
   "js/gratis-dna.js": {
     "sha256": "42103d155e90b7cf9dbb2a74eb71ed64b597ccb1658275cc14ac55124325cdda",

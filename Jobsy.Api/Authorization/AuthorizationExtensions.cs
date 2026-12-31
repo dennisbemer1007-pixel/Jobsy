@@ -399,6 +399,10 @@ public static class AuthorizationExtensions
                 policy.RequireAuthenticatedUser()
                     .RequireRole(JobsyRoles.SchoolAdmin, JobsyRoles.Teacher));
 
+            options.AddPolicy(JobsyPolicies.RequireMunicipality, policy =>
+                policy.RequireAuthenticatedUser()
+                    .RequireRole(JobsyRoles.Municipality));
+
             options.AddPolicy(JobsyPolicies.RequireDashboardAccess, policy =>
                 policy.RequireAuthenticatedUser()
                     .RequireRole(

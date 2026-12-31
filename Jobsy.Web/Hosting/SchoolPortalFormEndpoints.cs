@@ -31,7 +31,38 @@ public static class SchoolPortalFormEndpoints
         app.MapPost("/school/leraren/{teacherUserId:guid}/remove", RemoveTeacherAsync).RequireAuthorization(SchoolAdminOnly);
         app.MapPost("/school/leraren/{teacherUserId:guid}/role", ChangeStaffRoleAsync).RequireAuthorization(SchoolAdminOnly);
         app.MapPost("/school/privacy/delete-year", DeleteYearAsync).RequireAuthorization(SchoolAdminOnly);
+        app.MapPost("/school/privacy/gemeente", MunicipalityConsentAsync).RequireAuthorization(SchoolAdminOnly);
         return app;
+    }
+
+    private static async Task<IResult> MunicipalityConsentAsync(
+        HttpContext http,
+        JobsyApiClient api,
+        IAntiforgery antiforgery,
+        CancellationToken ct)
+    {
+        const string back = "/school/privacy?gemeente=";
+        const string anchor = "#" + SchoolMunicipalityConsentSsr.Anchor;
+        if (!await antiforgery.IsRequestValidAsync(http))
+        {
+            return Redirect(back + "fout" + anchor);
+        }
+
+        var form = await http.Request.ReadFormAsync(ct);
+        if (!Guid.TryParse(form["municipalityId"], out var municipalityId) || !bool.TryParse(form["share"], out var share))
+        {
+            return Redirect(back + "fout" + anchor);
+        }
+
+        try
+        {
+            var result = await api.DecideSchoolMunicipalityConsentAsync(new Jobsy.Core.Contracts.Gemeente.SchoolMunicipalityConsentRequest(municipalityId, share), ct);
+            return Redirect(back + (result.Ok ? "ok" : "fout") + anchor);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or ApiErrorException)
+        {
+            return Redirect(back + "fout" + anchor);
+        }
     }
 
     private static async Task<IResult> CreateClassAsync(

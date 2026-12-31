@@ -1049,6 +1049,7 @@ public static class UiStringsScholen
         nl["AdminScholen.Nav.Report"] = "Scholen-rapportage";
         nl["AdminScholen.Nav.Downloads"] = "Downloads";
         nl["AdminScholen.DownloadsLead"] = "School-downloads uit het AVG-log (exports, codelijsten, paspoorten).";
+        nl["AdminScholen.Nav.Gemeenten"] = "Gemeenten";
         nl["AdminScholen.Report.Title"] = "Scholen-rapportage";
         nl["AdminScholen.Report.Lead"] = "Anonieme totalen (k≥5) per schooljaar. Geen koppeling naar codes of leerlingen.";
         nl["AdminScholen.Report.LoadFailed"] = "Het rapport kon niet geladen worden. Probeer het opnieuw.";

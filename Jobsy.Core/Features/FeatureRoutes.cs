@@ -20,6 +20,8 @@ public static class FeatureRoutes
     public const string AmbassadorsOffAccessDeniedPath = "/access-denied?reason=ambassadors-off";
     public const string SchoolPortalPath = "/school";
     public const string TeacherPortalPath = "/leraar";
+    public const string MunicipalityPortalPath = "/gemeente";
+    public const string MunicipalitiesOffAccessDeniedPath = "/access-denied?reason=gemeente-off";
     /// <summary>Friendly page for anonymous visitors on employer routes while employers are OFF.</summary>
     public const string EmployersComingSoonPath = "/werkgevers/binnenkort";
     /// <summary>Same page, with copy for candidates who opened a job or application route.</summary>
@@ -57,6 +59,11 @@ public static class FeatureRoutes
                 return schoolHome;
             }
 
+            if (TryMunicipalityHome(user, flags, out var municipalityHome))
+            {
+                return municipalityHome;
+            }
+
             return AdminHomePath;
         }
 
@@ -79,6 +86,11 @@ public static class FeatureRoutes
         if (TrySchoolStaffHome(user, flags, out var schoolHomeOff))
         {
             return schoolHomeOff;
+        }
+
+        if (TryMunicipalityHome(user, flags, out var municipalityHomeOff))
+        {
+            return municipalityHomeOff;
         }
 
         // Employer-side / acquisition roles only
@@ -138,6 +150,19 @@ public static class FeatureRoutes
     /// School staff home. When the portal is off, this is the friendly access-denied page
     /// so role landing does not send them back into /school or /leraar.
     /// </summary>
+    public static bool TryMunicipalityHome(ClaimsPrincipal? user, FeatureFlagSnapshot flags, out string path)
+    {
+        if (user?.Identity?.IsAuthenticated != true
+            || !RoleClaimMatching.HasRole(user, JobsyRoles.Municipality))
+        {
+            path = "";
+            return false;
+        }
+
+        path = flags.MunicipalitiesEnabled ? MunicipalityPortalPath : MunicipalitiesOffAccessDeniedPath;
+        return true;
+    }
+
     public static bool TrySchoolStaffHome(ClaimsPrincipal? user, FeatureFlagSnapshot flags, out string path)
     {
         var portal = SchoolStaffPortal(user);

@@ -304,6 +304,12 @@ internal static class DemoUsersSeeder
     private static Task<int> EnsureUserAsync(JobsyDbContext db, User template)
         => EnsureUserAsync(db, template, DemoPassword);
 
+    internal static Task<int> EnsureDemoLoginAsync(JobsyDbContext db, User template)
+        => EnsureUserAsync(db, template, DemoPassword);
+
+    internal static Task EnsureDemoMembershipAsync(JobsyDbContext db, Guid userId, Guid companyId)
+        => EnsureMembershipAsync(db, userId, companyId);
+
     private static async Task<int> EnsureUserAsync(JobsyDbContext db, User template, string password)
     {
         StampDemoConsent(template);

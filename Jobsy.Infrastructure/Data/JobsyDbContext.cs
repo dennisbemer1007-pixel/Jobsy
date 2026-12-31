@@ -23,6 +23,9 @@ public class JobsyDbContext : DbContext
     /// </summary>
     public HashSet<Guid>? EnforceCompanyScopeIds { get; set; }
 
+    /// <summary>Gemeente whose acceptatie demo vacancies this context may read; null hides all demo vacancies.</summary>
+    public Guid? DemoMunicipalityScopeId { get; set; }
+
     public DbSet<User> Users => Set<User>();
     public DbSet<UserExternalLogin> UserExternalLogins => Set<UserExternalLogin>();
     public DbSet<Company> Companies => Set<Company>();
@@ -163,6 +166,11 @@ public class JobsyDbContext : DbContext
     public DbSet<AdminAuditEvent> AdminAuditEvents => Set<AdminAuditEvent>();
     public DbSet<ContentReport> ContentReports => Set<ContentReport>();
     public DbSet<SupportAccessGrant> SupportAccessGrants => Set<SupportAccessGrant>();
+    public DbSet<Municipality> Municipalities => Set<Municipality>();
+    public DbSet<MunicipalitySchoolLink> MunicipalitySchoolLinks => Set<MunicipalitySchoolLink>();
+    public DbSet<MunicipalityRegion> MunicipalityRegions => Set<MunicipalityRegion>();
+    public DbSet<MunicipalityRegionPlace> MunicipalityRegionPlaces => Set<MunicipalityRegionPlace>();
+    public DbSet<MunicipalitySchoolConsentEvent> MunicipalitySchoolConsentEvents => Set<MunicipalitySchoolConsentEvent>();
     public DbSet<School> Schools => Set<School>();
     public DbSet<SchoolClass> SchoolClasses => Set<SchoolClass>();
     public DbSet<TeacherClassAssignment> TeacherClassAssignments => Set<TeacherClassAssignment>();
@@ -269,6 +277,7 @@ public class JobsyDbContext : DbContext
             entity.HasIndex(e => e.IsSystemAdminAccount);
             entity.HasIndex(e => e.ReferredByAmbassadeurUserId);
             entity.HasIndex(e => e.SchoolId);
+            entity.HasIndex(e => e.MunicipalityId);
             // PushBom + OpenForWork metrics hot path.
             entity.HasIndex(e => new { e.OpenForWork, e.IsActive, e.Role })
                 .HasDatabaseName("IX_Users_OpenForWork_IsActive_Role")
@@ -285,6 +294,76 @@ public class JobsyDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(e => e.SchoolId)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Municipality)
+                .WithMany()
+                .HasForeignKey(e => e.MunicipalityId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Municipality>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).HasMaxLength(256).IsRequired();
+            entity.Property(e => e.CenterLocation)
+                .HasConversion(new NullableGeoPointConverter())
+                .HasColumnType("geometry(Point, 4326)")
+                .IsRequired(false);
+            entity.HasIndex(e => e.CompanyId);
+            entity.Property(e => e.HrContactEmail).HasMaxLength(256);
+            entity.Property(e => e.OpportunityDreamJobKeysJson).HasMaxLength(2000).HasDefaultValue("[]");
+            entity.Property(e => e.KernMaxDistanceKm).HasDefaultValue(8);
+            entity.HasOne(e => e.Company)
+                .WithMany()
+                .HasForeignKey(e => e.CompanyId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<MunicipalitySchoolLink>(entity =>
+        {
+            entity.HasKey(e => new { e.MunicipalityId, e.SchoolId });
+            entity.HasIndex(e => e.SchoolId).IsUnique();
+            entity.Property(e => e.ConsentStatus).HasConversion<int>();
+            entity.Property(e => e.ConsentTextVersion).HasMaxLength(32);
+            entity.Property(e => e.PlaceName).HasMaxLength(200);
+            entity.Property(e => e.DirectorName).HasMaxLength(200);
+            entity.Property(e => e.DirectorEmail).HasMaxLength(256);
+            entity.HasOne(e => e.Municipality)
+                .WithMany(m => m.SchoolLinks)
+                .HasForeignKey(e => e.MunicipalityId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<School>()
+                .WithMany()
+                .HasForeignKey(e => e.SchoolId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MunicipalityRegion>(entity =>
+        {
+            entity.ToTable("MunicipalityRegions");
+            entity.HasOne(e => e.Municipality)
+                .WithMany(m => m.Regions)
+                .HasForeignKey(e => e.MunicipalityId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MunicipalitySchoolConsentEvent>(entity =>
+        {
+            entity.ToTable("MunicipalitySchoolConsentEvents");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Decision).HasConversion<int>();
+            entity.Property(e => e.TextVersion).HasMaxLength(32).IsRequired();
+            entity.HasIndex(e => new { e.SchoolId, e.AtUtc });
+        });
+
+        modelBuilder.Entity<MunicipalityRegionPlace>(entity =>
+        {
+            entity.ToTable("MunicipalityRegionPlaces");
+            entity.HasKey(e => new { e.RegionId, e.PlaceName });
+            entity.Property(e => e.PlaceName).HasMaxLength(200);
+            entity.HasOne(e => e.Region)
+                .WithMany(r => r.Places)
+                .HasForeignKey(e => e.RegionId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<UserExternalLogin>(entity =>
@@ -374,10 +453,14 @@ public class JobsyDbContext : DbContext
         {
             // Defense-in-depth tenant filter: off when EnforceCompanyScopeIds is null
             // (public listings, admin, background jobs). Intermediaries also match via IntermediaryCompanyId.
+            // Gemeente demo vacancies stay inside their own dashboard and the owning employer account.
             entity.HasQueryFilter(v =>
-                EnforceCompanyScopeIds == null
-                || EnforceCompanyScopeIds.Contains(v.CompanyId)
-                || EnforceCompanyScopeIds.Contains(v.IntermediaryCompanyId ?? Guid.Empty));
+                (EnforceCompanyScopeIds == null
+                 || EnforceCompanyScopeIds.Contains(v.CompanyId)
+                 || EnforceCompanyScopeIds.Contains(v.IntermediaryCompanyId ?? Guid.Empty))
+                && (v.DemoMunicipalityId == null
+                    || v.DemoMunicipalityId == DemoMunicipalityScopeId
+                    || (EnforceCompanyScopeIds != null && EnforceCompanyScopeIds.Contains(v.CompanyId))));
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).HasMaxLength(256).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(20000).IsRequired();

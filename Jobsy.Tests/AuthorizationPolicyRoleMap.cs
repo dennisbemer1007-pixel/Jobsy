@@ -23,6 +23,7 @@ public static class AuthorizationPolicyRoleMap
             [JobsyPolicies.RequireSchoolAdmin] = [JobsyRoles.SchoolAdmin],
             [JobsyPolicies.RequireTeacher] = [JobsyRoles.Teacher],
             [JobsyPolicies.RequireSchoolStaff] = [JobsyRoles.SchoolAdmin, JobsyRoles.Teacher],
+            [JobsyPolicies.RequireMunicipality] = [JobsyRoles.Municipality],
             [JobsyPolicies.RequireDashboardAccess] =
             [
                 JobsyRoles.Admin,

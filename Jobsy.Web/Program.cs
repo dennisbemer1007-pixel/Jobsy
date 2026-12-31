@@ -634,6 +634,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExternalAuthCallbackCredentials();
 
 app.UseAuthentication();
+app.UseMiddleware<Jobsy.Web.Middleware.MunicipalityRoleGuardMiddleware>();
 app.UseCandidateGuestRedirect();
 app.UseRateLimiter();
 app.UseLegacyAuthRouteRedirects();
@@ -697,6 +698,8 @@ app.MapTeacherPupilReportPdfEndpoints();
 app.MapTeacherExportEndpoints();
 app.MapSchoolPortalEndpoints();
 app.MapSchoolPortalFormEndpoints();
+app.MapGemeentePortalEndpoints();
+app.MapGemeentePortalFormEndpoints();
 app.MapSchoolCodeListFileEndpoints();
 app.MapSchoolHandleidingFileEndpoints();
 app.MapSchoolResultExportEndpoints();
