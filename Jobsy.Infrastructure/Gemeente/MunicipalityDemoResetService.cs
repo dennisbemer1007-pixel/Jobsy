@@ -10,8 +10,8 @@ using Microsoft.Extensions.Logging;
 namespace Jobsy.Infrastructure.Gemeente;
 
 /// <summary>
-/// Admin "Demo opnieuw vullen": only for the acceptatie demo gemeente, only on acceptatie and only with the
-/// gemeente feature on. Touches nothing but the records the demo seeder generated for that gemeente.
+/// Admin "Demo opnieuw vullen": only for the acceptatie demo province or one of its demo gemeenten, only on
+/// acceptatie and only with the gemeente feature on. Reseeds the whole province demo and touches nothing else.
 /// </summary>
 public sealed class MunicipalityDemoResetService(
     JobsyDbContext db,
@@ -27,7 +27,7 @@ public sealed class MunicipalityDemoResetService(
     {
         if (!await CanResetAsync(municipalityId, cancellationToken))
         {
-            return new MunicipalityActionResultDto(false, "Demo opnieuw vullen kan alleen voor de demogemeente op acceptatie.");
+            return new MunicipalityActionResultDto(false, "Demo opnieuw vullen kan alleen voor de demoprovincie en haar gemeenten op acceptatie.");
         }
 
         var done = await AcceptatieGemeenteZeelandDemoEnsurer.ReseedAsync(
@@ -38,7 +38,7 @@ public sealed class MunicipalityDemoResetService(
     }
 
     private async Task<bool> CanResetAsync(Guid municipalityId, CancellationToken cancellationToken)
-        => municipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId
+        => AcceptatieGemeenteZeelandDemoEnsurer.IsDemoArea(municipalityId)
            && AcceptatieConfigurationExtensions.IsAcceptatieDeployment(configuration)
            && await features.IsEnabledAsync(PlatformFeature.Municipalities, cancellationToken);
 }

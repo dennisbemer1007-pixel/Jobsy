@@ -523,6 +523,9 @@ public static class DependencyInjection
         services.AddScoped<Jobsy.Core.Gemeente.IMunicipalitySchoolPortalService, Gemeente.MunicipalitySchoolPortalService>();
         services.AddScoped<Jobsy.Core.Gemeente.IMunicipalityAdminService, Gemeente.MunicipalityAdminService>();
         services.AddScoped<Jobsy.Core.Gemeente.IMunicipalityDemoResetService, Gemeente.MunicipalityDemoResetService>();
+        services.AddScoped<Jobsy.Core.Gemeente.IProvinceScopeService, Gemeente.ProvinceScopeService>();
+        services.AddScoped<Jobsy.Core.Gemeente.IProvinceDashboardService, Gemeente.ProvinceDashboardService>();
+        services.AddScoped<Jobsy.Core.Gemeente.IProvinceAdminService, Gemeente.ProvinceAdminService>();
         services.AddScoped<Jobsy.Core.Gemeente.ISchoolMunicipalityConsentService, Gemeente.SchoolMunicipalityConsentService>();
         services.AddScoped<Gemeente.MunicipalityAggregateRefreshJob>();
         services.AddHostedService<Gemeente.MunicipalityAggregateRefreshHostedService>();

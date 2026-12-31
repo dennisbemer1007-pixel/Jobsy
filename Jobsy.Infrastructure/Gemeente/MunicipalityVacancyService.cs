@@ -44,7 +44,7 @@ public sealed partial class MunicipalityVacancyService(
 
     public async Task<MunicipalityVacanciesPageDto> GetPageAsync(Guid municipalityId, CancellationToken cancellationToken = default)
     {
-        db.DemoMunicipalityScopeId = municipalityId;
+        await MunicipalityDemoScope.ApplyAsync(db, municipalityId, cancellationToken);
         var municipality = await db.Municipalities.AsNoTracking()
             .FirstAsync(m => m.Id == municipalityId, cancellationToken);
         var vacancies = await db.Vacancies.AsNoTracking()
@@ -91,7 +91,7 @@ public sealed partial class MunicipalityVacancyService(
 
     public async Task<MunicipalityVacancyFormDto?> GetFormAsync(Guid municipalityId, Guid vacancyId, CancellationToken cancellationToken = default)
     {
-        db.DemoMunicipalityScopeId = municipalityId;
+        await MunicipalityDemoScope.ApplyAsync(db, municipalityId, cancellationToken);
         var companyId = await CompanyIdAsync(municipalityId, cancellationToken);
         var v = await db.Vacancies.AsNoTracking()
             .Include(x => x.Category)
@@ -119,7 +119,7 @@ public sealed partial class MunicipalityVacancyService(
         MunicipalityVacancySaveRequest request,
         CancellationToken cancellationToken = default)
     {
-        db.DemoMunicipalityScopeId = municipalityId;
+        await MunicipalityDemoScope.ApplyAsync(db, municipalityId, cancellationToken);
         var municipality = await db.Municipalities
             .Include(m => m.Company)
             .FirstAsync(m => m.Id == municipalityId, cancellationToken);
@@ -473,7 +473,7 @@ public sealed partial class MunicipalityVacancyService(
 
     private async Task<Vacancy?> FindAsync(Guid municipalityId, Guid vacancyId, CancellationToken cancellationToken)
     {
-        db.DemoMunicipalityScopeId = municipalityId;
+        await MunicipalityDemoScope.ApplyAsync(db, municipalityId, cancellationToken);
         var companyId = await CompanyIdAsync(municipalityId, cancellationToken);
         return await db.Vacancies.FirstOrDefaultAsync(v => v.Id == vacancyId && v.CompanyId == companyId, cancellationToken);
     }
