@@ -17,29 +17,60 @@ using Microsoft.Extensions.Logging;
 namespace Jobsy.Infrastructure.Ops;
 
 /// <summary>
-/// Acceptatie only: demo gemeente "Regio Zeeland" with its own login, regions and kernen, nine schools,
-/// job seekers, vacancies and applications. Every dashboard figure comes from real records (pupil results,
-/// onboarding, tests, applications with status history) that the normal pipeline aggregates.
-/// All people and answers are generated; distributions follow docs/demo/zeeland-demodata-bronnen.md.
+/// Acceptatie only: demo "Provincie Zeeland" with seven linked demo gemeenten (one kern each), their schools,
+/// job seekers, vacancies and applications, plus three gemeenten that are not connected yet. Every dashboard
+/// figure comes from real records (pupil results, onboarding, tests, applications with status history) that
+/// the normal pipeline aggregates. All people and answers are generated; distributions follow
+/// docs/demo/zeeland-demodata-bronnen.md. The gemeente login <see cref="LoginEmail"/> is gemeente Goes.
 /// Re-seeds when <see cref="SeedVersion"/> or the month changes; otherwise only accounts and links are refreshed.
 /// </summary>
 public static partial class AcceptatieGemeenteZeelandDemoEnsurer
 {
     public const string LoginEmail = "gemeente.zeeland@jobsy.local";
+    public const string ProvinceLoginEmail = "provincie.zeeland@jobsy.local";
     public const string HrEmail = "hr.zeeland@jobsy.local";
     public const string LegacyGemeenteEmail = "gemeente@jobsy.local";
-    public const string MunicipalityName = "Regio Zeeland";
+    public const string ProvinceName = "Provincie Zeeland";
+    public const string LoginMunicipalityName = "Goes";
     public const string ConsentTextVersion = "v1.0";
-    public const string SeedVersion = "records-1";
+    public const string SeedVersion = "province-1";
 
-    public static readonly Guid MunicipalityId = Id("municipality");
+    /// <summary>Same id as the earlier single demo gemeente, so demo records keep their stamp.</summary>
+    public static readonly Guid ProvinceId = Id("municipality");
     public static readonly Guid HrCompanyId = Id("company:hr");
     public static readonly Guid LoginUserId = Id("user:gemeente");
+    public static readonly Guid ProvinceUserId = Id("user:provincie");
     public static readonly Guid HrUserId = Id("user:hr");
+
+    /// <summary>Gemeenten of Zeeland in the province list that are not connected to Lobsy yet.</summary>
+    public static readonly IReadOnlyList<string> NotConnected = ["Schouwen-Duiveland", "Borsele", "Sluis"];
+
+    private static readonly Dictionary<string, string> ContactFunctions = new(StringComparer.Ordinal)
+    {
+        ["Middelburg"] = "Beleidsadviseur Werk en Onderwijs",
+        ["Vlissingen"] = "Beleidsadviseur Werk en Inkomen",
+        ["Veere"] = "Beleidsadviseur Onderwijs",
+        ["Goes"] = "Beleidsadviseur Werk en Inkomen",
+        ["Kapelle"] = "Consulent Werk en Inkomen",
+        ["Terneuzen"] = "Beleidsadviseur Werk en Onderwijs",
+        ["Hulst"] = "Beleidsadviseur Sociale Zaken",
+    };
+
+    public static Guid GemeenteId(string name) => Id("municipality:" + name);
+
+    public static Guid GemeenteCompanyId(string name) => name == LoginMunicipalityName ? HrCompanyId : Id("company:gemeente:" + name);
+
+    internal static IReadOnlySet<Guid> GemeenteCompanyIds => Kernen.Select(k => GemeenteCompanyId(k.Name)).ToHashSet();
+
+    /// <summary>The demo province or one of its demo gemeenten.</summary>
+    public static bool IsDemoArea(Guid id) => id == ProvinceId || Kernen.Any(k => GemeenteId(k.Name) == id);
 
     private static readonly JsonSerializerOptions CamelJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    /// <summary>Seekers: CBS inwoners 2025; vacancies: CBS banen december 2025 (see the sources doc).</summary>
+    /// <summary>
+    /// One demo gemeente per kern. Seekers: CBS inwoners 2025; vacancies: CBS banen december 2025 (see the sources doc).
+    /// <see cref="Region"/> is the deelgebied (Walcheren, De Bevelanden, Zeeuws-Vlaanderen).
+    /// </summary>
     internal sealed record Kern(string Region, string Name, double Lat, double Lon, int Seekers, int Vacancies);
 
     internal static readonly IReadOnlyList<Kern> Kernen =
@@ -52,8 +83,6 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         new("Zeeuws-Vlaanderen", "Terneuzen", 51.3358, 3.8278, 55, 57),
         new("Zeeuws-Vlaanderen", "Hulst", 51.2800, 4.0530, 27, 16),
     ];
-
-    private static readonly string[] RegionOrder = ["Walcheren", "De Bevelanden", "Zeeuws-Vlaanderen"];
 
     /// <summary>A class: <paramref name="YearsAgo"/> 0 is this school year, 1 the previous one.</summary>
     internal sealed record DemoClass(string Name, int Year, int YearsAgo, int Size, int Completed, int InProgress, int StartDaysAgo);
@@ -108,6 +137,22 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             new("Groep 8", 8, 0, 25, 24, 0, 51),
         ]),
         new("kreek", "De Parel (Demo)", "DEMO-ZLD-09", "Terneuzen", MunicipalityConsentStatus.Pending, true, 0, []),
+        new("ankerplaats", "De Ankerplaats (Demo)", "DEMO-ZLD-10", "Middelburg", MunicipalityConsentStatus.Granted, false, 4,
+        [
+            new("Groep 7", 7, 0, 20, 19, 0, 52), new("Groep 8", 8, 0, 20, 19, 1, 38),
+        ]),
+        new("duindoorn", "De Duindoorn (Demo)", "DEMO-ZLD-11", "Vlissingen", MunicipalityConsentStatus.Granted, false, 3,
+        [
+            new("Groep 7", 7, 0, 22, 20, 1, 47), new("Groep 8", 8, 0, 22, 20, 1, 33),
+        ]),
+        new("wilgenhof", "De Wilgenhof (Demo)", "DEMO-ZLD-12", "Goes", MunicipalityConsentStatus.Granted, false, 3,
+        [
+            new("Groep 7", 7, 0, 23, 22, 0, 57), new("Groep 8", 8, 0, 23, 22, 1, 36),
+        ]),
+        new("brug", "De Brug (Demo)", "DEMO-ZLD-13", "Terneuzen", MunicipalityConsentStatus.Granted, false, 2,
+        [
+            new("Groep 8", 8, 0, 36, 30, 4, 28),
+        ]),
     ];
 
     private static readonly string[] OpportunityKeys =
@@ -187,15 +232,17 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         bool force,
         CancellationToken cancellationToken)
     {
-        db.DemoMunicipalityScopeId = MunicipalityId;
+        db.DemoMunicipalityScopeId = ProvinceId;
         await ClearLegacyGemeenteScopeAsync(db, cancellationToken);
+        await RemoveLegacyRegionMunicipalityAsync(db, cancellationToken);
         await EnsureAccountsAsync(db, now, cancellationToken);
-        var (municipality, regions) = await EnsureMunicipalityAsync(db, now, cancellationToken);
+        var province = await EnsureProvinceAsync(db, now, cancellationToken);
+        var regions = await EnsureMunicipalitiesAsync(db, now, cancellationToken);
         await EnsureSchoolsAsync(db, regions, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         var version = ExpectedSeedVersion(now);
-        if (!force && municipality.DemoSeedVersion == version)
+        if (!force && province.DemoSeedVersion == version)
         {
             return true;
         }
@@ -207,11 +254,11 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         var applications = await SeedApplicationsAsync(db, vacancies, seekers, now, cancellationToken);
         var snapshots = await SeedMatchSnapshotsAsync(db, services, seekers, logger, cancellationToken);
 
-        municipality.DemoSeedVersion = version;
+        province.DemoSeedVersion = version;
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation(
-            "Acceptatie gemeente demo {Name} seeded: {Pupils} pupil codes, {Vacancies} vacancies, {Seekers} job seekers, {Applications} applications, {Snapshots} match snapshots.",
-            MunicipalityName,
+            "Acceptatie province demo {Name} seeded: {Pupils} pupil codes, {Vacancies} vacancies, {Seekers} job seekers, {Applications} applications, {Snapshots} match snapshots.",
+            ProvinceName,
             pupils,
             vacancies.Count,
             seekers.Count,
@@ -274,18 +321,48 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
 
     private static async Task EnsureAccountsAsync(JobsyDbContext db, DateTime now, CancellationToken ct)
     {
-        var middelburg = KernOf("Middelburg");
+        var goes = KernOf(LoginMunicipalityName);
         if (!await db.Companies.AnyAsync(c => c.Id == HrCompanyId, ct))
         {
             db.Companies.Add(new Company
             {
                 Id = HrCompanyId,
-                Name = "Gemeente Regio Zeeland (demo)",
+                Name = "Gemeente Goes (demo)",
                 KvkNumber = "99770001",
                 KvkEstablishmentId = "99770001_zeeland_demo",
-                Address = "Stadhuis, Middelburg",
+                Address = "Stadhuis, Goes",
                 Type = CompanyType.Employer,
-                Location = new GeoPoint(middelburg.Lat, middelburg.Lon),
+                Location = new GeoPoint(goes.Lat, goes.Lon),
+                VerificationStatus = CompanyVerificationStatus.Verified,
+                VerificationMethod = CompanyVerificationMethod.Manual,
+                VerifiedAtUtc = now,
+                VerificationUpdatedAtUtc = now,
+            });
+        }
+
+        var hrCompany = (await db.Companies.FindAsync([HrCompanyId], ct))!;
+        hrCompany.Name = "Gemeente Goes (demo)";
+        hrCompany.Address = "Stadhuis, Goes";
+        hrCompany.Location = new GeoPoint(goes.Lat, goes.Lon);
+
+        for (var i = 0; i < Kernen.Count; i++)
+        {
+            var kern = Kernen[i];
+            var id = GemeenteCompanyId(kern.Name);
+            if (id == HrCompanyId || await db.Companies.AnyAsync(c => c.Id == id, ct))
+            {
+                continue;
+            }
+
+            db.Companies.Add(new Company
+            {
+                Id = id,
+                Name = "Gemeente " + kern.Name + " (demo)",
+                KvkNumber = "9977" + (i + 100).ToString("0000", CultureInfo.InvariantCulture),
+                KvkEstablishmentId = "zeeland_demo_gemeente_" + kern.Name.ToLowerInvariant(),
+                Address = "Stadhuis, " + kern.Name,
+                Type = CompanyType.Employer,
+                Location = new GeoPoint(kern.Lat, kern.Lon),
                 VerificationStatus = CompanyVerificationStatus.Verified,
                 VerificationMethod = CompanyVerificationMethod.Manual,
                 VerifiedAtUtc = now,
@@ -323,7 +400,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         {
             Id = HrUserId,
             Email = HrEmail,
-            FullName = "HR Regio Zeeland (demo)",
+            FullName = "HR Gemeente Goes (demo)",
             Role = UserRole.BranchManager,
             CompanyId = HrCompanyId,
             IsActive = true,
@@ -336,63 +413,113 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             Role = UserRole.Municipality,
             IsActive = true,
         });
+        await DemoUsersSeeder.EnsureDemoLoginAsync(db, new User
+        {
+            Id = ProvinceUserId,
+            Email = ProvinceLoginEmail,
+            FullName = "Demo Provincie Zeeland",
+            Role = UserRole.Province,
+            IsActive = true,
+        });
         await db.SaveChangesAsync(ct);
         await DemoUsersSeeder.EnsureDemoMembershipAsync(db, HrUserId, HrCompanyId);
     }
 
-    private static async Task<(Municipality Municipality, Dictionary<string, MunicipalityRegion> Regions)> EnsureMunicipalityAsync(
-        JobsyDbContext db, DateTime now, CancellationToken ct)
+    /// <summary>The earlier single demo gemeente "Regio Zeeland" (same id as the province) is replaced by the province.</summary>
+    private static async Task RemoveLegacyRegionMunicipalityAsync(JobsyDbContext db, CancellationToken ct)
     {
-        var municipality = await db.Municipalities.FirstOrDefaultAsync(m => m.Id == MunicipalityId, ct);
-        if (municipality is null)
+        var legacy = await db.Municipalities.FirstOrDefaultAsync(m => m.Id == ProvinceId, ct);
+        if (legacy is null)
         {
-            municipality = new Municipality { Id = MunicipalityId, CreatedAtUtc = now };
-            db.Municipalities.Add(municipality);
+            return;
         }
 
-        municipality.Name = MunicipalityName;
-        municipality.CompanyId = HrCompanyId;
-        municipality.HrContactEmail = HrEmail;
-        municipality.CenterLocation = new GeoPoint(51.45, 3.85);
-        municipality.KernMaxDistanceKm = 8;
-        municipality.IsActive = true;
-        municipality.OpportunityDreamJobKeysJson = JsonSerializer.Serialize(OpportunityKeys);
-
-        var user = await db.Users.FirstAsync(u => u.Email == LoginEmail, ct);
-        user.MunicipalityId = MunicipalityId;
-        user.CompanyId = null;
-
-        var regions = new Dictionary<string, MunicipalityRegion>(StringComparer.Ordinal);
-        for (var r = 0; r < RegionOrder.Length; r++)
+        db.MunicipalitySchoolConsentEvents.RemoveRange(
+            await db.MunicipalitySchoolConsentEvents.Where(e => e.MunicipalityId == ProvinceId).ToListAsync(ct));
+        db.MunicipalitySchoolLinks.RemoveRange(
+            await db.MunicipalitySchoolLinks.Where(l => l.MunicipalityId == ProvinceId).ToListAsync(ct));
+        var regions = await db.MunicipalityRegions.Include(r => r.Places).Where(r => r.MunicipalityId == ProvinceId).ToListAsync(ct);
+        db.MunicipalityRegionPlaces.RemoveRange(regions.SelectMany(r => r.Places));
+        db.MunicipalityRegions.RemoveRange(regions);
+        foreach (var user in await db.Users.IgnoreQueryFilters().Where(u => u.MunicipalityId == ProvinceId).ToListAsync(ct))
         {
-            var name = RegionOrder[r];
-            var id = Id("region:" + name);
-            var region = await db.MunicipalityRegions.Include(x => x.Places).FirstOrDefaultAsync(x => x.Id == id, ct);
+            user.MunicipalityId = null;
+        }
+
+        db.Municipalities.Remove(legacy);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task<Province> EnsureProvinceAsync(JobsyDbContext db, DateTime now, CancellationToken ct)
+    {
+        var province = await db.Provinces.FirstOrDefaultAsync(p => p.Id == ProvinceId, ct);
+        if (province is null)
+        {
+            province = new Province { Id = ProvinceId, CreatedAtUtc = now };
+            db.Provinces.Add(province);
+        }
+
+        province.Name = ProvinceName;
+        province.IsActive = true;
+        province.MunicipalityNamesJson = JsonSerializer.Serialize(Kernen.Select(k => k.Name).Concat(NotConnected));
+        var user = await db.Users.FirstAsync(u => u.Email == ProvinceLoginEmail, ct);
+        user.ProvinceId = ProvinceId;
+        user.MunicipalityId = null;
+        user.CompanyId = null;
+        return province;
+    }
+
+    /// <summary>One demo gemeente per kern, each with one region and one kern, linked to the province.</summary>
+    private static async Task<Dictionary<string, MunicipalityRegion>> EnsureMunicipalitiesAsync(JobsyDbContext db, DateTime now, CancellationToken ct)
+    {
+        var regions = new Dictionary<string, MunicipalityRegion>(StringComparer.Ordinal);
+        foreach (var kern in Kernen)
+        {
+            var id = GemeenteId(kern.Name);
+            var municipality = await db.Municipalities.FirstOrDefaultAsync(m => m.Id == id, ct);
+            if (municipality is null)
+            {
+                municipality = new Municipality { Id = id, CreatedAtUtc = now };
+                db.Municipalities.Add(municipality);
+            }
+
+            municipality.Name = kern.Name;
+            municipality.ProvinceId = ProvinceId;
+            municipality.CompanyId = GemeenteCompanyId(kern.Name);
+            municipality.HrContactEmail = kern.Name == LoginMunicipalityName ? HrEmail : null;
+            municipality.ContactFunction = ContactFunctions[kern.Name];
+            municipality.CenterLocation = new GeoPoint(kern.Lat, kern.Lon);
+            municipality.KernMaxDistanceKm = 3;
+            municipality.IsActive = true;
+            municipality.OpportunityDreamJobKeysJson = JsonSerializer.Serialize(OpportunityKeys);
+
+            var regionId = Id("gm-region:" + kern.Name);
+            var region = await db.MunicipalityRegions.Include(x => x.Places).FirstOrDefaultAsync(x => x.Id == regionId, ct);
             if (region is null)
             {
-                region = new MunicipalityRegion { Id = id, MunicipalityId = MunicipalityId };
+                region = new MunicipalityRegion { Id = regionId, MunicipalityId = id };
                 db.MunicipalityRegions.Add(region);
             }
 
-            region.Name = name;
-            region.SortOrder = r;
-            foreach (var kern in Kernen.Where(k => k.Region == name))
+            region.Name = kern.Name;
+            region.SortOrder = 0;
+            var place = region.Places.FirstOrDefault(p => p.PlaceName == kern.Name);
+            if (place is null)
             {
-                var place = region.Places.FirstOrDefault(p => p.PlaceName == kern.Name);
-                if (place is null)
-                {
-                    place = new MunicipalityRegionPlace { RegionId = id, PlaceName = kern.Name };
-                    region.Places.Add(place);
-                }
-
-                place.Latitude = kern.Lat;
-                place.Longitude = kern.Lon;
+                place = new MunicipalityRegionPlace { RegionId = regionId, PlaceName = kern.Name };
+                region.Places.Add(place);
             }
 
-            regions[name] = region;
+            place.Latitude = kern.Lat;
+            place.Longitude = kern.Lon;
+            regions[kern.Name] = region;
         }
 
-        return (municipality, regions);
+        var user = await db.Users.FirstAsync(u => u.Email == LoginEmail, ct);
+        user.MunicipalityId = GemeenteId(LoginMunicipalityName);
+        user.CompanyId = null;
+        await db.SaveChangesAsync(ct);
+        return regions;
     }
 
     private static async Task EnsureSchoolsAsync(JobsyDbContext db, Dictionary<string, MunicipalityRegion> regions, DateTime now, CancellationToken ct)
@@ -414,7 +541,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             school.BrinCode = s.Brin;
             school.IsActive = true;
             school.IsTestData = true;
-            school.DemoMunicipalityId = MunicipalityId;
+            school.DemoMunicipalityId = ProvinceId;
             school.AllowedEmailDomains = """["jobsy.local"]""";
             school.ProcessorAgreementSignedOn ??= DateOnly.FromDateTime(now);
             school.ProcessorAgreementVersion ??= "demo-local";
@@ -458,12 +585,13 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 invite.RevokedAtUtc = null;
             }
 
-            var link = await db.MunicipalitySchoolLinks.FirstOrDefaultAsync(l => l.MunicipalityId == MunicipalityId && l.SchoolId == schoolId, ct);
+            var gemeenteId = GemeenteId(kern.Name);
+            var link = await db.MunicipalitySchoolLinks.FirstOrDefaultAsync(l => l.MunicipalityId == gemeenteId && l.SchoolId == schoolId, ct);
             if (link is null)
             {
                 link = new MunicipalitySchoolLink
                 {
-                    MunicipalityId = MunicipalityId,
+                    MunicipalityId = gemeenteId,
                     SchoolId = schoolId,
                     LinkedAtUtc = now.AddMonths(-5),
                     InvitedAtUtc = now.AddMonths(-5),
@@ -471,7 +599,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 db.MunicipalitySchoolLinks.Add(link);
             }
 
-            link.RegionId = regions[kern.Region].Id;
+            link.RegionId = regions[kern.Name].Id;
             link.PlaceName = kern.Name;
             link.SchoolKindLabel = "Basisschool";
             link.DirectorName = "Directie " + s.Name;
@@ -498,7 +626,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 consentEvent = new MunicipalitySchoolConsentEvent
                 {
                     Id = eventId,
-                    MunicipalityId = MunicipalityId,
+                    MunicipalityId = gemeenteId,
                     SchoolId = schoolId,
                     DecidedByUserId = directorId,
                     TextVersion = ConsentTextVersion,
@@ -518,7 +646,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
     /// </summary>
     internal static async Task PurgeDemoRecordsAsync(JobsyDbContext db, CancellationToken ct)
     {
-        var m = MunicipalityId;
+        var m = ProvinceId;
         var vacancyIds = await db.Vacancies.IgnoreQueryFilters().Where(v => v.DemoMunicipalityId == m).Select(v => v.Id).ToListAsync(ct);
         var userIds = await db.Users.IgnoreQueryFilters().Where(u => u.DemoMunicipalityId == m).Select(u => u.Id).ToListAsync(ct);
 
