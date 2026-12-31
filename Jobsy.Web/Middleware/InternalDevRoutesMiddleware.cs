@@ -15,7 +15,7 @@ public sealed class InternalDevRoutesMiddleware(RequestDelegate next, IWebHostEn
             return;
         }
 
-        if (environment.IsDevelopment()
+        if (!environment.IsProduction()
             || RoleClaimMatching.HasRole(context.User, JobsyRoles.Admin))
         {
             await next(context);

@@ -21,7 +21,7 @@ public sealed class InternalDevRoutesMiddlewareTests
         {
             nextCalled = true;
             return Task.CompletedTask;
-        }, new StubEnv(isDevelopment: false));
+        }, new StubEnv(Environments.Production));
 
         await middleware.InvokeAsync(context);
 
@@ -42,7 +42,7 @@ public sealed class InternalDevRoutesMiddlewareTests
         {
             nextCalled = true;
             return Task.CompletedTask;
-        }, new StubEnv(isDevelopment: false));
+        }, new StubEnv(Environments.Production));
 
         await middleware.InvokeAsync(context);
         Assert.True(nextCalled);
@@ -83,12 +83,12 @@ public sealed class InternalDevRoutesMiddlewareTests
         return context;
     }
 
-    private sealed class StubEnv(bool isDevelopment) : IWebHostEnvironment
+    private sealed class StubEnv(string environmentName) : IWebHostEnvironment
     {
         public string ApplicationName { get; set; } = "Jobsy.Tests";
         public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
         public string ContentRootPath { get; set; } = "/";
-        public string EnvironmentName { get; set; } = isDevelopment ? Environments.Development : Environments.Production;
+        public string EnvironmentName { get; set; } = environmentName;
         public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
         public string WebRootPath { get; set; } = "/wwwroot";
     }
