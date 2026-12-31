@@ -122,7 +122,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                     var status = n < cls.Completed ? PupilCodeStatus.Completed
                         : n < cls.Completed + cls.InProgress ? PupilCodeStatus.InProgress
                         : PupilCodeStatus.NotStarted;
-                    db.PupilCodes.Add(new PupilCode
+                    var code = new PupilCode
                     {
                         Id = codeId,
                         SchoolClassId = classId,
@@ -131,7 +131,8 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                         CodeProtected = "demo",
                         Status = status == PupilCodeStatus.Completed ? PupilCodeStatus.InProgress : status,
                         CreatedAtUtc = start.AddDays(-10),
-                    });
+                    };
+                    db.PupilCodes.Add(code);
                     codes++;
                     if (status == PupilCodeStatus.NotStarted)
                     {
@@ -187,6 +188,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                         completedCodes.Add(codeId);
                     }
 
+                    code.LastSeenAtUtc = progress.UpdatedAtUtc;
                     db.PupilProgresses.Add(progress);
                 }
             }
