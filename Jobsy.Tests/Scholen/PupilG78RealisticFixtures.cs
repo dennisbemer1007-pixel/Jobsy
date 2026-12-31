@@ -22,7 +22,7 @@ internal static class PupilG78RealisticFixtures
             """{"natuur-techniek":{"leuk":5,"goed":5},"rekenen":{"leuk":4,"goed":5},"techniek":{"leuk":5,"goed":4}}""",
             BuildMakerAnswers());
 
-  /** Planner strength elsewhere but tile cites 9012 (tasks wait) — tags must not contradict. */
+    /** Planner strength elsewhere but tile cites 9012 (tasks wait) — tags must not contradict. */
     internal static (PupilResult Result, PupilProgress Progress) ProcrastinatingPlanner()
         => Build("CE", "Stability", "Collaboration",
             """["lezen","sport"]""",
