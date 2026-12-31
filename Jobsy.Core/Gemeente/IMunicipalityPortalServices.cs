@@ -84,6 +84,12 @@ public interface IMunicipalityAdminService
     Task<MunicipalityActionResultDto> CreateUserAsync(Guid municipalityId, AdminCreateMunicipalityUserRequest request, CancellationToken cancellationToken = default);
 }
 
+public interface IMunicipalityDemoResetService
+{
+    Task<AdminMunicipalityDemoDto> GetStatusAsync(Guid municipalityId, CancellationToken cancellationToken = default);
+    Task<MunicipalityActionResultDto> ResetAsync(Guid municipalityId, CancellationToken cancellationToken = default);
+}
+
 public static class MunicipalityConsentText
 {
     public const string CurrentVersion = "v1.0";

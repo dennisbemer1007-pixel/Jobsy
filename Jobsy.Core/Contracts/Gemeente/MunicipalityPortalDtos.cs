@@ -399,6 +399,9 @@ public sealed record AdminMunicipalityDetailDto(
     IReadOnlyList<string> OpportunityDreamJobKeys,
     IReadOnlyList<MunicipalityOptionDto> DreamJobOptions);
 
+/// <summary>Whether the acceptatie demo data of this gemeente can be refilled.</summary>
+public sealed record AdminMunicipalityDemoDto(bool CanReset);
+
 public sealed record AdminMunicipalityRegionDto(Guid Id, string Name, IReadOnlyList<string> Places);
 
 public sealed record AdminSetMunicipalityRegionsRequest(IReadOnlyList<AdminMunicipalityRegionDto> Regions);
