@@ -78,7 +78,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         foreach (var stale in await db.Users.IgnoreQueryFilters()
-                     .Where(u => u.DemoMunicipalityId == MunicipalityId && !ids.Contains(u.Id))
+                     .Where(u => u.DemoMunicipalityId == ProvinceId && !ids.Contains(u.Id))
                      .ToListAsync(ct))
         {
             stale.IsActive = false;
@@ -172,7 +172,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         user.IsActive = true;
         user.OpenForWork = false;
         user.IsTestAccount = true;
-        user.DemoMunicipalityId = MunicipalityId;
+        user.DemoMunicipalityId = ProvinceId;
         user.HomeLocation = Near(kern, i);
         user.DateOfBirth = dob;
         user.PreferencesJson = JsonSerializer.Serialize(prefs, CamelJson);

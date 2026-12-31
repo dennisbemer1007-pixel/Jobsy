@@ -20,5 +20,8 @@ public enum UserRole
     Teacher = 9,
 
     /// <summary>Municipality dashboard (Lobsy voor gemeenten). Sees only anonymous totals for linked area.</summary>
-    Municipality = 10
+    Municipality = 10,
+
+    /// <summary>Province dashboard (Lobsy voor provincies). Read-only totals of its linked gemeenten.</summary>
+    Province = 11
 }

@@ -3,8 +3,11 @@ using Jobsy.Core.ValueObjects;
 
 namespace Jobsy.Core.Gemeente;
 
-/// <summary>A kern (village or town centre) of a municipality, the smallest area the dashboard shows.</summary>
-public sealed record MunicipalityKern(string Name, Guid RegionId, string RegionName, GeoPoint Centre);
+/// <summary>
+/// A kern (village or town centre) of a municipality, the smallest area the dashboard shows.
+/// <see cref="MaxDistanceKm"/> overrides the resolver radius when kernen of several gemeenten are combined.
+/// </summary>
+public sealed record MunicipalityKern(string Name, Guid RegionId, string RegionName, GeoPoint Centre, double? MaxDistanceKm = null);
 
 /// <summary>
 /// Assigns a point (home or work address) to the nearest kern within the municipality's radius.
@@ -28,7 +31,7 @@ public sealed class MunicipalityKernResolver(IReadOnlyList<MunicipalityKern> ker
         foreach (var kern in Kernen)
         {
             var km = GeoDistance.HaversineKm(kern.Centre, point);
-            if (km <= MaxDistanceKm && km < bestKm)
+            if (km <= (kern.MaxDistanceKm ?? MaxDistanceKm) && km < bestKm)
             {
                 best = kern;
                 bestKm = km;

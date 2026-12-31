@@ -23,7 +23,7 @@ namespace Jobsy.Tests.Gemeente;
 public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
 {
     private static readonly DateTime Now = MunicipalityDashboardTests.Now;
-    private static readonly Guid M = AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId;
+    private static readonly Guid M = AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId;
 
     [Fact]
     public async Task Seed_is_fast_and_matches_the_source_proportions()

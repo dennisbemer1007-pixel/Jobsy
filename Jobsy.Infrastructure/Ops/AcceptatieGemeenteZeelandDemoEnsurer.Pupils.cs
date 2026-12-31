@@ -203,7 +203,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         db.ChangeTracker.Clear();
-        db.DemoMunicipalityScopeId = MunicipalityId;
+        db.DemoMunicipalityScopeId = ProvinceId;
         var snapshotter = new SchoolAggregateSnapshotter(db, new FixedClock(now));
         foreach (var school in Schools.Where(s => s.Classes.Count > 0))
         {

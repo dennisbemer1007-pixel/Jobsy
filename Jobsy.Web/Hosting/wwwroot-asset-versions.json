@@ -28,7 +28,7 @@
     "v": "20261004-10"
   },
   "css/features/admin.css": {
-    "sha256": "c38959a6d18c001530bbaf5e5abc48cceb06ad0d33fa750bbe299c8064c3d3e1",
+    "sha256": "82b833e74354b2470af7ea64f653a367242bbd341918c63ad5b3e082bfb63344",
     "v": "20261018-11"
   },
   "css/features/applications.css": {
@@ -335,6 +335,10 @@
     "sha256": "8736c219266b328ff31ffc67ddb48ad08491a573bc47a87004f0559efb8e6d35",
     "v": "20261026-48"
   },
+  "css/features/provincie.css": {
+    "sha256": "b9a45e9854d20ecf831ca14835429e8975db0562698820148826b317db125345",
+    "v": "20261231-01"
+  },
   "css/features/public-pages.css": {
     "sha256": "9ba4aaa6229f47f132a7ce191fc780a40d102bb7da9ccd0693ce43ad2825408e",
     "v": "20261016-01"
@@ -364,7 +368,7 @@
     "v": "20261004-10"
   },
   "css/features/scholen.css": {
-    "sha256": "4f0ba4140f68d854cafe2a5b17438b2b24946ae39ec8829ab90dbfb88712da5c",
+    "sha256": "db2618350941e4a180fa343ec7f9009606ce90c2e4bc408f4f620b00ca73ba74",
     "v": "20261030-01"
   },
   "css/features/signup-static.css": {

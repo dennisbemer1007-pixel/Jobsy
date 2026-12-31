@@ -1,6 +1,6 @@
-# Demo Regio Zeeland: bronnen en verdelingen
+# Demo Provincie Zeeland: bronnen en verdelingen
 
-De demo-gemeente **Regio Zeeland** op acceptatie gebruikt **nepdata**. Alleen de *verdelingen*
+De demo **Provincie Zeeland** op acceptatie gebruikt **nepdata**. Alleen de *verdelingen*
 (hoeveel per kern, per sector, per leeftijdsgroep) volgen openbare cijfers, zodat een wethouder
 het beeld herkent. Alle personen, antwoorden, sollicitaties en klikken zijn gegenereerd.
 Niets in de app zegt dat de data echt is; de scholen dragen "(Demo)" in hun naam.
@@ -10,6 +10,25 @@ en het open-databestand van DUO. Afronding: grootste-restmethode, zodat de total
 
 Een kern in de demo valt samen met de gemeente van dezelfde naam. Voor Veere, Terneuzen en Hulst
 telt dus de hele gemeente mee, niet alleen de hoofdkern.
+
+## 0. Opbouw van de demo
+
+- **Provincie Zeeland** met 7 aangesloten demogemeenten: Middelburg, Vlissingen, Veere, Goes, Kapelle,
+  Terneuzen en Hulst. Elke gemeente heeft de scholen, werkzoekenden en vacatures van haar eigen kern
+  (de vroegere records van "Regio Zeeland", verplaatst per kern; aantallen en bronnen hieronder blijven gelijk).
+- **Nog niet aangesloten:** Schouwen-Duiveland, Borsele en Sluis. Die staan alleen als naam bij de provincie
+  en worden grijs getoond. Er zijn geen records voor.
+- **Logins** (wachtwoord via `DemoUsersSeeder`, staat niet in dit document):
+  - `provincie.zeeland@jobsy.local`: de provincie (alleen meekijken, alleen totalen).
+  - `gemeente.zeeland@jobsy.local`: gemeente **Goes**. Goes is ook de werkgever van `hr.zeeland@jobsy.local`,
+    dus de 6 vacatures van de gemeente zelf staan allemaal bij Goes.
+  - `directie.<sleutel>.zeeland@jobsy.local`: de directeur van elke demoschool (zie §6).
+- **Demo opnieuw vullen** (beheer of gemeente) vult de hele provincie opnieuw: alle 7 gemeenten tegelijk.
+  De seeder is idempotent: twee keer draaien geeft dezelfde records.
+- Elke aangesloten gemeente heeft een functie als aanspreekpunt (geen naam), bijvoorbeeld
+  "Beleidsadviseur Werk en Inkomen".
+- Toestemming van scholen voor een gemeente in een provincie gebruikt tekstversie **v1.1**: die noemt
+  dat de totalen ook meetellen bij de provincie.
 
 ## 1. Werkzoekenden per kern (totaal 250)
 
@@ -123,7 +142,7 @@ de 6 vacatures van de gemeente zelf zijn demo-keuzes; daarvoor is geen bronverde
 - URL: https://duo.nl/open_onderwijsdata/images/02.-alle-schoolvestigingen-basisonderwijs.csv
 - Alleen de **naam** wordt gebruikt, met "(Demo)" erachter, bij een school in dezelfde plaats.
 - **Niet** overgenomen: BRIN- of vestigingscode, adres, telefoon, website, directeur of e-mail.
-  De demo-scholen hebben een nepcode `DEMO-ZLD-01` t/m `DEMO-ZLD-09`. Die past niet in het echte
+  De demo-scholen hebben een nepcode `DEMO-ZLD-01` t/m `DEMO-ZLD-13`. Die past niet in het echte
   BRIN-patroon (2 cijfers + 2 letters), dus een echte school die zich later aanmeldt wordt nooit
   aan demo-data gekoppeld. Directeuren blijven de demo-accounts `directie.<sleutel>.zeeland@jobsy.local`.
 - Toestemming, klassen en resultaten bij deze namen zijn verzonnen voor de demo en zeggen niets over de echte school.
@@ -139,3 +158,11 @@ de 6 vacatures van de gemeente zelf zijn demo-keuzes; daarvoor is geen bronverde
 | kreek | De Parel (Demo) | Terneuzen | Christelijke Basisschool de Parel |
 | polder | De Wereldboom (Demo) | Hulst | Basisschool De Wereldboom |
 | vuurtoren | De Magdalon (Demo) | Veere | SVS De Magdalon |
+| ankerplaats | De Ankerplaats (Demo) | Middelburg | — (extra demoschool) |
+| duindoorn | De Duindoorn (Demo) | Vlissingen | — (extra demoschool) |
+| wilgenhof | De Wilgenhof (Demo) | Goes | — (extra demoschool) |
+| brug | De Brug (Demo) | Terneuzen | — (extra demoschool) |
+
+De vier extra demoscholen zijn nodig zodat Middelburg, Vlissingen, Goes en Terneuzen elk minstens 2 delende
+scholen hebben (anders toont de provincie "te weinig scholen"). Hun namen zijn verzonnen; ze heten
+"(Demo)" zoals de andere demoscholen.

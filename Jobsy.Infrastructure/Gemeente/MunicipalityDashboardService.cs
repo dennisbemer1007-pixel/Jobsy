@@ -45,7 +45,7 @@ public sealed class MunicipalityDashboardService(JobsyDbContext db, TimeProvider
     }
 }
 
-internal sealed class MunicipalityDashboardBuilder
+internal sealed partial class MunicipalityDashboardBuilder
 {
     private static readonly CultureInfo Nl = CultureInfo.GetCultureInfo("nl-NL");
 
@@ -879,7 +879,7 @@ internal sealed class MunicipalityDashboardBuilder
             }
         }
 
-        var opportunityKeys = ParseKeys(_data.Municipality.OpportunityDreamJobKeysJson);
+        var opportunityKeys = MunicipalityJsonCounts.ParseKeys(_data.Municipality.OpportunityDreamJobKeysJson);
         var opportunity = totals is null
             ? []
             : opportunityKeys
@@ -1317,18 +1317,6 @@ internal sealed class MunicipalityDashboardBuilder
 
     private static string? DreamTitle(string key)
         => Jobsy.Core.Rules.DreamJobCatalog.All.FirstOrDefault(d => string.Equals(d.Key, key, StringComparison.OrdinalIgnoreCase))?.TitleNl;
-
-    private static List<string> ParseKeys(string? json)
-    {
-        try
-        {
-            return System.Text.Json.JsonSerializer.Deserialize<List<string>>(json ?? "[]") ?? [];
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            return [];
-        }
-    }
 
     private static double Fraction(MunicipalityStat stat, int whole)
         => stat.Value is { } v && whole > 0 ? Math.Clamp(v / (double)whole, 0, 1) : 0;

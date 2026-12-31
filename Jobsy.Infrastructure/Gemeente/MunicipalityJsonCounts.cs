@@ -50,6 +50,19 @@ internal static class MunicipalityJsonCounts
         return merged;
     }
 
+    /// <summary>A JSON array of strings, such as the kansberoepen keys; empty when missing or invalid.</summary>
+    public static List<string> ParseKeys(string? json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<List<string>>(json ?? "[]") ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
     public static IReadOnlyList<(string Label, int Count)> Top(Dictionary<string, int> counts, int take, bool ascending = false)
     {
         var query = counts.Where(kv => kv.Value > 0);

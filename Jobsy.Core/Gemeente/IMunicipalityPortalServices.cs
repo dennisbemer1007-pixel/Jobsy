@@ -90,7 +90,43 @@ public interface IMunicipalityDemoResetService
     Task<MunicipalityActionResultDto> ResetAsync(Guid municipalityId, CancellationToken cancellationToken = default);
 }
 
+public interface IProvinceScopeService
+{
+    Task<Guid> RequireProvinceIdForUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    Task<bool> IsLinkedAsync(Guid provinceId, Guid municipalityId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Read-only totals of the gemeenten linked to a province. Never single answers, names or schools' own results.</summary>
+public interface IProvinceDashboardService
+{
+    /// <param name="municipalityId">A linked gemeente to look at ("meekijken"), or null for the whole province.</param>
+    Task<ProvinceDashboardDto> GetDashboardAsync(
+        Guid provinceId,
+        Guid? municipalityId,
+        ProvinceDashboardQuery query,
+        CancellationToken cancellationToken = default);
+
+    Task<ProvinceGemeentenPageDto> GetGemeentenAsync(Guid provinceId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Only the Lobsy admin creates provinces and links gemeenten to them.</summary>
+public interface IProvinceAdminService
+{
+    Task<IReadOnlyList<AdminProvinceDto>> ListAsync(CancellationToken cancellationToken = default);
+    Task<AdminProvinceDto> CreateAsync(AdminCreateProvinceRequest request, CancellationToken cancellationToken = default);
+    Task<AdminProvinceDetailDto?> GetAsync(Guid provinceId, CancellationToken cancellationToken = default);
+    Task<MunicipalityActionResultDto> LinkAsync(Guid provinceId, Guid municipalityId, CancellationToken cancellationToken = default);
+    Task<MunicipalityActionResultDto> UnlinkAsync(Guid provinceId, Guid municipalityId, CancellationToken cancellationToken = default);
+    Task<MunicipalityActionResultDto> CreateUserAsync(Guid provinceId, AdminCreateMunicipalityUserRequest request, CancellationToken cancellationToken = default);
+}
+
 public static class MunicipalityConsentText
 {
     public const string CurrentVersion = "v1.0";
+
+    /// <summary>Same text plus the line that the figures also count in the totals of the province.</summary>
+    public const string ProvinceVersion = "v1.1";
+
+    public static string VersionFor(bool inProvince) => inProvince ? ProvinceVersion : CurrentVersion;
 }

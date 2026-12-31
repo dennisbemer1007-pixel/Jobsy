@@ -96,7 +96,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             .Select(x => x.sector)
             .ToList();
         var existing = await db.Vacancies.IgnoreQueryFilters()
-            .Where(v => v.DemoMunicipalityId == MunicipalityId)
+            .Where(v => v.DemoMunicipalityId == ProvinceId)
             .ToDictionaryAsync(v => v.Id, ct);
 
         var result = new List<SeedVacancy>();
@@ -197,19 +197,19 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
     {
         (string Key, string Title, string Sector, string Place, VacancyStatus Status, int PublishedDaysAgo, int? ClosedDaysAgo, string Contract)[] rows =
         [
-            ("buitendienst", "Medewerker buitendienst groen", WorkTypeLabels.Tuinbouw, "Middelburg", VacancyStatus.Active, 18, null, "Tijdelijk"),
+            ("buitendienst", "Medewerker buitendienst groen", WorkTypeLabels.Tuinbouw, "Goes", VacancyStatus.Active, 18, null, "Tijdelijk"),
             ("klantcontact", "Medewerker klantcontactcentrum", WorkTypeLabels.Kantoor, "Goes", VacancyStatus.Active, 9, null, "Vast"),
-            ("schoonmaak", "Schoonmaker stadskantoor", WorkTypeLabels.Schoonmaak, "Terneuzen", VacancyStatus.PendingApproval, 0, null, "Tijdelijk"),
-            ("zwembad", "Toezichthouder zwembad", WorkTypeLabels.Horeca, "Vlissingen", VacancyStatus.Draft, 0, null, "Oproep"),
-            ("milieustraat", "Medewerker milieustraat", WorkTypeLabels.Logistiek, "Hulst", VacancyStatus.Fulfilled, 95, 61, "Vast"),
-            ("bibliotheek", "Assistent bibliotheek", WorkTypeLabels.Kantoor, "Kapelle", VacancyStatus.Archived, 140, 100, "Tijdelijk"),
+            ("schoonmaak", "Schoonmaker stadskantoor", WorkTypeLabels.Schoonmaak, "Goes", VacancyStatus.PendingApproval, 0, null, "Tijdelijk"),
+            ("zwembad", "Toezichthouder zwembad", WorkTypeLabels.Horeca, "Goes", VacancyStatus.Draft, 0, null, "Oproep"),
+            ("milieustraat", "Medewerker milieustraat", WorkTypeLabels.Logistiek, "Goes", VacancyStatus.Fulfilled, 95, 61, "Vast"),
+            ("bibliotheek", "Assistent bibliotheek", WorkTypeLabels.Kantoor, "Goes", VacancyStatus.Archived, 140, 100, "Tijdelijk"),
         ];
 
         for (var i = 0; i < rows.Length; i++)
         {
             var r = rows[i];
             var kern = KernOf(r.Place);
-            var v = Upsert(db, existing, Id("gm-vacancy:" + r.Key), HrCompanyId, kern, 500 + i);
+            var v = Upsert(db, existing, Id("gm-vacancy:" + r.Key), GemeenteCompanyId(r.Place), kern, 500 + i);
             touched.Add(v.Id);
             var published = r.Status is VacancyStatus.Draft or VacancyStatus.PendingApproval ? (DateTime?)null : now.AddDays(-r.PublishedDaysAgo);
             v.Title = r.Title;
@@ -255,7 +255,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         v.Location = Near(kern, index, 0.0018);
         v.IsTestData = true;
         v.MaxApplications = 5;
-        v.DemoMunicipalityId = MunicipalityId;
+        v.DemoMunicipalityId = ProvinceId;
         return v;
     }
 
@@ -317,7 +317,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         var ready = seekers.Where(s => s.ReadyAtUtc is not null).ToList();
         var applicationsPerSeeker = new Dictionary<Guid, int>();
         var vacancyRows = await db.Vacancies.IgnoreQueryFilters()
-            .Where(v => v.DemoMunicipalityId == MunicipalityId)
+            .Where(v => v.DemoMunicipalityId == ProvinceId)
             .ToDictionaryAsync(v => v.Id, ct);
         var count = 0;
         var seq = 0;
@@ -377,7 +377,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 count++;
             }
 
-            if (row.CompanyId != HrCompanyId)
+            if (!GemeenteCompanyIds.Contains(row.CompanyId))
             {
                 if (filledAt is { } filled)
                 {
@@ -457,7 +457,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             WorkPermitConfirmed = true,
             EmailVerifiedAt = created,
             CreatedAt = created,
-            DemoMunicipalityId = MunicipalityId,
+            DemoMunicipalityId = ProvinceId,
         };
         db.Applications.Add(app);
         db.ApplicationStatusHistories.Add(
@@ -514,7 +514,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 VacancyId = vacancy.Id,
                 UserId = plan.Seeker.Id,
                 CreatedAt = plan.CreatedAtUtc.AddMinutes(-(5 + Spread(plan.Seeker.Index + vi, 701, 175))),
-                DemoMunicipalityId = MunicipalityId,
+                DemoMunicipalityId = ProvinceId,
             });
         }
 
@@ -536,7 +536,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
                 VacancyId = vacancy.Id,
                 UserId = viewer.Id,
                 CreatedAt = at,
-                DemoMunicipalityId = MunicipalityId,
+                DemoMunicipalityId = ProvinceId,
             });
         }
     }
@@ -562,13 +562,13 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
 
         if (services!.GetService<JobsyDbContext>() is { } scoped)
         {
-            scoped.DemoMunicipalityScopeId = MunicipalityId;
+            scoped.DemoMunicipalityScopeId = ProvinceId;
         }
 
         var open = await db.Vacancies.AsNoTracking()
             .Include(v => v.Company)
             .Include(v => v.IntermediaryCompany)
-            .Where(v => v.DemoMunicipalityId == MunicipalityId && v.Status == VacancyStatus.Active)
+            .Where(v => v.DemoMunicipalityId == ProvinceId && v.Status == VacancyStatus.Active)
             .ToListAsync(ct);
         var records = open.Select(VacancyDiscoveryIndex.ToRecord).ToList();
         var written = 0;

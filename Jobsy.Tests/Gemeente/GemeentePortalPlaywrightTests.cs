@@ -109,7 +109,17 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         pages.Add(("school-toestemming-gemeente", director, JobsyRoles.SchoolAdmin, "/school/privacy", "#gemeente"));
         pages.Add(("school-klascodes-zeeland-demo", resultsDirector, JobsyRoles.SchoolAdmin, $"/school/klassen/{resultsClass:D}", "h1"));
         pages.Add(("school-klasresultaten-zeeland-demo", resultsDirector, JobsyRoles.SchoolAdmin, $"/school/resultaten?classId={resultsClass:D}", "h1"));
-        pages.Add(("admin-gemeente-demo-opnieuw-vullen", _api.AdminId, JobsyRoles.Admin, $"/admin/scholen/gemeenten?id={AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId:D}", "[data-testid=gm-admin-demo]"));
+        var provincie = AcceptatieGemeenteZeelandDemoEnsurer.ProvinceUserId;
+        foreach (var (tab, _) in ProvinceCatalog.Tabs)
+        {
+            pages.Add(($"provincie-tab-{tab}", provincie, JobsyRoles.Province, $"/provincie/dashboard/{tab}", ".v2-tabs"));
+        }
+
+        pages.Add(("provincie-gemeenten", provincie, JobsyRoles.Province, "/provincie/gemeenten", "#gemeentenlijst"));
+        pages.Add(("provincie-meekijken-goes", provincie, JobsyRoles.Province, $"/provincie/gemeenten/{AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"):D}/dashboard", ".p-look"));
+        pages.Add(("provincie-hoe-tellen-we-dit", provincie, JobsyRoles.Province, "/provincie/hoe-tellen-we-dit", "h1"));
+        pages.Add(("admin-provincie-sectie", _api.AdminId, JobsyRoles.Admin, "/admin/scholen/gemeenten", "[data-testid=gm-admin-provincies]"));
+        pages.Add(("admin-gemeente-demo-opnieuw-vullen", _api.AdminId, JobsyRoles.Admin, $"/admin/scholen/gemeenten?id={AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"):D}", "[data-testid=gm-admin-demo]"));
 
         foreach (var (width, height, suffix) in new[] { (1280, 900, "1280"), (390, 844, "390") })
         {
@@ -137,7 +147,24 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                     new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
                 await page.Locator(p.Ready).First.WaitForAsync(new() { Timeout = 120_000 });
                 Assert.DoesNotContain("konden niet worden geladen", await page.ContentAsync(), StringComparison.OrdinalIgnoreCase);
-                if (p.Name.StartsWith("admin-", StringComparison.Ordinal))
+                if (p.Name == "admin-provincie-sectie")
+                {
+                    var section = page.Locator("[data-testid=gm-admin-provincies]");
+                    var open = section.GetByRole(AriaRole.Button, new() { Name = "Beheren" }).First;
+                    var detail = page.Locator("[data-testid=gm-admin-provincie-detail]");
+                    for (var attempt = 0; attempt < 30 && !await detail.IsVisibleAsync(); attempt++)
+                    {
+                        await open.ClickAsync();
+                        await page.WaitForTimeoutAsync(1000);
+                    }
+
+                    await detail.WaitForAsync();
+                    Assert.Contains("Goes", await detail.InnerTextAsync());
+                    Assert.Contains("Nog niet aangesloten: Schouwen-Duiveland, Borsele, Sluis", await detail.InnerTextAsync());
+                    await page.EvaluateAsync("() => document.querySelectorAll('header, [class*=topbar]').forEach(e => e.style.visibility = 'hidden')");
+                    await section.ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png") });
+                }
+                else if (p.Name.StartsWith("admin-", StringComparison.Ordinal))
                 {
                     var demo = page.Locator("[data-testid=gm-admin-demo]");
                     await demo.ScrollIntoViewIfNeededAsync();

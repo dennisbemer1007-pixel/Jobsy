@@ -5438,6 +5438,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ContactFunction")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -5472,9 +5476,14 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasDefaultValue("[]");
 
+                    b.Property<Guid?>("ProvinceId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
+
+                    b.HasIndex("ProvinceId");
 
                     b.ToTable("Municipalities");
                 });
@@ -6829,6 +6838,39 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("CandidateUserId", "DeliveredAtUtc");
 
                     b.ToTable("ProactiveMatchSuggestions", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Province", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DemoSeedVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MunicipalityNamesJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasDefaultValue("[]");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Provinces");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.PsychometricResponse", b =>
@@ -9897,6 +9939,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasMaxLength(8000)
                         .HasColumnType("character varying(8000)");
 
+                    b.Property<Guid?>("ProvinceId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("RecoveryCodesHash")
                         .HasMaxLength(4096)
                         .HasColumnType("character varying(4096)");
@@ -10003,6 +10048,8 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.HasIndex("IsTestAccount");
 
                     b.HasIndex("MunicipalityId");
+
+                    b.HasIndex("ProvinceId");
 
                     b.HasIndex("ReferredByAmbassadeurUserId");
 
@@ -12624,7 +12671,14 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Jobsy.Core.Entities.Province", "Province")
+                        .WithMany("Municipalities")
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Company");
+
+                    b.Navigation("Province");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegion", b =>
@@ -13554,6 +13608,11 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasForeignKey("MunicipalityId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Jobsy.Core.Entities.Province", null)
+                        .WithMany()
+                        .HasForeignKey("ProvinceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Jobsy.Core.Entities.User", "ReferredByAmbassadeurUser")
                         .WithMany()
                         .HasForeignKey("ReferredByAmbassadeurUserId")
@@ -14013,6 +14072,11 @@ namespace Jobsy.Infrastructure.Data.Migrations
             modelBuilder.Entity("Jobsy.Core.Entities.MunicipalityRegion", b =>
                 {
                     b.Navigation("Places");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Province", b =>
+                {
+                    b.Navigation("Municipalities");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Region", b =>

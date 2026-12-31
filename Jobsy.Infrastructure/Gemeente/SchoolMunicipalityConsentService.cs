@@ -23,8 +23,12 @@ public sealed class SchoolMunicipalityConsentService(
     {
         var links = await db.MunicipalitySchoolLinks.AsNoTracking()
             .Where(l => l.SchoolId == schoolId)
-            .Join(db.Municipalities.AsNoTracking().Where(m => m.IsActive), l => l.MunicipalityId, m => m.Id, (l, m) => new { Link = l, m.Name })
+            .Join(db.Municipalities.AsNoTracking().Where(m => m.IsActive), l => l.MunicipalityId, m => m.Id, (l, m) => new { Link = l, m.Name, m.ProvinceId })
             .ToListAsync(cancellationToken);
+        var provinceIds = links.Select(x => x.ProvinceId).OfType<Guid>().Distinct().ToList();
+        var provinces = await db.Provinces.AsNoTracking()
+            .Where(p => provinceIds.Contains(p.Id) && p.IsActive)
+            .ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
         var deciderIds = links.Select(x => x.Link.ConsentDecidedByUserId).OfType<Guid>().Distinct().ToList();
         var names = await db.Users.AsNoTracking()
             .Where(u => deciderIds.Contains(u.Id))
@@ -39,7 +43,8 @@ public sealed class SchoolMunicipalityConsentService(
                 x.Link.ConsentDecidedAtUtc,
                 x.Link.ConsentDecidedByUserId is { } id && names.TryGetValue(id, out var n) ? n : null,
                 x.Link.ConsentTextVersion,
-                MunicipalityConsentText.CurrentVersion))
+                MunicipalityConsentText.VersionFor(x.ProvinceId is { } p && provinces.ContainsKey(p)),
+                x.ProvinceId is { } pid ? provinces.GetValueOrDefault(pid) : null))
             .ToList();
     }
 
@@ -56,10 +61,14 @@ public sealed class SchoolMunicipalityConsentService(
             return new MunicipalityActionResultDto(false, "Je school is niet gekoppeld aan deze gemeente.");
         }
 
-        var name = await db.Municipalities.AsNoTracking()
+        var municipality = await db.Municipalities.AsNoTracking()
             .Where(m => m.Id == request.MunicipalityId)
-            .Select(m => m.Name)
+            .Select(m => new { m.Name, m.ProvinceId })
             .FirstAsync(cancellationToken);
+        var name = municipality.Name;
+        var inProvince = municipality.ProvinceId is { } provinceId
+                         && await db.Provinces.AsNoTracking().AnyAsync(p => p.Id == provinceId && p.IsActive, cancellationToken);
+        var textVersion = MunicipalityConsentText.VersionFor(inProvince);
 
         var now = _clock.GetUtcNow().UtcDateTime;
         var decision = request.Share
@@ -72,7 +81,7 @@ public sealed class SchoolMunicipalityConsentService(
         link.ShareStatisticsWithMunicipality = decision == MunicipalityConsentStatus.Granted;
         link.ConsentDecidedAtUtc = now;
         link.ConsentDecidedByUserId = actorUserId;
-        link.ConsentTextVersion = MunicipalityConsentText.CurrentVersion;
+        link.ConsentTextVersion = textVersion;
         db.MunicipalitySchoolConsentEvents.Add(new MunicipalitySchoolConsentEvent
         {
             Id = Guid.NewGuid(),
@@ -80,7 +89,7 @@ public sealed class SchoolMunicipalityConsentService(
             SchoolId = schoolId,
             Decision = decision,
             DecidedByUserId = actorUserId,
-            TextVersion = MunicipalityConsentText.CurrentVersion,
+            TextVersion = textVersion,
             AtUtc = now
         });
         await db.SaveChangesAsync(cancellationToken);

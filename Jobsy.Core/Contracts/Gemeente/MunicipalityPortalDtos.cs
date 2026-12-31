@@ -366,7 +366,8 @@ public sealed record SchoolMunicipalityConsentDto(
     DateTime? DecidedAtUtc,
     string? DecidedByName,
     string? TextVersion,
-    string CurrentTextVersion);
+    string CurrentTextVersion,
+    string? ProvinceName = null);
 
 public sealed record SchoolMunicipalityConsentRequest(Guid MunicipalityId, bool Share);
 

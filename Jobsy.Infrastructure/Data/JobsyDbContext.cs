@@ -167,6 +167,7 @@ public class JobsyDbContext : DbContext
     public DbSet<ContentReport> ContentReports => Set<ContentReport>();
     public DbSet<SupportAccessGrant> SupportAccessGrants => Set<SupportAccessGrant>();
     public DbSet<Municipality> Municipalities => Set<Municipality>();
+    public DbSet<Province> Provinces => Set<Province>();
     public DbSet<MunicipalitySchoolLink> MunicipalitySchoolLinks => Set<MunicipalitySchoolLink>();
     public DbSet<MunicipalityRegion> MunicipalityRegions => Set<MunicipalityRegion>();
     public DbSet<MunicipalityRegionPlace> MunicipalityRegionPlaces => Set<MunicipalityRegionPlace>();
@@ -299,10 +300,29 @@ public class JobsyDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(e => e.MunicipalityId)
                 .OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(e => e.ProvinceId);
+            entity.HasOne<Province>()
+                .WithMany()
+                .HasForeignKey(e => e.ProvinceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Province>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).HasMaxLength(256).IsRequired();
+            entity.Property(e => e.MunicipalityNamesJson).HasMaxLength(4000).HasDefaultValue("[]");
+            entity.Property(e => e.DemoSeedVersion).HasMaxLength(32);
         });
 
         modelBuilder.Entity<Municipality>(entity =>
         {
+            entity.Property(e => e.ContactFunction).HasMaxLength(200);
+            entity.HasIndex(e => e.ProvinceId);
+            entity.HasOne(e => e.Province)
+                .WithMany(p => p.Municipalities)
+                .HasForeignKey(e => e.ProvinceId)
+                .OnDelete(DeleteBehavior.SetNull);
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(256).IsRequired();
             entity.Property(e => e.DemoSeedVersion).HasMaxLength(32);

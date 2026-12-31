@@ -18,6 +18,7 @@ public static class JobsyRoles
     public const string SchoolAdmin = nameof(UserRole.SchoolAdmin);
     public const string Teacher = nameof(UserRole.Teacher);
     public const string Municipality = nameof(UserRole.Municipality);
+    public const string Province = nameof(UserRole.Province);
 
     /// <summary>SchoolAdmin and Teacher — school staff (not employer).</summary>
     public const string SchoolStaff = $"{SchoolAdmin},{Teacher}";
@@ -40,6 +41,8 @@ public static class JobsyRoles
         role is UserRole.SchoolAdmin or UserRole.Teacher;
 
     public static bool IsMunicipality(UserRole role) => role is UserRole.Municipality;
+
+    public static bool IsProvince(UserRole role) => role is UserRole.Province;
 
     /// <summary>
     /// Branch, enterprise, intermediary and admin may create/publish/highlight/pushbom/extend/deactivate.

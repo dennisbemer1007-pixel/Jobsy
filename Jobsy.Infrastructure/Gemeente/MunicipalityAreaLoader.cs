@@ -51,6 +51,7 @@ internal sealed record AreaJobSeeker(
 
 internal sealed record AreaVacancy(
     Guid Id,
+    Guid CompanyId,
     MunicipalityKern Kern,
     GeoPoint Location,
     IReadOnlyList<string> Kinds,
@@ -77,11 +78,31 @@ internal sealed record AreaVacancy(
            && (Status != VacancyStatus.Fulfilled || ClosedAtUtc is not null);
 }
 
-internal sealed record AreaApplication(Guid VacancyId, Guid? CandidateUserId, DateTime CreatedAtUtc, DateTime? InvitedAtUtc, DateTime? HiredAtUtc);
+/// <summary>One application; <see cref="FirstReactionAtUtc"/> is the first employer action (viewed or a status change).</summary>
+internal sealed record AreaApplication(
+    Guid VacancyId,
+    Guid? CandidateUserId,
+    DateTime CreatedAtUtc,
+    DateTime? InvitedAtUtc,
+    DateTime? HiredAtUtc,
+    DateTime? FirstReactionAtUtc = null);
+
+/// <summary>A gemeente counted in a province view (one synthetic region per gemeente).</summary>
+internal sealed record AreaMunicipality(Guid Id, string Name, Guid CompanyId);
 
 internal sealed class MunicipalityAreaData
 {
+    /// <summary>The gemeente, or for a province a synthetic record with the province id and name.</summary>
     public required Municipality Municipality { get; init; }
+
+    /// <summary>Linked gemeenten when this is a province view; empty for a gemeente.</summary>
+    public IReadOnlyList<AreaMunicipality> ProvinceMunicipalities { get; init; } = [];
+
+    public bool IsProvince { get; init; }
+
+    /// <summary>Company ids whose vacancies are the gemeente's own vacancies.</summary>
+    public IReadOnlySet<Guid> MunicipalCompanyIds { get; init; } = new HashSet<Guid>();
+
     public required IReadOnlyList<MunicipalityRegion> Regions { get; init; }
     public required MunicipalityKernResolver Kernen { get; init; }
     public required IReadOnlyList<AreaSchool> Schools { get; init; }
@@ -112,10 +133,10 @@ internal static class MunicipalityAreaLoader
         DateTime earliestUtc,
         CancellationToken ct)
     {
-        db.DemoMunicipalityScopeId = municipalityId;
         var municipality = await db.Municipalities.AsNoTracking()
             .FirstOrDefaultAsync(m => m.Id == municipalityId, ct)
             ?? throw new KeyNotFoundException("Gemeente niet gevonden.");
+        db.DemoMunicipalityScopeId = MunicipalityDemoScope.Of(municipality);
 
         var regions = await db.MunicipalityRegions.AsNoTracking()
             .Include(r => r.Places)
@@ -131,6 +152,98 @@ internal static class MunicipalityAreaLoader
         var resolver = new MunicipalityKernResolver(kernList, Math.Max(1, municipality.KernMaxDistanceKm));
 
         var schools = await LoadSchoolsAsync(db, municipalityId, regions, nowUtc, ct);
+        return await LoadCoreAsync(db, municipality, regions, resolver, schools, new HashSet<Guid> { municipality.CompanyId }, nowUtc, earliestUtc, ct);
+    }
+
+    /// <summary>
+    /// Loads a province: every linked gemeente becomes one region whose kernen are all kernen of that gemeente.
+    /// A point is counted once, at the nearest kern of any gemeente.
+    /// </summary>
+    public static async Task<MunicipalityAreaData> LoadProvinceAsync(
+        JobsyDbContext db,
+        Province province,
+        IReadOnlyList<Municipality> municipalities,
+        DateTime nowUtc,
+        DateTime earliestUtc,
+        CancellationToken ct)
+    {
+        db.DemoMunicipalityScopeId = province.Id;
+        var ids = municipalities.Select(m => m.Id).ToList();
+        var allRegions = await db.MunicipalityRegions.AsNoTracking()
+            .Include(r => r.Places)
+            .Where(r => ids.Contains(r.MunicipalityId))
+            .OrderBy(r => r.SortOrder).ThenBy(r => r.Name)
+            .ToListAsync(ct);
+
+        var regions = new List<MunicipalityRegion>();
+        var kernList = new List<MunicipalityKern>();
+        var schools = new List<AreaSchool>();
+        var order = 0;
+        foreach (var m in municipalities)
+        {
+            var own = allRegions.Where(r => r.MunicipalityId == m.Id).ToList();
+            var places = own.SelectMany(r => r.Places).ToList();
+            regions.Add(new MunicipalityRegion { Id = m.Id, MunicipalityId = province.Id, Name = m.Name, SortOrder = order++, Places = places });
+            kernList.AddRange(places
+                .Where(p => p.Latitude is not null && p.Longitude is not null)
+                .Select(p => new MunicipalityKern(p.PlaceName, m.Id, m.Name, new GeoPoint(p.Latitude!.Value, p.Longitude!.Value), Math.Max(1, m.KernMaxDistanceKm))));
+            var ownSchools = await LoadSchoolsAsync(db, m.Id, own, nowUtc, ct);
+            schools.AddRange(ownSchools.Select(s => s with { RegionId = m.Id, RegionName = m.Name }));
+        }
+
+        var maxKm = municipalities.Count == 0 ? 1 : municipalities.Max(m => Math.Max(1, m.KernMaxDistanceKm));
+        var resolver = new MunicipalityKernResolver(kernList, maxKm);
+        var opportunity = municipalities
+            .SelectMany(m => MunicipalityJsonCounts.ParseKeys(m.OpportunityDreamJobKeysJson))
+            .Distinct(StringComparer.Ordinal)
+            .Take(10)
+            .ToList();
+        var synthetic = new Municipality
+        {
+            Id = province.Id,
+            Name = province.Name,
+            OpportunityDreamJobKeysJson = System.Text.Json.JsonSerializer.Serialize(opportunity),
+            KernMaxDistanceKm = maxKm,
+        };
+        var data = await LoadCoreAsync(
+            db,
+            synthetic,
+            regions,
+            resolver,
+            schools.OrderBy(s => s.Shares ? 0 : 1).ThenBy(s => s.RegionName).ThenBy(s => s.Name).ToList(),
+            municipalities.Select(m => m.CompanyId).ToHashSet(),
+            nowUtc,
+            earliestUtc,
+            ct);
+        return new MunicipalityAreaData
+        {
+            Municipality = data.Municipality,
+            IsProvince = true,
+            ProvinceMunicipalities = municipalities.Select(m => new AreaMunicipality(m.Id, m.Name, m.CompanyId)).ToList(),
+            MunicipalCompanyIds = data.MunicipalCompanyIds,
+            Regions = data.Regions,
+            Kernen = data.Kernen,
+            Schools = data.Schools,
+            YearAggregates = data.YearAggregates,
+            JobSeekers = data.JobSeekers,
+            Vacancies = data.Vacancies,
+            Applications = data.Applications,
+            Clicks = data.Clicks,
+            NowUtc = data.NowUtc,
+        };
+    }
+
+    private static async Task<MunicipalityAreaData> LoadCoreAsync(
+        JobsyDbContext db,
+        Municipality municipality,
+        IReadOnlyList<MunicipalityRegion> regions,
+        MunicipalityKernResolver resolver,
+        IReadOnlyList<AreaSchool> schools,
+        IReadOnlySet<Guid> municipalCompanyIds,
+        DateTime nowUtc,
+        DateTime earliestUtc,
+        CancellationToken ct)
+    {
         var sharingIds = schools.Where(s => s.Shares).Select(s => s.SchoolId).ToList();
         var aggregates = sharingIds.Count == 0
             ? []
@@ -154,6 +267,7 @@ internal static class MunicipalityAreaLoader
         return new MunicipalityAreaData
         {
             Municipality = municipality,
+            MunicipalCompanyIds = municipalCompanyIds,
             Regions = regions,
             Kernen = resolver,
             Schools = schools,
@@ -372,6 +486,7 @@ internal static class MunicipalityAreaLoader
             .Select(v => new
             {
                 v.Id,
+                v.CompanyId,
                 v.Location,
                 v.Kind,
                 CategorySlug = v.Category != null ? v.Category.Slug : null,
@@ -411,6 +526,7 @@ internal static class MunicipalityAreaLoader
 
             result.Add(new AreaVacancy(
                 v.Id,
+                v.CompanyId,
                 kern,
                 v.Location,
                 MunicipalityCatalog.KindsOf(v.CategorySlug, v.Kind, v.SuitableFor65Plus),
@@ -443,14 +559,31 @@ internal static class MunicipalityAreaLoader
             .Where(a => vacancyIds.Contains(a.VacancyId))
             .Select(a => new { a.Id, a.VacancyId, a.CandidateUserId, a.CreatedAt, a.Status, a.RespondedAt })
             .ToListAsync(ct);
-        var history = await StatusMomentsAsync(db, apps.Select(a => a.Id).ToList(), ct);
+        var appIds = apps.Select(a => a.Id).ToList();
+        var history = await StatusMomentsAsync(db, appIds, ct);
+        var reactions = await FirstEmployerReactionsAsync(db, appIds, ct);
         return apps.Select(a =>
         {
             var moments = history.GetValueOrDefault(a.Id);
             var hired = moments.Hired ?? (a.Status == ApplicationStatus.Hired ? a.RespondedAt ?? a.CreatedAt : null);
             var invited = moments.Invited ?? (a.Status is ApplicationStatus.EmployerContacting or ApplicationStatus.Hired ? a.RespondedAt ?? a.CreatedAt : null);
-            return new AreaApplication(a.VacancyId, a.CandidateUserId, a.CreatedAt, invited ?? hired, hired);
+            var reaction = Min(reactions.TryGetValue(a.Id, out var r) ? r : null, a.RespondedAt);
+            return new AreaApplication(a.VacancyId, a.CandidateUserId, a.CreatedAt, invited ?? hired, hired, reaction);
         }).ToList();
+    }
+
+    private static async Task<Dictionary<Guid, DateTime?>> FirstEmployerReactionsAsync(JobsyDbContext db, IReadOnlyList<Guid> applicationIds, CancellationToken ct)
+    {
+        if (applicationIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await db.ApplicationStatusHistories.AsNoTracking()
+            .Where(h => applicationIds.Contains(h.ApplicationId) && h.ActorKind == ApplicationStatusActorKind.Employer)
+            .Select(h => new { h.ApplicationId, h.OccurredAtUtc })
+            .ToListAsync(ct);
+        return rows.GroupBy(r => r.ApplicationId).ToDictionary(g => g.Key, g => (DateTime?)g.Min(r => r.OccurredAtUtc));
     }
 
     private static async Task<Dictionary<Guid, (DateTime? Invited, DateTime? Hired)>> StatusMomentsAsync(

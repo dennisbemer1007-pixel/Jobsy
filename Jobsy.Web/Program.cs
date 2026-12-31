@@ -700,6 +700,7 @@ app.MapSchoolPortalEndpoints();
 app.MapSchoolPortalFormEndpoints();
 app.MapGemeentePortalEndpoints();
 app.MapGemeentePortalFormEndpoints();
+app.MapProvinciePortalEndpoints();
 app.MapSchoolCodeListFileEndpoints();
 app.MapSchoolHandleidingFileEndpoints();
 app.MapSchoolResultExportEndpoints();

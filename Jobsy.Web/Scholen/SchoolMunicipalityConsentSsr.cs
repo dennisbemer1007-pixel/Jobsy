@@ -39,10 +39,17 @@ public static class SchoolMunicipalityConsentSsr
                 .Append(c.Status == "pending" ? "Nieuwe vraag van " : "Vraag van ").Append(E(c.MunicipalityName)).Append("</span><h2>Delen met de gemeente</h2></div><span class=\"sch-pill sch-pill--")
                 .Append(tone).Append("\">").Append(pill).Append("</span></div>");
             sb.Append("<p class=\"sch-gm-consent__lead\">De gemeente ziet dan alleen totalen van jullie school, nooit van groepen kleiner dan 5 en nooit namen. Je kunt dit altijd weer uitzetten.</p>");
+            if (!string.IsNullOrWhiteSpace(c.ProvinceName))
+            {
+                sb.Append("<div class=\"sch-gm-consent__province\"><b>Deze keuze geldt ook voor de provincie.</b> De cijfers die jullie met de gemeente delen, tellen ook mee in de totalen van ")
+                    .Append(E(c.ProvinceName)).Append(". De provincie ziet geen namen en geen losse antwoorden.</div>");
+            }
+
             sb.Append("<div class=\"sch-gm-consent__grid\">")
                 .Append("<div><strong>Wat ziet de gemeente wel?</strong><p>Alleen opgetelde cijfers van jullie school: deelname, interesses, droombanen, vakken en competenties.</p></div>")
                 .Append("<div><strong>Wat ziet de gemeente nooit?</strong><p>Geen namen, geen losse leerlingantwoorden, geen klassen en nooit een groep kleiner dan 5 leerlingen.</p></div>")
-                .Append("<div><strong>Altijd weer uit te zetten</strong><p>Trek je de toestemming in? Dan verdwijnen de cijfers van jullie school direct uit het gemeentedashboard.</p></div></div>");
+                .Append("<div><strong>Altijd weer uit te zetten</strong><p>Trek je de toestemming in? Dan verdwijnen de cijfers van jullie school direct uit het ")
+                .Append(string.IsNullOrWhiteSpace(c.ProvinceName) ? "gemeentedashboard" : "dashboard van de gemeente en van de provincie").Append(".</p></div></div>");
 
             if (c.DecidedAtUtc is { } at && c.Status != "pending")
             {

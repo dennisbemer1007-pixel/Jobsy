@@ -69,15 +69,25 @@ public sealed class MunicipalityPortalTests
 
         var login = await db.Users.SingleAsync(u => u.Email == AcceptatieGemeenteZeelandDemoEnsurer.LoginEmail);
         Assert.Equal(UserRole.Municipality, login.Role);
-        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, login.MunicipalityId);
+        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"), login.MunicipalityId);
         Assert.Null(login.CompanyId);
         Assert.True(await db.LocalAuthCredentials.AnyAsync(c => c.UserId == login.Id));
 
-        var links = await db.MunicipalitySchoolLinks.Where(l => l.MunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId).ToListAsync();
-        Assert.Equal(9, links.Count);
-        Assert.Equal(6, links.Count(l => l.ConsentStatus == MunicipalityConsentStatus.Granted));
+        var gemeenten = AcceptatieGemeenteZeelandDemoEnsurer.Kernen.Select(k => AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId(k.Name)).ToList();
+        var links = await db.MunicipalitySchoolLinks.Where(l => gemeenten.Contains(l.MunicipalityId)).ToListAsync();
+        Assert.Equal(13, links.Count);
+        Assert.Equal(10, links.Count(l => l.ConsentStatus == MunicipalityConsentStatus.Granted));
         Assert.All(links.Where(l => l.ConsentStatus == MunicipalityConsentStatus.Granted), l => Assert.Equal("v1.0", l.ConsentTextVersion));
-        Assert.Equal(3, await db.MunicipalityRegions.CountAsync(r => r.MunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId));
+        Assert.Equal(2, links.Count(l => l.MunicipalityId == login.MunicipalityId));
+        Assert.Equal(7, await db.Municipalities.CountAsync(m => m.ProvinceId == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId));
+        Assert.Equal(1, await db.MunicipalityRegions.CountAsync(r => r.MunicipalityId == login.MunicipalityId));
+
+        var province = await db.Users.SingleAsync(u => u.Email == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceLoginEmail);
+        Assert.Equal(UserRole.Province, province.Role);
+        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId, province.ProvinceId);
+        Assert.Null(province.MunicipalityId);
+        Assert.Null(province.CompanyId);
+        Assert.True(await db.LocalAuthCredentials.AnyAsync(c => c.UserId == province.Id));
     }
 
     [Fact]
@@ -122,13 +132,14 @@ public sealed class MunicipalityPortalTests
         await using var db = await MunicipalityDashboardTests.SeededAsync();
         var schoolId = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:vuurtoren");
         var directorId = AcceptatieGemeenteZeelandDemoEnsurer.Id("director:vuurtoren");
+        var veere = AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Veere");
         var service = new SchoolMunicipalityConsentService(
             db,
             new SchoolAggregateSnapshotter(db),
             NullLogger<SchoolMunicipalityConsentService>.Instance,
             new MunicipalityDashboardTests.FixedClock(Now));
 
-        var granted = await service.DecideAsync(schoolId, directorId, new SchoolMunicipalityConsentRequest(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, true));
+        var granted = await service.DecideAsync(schoolId, directorId, new SchoolMunicipalityConsentRequest(veere, true));
         Assert.True(granted.Ok);
         var link = await db.MunicipalitySchoolLinks.AsNoTracking().SingleAsync(l => l.SchoolId == schoolId);
         Assert.Equal(MunicipalityConsentStatus.Granted, link.ConsentStatus);
@@ -136,7 +147,7 @@ public sealed class MunicipalityPortalTests
         Assert.Equal(Now, link.ConsentDecidedAtUtc);
         Assert.False(string.IsNullOrEmpty(link.ConsentTextVersion));
 
-        var withdrawn = await service.DecideAsync(schoolId, directorId, new SchoolMunicipalityConsentRequest(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, false));
+        var withdrawn = await service.DecideAsync(schoolId, directorId, new SchoolMunicipalityConsentRequest(veere, false));
         Assert.True(withdrawn.Ok);
         link = await db.MunicipalitySchoolLinks.AsNoTracking().SingleAsync(l => l.SchoolId == schoolId);
         Assert.Equal(MunicipalityConsentStatus.Withdrawn, link.ConsentStatus);
@@ -146,8 +157,8 @@ public sealed class MunicipalityPortalTests
         Assert.Equal([MunicipalityConsentStatus.Granted, MunicipalityConsentStatus.Withdrawn], events.Select(e => e.Decision));
 
         var dashboard = await new MunicipalityDashboardService(db, new MunicipalityDashboardTests.FixedClock(Now))
-            .GetDashboardAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, new MunicipalityDashboardQuery("scholen", null, null, null, null, null, null, null, null, null));
-        Assert.Equal(6, dashboard.SharingSchools);
+            .GetDashboardAsync(veere, new MunicipalityDashboardQuery("scholen", null, null, null, null, null, null, null, null, null));
+        Assert.Equal(0, dashboard.SharingSchools);
     }
 
     [Fact]
@@ -204,7 +215,7 @@ public sealed class MunicipalityPortalTests
         var service = VacancyService(db);
 
         var result = await service.SaveAsync(
-            AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId,
+            Goes,
             AcceptatieGemeenteZeelandDemoEnsurer.LoginUserId,
             new MunicipalityVacancySaveRequest(null, "Baliemedewerker", "regulier", "Kantoor", "Goes", "", "", "", "", Publish: false));
 
@@ -223,7 +234,7 @@ public sealed class MunicipalityPortalTests
     {
         await using var db = await MunicipalityDashboardTests.SeededAsync();
         var result = await VacancyService(db).SaveAsync(
-            AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId,
+            Goes,
             AcceptatieGemeenteZeelandDemoEnsurer.LoginUserId,
             new MunicipalityVacancySaveRequest(null, "", "regulier", "", "Goes", "", "", "", "", Publish: true));
 
@@ -243,13 +254,13 @@ public sealed class MunicipalityPortalTests
         var foreign = AcceptatieGemeenteZeelandDemoEnsurer.Id("vacancy:Goes:0");
 
         var save = await service.SaveAsync(
-            AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId,
+            Goes,
             AcceptatieGemeenteZeelandDemoEnsurer.LoginUserId,
             new MunicipalityVacancySaveRequest(foreign, "Overgenomen", "regulier", "Zorg", "Goes", "€ 15", "24", "", "Tekst", Publish: false));
         Assert.False(save.Ok);
-        Assert.False((await service.CloseAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, foreign)).Ok);
-        Assert.False((await service.ReopenAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, foreign)).Ok);
-        Assert.Null(await service.GetFormAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, foreign));
+        Assert.False((await service.CloseAsync(Goes, foreign)).Ok);
+        Assert.False((await service.ReopenAsync(Goes, foreign)).Ok);
+        Assert.Null(await service.GetFormAsync(Goes, foreign));
         Assert.NotEqual("Overgenomen", (await db.Vacancies.AsNoTracking().SingleAsync(v => v.Id == foreign)).Title);
     }
 
@@ -257,7 +268,7 @@ public sealed class MunicipalityPortalTests
     public async Task Vacancy_page_lists_only_the_municipality_vacancies()
     {
         await using var db = await MunicipalityDashboardTests.SeededAsync();
-        var page = await VacancyService(db).GetPageAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId);
+        var page = await VacancyService(db).GetPageAsync(Goes);
 
         Assert.Equal(6, page.Vacancies.Count);
         Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.HrEmail, page.HrContactEmail);
@@ -273,11 +284,13 @@ public sealed class MunicipalityPortalTests
         var service = VacancyService(db);
         var own = AcceptatieGemeenteZeelandDemoEnsurer.Id("gm-vacancy:buitendienst");
 
-        Assert.True((await service.CloseAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, own)).Ok);
+        Assert.True((await service.CloseAsync(Goes, own)).Ok);
         var closed = await db.Vacancies.AsNoTracking().SingleAsync(v => v.Id == own);
         Assert.NotEqual(VacancyStatus.Active, closed.Status);
         Assert.NotNull(closed.ClosedAtUtc);
     }
+
+    private static readonly Guid Goes = AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes");
 
     private static async Task<(int, int, int, int, int, int, int)> CountsAsync(JobsyDbContext db)
         => (await db.Users.CountAsync(),

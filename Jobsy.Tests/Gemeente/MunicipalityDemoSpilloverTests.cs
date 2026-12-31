@@ -22,7 +22,7 @@ public sealed class MunicipalityDemoSpilloverTests
         var name = await SeedAsync();
         await using var plain = Open(name);
         await using var scoped = Open(name);
-        scoped.DemoMunicipalityScopeId = AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId;
+        scoped.DemoMunicipalityScopeId = AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId;
         await using var otherEmployer = Open(name);
         otherEmployer.EnforceCompanyScopeIds = [Guid.NewGuid()];
         await using var otherMunicipality = Open(name);
@@ -69,7 +69,7 @@ public sealed class MunicipalityDemoSpilloverTests
         var name = await SeedAsync();
         await using var db = Open(name);
         Assert.Equal(0, await db.Users.CountAsync(u => u.DemoMunicipalityId != null));
-        var seekers = await db.Users.IgnoreQueryFilters().Where(u => u.DemoMunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId).ToListAsync();
+        var seekers = await db.Users.IgnoreQueryFilters().Where(u => u.DemoMunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId).ToListAsync();
         Assert.True(seekers.Count > 100);
         Assert.All(seekers, u =>
         {
