@@ -117,6 +117,7 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
 
         pages.Add(("provincie-gemeenten", provincie, JobsyRoles.Province, "/provincie/gemeenten", "#gemeentenlijst"));
         pages.Add(("provincie-meekijken-goes", provincie, JobsyRoles.Province, $"/provincie/gemeenten/{AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"):D}/dashboard", ".p-look"));
+        pages.Add(("provincie-meekijken-schouwen-duiveland", provincie, JobsyRoles.Province, $"/provincie/gemeenten/{AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Schouwen-Duiveland"):D}/dashboard", ".p-look"));
         pages.Add(("provincie-hoe-tellen-we-dit", provincie, JobsyRoles.Province, "/provincie/hoe-tellen-we-dit", "h1"));
         pages.Add(("admin-provincie-sectie", _api.AdminId, JobsyRoles.Admin, "/admin/scholen/gemeenten", "[data-testid=gm-admin-provincies]"));
         pages.Add(("admin-gemeente-demo-opnieuw-vullen", _api.AdminId, JobsyRoles.Admin, $"/admin/scholen/gemeenten?id={AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"):D}", "[data-testid=gm-admin-demo]"));
@@ -160,7 +161,7 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
 
                     await detail.WaitForAsync();
                     Assert.Contains("Goes", await detail.InnerTextAsync());
-                    Assert.Contains("Nog niet aangesloten: Schouwen-Duiveland, Borsele, Sluis", await detail.InnerTextAsync());
+                    Assert.Contains("Nog niet aangesloten: Noord-Beveland, Tholen", await detail.InnerTextAsync());
                     await page.EvaluateAsync("() => document.querySelectorAll('header, [class*=topbar]').forEach(e => e.style.visibility = 'hidden')");
                     await section.ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png") });
                 }

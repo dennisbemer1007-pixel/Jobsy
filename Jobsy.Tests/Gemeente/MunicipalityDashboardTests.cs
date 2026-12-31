@@ -37,15 +37,15 @@ public sealed class MunicipalityDashboardTests
 
         Assert.Equal(RegionGemeenteName, dto.MunicipalityName);
         Assert.Equal(tab, dto.Tab);
-        Assert.Equal(10, dto.SharingSchools);
-        Assert.Equal(13, dto.LinkedSchools);
+        Assert.Equal(17, dto.SharingSchools);
+        Assert.Equal(20, dto.LinkedSchools);
         Assert.False(dto.Badges.JobSeekers.IsHidden);
         Assert.False(dto.Badges.OpenVacancies.IsHidden);
         switch (tab)
         {
             case MunicipalityCatalog.TabSamenhang:
                 Assert.NotNull(dto.Samenhang);
-                Assert.Equal(3, dto.Samenhang.RegionTiles.Count);
+                Assert.Equal(4, dto.Samenhang.RegionTiles.Count);
                 Assert.NotEmpty(dto.Samenhang.Barriers.Rows);
                 break;
             case MunicipalityCatalog.TabScholen:
@@ -112,7 +112,7 @@ public sealed class MunicipalityDashboardTests
         await db.SaveChangesAsync();
 
         var after = await Dashboard(db, MunicipalityCatalog.TabScholen);
-        Assert.Equal(9, after.SharingSchools);
+        Assert.Equal(16, after.SharingSchools);
         Assert.True(after.Scholen!.Completed.Value < before.Scholen!.Completed.Value);
     }
 
@@ -145,7 +145,7 @@ public sealed class MunicipalityDashboardTests
     public async Task Region_with_one_sharing_school_hides_pupil_figures()
     {
         await using var db = await SeededRegionAsync();
-        foreach (var key in new[] { "zeester", "brug" })
+        foreach (var key in new[] { "zeester", "brug", "kustschool" })
         {
             var school = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:" + key);
             var link = await db.MunicipalitySchoolLinks.SingleAsync(l => l.SchoolId == school && l.MunicipalityId == RegionGemeenteId);
@@ -218,7 +218,7 @@ public sealed class MunicipalityDashboardTests
         Assert.True(dto.Badges.OpenVacancies.IsHidden);
 
         var zeeland = await Dashboard(db, MunicipalityCatalog.TabScholen);
-        Assert.Equal(10, zeeland.SharingSchools);
+        Assert.Equal(17, zeeland.SharingSchools);
     }
 
     [Fact]

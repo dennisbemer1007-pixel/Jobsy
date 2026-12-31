@@ -17,8 +17,8 @@ using Microsoft.Extensions.Logging;
 namespace Jobsy.Infrastructure.Ops;
 
 /// <summary>
-/// Acceptatie only: demo "Provincie Zeeland" with seven linked demo gemeenten (one kern each), their schools,
-/// job seekers, vacancies and applications, plus three gemeenten that are not connected yet. Every dashboard
+/// Acceptatie only: demo "Provincie Zeeland" with eleven linked demo gemeenten (one kern each), their schools,
+/// job seekers, vacancies and applications, plus two gemeenten that are not connected yet. Every dashboard
 /// figure comes from real records (pupil results, onboarding, tests, applications with status history) that
 /// the normal pipeline aggregates. All people and answers are generated; distributions follow
 /// docs/demo/zeeland-demodata-bronnen.md. The gemeente login <see cref="LoginEmail"/> is gemeente Goes.
@@ -33,7 +33,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
     public const string ProvinceName = "Provincie Zeeland";
     public const string LoginMunicipalityName = "Goes";
     public const string ConsentTextVersion = "v1.0";
-    public const string SeedVersion = "province-1";
+    public const string SeedVersion = "province-2";
 
     /// <summary>Same id as the earlier single demo gemeente, so demo records keep their stamp.</summary>
     public static readonly Guid ProvinceId = Id("municipality");
@@ -43,7 +43,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
     public static readonly Guid HrUserId = Id("user:hr");
 
     /// <summary>Gemeenten of Zeeland in the province list that are not connected to Lobsy yet.</summary>
-    public static readonly IReadOnlyList<string> NotConnected = ["Schouwen-Duiveland", "Borsele", "Sluis"];
+    public static readonly IReadOnlyList<string> NotConnected = ["Noord-Beveland", "Tholen"];
 
     private static readonly Dictionary<string, string> ContactFunctions = new(StringComparer.Ordinal)
     {
@@ -54,6 +54,10 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         ["Kapelle"] = "Consulent Werk en Inkomen",
         ["Terneuzen"] = "Beleidsadviseur Werk en Onderwijs",
         ["Hulst"] = "Beleidsadviseur Sociale Zaken",
+        ["Borsele"] = "Beleidsadviseur Economie en Werk",
+        ["Reimerswaal"] = "Consulent Werk en Inkomen",
+        ["Schouwen-Duiveland"] = "Beleidsadviseur Onderwijs en Arbeidsmarkt",
+        ["Sluis"] = "Beleidsadviseur Sociaal Domein",
     };
 
     public static Guid GemeenteId(string name) => Id("municipality:" + name);
@@ -69,20 +73,44 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
 
     /// <summary>
     /// One demo gemeente per kern. Seekers: CBS inwoners 2025; vacancies: CBS banen december 2025 (see the sources doc).
-    /// <see cref="Region"/> is the deelgebied (Walcheren, De Bevelanden, Zeeuws-Vlaanderen).
+    /// <see cref="Region"/> is the deelgebied (Walcheren, De Bevelanden, Zeeuws-Vlaanderen, Schouwen-Duiveland).
     /// </summary>
     internal sealed record Kern(string Region, string Name, double Lat, double Lon, int Seekers, int Vacancies);
 
     internal static readonly IReadOnlyList<Kern> Kernen =
     [
-        new("Walcheren", "Middelburg", 51.4988, 3.6109, 49, 46),
-        new("Walcheren", "Vlissingen", 51.4426, 3.5736, 45, 36),
-        new("Walcheren", "Veere", 51.5490, 3.6670, 22, 16),
-        new("De Bevelanden", "Goes", 51.5040, 3.8880, 39, 62),
-        new("De Bevelanden", "Kapelle", 51.4870, 3.9580, 13, 11),
-        new("Zeeuws-Vlaanderen", "Terneuzen", 51.3358, 3.8278, 55, 57),
-        new("Zeeuws-Vlaanderen", "Hulst", 51.2800, 4.0530, 27, 16),
+        new("Walcheren", "Middelburg", 51.4988, 3.6109, 67, 66),
+        new("Walcheren", "Vlissingen", 51.4426, 3.5736, 61, 52),
+        new("Walcheren", "Veere", 51.5490, 3.6670, 29, 23),
+        new("De Bevelanden", "Goes", 51.5040, 3.8880, 54, 89),
+        new("De Bevelanden", "Kapelle", 51.4870, 3.9580, 18, 16),
+        new("De Bevelanden", "Borsele", 51.4497, 3.8120, 31, 27),
+        new("De Bevelanden", "Reimerswaal", 51.4475, 4.0350, 31, 31),
+        new("Zeeuws-Vlaanderen", "Terneuzen", 51.3358, 3.8278, 75, 83),
+        new("Zeeuws-Vlaanderen", "Hulst", 51.2800, 4.0530, 37, 23),
+        new("Zeeuws-Vlaanderen", "Sluis", 51.3090, 3.4870, 31, 25),
+        new("Schouwen-Duiveland", "Schouwen-Duiveland", 51.6500, 3.9170, 46, 39),
     ];
+
+    /// <summary>
+    /// Vacancies per Lobsy sector and gemeente: CBS 83582NED banen december 2025 per gemeente and SBI-sectie,
+    /// largest-remainder over <see cref="Kern.Vacancies"/>. Order: <see cref="VacancySectorOrder"/>.
+    /// Sections CBS keeps secret count as 0 (see the sources doc).
+    /// </summary>
+    internal static readonly IReadOnlyDictionary<string, int[]> SectorCountsPerGemeente = new Dictionary<string, int[]>(StringComparer.Ordinal)
+    {
+        ["Middelburg"] = [17, 12, 19, 5, 5, 3, 2, 2, 1],
+        ["Vlissingen"] = [10, 8, 7, 10, 3, 8, 2, 4, 0],
+        ["Veere"] = [3, 4, 4, 0, 7, 2, 2, 0, 1],
+        ["Goes"] = [35, 16, 16, 6, 5, 5, 3, 3, 0],
+        ["Kapelle"] = [4, 4, 2, 3, 0, 0, 2, 0, 1],
+        ["Borsele"] = [5, 3, 4, 5, 1, 1, 3, 4, 1],
+        ["Reimerswaal"] = [1, 8, 3, 6, 1, 5, 2, 3, 2],
+        ["Terneuzen"] = [17, 10, 9, 25, 4, 5, 5, 7, 1],
+        ["Hulst"] = [8, 6, 4, 0, 2, 1, 1, 1, 0],
+        ["Sluis"] = [4, 7, 3, 0, 7, 1, 1, 1, 1],
+        ["Schouwen-Duiveland"] = [6, 8, 6, 4, 7, 2, 3, 1, 2],
+    };
 
     /// <summary>A class: <paramref name="YearsAgo"/> 0 is this school year, 1 the previous one.</summary>
     internal sealed record DemoClass(string Name, int Year, int YearsAgo, int Size, int Completed, int InProgress, int StartDaysAgo);
@@ -137,21 +165,50 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
             new("Groep 8", 8, 0, 25, 24, 0, 51),
         ]),
         new("kreek", "De Parel (Demo)", "DEMO-ZLD-09", "Terneuzen", MunicipalityConsentStatus.Pending, true, 0, []),
-        new("ankerplaats", "De Ankerplaats (Demo)", "DEMO-ZLD-10", "Middelburg", MunicipalityConsentStatus.Granted, false, 4,
+        new("ankerplaats", "De Aventurijn (Demo)", "DEMO-ZLD-10", "Middelburg", MunicipalityConsentStatus.Granted, false, 4,
         [
             new("Groep 7", 7, 0, 20, 19, 0, 52), new("Groep 8", 8, 0, 20, 19, 1, 38),
         ]),
-        new("duindoorn", "De Duindoorn (Demo)", "DEMO-ZLD-11", "Vlissingen", MunicipalityConsentStatus.Granted, false, 3,
+        new("duindoorn", "De Omnibus (Demo)", "DEMO-ZLD-11", "Vlissingen", MunicipalityConsentStatus.Granted, false, 3,
         [
             new("Groep 7", 7, 0, 22, 20, 1, 47), new("Groep 8", 8, 0, 22, 20, 1, 33),
         ]),
-        new("wilgenhof", "De Wilgenhof (Demo)", "DEMO-ZLD-12", "Goes", MunicipalityConsentStatus.Granted, false, 3,
+        new("wilgenhof", "De Wingerd (Demo)", "DEMO-ZLD-12", "Goes", MunicipalityConsentStatus.Granted, false, 3,
         [
             new("Groep 7", 7, 0, 23, 22, 0, 57), new("Groep 8", 8, 0, 23, 22, 1, 36),
         ]),
-        new("brug", "De Brug (Demo)", "DEMO-ZLD-13", "Terneuzen", MunicipalityConsentStatus.Granted, false, 2,
+        new("brug", "De Steiger (Demo)", "DEMO-ZLD-13", "Terneuzen", MunicipalityConsentStatus.Granted, false, 2,
         [
             new("Groep 8", 8, 0, 36, 30, 4, 28),
+        ]),
+        new("leeuwerik", "De Leeuwerik (Demo)", "DEMO-ZLD-14", "Borsele", MunicipalityConsentStatus.Granted, false, 2,
+        [
+            new("Groep 8", 8, 0, 21, 20, 1, 40),
+        ]),
+        new("regenboog", "De Regenboog (Demo)", "DEMO-ZLD-15", "Borsele", MunicipalityConsentStatus.Granted, false, 1,
+        [
+            new("Groep 8", 8, 0, 16, 9, 5, 8),
+        ]),
+        new("zevensprong", "De Zevensprong (Demo)", "DEMO-ZLD-16", "Reimerswaal", MunicipalityConsentStatus.Granted, false, 3,
+        [
+            new("Groep 7", 7, 0, 12, 11, 0, 50), new("Groep 8", 8, 0, 13, 12, 1, 33),
+            new("Groep 8", 8, 1, 24, 23, 0, 65),
+        ]),
+        new("parelmoer", "Parelmoer (Demo)", "DEMO-ZLD-17", "Reimerswaal", MunicipalityConsentStatus.Granted, false, 2,
+        [
+            new("Groep 8", 8, 0, 20, 18, 2, 21),
+        ]),
+        new("kirreweie", "De Kirreweie (Demo)", "DEMO-ZLD-18", "Schouwen-Duiveland", MunicipalityConsentStatus.Granted, false, 4,
+        [
+            new("Groep 7", 7, 0, 13, 13, 0, 66), new("Groep 8", 8, 0, 14, 13, 1, 45),
+        ]),
+        new("morgenster", "De Morgenster (Demo)", "DEMO-ZLD-19", "Schouwen-Duiveland", MunicipalityConsentStatus.Granted, false, 1,
+        [
+            new("Groep 8", 8, 0, 21, 6, 4, 3),
+        ]),
+        new("kustschool", "De Kustschool (Demo)", "DEMO-ZLD-20", "Sluis", MunicipalityConsentStatus.Granted, false, 2,
+        [
+            new("Groep 8", 8, 0, 28, 26, 1, 30),
         ]),
     ];
 
@@ -176,7 +233,21 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         new("schoon", "Schoonmaakdienst Delta (demo)", "Terneuzen", WorkTypeLabels.Schoonmaak),
         new("uitzend", "Uitzendbureau Zeeuwse Stroom (demo)", "Vlissingen", WorkTypeLabels.Logistiek),
         new("welzijn", "Stichting Welzijn Zeeland (demo)", "Goes", WorkTypeLabels.Zorg),
+        new("sloegebied", "Industrie Sloegebied (demo)", "Borsele", WorkTypeLabels.Productie),
+        new("fruit", "Fruitteelt Reimerswaal (demo)", "Reimerswaal", WorkTypeLabels.Tuinbouw),
+        new("renesse", "Strandpaviljoen Renesse (demo)", "Schouwen-Duiveland", WorkTypeLabels.Horeca),
+        new("cadzand", "Hotel Cadzand-Bad (demo)", "Sluis", WorkTypeLabels.Horeca),
     ];
+
+    /// <summary>Local demo employer that takes a sector's vacancies in one gemeente instead of the Zeeland-wide one.</summary>
+    private static readonly IReadOnlyDictionary<(string Gemeente, string Sector), string> LocalEmployer =
+        new Dictionary<(string Gemeente, string Sector), string>
+        {
+            [("Borsele", WorkTypeLabels.Productie)] = "sloegebied",
+            [("Reimerswaal", WorkTypeLabels.Tuinbouw)] = "fruit",
+            [("Schouwen-Duiveland", WorkTypeLabels.Horeca)] = "renesse",
+            [("Sluis", WorkTypeLabels.Horeca)] = "cadzand",
+        };
 
     private static readonly SemaphoreSlim Gate = new(1, 1);
 

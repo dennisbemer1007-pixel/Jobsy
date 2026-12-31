@@ -43,7 +43,11 @@ public static class ProvinceCatalog
 
     public sealed record Water(string Label, int Row, int Column, int Span);
 
-    public sealed record Layout(IReadOnlyList<Tile> Tiles, IReadOnlyList<Water> Water, IReadOnlyDictionary<string, string> Regions);
+    public sealed record Layout(
+        IReadOnlyList<Tile> Tiles,
+        IReadOnlyList<Water> Water,
+        IReadOnlyDictionary<string, string> Regions,
+        int Columns = 4);
 
     /// <summary>Tile maps: tiles lie roughly where the real gemeenten are. Only provinces with a layout get a map.</summary>
     public static readonly IReadOnlyDictionary<string, Layout> Layouts = new Dictionary<string, Layout>(StringComparer.OrdinalIgnoreCase)
@@ -51,19 +55,23 @@ public static class ProvinceCatalog
         ["Provincie Zeeland"] = new(
             [
                 new("Schouwen-Duiveland", 1, 2, 2),
+                new("Tholen", 1, 5, 1),
                 new("Veere", 2, 1, 1),
-                new("Middelburg", 3, 1, 1),
-                new("Vlissingen", 4, 1, 1),
+                new("Noord-Beveland", 2, 2, 1),
                 new("Goes", 2, 3, 1),
                 new("Kapelle", 2, 4, 1),
+                new("Reimerswaal", 2, 5, 1),
+                new("Middelburg", 3, 1, 1),
                 new("Borsele", 3, 2, 2),
+                new("Vlissingen", 4, 1, 1),
                 new("Sluis", 5, 2, 1),
                 new("Terneuzen", 5, 3, 1),
-                new("Hulst", 5, 4, 1),
+                new("Hulst", 5, 4, 2),
             ],
             [
                 new("Noord", 1, 1, 1),
-                new("Westerschelde", 4, 2, 3),
+                new("Oosterschelde", 1, 4, 1),
+                new("Westerschelde", 4, 2, 4),
                 new("Zeeuws-Vlaanderen", 5, 1, 1),
             ],
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -74,11 +82,15 @@ public static class ProvinceCatalog
                 ["Goes"] = "De Bevelanden",
                 ["Kapelle"] = "De Bevelanden",
                 ["Borsele"] = "De Bevelanden",
+                ["Reimerswaal"] = "De Bevelanden",
+                ["Noord-Beveland"] = "De Bevelanden",
                 ["Terneuzen"] = "Zeeuws-Vlaanderen",
                 ["Hulst"] = "Zeeuws-Vlaanderen",
                 ["Sluis"] = "Zeeuws-Vlaanderen",
                 ["Schouwen-Duiveland"] = "Schouwen-Duiveland",
-            }),
+                ["Tholen"] = "Tholen",
+            },
+            Columns: 5),
     };
 
     public static Layout? LayoutFor(string provinceName) => Layouts.GetValueOrDefault(provinceName);

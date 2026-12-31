@@ -75,11 +75,11 @@ public sealed class MunicipalityPortalTests
 
         var gemeenten = AcceptatieGemeenteZeelandDemoEnsurer.Kernen.Select(k => AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId(k.Name)).ToList();
         var links = await db.MunicipalitySchoolLinks.Where(l => gemeenten.Contains(l.MunicipalityId)).ToListAsync();
-        Assert.Equal(13, links.Count);
-        Assert.Equal(10, links.Count(l => l.ConsentStatus == MunicipalityConsentStatus.Granted));
+        Assert.Equal(20, links.Count);
+        Assert.Equal(17, links.Count(l => l.ConsentStatus == MunicipalityConsentStatus.Granted));
         Assert.All(links.Where(l => l.ConsentStatus == MunicipalityConsentStatus.Granted), l => Assert.Equal("v1.0", l.ConsentTextVersion));
         Assert.Equal(2, links.Count(l => l.MunicipalityId == login.MunicipalityId));
-        Assert.Equal(7, await db.Municipalities.CountAsync(m => m.ProvinceId == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId));
+        Assert.Equal(11, await db.Municipalities.CountAsync(m => m.ProvinceId == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceId));
         Assert.Equal(1, await db.MunicipalityRegions.CountAsync(r => r.MunicipalityId == login.MunicipalityId));
 
         var province = await db.Users.SingleAsync(u => u.Email == AcceptatieGemeenteZeelandDemoEnsurer.ProvinceLoginEmail);

@@ -23,7 +23,7 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
     private static readonly int[] SeekerSectorWeights = [30, 22, 16, 9, 19, 8, 12, 14, 5];
 
     /// <summary>Werkzoekenden per age band: CBS 86271NED Zeeland 2025, ages spread evenly inside each band.</summary>
-    private static readonly (int From, int To, int Count)[] AgeBands = [(16, 24, 98), (25, 44, 73), (45, 74, 79)];
+    private static readonly (int From, int To, int Count)[] AgeBands = [(16, 24, 187), (25, 44, 141), (45, 74, 152)];
 
     internal sealed record DemoSeeker(
         Guid Id,
