@@ -65,6 +65,12 @@ public class MunicipalitySchoolLink
     public string? DirectorEmail { get; set; }
     public DateTime? InvitedAtUtc { get; set; }
 
+    /// <summary>
+    /// True when this gemeente added the school to Lobsy through its portal. Only then may the gemeente
+    /// (re)invite or change the director, and only while no director has accepted or logged in.
+    /// </summary>
+    public bool CreatedByMunicipality { get; set; }
+
     public DateTime LinkedAtUtc { get; set; } = DateTime.UtcNow;
 }
 

@@ -104,6 +104,12 @@ public class Vacancy
     public bool IsTestData { get; set; }
 
     /// <summary>
+    /// Acceptatie demo vacancy that belongs to one gemeente dashboard only. A query filter hides it
+    /// everywhere else (banenkaart, search, other employers); never set via API/UI.
+    /// </summary>
+    public Guid? DemoMunicipalityId { get; set; }
+
+    /// <summary>
     /// UTC expiry of the paid highlight. When in the past, the vacancy is no longer treated as featured
     /// on the banenkaart (carousel / pulse marker), even if <see cref="IsHighlighted"/> is still true.
     /// </summary>

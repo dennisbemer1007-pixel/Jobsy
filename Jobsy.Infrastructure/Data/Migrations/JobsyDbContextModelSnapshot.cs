@@ -5524,6 +5524,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime>("AtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("DecidedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Decision")
                         .HasColumnType("integer");
 
@@ -5537,9 +5540,6 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
-
-                    b.Property<Guid>("DecidedByUserId")
-                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -5568,6 +5568,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("ConsentTextVersion")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("CreatedByMunicipality")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("DirectorEmail")
                         .HasMaxLength(256)
@@ -9790,6 +9793,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
+                    b.Property<Guid?>("DemoMunicipalityId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -10228,6 +10234,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<string>("CulturePillarsJson")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("DemoMunicipalityId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Description")
                         .IsRequired()

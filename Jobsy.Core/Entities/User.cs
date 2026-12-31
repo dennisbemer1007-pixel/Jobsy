@@ -46,6 +46,12 @@ public class User
 
     /// <summary>Municipality for <see cref="UserRole.Municipality"/>. One municipality per account.</summary>
     public Guid? MunicipalityId { get; set; }
+
+    /// <summary>
+    /// Acceptatie demo job seeker that only counts in this gemeente's dashboard. Never open for work,
+    /// so talent pool, kandidatenkaart and matching skip it; never set via API/UI.
+    /// </summary>
+    public Guid? DemoMunicipalityId { get; set; }
     public Municipality? Municipality { get; set; }
 
     public DateOnly? DateOfBirth { get; set; }
