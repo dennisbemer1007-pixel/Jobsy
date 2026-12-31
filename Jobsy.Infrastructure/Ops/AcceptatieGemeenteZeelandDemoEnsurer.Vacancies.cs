@@ -17,13 +17,24 @@ namespace Jobsy.Infrastructure.Ops;
 
 public static partial class AcceptatieGemeenteZeelandDemoEnsurer
 {
-    /// <summary>Vacancies per sector: CBS 83582NED banen Zeeland december 2025 (see the sources doc).</summary>
-    internal static readonly IReadOnlyList<(string Sector, int Count)> SectorCounts =
+    /// <summary>Column order of <see cref="SectorCountsPerGemeente"/>.</summary>
+    internal static readonly IReadOnlyList<string> VacancySectorOrder =
     [
-        (WorkTypeLabels.Zorg, 53), (WorkTypeLabels.Winkel, 44), (WorkTypeLabels.Kantoor, 38), (WorkTypeLabels.Productie, 37),
-        (WorkTypeLabels.Horeca, 21), (WorkTypeLabels.Schoonmaak, 18), (WorkTypeLabels.Bouw, 14), (WorkTypeLabels.Logistiek, 13),
-        (WorkTypeLabels.Tuinbouw, 6),
+        WorkTypeLabels.Zorg, WorkTypeLabels.Winkel, WorkTypeLabels.Kantoor, WorkTypeLabels.Productie, WorkTypeLabels.Horeca,
+        WorkTypeLabels.Schoonmaak, WorkTypeLabels.Bouw, WorkTypeLabels.Logistiek, WorkTypeLabels.Tuinbouw,
     ];
+
+    /// <summary>Employer vacancies per sector over the whole province (sum of <see cref="SectorCountsPerGemeente"/>).</summary>
+    internal static IReadOnlyList<(string Sector, int Count)> SectorCounts
+        => VacancySectorOrder.Select((sector, k) => (sector, Kernen.Sum(kern => SectorCountsPerGemeente[kern.Name][k]))).ToList();
+
+    private static List<string> SectorsFor(Kern kern, int salt)
+        => SectorCountsPerGemeente[kern.Name]
+            .SelectMany((count, k) => Enumerable.Repeat(VacancySectorOrder[k], count))
+            .Select((sector, k) => (sector, order: Spread(k, salt, 1_000_000)))
+            .OrderBy(x => x.order)
+            .Select(x => x.sector)
+            .ToList();
 
     private static readonly IReadOnlyDictionary<string, string> SectorEmployer = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -89,12 +100,6 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         var categories = await db.VacancyCategories.AsNoTracking()
             .Where(c => c.Slug == "uitzendbureau" || c.Slug == "inclusief")
             .ToDictionaryAsync(c => c.Slug, c => c.Id, ct);
-        var sectors = SectorCounts
-            .SelectMany(s => Enumerable.Repeat(s.Sector, s.Count))
-            .Select((sector, k) => (sector, order: Spread(k, 601, 1_000_000)))
-            .OrderBy(x => x.order)
-            .Select(x => x.sector)
-            .ToList();
         var existing = await db.Vacancies.IgnoreQueryFilters()
             .Where(v => v.DemoMunicipalityId == ProvinceId)
             .ToDictionaryAsync(v => v.Id, ct);
@@ -103,17 +108,19 @@ public static partial class AcceptatieGemeenteZeelandDemoEnsurer
         var touched = new HashSet<Guid>();
         var index = 0;
         var stageCount = 0;
-        foreach (var kern in Kernen)
+        for (var g = 0; g < Kernen.Count; g++)
         {
+            var kern = Kernen[g];
+            var sectors = SectorsFor(kern, 601 + g);
             for (var n = 0; n < kern.Vacancies; n++, index++)
             {
-                var sector = sectors[index];
+                var sector = sectors[n];
                 var kind = KindFor(index);
                 var employerKey = kind switch
                 {
                     DemoKind.Volunteer => "welzijn",
                     DemoKind.Uitzend => "uitzend",
-                    _ => SectorEmployer[sector],
+                    _ => LocalEmployer.GetValueOrDefault((kern.Name, sector)) ?? SectorEmployer[sector],
                 };
                 var r = Spread(index, 641, 300);
                 var published = now.AddDays(-(2 + (r * r / 310))).AddHours(-Spread(index, 643, 10));
