@@ -90,7 +90,7 @@ public sealed class MunicipalityDashboardTests
         Assert.Equal(before.Scholen!.Completed, after.Scholen!.Completed);
         Assert.Equal(before.Scholen.Reach.CodesIssued, after.Scholen.Reach.CodesIssued);
         Assert.DoesNotContain(after.Scholen.DreamJobs, d => d.Label.Contains("Astronaut", StringComparison.OrdinalIgnoreCase));
-        var row = Assert.Single(after.Scholen.Schools, s => s.Name == "Cbs De Vloedlijn");
+        var row = Assert.Single(after.Scholen.Schools, s => s.Name == "Het Vlot (Demo)");
         Assert.Null(row.Completed);
     }
 

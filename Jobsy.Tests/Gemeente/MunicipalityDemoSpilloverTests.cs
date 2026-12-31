@@ -68,7 +68,8 @@ public sealed class MunicipalityDemoSpilloverTests
     {
         var name = await SeedAsync();
         await using var db = Open(name);
-        var seekers = await db.Users.Where(u => u.DemoMunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId).ToListAsync();
+        Assert.Equal(0, await db.Users.CountAsync(u => u.DemoMunicipalityId != null));
+        var seekers = await db.Users.IgnoreQueryFilters().Where(u => u.DemoMunicipalityId == AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId).ToListAsync();
         Assert.True(seekers.Count > 100);
         Assert.All(seekers, u =>
         {
