@@ -14,10 +14,15 @@ using Xunit;
 
 namespace Jobsy.Tests.Gemeente;
 
-/// <summary>Dashboard rules checked against the Regio Zeeland demo area (fictional data).</summary>
+/// <summary>
+/// Dashboard rules checked against a test gemeente with three regions laid over the Zeeland demo records
+/// (fictional data), so region filters and tiles have something to work with.
+/// </summary>
 public sealed class MunicipalityDashboardTests
 {
     internal static readonly DateTime Now = new(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+    internal static readonly Guid RegionGemeenteId = AcceptatieGemeenteZeelandDemoEnsurer.Id("test:regio-zeeland");
+    private const string RegionGemeenteName = "Regio Zeeland (test)";
 
     [Theory]
     [InlineData(MunicipalityCatalog.TabSamenhang)]
@@ -27,13 +32,13 @@ public sealed class MunicipalityDashboardTests
     [InlineData(MunicipalityCatalog.TabVacatures)]
     public async Task Every_tab_has_figures_for_the_demo_area(string tab)
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var dto = await Dashboard(db, tab);
 
-        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityName, dto.MunicipalityName);
+        Assert.Equal(RegionGemeenteName, dto.MunicipalityName);
         Assert.Equal(tab, dto.Tab);
-        Assert.Equal(6, dto.SharingSchools);
-        Assert.Equal(9, dto.LinkedSchools);
+        Assert.Equal(10, dto.SharingSchools);
+        Assert.Equal(13, dto.LinkedSchools);
         Assert.False(dto.Badges.JobSeekers.IsHidden);
         Assert.False(dto.Badges.OpenVacancies.IsHidden);
         switch (tab)
@@ -69,7 +74,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task School_without_consent_counts_nowhere()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var before = await Dashboard(db, MunicipalityCatalog.TabScholen);
 
         var declined = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:vloedlijn");
@@ -97,24 +102,24 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Withdrawn_consent_takes_effect_immediately()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var before = await Dashboard(db, MunicipalityCatalog.TabScholen);
 
         var schoolId = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:dijkwacht");
-        var link = await db.MunicipalitySchoolLinks.SingleAsync(l => l.SchoolId == schoolId);
+        var link = await db.MunicipalitySchoolLinks.SingleAsync(l => l.SchoolId == schoolId && l.MunicipalityId == RegionGemeenteId);
         link.ConsentStatus = MunicipalityConsentStatus.Withdrawn;
         link.ShareStatisticsWithMunicipality = false;
         await db.SaveChangesAsync();
 
         var after = await Dashboard(db, MunicipalityCatalog.TabScholen);
-        Assert.Equal(5, after.SharingSchools);
+        Assert.Equal(9, after.SharingSchools);
         Assert.True(after.Scholen!.Completed.Value < before.Scholen!.Completed.Value);
     }
 
     [Fact]
     public async Task Tests_are_never_summed_across_sets()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var before = await Dashboard(db, MunicipalityCatalog.TabScholen);
 
         db.SchoolYearAggregates.Add(new SchoolYearAggregate
@@ -139,10 +144,14 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Region_with_one_sharing_school_hides_pupil_figures()
     {
-        await using var db = await SeededAsync();
-        var zeester = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:zeester");
-        var link = await db.MunicipalitySchoolLinks.SingleAsync(l => l.SchoolId == zeester);
-        link.ConsentStatus = MunicipalityConsentStatus.Withdrawn;
+        await using var db = await SeededRegionAsync();
+        foreach (var key in new[] { "zeester", "brug" })
+        {
+            var school = AcceptatieGemeenteZeelandDemoEnsurer.Id("school:" + key);
+            var link = await db.MunicipalitySchoolLinks.SingleAsync(l => l.SchoolId == school && l.MunicipalityId == RegionGemeenteId);
+            link.ConsentStatus = MunicipalityConsentStatus.Withdrawn;
+        }
+
         await db.SaveChangesAsync();
 
         var regionId = AcceptatieGemeenteZeelandDemoEnsurer.Id("region:Zeeuws-Vlaanderen");
@@ -160,7 +169,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Region_filter_limits_job_seekers_to_its_kernen()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var all = await Dashboard(db, MunicipalityCatalog.TabWerkzoekenden);
         var walcheren = await Dashboard(db, MunicipalityCatalog.TabWerkzoekenden, region: AcceptatieGemeenteZeelandDemoEnsurer.Id("region:Walcheren"));
 
@@ -171,7 +180,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Another_municipality_sees_nothing_of_regio_zeeland()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var otherCompany = new Company
         {
             Id = Guid.NewGuid(),
@@ -209,7 +218,7 @@ public sealed class MunicipalityDashboardTests
         Assert.True(dto.Badges.OpenVacancies.IsHidden);
 
         var zeeland = await Dashboard(db, MunicipalityCatalog.TabScholen);
-        Assert.Equal(6, zeeland.SharingSchools);
+        Assert.Equal(10, zeeland.SharingSchools);
     }
 
     [Fact]
@@ -225,7 +234,7 @@ public sealed class MunicipalityDashboardTests
         Assert.False(MunicipalityPrivacy.RegionVisible(1));
         Assert.True(MunicipalityPrivacy.RegionVisible(2));
 
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var dto = await Dashboard(db, MunicipalityCatalog.TabSamenhang);
         foreach (var row in dto.Samenhang!.Barriers.Rows)
         {
@@ -236,7 +245,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Dashboard_payload_contains_no_personal_data()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         foreach (var (tab, _) in MunicipalityCatalog.Tabs)
         {
             var json = System.Text.Json.JsonSerializer.Serialize(await Dashboard(db, tab));
@@ -249,7 +258,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Sector_and_kind_filters_narrow_the_vacancy_tab()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var all = await Dashboard(db, MunicipalityCatalog.TabVacatures);
         var zorg = await Dashboard(db, MunicipalityCatalog.TabVacatures, sector: "Zorg");
 
@@ -261,7 +270,7 @@ public sealed class MunicipalityDashboardTests
     [Fact]
     public async Task Unknown_tab_falls_back_to_samenhang()
     {
-        await using var db = await SeededAsync();
+        await using var db = await SeededRegionAsync();
         var dto = await Dashboard(db, "bestaat-niet");
         Assert.Equal(MunicipalityCatalog.TabSamenhang, dto.Tab);
     }
@@ -276,6 +285,63 @@ public sealed class MunicipalityDashboardTests
         return db;
     }
 
+    /// <summary>The demo plus one test gemeente covering all seven kernen in the three Zeeland regions.</summary>
+    internal static async Task<JobsyDbContext> SeededRegionAsync()
+    {
+        var db = await SeededAsync();
+        var goes = await db.Municipalities.AsNoTracking().SingleAsync(m => m.Id == AcceptatieGemeenteZeelandDemoEnsurer.GemeenteId("Goes"));
+        db.Municipalities.Add(new Municipality
+        {
+            Id = RegionGemeenteId,
+            Name = RegionGemeenteName,
+            CompanyId = goes.CompanyId,
+            ProvinceId = goes.ProvinceId,
+            HrContactEmail = goes.HrContactEmail,
+            OpportunityDreamJobKeysJson = goes.OpportunityDreamJobKeysJson,
+            IsActive = true,
+        });
+        var regions = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        var order = 0;
+        foreach (var group in AcceptatieGemeenteZeelandDemoEnsurer.Kernen.GroupBy(k => k.Region))
+        {
+            var regionId = AcceptatieGemeenteZeelandDemoEnsurer.Id("region:" + group.Key);
+            db.MunicipalityRegions.Add(new MunicipalityRegion
+            {
+                Id = regionId,
+                MunicipalityId = RegionGemeenteId,
+                Name = group.Key,
+                SortOrder = order++,
+                Places = group.Select(k => new MunicipalityRegionPlace { RegionId = regionId, PlaceName = k.Name, Latitude = k.Lat, Longitude = k.Lon }).ToList(),
+            });
+            foreach (var kern in group)
+            {
+                regions[kern.Name] = regionId;
+            }
+        }
+
+        foreach (var link in await db.MunicipalitySchoolLinks.AsNoTracking().ToListAsync())
+        {
+            db.MunicipalitySchoolLinks.Add(new MunicipalitySchoolLink
+            {
+                MunicipalityId = RegionGemeenteId,
+                SchoolId = link.SchoolId,
+                ShareStatisticsWithMunicipality = link.ShareStatisticsWithMunicipality,
+                ConsentStatus = link.ConsentStatus,
+                ConsentDecidedAtUtc = link.ConsentDecidedAtUtc,
+                ConsentDecidedByUserId = link.ConsentDecidedByUserId,
+                ConsentTextVersion = link.ConsentTextVersion,
+                SchoolKindLabel = link.SchoolKindLabel,
+                RegionId = link.PlaceName is { } place && regions.TryGetValue(place, out var r) ? r : null,
+                PlaceName = link.PlaceName,
+                LinkedAtUtc = link.LinkedAtUtc,
+            });
+        }
+
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        return db;
+    }
+
     internal static IConfiguration AcceptatieConfig()
         => new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["Lobsy:DeploymentEnvironment"] = "Acceptatie" })
@@ -286,7 +352,7 @@ public sealed class MunicipalityDashboardTests
 
     private static Task<MunicipalityDashboardDto> Dashboard(JobsyDbContext db, string tab, Guid? region = null, string? test = null, string? sector = null)
         => new MunicipalityDashboardService(db, new FixedClock(Now))
-            .GetDashboardAsync(AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId, Query(tab, region, test, sector));
+            .GetDashboardAsync(RegionGemeenteId, Query(tab, region, test, sector));
 
     internal sealed class FixedClock(DateTime utcNow) : TimeProvider
     {

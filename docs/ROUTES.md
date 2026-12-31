@@ -26,6 +26,19 @@ Authorization intent: [`security/roles-matrix.md`](security/roles-matrix.md).
 - `/banen` — legacy; **301** → `/banenkaart` (query preserved; middleware, not a Blazor page).
 - `/bewaard`, `/candidate/saved`, `/candidate/bewaard` — legacy Bewaard URLs; **302** → `/candidate/liked` (query preserved; `BewaardRedirectMiddleware`).
 
+## Gemeente- en provincieportaal (server-rendered, achter `MunicipalitiesEnabled`)
+
+Geen Blazor-pagina's, dus niet in de tabel hieronder. Rolwacht: `MunicipalityRoleGuardMiddleware`
+(gemeente alleen `/gemeente/*`, provincie alleen `/provincie/*`).
+
+- `/gemeente/dashboard/{tab}`, `/gemeente/scholen`, `/gemeente/vacatures`, `/gemeente/hoe-tellen-we-dit` — rol Municipality.
+- `/provincie` en `/provincie/dashboard` — **302** → `/provincie/dashboard/samenhang`. Rol Province.
+- `/provincie/dashboard/{tab}` — tabs `samenhang`, `gemeenten`, `scholen`, `werkzoekenden`, `competenties`, `vacatures`.
+- `/provincie/gemeenten` — aangesloten en nog niet aangesloten gemeenten (alleen lezen).
+- `/provincie/gemeenten/{id}/dashboard[/{tab}]` — meekijken bij één gemeente; **404** als die gemeente niet bij de provincie hoort.
+- `/provincie/hoe-tellen-we-dit` — uitleg over de cijfers.
+- Beheer: provinciesectie op `/admin/scholen/gemeenten` (provincie maken, gemeenten koppelen/ontkoppelen, gebruikers, demo opnieuw vullen).
+
 ## Access column
 
 | Value | Meaning |
