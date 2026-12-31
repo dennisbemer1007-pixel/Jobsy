@@ -37,39 +37,36 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
     public static readonly Guid LoginUserId = Id("user:gemeente");
     public static readonly Guid HrUserId = Id("user:hr");
 
-    private const int SeekersPerKern = 30;
-    private const int VacanciesPerKern = 22;
-
     private static readonly JsonSerializerOptions CamelJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    internal sealed record Kern(string Region, string Name, double Lat, double Lon);
+    internal sealed record Kern(string Region, string Name, double Lat, double Lon, int Seekers, int Vacancies);
 
     internal static readonly IReadOnlyList<Kern> Kernen =
     [
-        new("Walcheren", "Middelburg", 51.4988, 3.6109),
-        new("Walcheren", "Vlissingen", 51.4426, 3.5736),
-        new("Walcheren", "Veere", 51.5490, 3.6670),
-        new("De Bevelanden", "Goes", 51.5040, 3.8880),
-        new("De Bevelanden", "Kapelle", 51.4870, 3.9580),
-        new("Zeeuws-Vlaanderen", "Terneuzen", 51.3358, 3.8278),
-        new("Zeeuws-Vlaanderen", "Hulst", 51.2800, 4.0530),
+        new("Walcheren", "Middelburg", 51.4988, 3.6109, 26, 20),
+        new("Walcheren", "Vlissingen", 51.4426, 3.5736, 31, 17),
+        new("Walcheren", "Veere", 51.5490, 3.6670, 8, 7),
+        new("De Bevelanden", "Goes", 51.5040, 3.8880, 27, 23),
+        new("De Bevelanden", "Kapelle", 51.4870, 3.9580, 11, 9),
+        new("Zeeuws-Vlaanderen", "Terneuzen", 51.3358, 3.8278, 23, 18),
+        new("Zeeuws-Vlaanderen", "Hulst", 51.2800, 4.0530, 14, 10),
     ];
 
     private static readonly string[] RegionOrder = ["Walcheren", "De Bevelanden", "Zeeuws-Vlaanderen"];
 
-    internal sealed record DemoSchool(string Key, string Name, string Brin, string Place, MunicipalityConsentStatus Consent, bool OpenInvite, int Size);
+    internal sealed record DemoSchool(string Key, string Name, string Brin, string Place, MunicipalityConsentStatus Consent, bool OpenInvite, int Size, int ConsentMonthsAgo);
 
     internal static readonly IReadOnlyList<DemoSchool> Schools =
     [
-        new("scheldewind", "Obs De Scheldewind", "97ZA", "Middelburg", MunicipalityConsentStatus.Granted, false, 52),
-        new("kompas", "Cbs Het Kompas", "97ZB", "Vlissingen", MunicipalityConsentStatus.Granted, false, 46),
-        new("dijkwacht", "Obs De Dijkwacht", "97ZC", "Goes", MunicipalityConsentStatus.Granted, false, 58),
-        new("zout", "Basisschool Het Zout", "97ZD", "Kapelle", MunicipalityConsentStatus.Granted, false, 38),
-        new("zeester", "Obs De Zeester", "97ZE", "Terneuzen", MunicipalityConsentStatus.Granted, false, 49),
-        new("polder", "Basisschool De Polder", "97ZF", "Hulst", MunicipalityConsentStatus.Granted, false, 41),
-        new("vuurtoren", "Obs De Vuurtoren", "97ZG", "Veere", MunicipalityConsentStatus.Pending, false, 35),
-        new("vloedlijn", "Cbs De Vloedlijn", "97ZH", "Vlissingen", MunicipalityConsentStatus.Declined, false, 44),
-        new("kreek", "Basisschool De Kreek", "97ZJ", "Terneuzen", MunicipalityConsentStatus.Pending, true, 30),
+        new("scheldewind", "Obs De Scheldewind", "97ZA", "Middelburg", MunicipalityConsentStatus.Granted, false, 64, 5),
+        new("kompas", "Cbs Het Kompas", "97ZB", "Vlissingen", MunicipalityConsentStatus.Granted, false, 41, 5),
+        new("dijkwacht", "Obs De Dijkwacht", "97ZC", "Goes", MunicipalityConsentStatus.Granted, false, 72, 4),
+        new("zout", "Basisschool Het Zout", "97ZD", "Kapelle", MunicipalityConsentStatus.Granted, false, 27, 2),
+        new("zeester", "Obs De Zeester", "97ZE", "Terneuzen", MunicipalityConsentStatus.Granted, false, 53, 3),
+        new("polder", "Basisschool De Polder", "97ZF", "Hulst", MunicipalityConsentStatus.Granted, false, 34, 1),
+        new("vuurtoren", "Obs De Vuurtoren", "97ZG", "Veere", MunicipalityConsentStatus.Pending, false, 29, 0),
+        new("vloedlijn", "Cbs De Vloedlijn", "97ZH", "Vlissingen", MunicipalityConsentStatus.Declined, false, 44, 3),
+        new("kreek", "Basisschool De Kreek", "97ZJ", "Terneuzen", MunicipalityConsentStatus.Pending, true, 30, 0),
     ];
 
     private static readonly string[] OpportunityKeys =
@@ -89,6 +86,9 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         WorkTypeLabels.Zorg, WorkTypeLabels.Horeca, WorkTypeLabels.Logistiek, WorkTypeLabels.Tuinbouw,
         WorkTypeLabels.Winkel, WorkTypeLabels.Bouw, WorkTypeLabels.Productie, WorkTypeLabels.Kantoor, WorkTypeLabels.Schoonmaak,
     ];
+
+    private static readonly int[] SeekerSectorWeights = [30, 22, 16, 9, 19, 8, 12, 14, 5];
+    private static readonly int[] VacancySectorWeights = [24, 15, 17, 10, 11, 7, 13, 5, 4];
 
     private static readonly string[] Riasec = ["R", "I", "A", "S", "E", "C"];
 
@@ -116,6 +116,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         var now = nowUtc ?? DateTime.UtcNow;
+        db.DemoMunicipalityScopeId = MunicipalityId;
         await ClearLegacyGemeenteScopeAsync(db, cancellationToken);
         await EnsureAccountsAsync(db, now, cancellationToken);
         var regions = await EnsureMunicipalityAsync(db, now, cancellationToken);
@@ -132,7 +133,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
             MunicipalityName,
             Schools.Count,
             vacancies.Count,
-            Kernen.Count * SeekersPerKern);
+            Kernen.Sum(k => k.Seekers));
         return true;
     }
 
@@ -143,7 +144,28 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
     }
 
     private static int Spread(int i, int salt, int mod)
-        => (int)(((uint)(i + 1) * 2654435761u + (uint)salt * 40503u) % (uint)mod);
+    {
+        var h = ((uint)(i + 1) * 2654435761u) ^ ((uint)salt * 40503u);
+        h ^= h >> 15;
+        h *= 2246822519u;
+        h ^= h >> 13;
+        return (int)(h % (uint)mod);
+    }
+
+    private static string Weighted(string[] items, int[] weights, int i, int salt)
+    {
+        var roll = Spread(i, salt, weights.Sum());
+        for (var k = 0; k < items.Length; k++)
+        {
+            roll -= weights[k];
+            if (roll < 0)
+            {
+                return items[k];
+            }
+        }
+
+        return items[^1];
+    }
 
     internal static string DirectorEmail(DemoSchool school) => $"directie.{school.Key}.zeeland@jobsy.local";
 
@@ -365,6 +387,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
             link.SchoolKindLabel = "Basisschool";
             link.DirectorName = "Directie " + s.Name;
             link.DirectorEmail = DirectorEmail(s);
+            link.CreatedByMunicipality = s.OpenInvite;
             link.ConsentStatus = s.Consent;
             link.ShareStatisticsWithMunicipality = s.Consent == MunicipalityConsentStatus.Granted;
             if (s.Consent == MunicipalityConsentStatus.Pending)
@@ -375,24 +398,27 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
             }
             else
             {
-                var decidedAt = link.ConsentDecidedAtUtc ?? now.AddMonths(-4).AddDays(i);
+                var decidedAt = now.Date.AddMonths(-s.ConsentMonthsAgo).AddDays(-(3 + i));
                 link.ConsentDecidedAtUtc = decidedAt;
                 link.ConsentDecidedByUserId = directorId;
                 link.ConsentTextVersion = ConsentTextVersion;
                 var eventId = Id("consent:" + s.Key);
-                if (!await db.MunicipalitySchoolConsentEvents.AnyAsync(e => e.Id == eventId, ct))
+                var consentEvent = await db.MunicipalitySchoolConsentEvents.FirstOrDefaultAsync(e => e.Id == eventId, ct);
+                if (consentEvent is null)
                 {
-                    db.MunicipalitySchoolConsentEvents.Add(new MunicipalitySchoolConsentEvent
+                    consentEvent = new MunicipalitySchoolConsentEvent
                     {
                         Id = eventId,
                         MunicipalityId = MunicipalityId,
                         SchoolId = schoolId,
-                        Decision = s.Consent,
                         DecidedByUserId = directorId,
                         TextVersion = ConsentTextVersion,
-                        AtUtc = decidedAt,
-                    });
+                    };
+                    db.MunicipalitySchoolConsentEvents.Add(consentEvent);
                 }
+
+                consentEvent.Decision = s.Consent;
+                consentEvent.AtUtc = decidedAt;
             }
 
             await EnsureAggregateAsync(db, s, i, schoolId, currentYear, now, ct);
@@ -413,7 +439,10 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         var start = new DateTime(year, 9, 1, 0, 0, 0, DateTimeKind.Utc);
         var months = new Dictionary<string, int>(StringComparer.Ordinal);
         var completed = 0;
-        for (var m = 0; m < 10; m++)
+        var firstMonth = Spread(index, year + 1, 3);
+        var testWeek = firstMonth + 1 + Spread(index, year + 2, 3);
+        var budget = s.Size * (year == SchoolYear.Current(DateOnly.FromDateTime(now)) ? 85 : 70) / 100;
+        for (var m = firstMonth; m < 10 && completed < budget; m++)
         {
             var month = start.AddMonths(m);
             if (month >= now)
@@ -421,12 +450,14 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
                 break;
             }
 
-            var n = 2 + Spread(index * 10 + m, year, 6) + (m is 1 or 2 ? 4 : 0);
+            var n = m == testWeek
+                ? s.Size * (30 + Spread(index * 10 + m, year, 20)) / 100
+                : 1 + Spread(index * 10 + m, year, 4);
+            n = Math.Min(n, budget - completed);
             months[month.ToString("yyyy-MM", CultureInfo.InvariantCulture)] = n;
             completed += n;
         }
 
-        completed = Math.Min(completed, s.Size - 2);
         var dreams = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var d = 0; d < DreamJobs.Length; d++)
         {
@@ -480,23 +511,24 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
 
     private static readonly string[] MunicipalityCatalogSubjects = [.. Jobsy.Core.Gemeente.MunicipalityCatalog.SubjectKeys];
 
-    internal sealed record SeedVacancy(Guid Id, Kern Kern, string Sector, VacancyStatus Status);
+    internal sealed record SeedVacancy(Guid Id, Kern Kern, string Sector, VacancyStatus Status, bool Special = false);
 
     private static async Task<List<SeedVacancy>> EnsureVacanciesAsync(JobsyDbContext db, DateTime now, CancellationToken ct)
     {
         var categories = await db.VacancyCategories.AsNoTracking()
-            .Where(c => c.Slug == "uitzendbureau" || c.Slug == "inclusief")
+            .Where(c => c.Slug == "uitzendbureau" || c.Slug == "inclusief" || c.Slug == "stageplekken" || c.Slug == "vrijwilligerswerk" || c.Slug == "flex")
             .ToDictionaryAsync(c => c.Slug, c => c.Id, ct);
         var result = new List<SeedVacancy>();
         var index = 0;
+        var stageCount = 0;
         foreach (var kern in Kernen)
         {
-            for (var n = 0; n < VacanciesPerKern; n++, index++)
+            for (var n = 0; n < kern.Vacancies; n++, index++)
             {
                 var employer = Employers[Spread(index, 5, Employers.Count)];
-                var sector = n == 0 ? employer.Sector : Sectors[Spread(index, 23, Sectors.Length)];
-                var kind = index % 9;
-                var closed = index % 4 == 3;
+                var sector = n == 0 ? employer.Sector : Weighted(Sectors, VacancySectorWeights, index, 23);
+                var kind = KindSlot(index);
+                var closed = Spread(index, 97, 100) < 22;
                 var status = closed ? VacancyStatus.Fulfilled : VacancyStatus.Active;
                 var published = now.AddDays(-(20 + Spread(index, 29, 300)));
                 DateTime? closedAt = closed ? published.AddDays(9 + Spread(index, 31, 40)) : null;
@@ -518,25 +550,37 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
                 v.ClosedAtUtc = closedAt;
                 v.StartDate = DateOnly.FromDateTime(published);
                 v.EndDate = DateOnly.FromDateTime(now.AddMonths(2 + Spread(index, 41, 6)));
-                v.Kind = kind switch { 5 => VacancyKind.Flex, 6 => VacancyKind.Internship, 7 => VacancyKind.Volunteer, _ => VacancyKind.Regular };
+                v.DemoMunicipalityId = MunicipalityId;
+                v.Kind = kind switch { DemoKind.Flex => VacancyKind.Flex, DemoKind.Stage => VacancyKind.Internship, DemoKind.Volunteer => VacancyKind.Volunteer, _ => VacancyKind.Regular };
                 v.CategoryId = kind switch
                 {
-                    4 => categories.GetValueOrDefault("uitzendbureau") is var u && u != Guid.Empty ? u : null,
-                    8 => categories.GetValueOrDefault("inclusief") is var c && c != Guid.Empty ? c : null,
+                    DemoKind.Uitzend => categories.GetValueOrDefault("uitzendbureau") is var u && u != Guid.Empty ? u : null,
+                    DemoKind.Inclusief => categories.GetValueOrDefault("inclusief") is var c && c != Guid.Empty ? c : null,
                     _ => null,
                 };
-                v.SuitableFor65Plus = index % 4 == 0;
+                v.SuitableFor65Plus = kind is not DemoKind.Stage and not DemoKind.Volunteer && Spread(index, 101, 100) < 38;
                 v.RequiredTransport = index % 5 == 1 ? TransportMode.Car : TransportMode.None;
                 v.RequiredDrivingLicense = index % 6 == 2 ? "B" : null;
                 v.MinHoursPerWeek = 8 + Spread(index, 43, 4) * 4;
                 v.MaxHoursPerWeek = v.MinHoursPerWeek + 8 + Spread(index, 47, 3) * 4;
                 v.ScheduleJson = ScheduleFor(index);
                 v.FlexibleTimes = false;
-                v.CategoryFieldsJson = JsonSerializer.Serialize(new Dictionary<string, string>
+                var fields = new Dictionary<string, string>
                 {
                     [VacancyCategoryExtraFields.ContractType] = (index % 5) switch { 0 => "Vast", 1 => "Tijdelijk", 2 => "Oproep", 3 => "Tijdelijk", _ => "Vast" },
-                });
-                result.Add(new SeedVacancy(v.Id, kern, sector, status));
+                };
+                if (kind == DemoKind.Stage)
+                {
+                    fields[VacancyCategoryExtraFields.EducationLevel] = (stageCount++ % 3) switch { 0 => "MBO", 1 => "VMBO", _ => "HBO" };
+                }
+
+                if (v.SuitableFor65Plus && Spread(index, 103, 10) < 9)
+                {
+                    fields[VacancyCategoryExtraFields.PhysicalLoad] = Spread(index, 107, 10) < 6 ? "Licht" : "Middel";
+                }
+
+                v.CategoryFieldsJson = JsonSerializer.Serialize(fields);
+                result.Add(new SeedVacancy(v.Id, kern, sector, status, kind != DemoKind.Regular || v.SuitableFor65Plus));
                 await EnsureClicksAsync(db, v.Id, index, published, closedAt ?? now, ct);
             }
         }
@@ -562,6 +606,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
             var r = rows[i];
             var kern = KernOf(r.Place);
             var v = await UpsertVacancyAsync(db, Id("gm-vacancy:" + r.Key), HrCompanyId, kern, 500 + i, ct);
+            v.DemoMunicipalityId = MunicipalityId;
             var published = r.Status is VacancyStatus.Draft or VacancyStatus.PendingApproval ? (DateTime?)null : now.AddDays(-r.PublishedDaysAgo);
             v.Title = r.Title;
             v.Description = $"{r.Title} bij de gemeente in {r.Place}. Demovacature voor de gemeente-acceptatie.";
@@ -608,7 +653,27 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         return v;
     }
 
-    private static string TitleFor(string sector, int kind)
+    private enum DemoKind
+    {
+        Regular,
+        Uitzend,
+        Flex,
+        Stage,
+        Volunteer,
+        Inclusief,
+    }
+
+    private static DemoKind KindSlot(int index) => (index % 25) switch
+    {
+        10 or 11 => DemoKind.Uitzend,
+        12 or 13 => DemoKind.Flex,
+        >= 14 and <= 19 => DemoKind.Stage,
+        20 or 21 => DemoKind.Volunteer,
+        >= 22 and <= 24 => DemoKind.Inclusief,
+        _ => DemoKind.Regular,
+    };
+
+    private static string TitleFor(string sector, DemoKind kind)
     {
         var baseTitle = sector switch
         {
@@ -624,8 +689,8 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         };
         return kind switch
         {
-            6 => "Stage: " + baseTitle.ToLowerInvariant(),
-            7 => "Vrijwilliger: " + baseTitle.ToLowerInvariant(),
+            DemoKind.Stage => "Stage: " + baseTitle.ToLowerInvariant(),
+            DemoKind.Volunteer => "Vrijwilliger: " + baseTitle.ToLowerInvariant(),
             _ => baseTitle,
         };
     }
@@ -676,7 +741,7 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         foreach (var kern in Kernen)
         {
             var near = open.Where(v => v.Kern.Region == kern.Region).ToList();
-            for (var n = 0; n < SeekersPerKern; n++, i++)
+            for (var n = 0; n < kern.Seekers; n++, i++)
             {
                 await EnsureSeekerAsync(db, kern, i, near.Count > 0 ? near : open, now, ct);
             }
@@ -688,8 +753,8 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         var userId = Id("seeker:" + i.ToString(CultureInfo.InvariantCulture));
         var age = 19 + Spread(i, 3, 52);
         var hasCar = i % 3 == 0;
-        var role1 = Sectors[Spread(i, 59, Sectors.Length)];
-        var role2 = Sectors[Spread(i, 61, Sectors.Length)];
+        var role1 = Weighted(Sectors, SeekerSectorWeights, i, 59);
+        var role2 = i % 3 == 0 ? role1 : Weighted(Sectors, SeekerSectorWeights, i, 61);
         var statuses = new List<string> { WorkStatusCatalog.Zoekend };
         if (age >= 65)
         {
@@ -755,7 +820,9 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         user.IsActive = true;
-        user.OpenForWork = true;
+        user.OpenForWork = false;
+        user.IsTestAccount = true;
+        user.DemoMunicipalityId = MunicipalityId;
         user.HomeLocation = Near(kern, i);
         user.DateOfBirth = DateOnly.FromDateTime(now).AddYears(-age).AddDays(-Spread(i, 79, 300));
         user.PreferencesJson = JsonSerializer.Serialize(prefs, CamelJson);
@@ -907,7 +974,9 @@ public static class AcceptatieGemeenteZeelandDemoEnsurer
         }
 
         var id = Id("application:" + i.ToString(CultureInfo.InvariantCulture));
-        var vacancy = near[Spread(i, 157, near.Count)];
+        var special = near.Where(v => v.Special).ToList();
+        var pool = i % 2 == 0 && special.Count > 0 ? special : near;
+        var vacancy = pool[Spread(i, 157, pool.Count)];
         var createdAt = completedAt.AddDays(1 + Spread(i, 163, 6));
         if (createdAt > now)
         {

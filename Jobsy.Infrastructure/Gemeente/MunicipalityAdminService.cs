@@ -150,7 +150,7 @@ public sealed class MunicipalityAdminService(
             var company = await ResolveHrCompanyAsync(email, cancellationToken);
             if (company.Id != municipality.CompanyId)
             {
-                if (await db.Vacancies.AnyAsync(v => v.CompanyId == municipality.CompanyId, cancellationToken))
+                if (await db.Vacancies.IgnoreQueryFilters().AnyAsync(v => v.CompanyId == municipality.CompanyId, cancellationToken))
                 {
                     throw new InvalidOperationException("De gemeente heeft al vacatures bij het huidige HR-account. Kies een HR-gebruiker van hetzelfde werkgeversaccount.");
                 }

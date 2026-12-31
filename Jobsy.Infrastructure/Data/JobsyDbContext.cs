@@ -23,6 +23,9 @@ public class JobsyDbContext : DbContext
     /// </summary>
     public HashSet<Guid>? EnforceCompanyScopeIds { get; set; }
 
+    /// <summary>Gemeente whose acceptatie demo vacancies this context may read; null hides all demo vacancies.</summary>
+    public Guid? DemoMunicipalityScopeId { get; set; }
+
     public DbSet<User> Users => Set<User>();
     public DbSet<UserExternalLogin> UserExternalLogins => Set<UserExternalLogin>();
     public DbSet<Company> Companies => Set<Company>();
@@ -450,10 +453,14 @@ public class JobsyDbContext : DbContext
         {
             // Defense-in-depth tenant filter: off when EnforceCompanyScopeIds is null
             // (public listings, admin, background jobs). Intermediaries also match via IntermediaryCompanyId.
+            // Gemeente demo vacancies stay inside their own dashboard and the owning employer account.
             entity.HasQueryFilter(v =>
-                EnforceCompanyScopeIds == null
-                || EnforceCompanyScopeIds.Contains(v.CompanyId)
-                || EnforceCompanyScopeIds.Contains(v.IntermediaryCompanyId ?? Guid.Empty));
+                (EnforceCompanyScopeIds == null
+                 || EnforceCompanyScopeIds.Contains(v.CompanyId)
+                 || EnforceCompanyScopeIds.Contains(v.IntermediaryCompanyId ?? Guid.Empty))
+                && (v.DemoMunicipalityId == null
+                    || v.DemoMunicipalityId == DemoMunicipalityScopeId
+                    || (EnforceCompanyScopeIds != null && EnforceCompanyScopeIds.Contains(v.CompanyId))));
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).HasMaxLength(256).IsRequired();
             entity.Property(e => e.Description).HasMaxLength(20000).IsRequired();

@@ -112,6 +112,7 @@ internal static class MunicipalityAreaLoader
         DateTime earliestUtc,
         CancellationToken ct)
     {
+        db.DemoMunicipalityScopeId = municipalityId;
         var municipality = await db.Municipalities.AsNoTracking()
             .FirstOrDefaultAsync(m => m.Id == municipalityId, ct)
             ?? throw new KeyNotFoundException("Gemeente niet gevonden.");
@@ -229,6 +230,12 @@ internal static class MunicipalityAreaLoader
         }
 
         var ids = await CandidateIdsNearKernenAsync(db, resolver, ct);
+        var scope = db.DemoMunicipalityScopeId;
+        var otherDemo = await db.Users.AsNoTracking()
+            .Where(u => ids.Contains(u.Id) && u.DemoMunicipalityId != null && u.DemoMunicipalityId != scope)
+            .Select(u => u.Id)
+            .ToListAsync(ct);
+        ids.ExceptWith(otherDemo);
         if (ids.Count == 0)
         {
             return [];

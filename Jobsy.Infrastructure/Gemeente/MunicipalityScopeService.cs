@@ -19,6 +19,7 @@ public sealed class MunicipalityScopeService(JobsyDbContext db) : IMunicipalityS
             throw new UnauthorizedAccessException("Geen gemeente gekoppeld aan dit account.");
         }
 
+        db.DemoMunicipalityScopeId = municipalityId.Value;
         return municipalityId.Value;
     }
 }
