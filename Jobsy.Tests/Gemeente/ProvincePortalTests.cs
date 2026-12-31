@@ -209,9 +209,9 @@ public sealed class ProvincePortalTests : IClassFixture<RoleFunctionalWebAppFact
 
         Assert.Equal(tab, dto.Tab);
         Assert.True(dto.IsDemo);
-        Assert.Equal("7/10", dto.ConnectedBadge);
-        Assert.Equal(10, dto.SharingSchools);
-        Assert.Equal(13, dto.LinkedSchools);
+        Assert.Equal("11/13", dto.ConnectedBadge);
+        Assert.Equal(17, dto.SharingSchools);
+        Assert.Equal(20, dto.LinkedSchools);
         Assert.Equal(tab == MunicipalityCatalog.TabSamenhang, dto.Samenhang is not null);
         Assert.Equal(tab == ProvinceCatalog.TabGemeenten, dto.Gemeenten is not null);
         Assert.Equal(tab == MunicipalityCatalog.TabScholen, dto.Scholen is not null);
@@ -228,10 +228,10 @@ public sealed class ProvincePortalTests : IClassFixture<RoleFunctionalWebAppFact
         var dto = await Service(db).GetDashboardAsync(ProvinceId, null, Query(ProvinceCatalog.TabGemeenten));
         var g = dto.Gemeenten!;
 
-        Assert.Equal(10, g.Rows.Count);
+        Assert.Equal(13, g.Rows.Count);
         Assert.Equal(NotConnected, g.Rows.Where(r => r.Id is null).Select(r => r.Name));
         Assert.All(g.Rows.Where(r => r.Id is null), r => Assert.All(r.Cells, c => Assert.Equal("–", c)));
-        Assert.Equal(3, g.Tiles.Count(t => t.Id is null));
+        Assert.Equal(2, g.Tiles.Count(t => t.Id is null));
 
         for (var column = 1; column < 8; column++)
         {
@@ -250,6 +250,10 @@ public sealed class ProvincePortalTests : IClassFixture<RoleFunctionalWebAppFact
         Assert.Equal(ProvinceDisclosure.TooFewSchoolsText, pupils["Veere"]);
         Assert.Equal(ProvinceDisclosure.TooFewSchoolsText, pupils["Kapelle"]);
         Assert.Equal(ProvinceDisclosure.TooFewSchoolsText, pupils["Hulst"]);
+        Assert.Equal(ProvinceDisclosure.TooFewSchoolsText, pupils["Sluis"]);
+        Assert.False(ProvinceDisclosure.IsHiddenText(pupils["Borsele"]));
+        Assert.False(ProvinceDisclosure.IsHiddenText(pupils["Reimerswaal"]));
+        Assert.False(ProvinceDisclosure.IsHiddenText(pupils["Schouwen-Duiveland"]));
     }
 
     [Fact]
@@ -304,8 +308,8 @@ public sealed class ProvincePortalTests : IClassFixture<RoleFunctionalWebAppFact
         var page = await Service(db).GetGemeentenAsync(ProvinceId);
 
         Assert.Equal(ProvinceName, page.ProvinceName);
-        Assert.Equal(7, page.Connected);
-        Assert.Equal(10, page.Total);
+        Assert.Equal(11, page.Connected);
+        Assert.Equal(13, page.Total);
         Assert.All(page.Rows.Where(r => r.Connected), r => Assert.False(string.IsNullOrWhiteSpace(r.ContactFunction)));
         Assert.Equal(NotConnected.Order(), page.Rows.Where(r => !r.Connected).Select(r => r.Name).Order());
     }
@@ -371,7 +375,7 @@ public sealed class ProvincePortalTests : IClassFixture<RoleFunctionalWebAppFact
         Assert.Equal(before.SharingSchools, after.SharingSchools);
         Assert.Equal(before.LinkedSchools, after.LinkedSchools);
         Assert.Equal(before.Gemeenten!.Rows.Select(r => (r.Id, r.Name)), after.Gemeenten!.Rows.Select(r => (r.Id, r.Name)));
-        Assert.Equal(7, await db.Municipalities.CountAsync(m => m.ProvinceId == ProvinceId));
+        Assert.Equal(11, await db.Municipalities.CountAsync(m => m.ProvinceId == ProvinceId));
         Assert.Single(await db.Users.Where(u => u.Email == ProvinceLoginEmail).ToListAsync());
     }
 

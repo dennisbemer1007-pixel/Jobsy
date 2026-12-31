@@ -35,7 +35,7 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
 
         await using var db = host.Open();
         var seekers = await db.Users.IgnoreQueryFilters().Where(u => u.DemoMunicipalityId == M && u.IsActive).ToListAsync();
-        Assert.Equal(250, seekers.Count);
+        Assert.Equal(480, seekers.Count);
         Assert.All(seekers, u =>
         {
             Assert.True(u.IsTestAccount);
@@ -45,33 +45,55 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
 
         var expectedSeekers = new Dictionary<string, int>
         {
-            ["Middelburg"] = 49,
-            ["Vlissingen"] = 45,
-            ["Veere"] = 22,
-            ["Goes"] = 39,
-            ["Kapelle"] = 13,
-            ["Terneuzen"] = 55,
-            ["Hulst"] = 27,
+            ["Middelburg"] = 67,
+            ["Vlissingen"] = 61,
+            ["Veere"] = 29,
+            ["Goes"] = 54,
+            ["Kapelle"] = 18,
+            ["Borsele"] = 31,
+            ["Reimerswaal"] = 31,
+            ["Terneuzen"] = 75,
+            ["Hulst"] = 37,
+            ["Sluis"] = 31,
+            ["Schouwen-Duiveland"] = 46,
         };
         var expectedVacancies = new Dictionary<string, int>
         {
-            ["Middelburg"] = 46,
-            ["Vlissingen"] = 36,
-            ["Veere"] = 16,
-            ["Goes"] = 62,
-            ["Kapelle"] = 11,
-            ["Terneuzen"] = 57,
-            ["Hulst"] = 16,
+            ["Middelburg"] = 66,
+            ["Vlissingen"] = 52,
+            ["Veere"] = 23,
+            ["Goes"] = 89,
+            ["Kapelle"] = 16,
+            ["Borsele"] = 27,
+            ["Reimerswaal"] = 31,
+            ["Terneuzen"] = 83,
+            ["Hulst"] = 23,
+            ["Sluis"] = 25,
+            ["Schouwen-Duiveland"] = 39,
         };
         Assert.Equal(expectedSeekers, AcceptatieGemeenteZeelandDemoEnsurer.Kernen.ToDictionary(k => k.Name, k => k.Seekers));
         Assert.Equal(expectedVacancies, AcceptatieGemeenteZeelandDemoEnsurer.Kernen.ToDictionary(k => k.Name, k => k.Vacancies));
 
         var vacancies = await db.Vacancies.IgnoreQueryFilters().Where(v => v.DemoMunicipalityId == M).ToListAsync();
-        Assert.Equal(250, vacancies.Count);
+        Assert.Equal(480, vacancies.Count);
         var employerVacancies = vacancies.Where(v => v.CompanyId != AcceptatieGemeenteZeelandDemoEnsurer.HrCompanyId).ToList();
-        Assert.Equal(244, employerVacancies.Count);
+        Assert.Equal(474, employerVacancies.Count);
         var perSector = employerVacancies.GroupBy(v => v.WorkTypeLabels).ToDictionary(g => g.Key!, g => g.Count());
-        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.SectorCounts.ToDictionary(s => s.Sector, s => s.Count), perSector);
+        Assert.Equal(AcceptatieGemeenteZeelandDemoEnsurer.SectorCounts.Where(s => s.Count > 0).ToDictionary(s => s.Sector, s => s.Count), perSector);
+        foreach (var kern in AcceptatieGemeenteZeelandDemoEnsurer.Kernen)
+        {
+            var ids = Enumerable.Range(0, kern.Vacancies).Select(n => AcceptatieGemeenteZeelandDemoEnsurer.Id($"vacancy:{kern.Name}:{n}")).ToHashSet();
+            var mine = employerVacancies.Where(v => ids.Contains(v.Id)).ToList();
+            Assert.Equal(kern.Vacancies, mine.Count);
+            var expected = AcceptatieGemeenteZeelandDemoEnsurer.VacancySectorOrder
+                .Select((sector, k) => (sector, count: AcceptatieGemeenteZeelandDemoEnsurer.SectorCountsPerGemeente[kern.Name][k]))
+                .Where(x => x.count > 0)
+                .ToDictionary(x => x.sector, x => x.count);
+            Assert.Equal(expected, mine.GroupBy(v => v.WorkTypeLabels!).ToDictionary(g => g.Key, g => g.Count()));
+        }
+
+        Assert.Contains(employerVacancies, v => v.CompanyId == AcceptatieGemeenteZeelandDemoEnsurer.Id("company:renesse"));
+        Assert.Contains(employerVacancies, v => v.CompanyId == AcceptatieGemeenteZeelandDemoEnsurer.Id("company:sloegebied"));
         Assert.True(employerVacancies.Select(v => v.CompanyId).Distinct().Count() >= 8);
         Assert.Contains(employerVacancies, v => v.Kind == VacancyKind.Internship);
         Assert.Contains(employerVacancies, v => v.Kind == VacancyKind.Volunteer);
@@ -87,9 +109,9 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
         output.WriteLine($"Pupil codes {await db.PupilCodes.CountAsync()}; completed {await db.PupilCodes.CountAsync(c => c.Status == PupilCodeStatus.Completed)}; in progress {await db.PupilCodes.CountAsync(c => c.Status == PupilCodeStatus.InProgress)}; results {await db.PupilResults.CountAsync()}; classes {await db.SchoolClasses.CountAsync()}");
 
         var ages = AcceptatieGemeenteZeelandDemoEnsurer.SeekerAges();
-        Assert.Equal(98, ages.Count(a => a < 25));
-        Assert.Equal(73, ages.Count(a => a is >= 25 and < 45));
-        Assert.Equal(79, ages.Count(a => a >= 45));
+        Assert.Equal(187, ages.Count(a => a < 25));
+        Assert.Equal(141, ages.Count(a => a is >= 25 and < 45));
+        Assert.Equal(152, ages.Count(a => a >= 45));
         Assert.Contains(ages, a => a >= 65);
         Assert.All(ages, a => Assert.InRange(a, 16, 74));
     }
@@ -237,7 +259,7 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
         await using var other = host.Open();
         other.DemoMunicipalityScopeId = Guid.NewGuid();
 
-        Assert.True(await plain.Users.IgnoreQueryFilters().CountAsync(u => u.DemoMunicipalityId == M) >= 250);
+        Assert.True(await plain.Users.IgnoreQueryFilters().CountAsync(u => u.DemoMunicipalityId == M) >= 480);
         Assert.True(await plain.Applications.IgnoreQueryFilters().AnyAsync(a => a.DemoMunicipalityId == M));
         Assert.True(await plain.VacancyClicks.IgnoreQueryFilters().AnyAsync(c => c.DemoMunicipalityId == M));
         foreach (var db in new[] { plain, other })
