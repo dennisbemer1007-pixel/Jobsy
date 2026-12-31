@@ -42,6 +42,7 @@ public sealed partial class MunicipalitySchoolPortalService(
             .ToListAsync(cancellationToken);
         var schoolIds = links.Select(x => x.School.Id).ToList();
         var openInvites = await OpenInviteSchoolIdsAsync(schoolIds, cancellationToken);
+        var withDirector = await SchoolIdsWithActiveDirectorAsync(schoolIds, cancellationToken);
 
         var rows = new List<MunicipalityManagedSchoolDto>();
         int sharing = 0, noChoice = 0, invitesOpen = 0;
@@ -74,7 +75,8 @@ public sealed partial class MunicipalitySchoolPortalService(
                 x.Link.DirectorEmail,
                 label,
                 tone,
-                inviteOpen));
+                inviteOpen,
+                x.Link.CreatedByMunicipality && !withDirector.Contains(x.School.Id)));
         }
 
         return new MunicipalitySchoolsPageDto(
@@ -130,7 +132,7 @@ public sealed partial class MunicipalitySchoolPortalService(
             .FirstOrDefaultAsync(l => l.SchoolId == school.Id, cancellationToken);
         if (link is null)
         {
-            return new MunicipalityBrinCheckDto(true, true, false, false, school.Name, $"{school.Name} staat al in Lobsy. Je vraagt een koppeling aan; de school beslist zelf over het delen van cijfers.");
+            return new MunicipalityBrinCheckDto(true, true, false, false, school.Name, $"{school.Name} staat al in Lobsy. Je vraagt een koppeling aan; we sturen geen uitnodiging en de school beslist zelf over het delen van cijfers. Directeur en e-mailadres zijn niet nodig.");
         }
 
         return link.MunicipalityId == municipalityId
@@ -152,14 +154,6 @@ public sealed partial class MunicipalitySchoolPortalService(
             return Fail(BrinFormatMessage);
         }
 
-        var directorName = (request.DirectorName ?? string.Empty).Trim();
-        var directorEmail = (request.DirectorEmail ?? string.Empty).Trim().ToLowerInvariant();
-        var emailMatch = EmailRegex().Match(directorEmail);
-        if (directorName.Length == 0 || !emailMatch.Success)
-        {
-            return Fail("Vul de naam en een geldig e-mailadres van de directeur in.");
-        }
-
         var (placeOk, regionId, place, placeError) = await ResolvePlaceAsync(municipalityId, request.RegionId, request.Place, cancellationToken);
         if (!placeOk)
         {
@@ -178,22 +172,21 @@ public sealed partial class MunicipalitySchoolPortalService(
                     : "Deze school is al gekoppeld aan een andere gemeente.");
             }
 
-            db.MunicipalitySchoolLinks.Add(NewLink(municipalityId, existing.Id, regionId, place, directorName, directorEmail));
+            var pending = NewLink(municipalityId, existing.Id, regionId, place, null, null);
+            pending.InvitedAtUtc = null;
+            db.MunicipalitySchoolLinks.Add(pending);
             await db.SaveChangesAsync(cancellationToken);
 
-            var hasAdmin = await db.Users.AsNoTracking()
-                .AnyAsync(u => u.SchoolId == existing.Id && u.Role == UserRole.SchoolAdmin && u.IsActive, cancellationToken);
-            if (!hasAdmin)
-            {
-                var inviteError = await TryInviteAsync(existing.Id, directorName, directorEmail, actorUserId, cancellationToken);
-                if (inviteError is not null)
-                {
-                    return Fail($"Koppeling aangevraagd voor {existing.Name}, maar de uitnodiging lukte niet: {inviteError}");
-                }
-            }
-
             logger.LogInformation("Gemeente {MunicipalityId} linked existing school {SchoolId}.", municipalityId, existing.Id);
-            return new MunicipalityActionResultDto(true, $"Koppeling aangevraagd voor {existing.Name}. De school beslist zelf over het delen van cijfers.");
+            return new MunicipalityActionResultDto(true, $"Koppeling aangevraagd voor {existing.Name}. De school ziet de vraag in het eigen schoolportaal en beslist zelf over het delen van cijfers.");
+        }
+
+        var directorName = (request.DirectorName ?? string.Empty).Trim();
+        var directorEmail = (request.DirectorEmail ?? string.Empty).Trim().ToLowerInvariant();
+        var emailMatch = EmailRegex().Match(directorEmail);
+        if (directorName.Length == 0 || !emailMatch.Success)
+        {
+            return Fail("Vul de naam en een geldig e-mailadres van de directeur in.");
         }
 
         var name = (request.Name ?? string.Empty).Trim();
@@ -215,7 +208,9 @@ public sealed partial class MunicipalitySchoolPortalService(
             CreatedByUserId = actorUserId
         };
         db.Schools.Add(school);
-        db.MunicipalitySchoolLinks.Add(NewLink(municipalityId, school.Id, regionId, place, directorName, directorEmail));
+        var ownLink = NewLink(municipalityId, school.Id, regionId, place, directorName, directorEmail);
+        ownLink.CreatedByMunicipality = true;
+        db.MunicipalitySchoolLinks.Add(ownLink);
         await db.SaveChangesAsync(cancellationToken);
 
         var error = await TryInviteAsync(school.Id, directorName, directorEmail, actorUserId, cancellationToken);
@@ -238,6 +233,11 @@ public sealed partial class MunicipalitySchoolPortalService(
         if (link is null)
         {
             return Fail(NotLinkedMessage);
+        }
+
+        if (!await CanManageDirectorAsync(link, cancellationToken))
+        {
+            return Fail(DirectorManagedByLobsyMessage);
         }
 
         if (string.IsNullOrWhiteSpace(link.DirectorEmail) || string.IsNullOrWhiteSpace(link.DirectorName))
@@ -269,6 +269,11 @@ public sealed partial class MunicipalitySchoolPortalService(
         if (link is null)
         {
             return Fail(NotLinkedMessage);
+        }
+
+        if (!await CanManageDirectorAsync(link, cancellationToken))
+        {
+            return Fail(DirectorManagedByLobsyMessage);
         }
 
         var name = (request.DirectorName ?? string.Empty).Trim();
@@ -313,9 +318,36 @@ public sealed partial class MunicipalitySchoolPortalService(
 
     private const string NotLinkedMessage = "Deze school is niet gekoppeld aan jouw gemeente.";
 
+    public const string DirectorManagedByLobsyMessage = "Deze school heeft al een directeur. Een wijziging regelt de Lobsy-beheerder.";
+
+    /// <summary>
+    /// A gemeente may only manage the director of a school it added itself, and only until a director
+    /// has accepted an invite or logged in. Existing schools manage their own staff.
+    /// </summary>
+    private async Task<bool> CanManageDirectorAsync(MunicipalitySchoolLink link, CancellationToken cancellationToken)
+        => link.CreatedByMunicipality
+           && !(await SchoolIdsWithActiveDirectorAsync([link.SchoolId], cancellationToken)).Contains(link.SchoolId);
+
+    private async Task<HashSet<Guid>> SchoolIdsWithActiveDirectorAsync(List<Guid> schoolIds, CancellationToken cancellationToken)
+    {
+        var loggedIn = await db.Users.AsNoTracking()
+            .Where(u => u.SchoolId != null
+                        && schoolIds.Contains(u.SchoolId.Value)
+                        && u.Role == UserRole.SchoolAdmin
+                        && u.IsActive
+                        && u.LastLoginAtUtc != null)
+            .Select(u => u.SchoolId!.Value)
+            .ToListAsync(cancellationToken);
+        var accepted = await db.SchoolStaffInvites.AsNoTracking()
+            .Where(i => schoolIds.Contains(i.SchoolId) && i.Role == JobsyRoles.SchoolAdmin && i.AcceptedAtUtc != null)
+            .Select(i => i.SchoolId)
+            .ToListAsync(cancellationToken);
+        return loggedIn.Concat(accepted).ToHashSet();
+    }
+
     private static MunicipalityActionResultDto Fail(string message) => new(false, message);
 
-    private static MunicipalitySchoolLink NewLink(Guid municipalityId, Guid schoolId, Guid? regionId, string? place, string directorName, string directorEmail)
+    private static MunicipalitySchoolLink NewLink(Guid municipalityId, Guid schoolId, Guid? regionId, string? place, string? directorName, string? directorEmail)
         => new()
         {
             MunicipalityId = municipalityId,

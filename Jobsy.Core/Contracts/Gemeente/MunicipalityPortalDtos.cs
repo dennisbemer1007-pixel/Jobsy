@@ -276,7 +276,8 @@ public sealed record MunicipalityManagedSchoolDto(
     string? DirectorEmail,
     string StatusLabel,
     string StatusTone,
-    bool InviteOpen);
+    bool InviteOpen,
+    bool CanManageDirector);
 
 public sealed record MunicipalitySchoolRequest(
     string BrinCode,

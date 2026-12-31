@@ -62,17 +62,22 @@ public static class GemeenteScholenPage
 
                 sb.Append("</td><td class=\"m-sub\">").Append(E(s.RegionKern)).Append("</td><td class=\"m-hide\">").Append(E(s.DirectorName ?? "–")).Append("</td><td>")
                     .Append(Pill(s.StatusLabel, s.StatusTone)).Append("</td><td class=\"m-actions\"><span class=\"v2-vac-actions\">");
-                if (s.InviteOpen)
+                if (s.InviteOpen && s.CanManageDirector)
                 {
                     sb.Append("<form class=\"v2-inline-form\" method=\"post\" action=\"").Append(GemeenteRoutes.ScholenHref).Append('/').Append(s.SchoolId).Append("/uitnodiging\">")
                         .Append(antiforgeryField).Append("<button type=\"submit\" class=\"v2-more-link\">Opnieuw uitnodigen</button></form>");
                 }
 
-                sb.Append("<a class=\"v2-more-link\" href=\"").Append(GemeenteRoutes.ScholenHref).Append("?directeur=").Append(s.SchoolId).Append("#school-").Append(s.SchoolId)
-                    .Append("\">Directeur wijzigen</a><a class=\"v2-chip-clear\" href=\"").Append(GemeenteRoutes.ScholenHref).Append("?ontkoppel=").Append(s.SchoolId)
+                if (s.CanManageDirector)
+                {
+                    sb.Append("<a class=\"v2-more-link\" href=\"").Append(GemeenteRoutes.ScholenHref).Append("?directeur=").Append(s.SchoolId).Append("#school-").Append(s.SchoolId)
+                        .Append("\">Directeur wijzigen</a>");
+                }
+
+                sb.Append("<a class=\"v2-chip-clear\" href=\"").Append(GemeenteRoutes.ScholenHref).Append("?ontkoppel=").Append(s.SchoolId)
                     .Append("#school-").Append(s.SchoolId).Append("\">Ontkoppelen</a></span></td></tr>");
 
-                if (editDirector == s.SchoolId || director?.SchoolId == s.SchoolId)
+                if (s.CanManageDirector && (editDirector == s.SchoolId || director?.SchoolId == s.SchoolId))
                 {
                     var name = director?.Name ?? s.DirectorName ?? string.Empty;
                     var email = director?.Email ?? s.DirectorEmail ?? string.Empty;
