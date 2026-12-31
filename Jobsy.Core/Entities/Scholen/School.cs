@@ -17,6 +17,9 @@ public class School
 
     /// <summary>True only for acceptatie CLI-seeded sample schools.</summary>
     public bool IsTestData { get; set; }
+
+    /// <summary>Acceptatie demo school of one gemeente; left out of the platform-wide totals. Never set via API/UI.</summary>
+    public Guid? DemoMunicipalityId { get; set; }
     public DateOnly? ProcessorAgreementSignedOn { get; set; }
     public string? ProcessorAgreementVersion { get; set; }
     public DateTime CreatedAtUtc { get; set; }

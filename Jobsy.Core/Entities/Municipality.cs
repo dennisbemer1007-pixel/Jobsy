@@ -30,6 +30,9 @@ public class Municipality
     public string OpportunityDreamJobKeysJson { get; set; } = "[]";
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Version of the acceptatie demo data last seeded for this gemeente; null for real gemeenten.</summary>
+    public string? DemoSeedVersion { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public ICollection<MunicipalitySchoolLink> SchoolLinks { get; set; } = new List<MunicipalitySchoolLink>();

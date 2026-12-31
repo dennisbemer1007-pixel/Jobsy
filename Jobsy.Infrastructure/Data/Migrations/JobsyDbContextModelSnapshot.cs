@@ -425,6 +425,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("DemoMunicipalityId")
+                        .HasColumnType("uuid");
+
                     b.Property<double?>("DistanceKm")
                         .HasColumnType("double precision");
 
@@ -5438,6 +5441,10 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DemoSeedVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<string>("HrContactEmail")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -8232,6 +8239,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Property<Guid>("CreatedByUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("DemoMunicipalityId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -8251,6 +8261,8 @@ namespace Jobsy.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoMunicipalityId");
 
                     b.HasIndex("IsActive");
 
@@ -10571,6 +10583,9 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DemoMunicipalityId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");

@@ -205,6 +205,7 @@ public sealed class SchoolAggregateSnapshotter : ISchoolAggregateSnapshotter
     {
         var schoolRows = await _db.SchoolYearAggregates
             .Where(a => a.SchoolYearStart == schoolYearStart && a.SchoolId != null)
+            .Where(a => !_db.Schools.Any(s => s.Id == a.SchoolId && s.DemoMunicipalityId != null))
             .ToListAsync(cancellationToken);
 
         var oldPlatform = await _db.SchoolYearAggregates

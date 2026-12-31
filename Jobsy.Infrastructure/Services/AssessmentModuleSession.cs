@@ -59,9 +59,9 @@ internal static class AssessmentModuleSession
 
         var person = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new { u.DateOfBirth, u.IsTestAccount })
+            .Select(u => new { u.DateOfBirth, u.IsTestAccount, u.DemoMunicipalityId })
             .FirstOrDefaultAsync(cancellationToken);
-        return person is null || person.IsTestAccount
+        return person is null || person.IsTestAccount || person.DemoMunicipalityId is not null
             ? []
             : PsychometricAnonymizer.Create(kind, version, answers, person.DateOfBirth, completedAtUtc);
     }
