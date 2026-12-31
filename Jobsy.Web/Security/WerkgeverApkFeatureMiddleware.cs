@@ -1,3 +1,4 @@
+using Jobsy.Core.Authorization;
 using Jobsy.Core.Features;
 using Jobsy.Core.WerkgeverApk;
 
@@ -31,12 +32,26 @@ public sealed class WerkgeverApkFeatureMiddleware
             }
 
             context.Response.Headers.CacheControl = "no-store";
-            context.Response.Redirect("/werkgever?apk=off");
+            context.Response.Redirect("/access-denied?reason=loopbaan-apk-off");
+            return;
+        }
+
+        if (path.StartsWith("/werkgever/loopbaan-apk", StringComparison.OrdinalIgnoreCase)
+            && context.User.Identity?.IsAuthenticated == true
+            && IsVestigingsmanagerOnly(context.User))
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Redirect("/access-denied?reason=forbidden-role");
             return;
         }
 
         await _next(context);
     }
+
+    private static bool IsVestigingsmanagerOnly(System.Security.Claims.ClaimsPrincipal user)
+        => RoleClaimMatching.HasRole(user, JobsyRoles.BranchManager)
+           && !RoleClaimMatching.HasRole(user, JobsyRoles.EnterpriseManager)
+           && !RoleClaimMatching.HasRole(user, JobsyRoles.Admin);
 
     private static bool IsGated(string path)
         => path.StartsWith("/loopbaan-apk", StringComparison.OrdinalIgnoreCase)

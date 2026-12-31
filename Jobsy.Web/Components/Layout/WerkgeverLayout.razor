@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @using Jobsy.Web.Components.Werkgever.Shell
 @using Jobsy.Web.Navigation
+@using Jobsy.Web.Components.Layout
 @using Jobsy.Web.Werkgever
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Http
@@ -37,13 +38,12 @@
     {
         <PushPermissionBanner />
         <PwaInstallBanner />
-        <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
+        @if (!_hideCoach)
+        {
+            <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
+        }
         <FeedbackWidget HasBottomNav="ShowBottomNav" />
         <ConsentReacceptDialog />
-    }
-    else if (_ssrAssistant)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />
@@ -51,21 +51,31 @@
 
 @code {
     private bool ShowBottomNav => true; // CSS hides ≥1024
-    private bool _ssrAssistant;
+    private bool _hideCoach;
 
     protected override void OnInitialized()
     {
-        _ssrAssistant = !RendererInfo.IsInteractive
-                        && AssistantChatHost.IsAvailableFor(HttpContextAccessor.HttpContext?.User);
+        SyncCoachHidden();
         Culture.Changed += OnCultureChanged;
         Navigation.LocationChanged += OnLocationChanged;
         Scope.Changed += OnScopeChanged;
     }
 
+    private void SyncCoachHidden()
+    {
+        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var path = relative.Split('?', '#')[0].TrimStart('/');
+        _hideCoach = MainLayout.IsDenseManagementCoachHidden(path);
+    }
+
     private void OnCultureChanged() => InvokeAsync(StateHasChanged);
     private void OnScopeChanged() => InvokeAsync(StateHasChanged);
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-        => InvokeAsync(StateHasChanged);
+        => _ = InvokeAsync(() =>
+        {
+            SyncCoachHidden();
+            StateHasChanged();
+        });
 
     public void Dispose()
     {

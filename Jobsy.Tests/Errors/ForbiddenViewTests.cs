@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Bunit;
+using Jobsy.Core.Authorization;
 using Jobsy.Web.Components;
 using Jobsy.Web.Localization;
 using Microsoft.AspNetCore.Antiforgery;
@@ -93,6 +94,20 @@ public class ForbiddenViewTests : BunitContext
             .ToDictionary(e => e.GetAttribute("name")!, e => e.GetAttribute("value"));
         Assert.Equal("switch", hidden["reason"]);
         Assert.Equal("/admin/users", hidden["returnUrl"]);
+    }
+
+    [Fact]
+    public void Gemeente_off_shows_b1_copy_and_logout()
+    {
+        var http = SignedInHttpContext(JobsyRoles.Municipality, "gemeente@gemeente.test", "Demo Gemeente");
+        Services.AddSingleton<IHttpContextAccessor>(new HttpContextAccessor { HttpContext = http });
+
+        var cut = Render<AccessDeniedView>(p => p
+            .Add(x => x.ReturnUrl, "/gemeente")
+            .Add(x => x.Reason, "gemeente-off"));
+
+        Assert.Contains("staat nog niet aan", cut.Markup, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(cut.FindAll("form"));
     }
 
     [Fact]

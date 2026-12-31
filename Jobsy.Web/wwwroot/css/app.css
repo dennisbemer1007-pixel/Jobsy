@@ -21752,10 +21752,20 @@ html[data-header-menu="account"] .account-menu > .header-dropdown-backdrop,
     }
 }
 
+.app-shell:has(.cookie-consent) .lobsy-coach-dock {
+    bottom: calc(
+        var(--bottom-nav-h, 0px)
+        + var(--sticky-footer-h, 0px)
+        + var(--cookie-bar-h, 0px)
+        + 12px
+        + env(safe-area-inset-bottom, 0px)
+    );
+}
+
 .lobsy-coach-dock {
     position: fixed;
     z-index: 52;
-    inset-inline-end: 24px;
+    inset-inline-end: max(16px, env(safe-area-inset-inline-end, 0px));
     inset-inline-start: auto;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     display: flex;

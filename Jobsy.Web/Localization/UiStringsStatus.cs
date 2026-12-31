@@ -290,6 +290,30 @@ public static class UiStringsStatus
             "Dla pracodawców: wkrótce",
             "Pentru angajatori: în curând",
             "لأصحاب العمل: قريباً");
+        Add("Status.Forbidden.GemeenteOffTitle",
+            "Dit deel van Lobsy staat nog niet aan.",
+            "This part of Lobsy is not switched on yet.",
+            "Ta część Lobsy nie jest jeszcze włączona.",
+            "Această parte a Lobsy nu este activată încă.",
+            "هذا الجزء من لوبسي غير مفعّل بعد.");
+        Add("Status.Forbidden.GemeenteOffLead",
+            "Lobsy voor gemeenten en provincies staat nu uit op deze omgeving. Je account blijft bewaard. Log uit als je klaar bent.",
+            "Lobsy for municipalities and provinces is switched off on this environment. Your account is kept. Sign out when you are done.",
+            "Lobsy dla gmin i regionów jest wyłączone w tym środowisku. Twoje konto zostaje. Wyloguj się, gdy skończysz.",
+            "Lobsy pentru municipalități și provincii este oprit în acest mediu. Contul tău rămâne. Deconectează-te când ai terminat.",
+            "لوبسي للبلديات والمحافظات متوقف في هذه البيئة. حسابك يبقى محفوظاً. سجّل الخروج عندما تنتهي.");
+        Add("Status.Forbidden.LoopbaanApkOffTitle",
+            "Loopbaan-APK staat nog niet aan",
+            "Career APK is not switched on yet",
+            "APK kariery nie jest jeszcze włączone",
+            "APK de carieră nu este activat încă",
+            "مسار المسار المهني غير مفعّل بعد");
+        Add("Status.Forbidden.LoopbaanApkOffLead",
+            "Deze functie staat uit voor werkgevers. Vraag je beheerder of wacht tot de volgende fase.",
+            "This feature is off for employers. Ask your administrator or wait for the next phase.",
+            "Ta funkcja jest wyłączona dla pracodawców. Poproś administratora lub poczekaj na kolejną fazę.",
+            "Funcția este oprită pentru angajatori. Întreabă administratorul sau așteaptă faza următoare.",
+            "هذه الميزة متوقفة لأصحاب العمل. اسأل المسؤول أو انتظر المرحلة التالية.");
         Add("Status.Forbidden.SchoolsOffTitle",
             "Het scholenportaal is nog niet open",
             "The school portal is not open yet",
@@ -392,6 +416,18 @@ public static class UiStringsStatus
             "Nauczyciel",
             "Profesor",
             "معلم");
+        Add("Status.Forbidden.Role.Municipality",
+            "Gemeente",
+            "Municipality",
+            "Gmina",
+            "Municipalitate",
+            "البلدية");
+        Add("Status.Forbidden.Role.Province",
+            "Provincie",
+            "Province",
+            "Prowincja",
+            "Provincie",
+            "المحافظة");
         Add("Status.Forbidden.Role.Unknown",
             "Onbekende rol",
             "Unknown role",

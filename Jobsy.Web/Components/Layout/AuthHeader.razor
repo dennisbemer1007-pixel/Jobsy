@@ -336,26 +336,7 @@
         => user.FindFirst(ClaimTypes.Email)?.Value
            ?? user.FindFirst("email")?.Value;
 
-    private static string Initials(ClaimsPrincipal user)
-    {
-        var given = user.FindFirst(ClaimTypes.GivenName)?.Value
-                    ?? user.FindFirst("given_name")?.Value;
-        var family = user.FindFirst(ClaimTypes.Surname)?.Value
-                     ?? user.FindFirst("family_name")?.Value;
-        if (!string.IsNullOrWhiteSpace(given) && !string.IsNullOrWhiteSpace(family))
-        {
-            return $"{char.ToUpperInvariant(given[0])}{char.ToUpperInvariant(family[0])}";
-        }
-
-        var display = user.FindFirst(ClaimTypes.Name)?.Value ?? user.Identity?.Name ?? "";
-        var parts = display.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return parts.Length switch
-        {
-            >= 2 => $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}",
-            1 when parts[0].Length > 0 => $"{char.ToUpperInvariant(parts[0][0])}",
-            _ => "?",
-        };
-    }
+    private static string Initials(ClaimsPrincipal user) => Jobsy.Web.Auth.AccountDisplay.Initials(user);
 
     public override void Dispose()
     {

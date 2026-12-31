@@ -89,7 +89,8 @@ else
         {
             var metricsTask = Api.GetEmployerMetricsSummaryAsync("week");
             var todoTask = Api.GetAdminTodoAsync();
-            var reportTask = Api.GetAdminSchoolReportAsync();
+            var reportTask = Api.GetAdminSchoolReportAsync(
+                questionSet: Jobsy.Core.Enums.PupilQuestionSet.Groep78);
 
             await Task.WhenAll(metricsTask, todoTask, reportTask);
             var metrics = (await metricsTask).ToList();

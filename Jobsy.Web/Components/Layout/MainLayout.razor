@@ -494,6 +494,7 @@
 
         var hidePassportChrome = IsPassportOrProfileCoachHidden(path);
         var hideCoach = IsLobsyCoachExcludedPath(path)
+                        || IsDenseManagementCoachHidden(path)
                         || IsVacancyOrNotificationsCoachHidden(path);
         if (_hideCoachDock != hideCoach)
         {
@@ -615,8 +616,33 @@
             return true;
         }
 
+        if (path.StartsWith("admin", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         return path.Contains("/uwv-", StringComparison.OrdinalIgnoreCase)
                || path.EndsWith("/uwv", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Hide the floating coach on admin and dense werkgever/school table pages.</summary>
+    public static bool IsDenseManagementCoachHidden(string path)
+    {
+        path = path.TrimStart('/');
+        if (path.StartsWith("werkgever/", StringComparison.OrdinalIgnoreCase))
+        {
+            return path.Contains("sollicitaties", StringComparison.OrdinalIgnoreCase)
+                   || path.Contains("medewerkers", StringComparison.OrdinalIgnoreCase)
+                   || path.Contains("vacatures", StringComparison.OrdinalIgnoreCase)
+                   || path.Contains("beheer", StringComparison.OrdinalIgnoreCase)
+                   || path.Contains("/teams", StringComparison.OrdinalIgnoreCase)
+                   || path.Contains("instellingen", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return path.StartsWith("school/", StringComparison.OrdinalIgnoreCase)
+               || path.StartsWith("leraar/", StringComparison.OrdinalIgnoreCase)
+               || path.StartsWith("gemeente/", StringComparison.OrdinalIgnoreCase)
+               || path.StartsWith("provincie/", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>Legacy alias — coach stays visible on illustrated SSR pages.</summary>

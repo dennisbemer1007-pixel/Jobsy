@@ -89,23 +89,26 @@
                     }
                 </button>
             </div>
-            <div class="kb-filter-bar__row kb-panel-head__address-row">
-                <KbAddressField InputId="discovery-address"
-                                CssClass="kb-panel-head__address"
-                                Label="@Culture["Discovery.Address"]"
-                                Placeholder="@Culture["Discovery.AddressPlaceholder"]"
-                                Query="@_addressQuery"
-                                QueryChanged="OnAddressQueryChanged"
-                                OnQueryInput="OnAddressInputAsync"
-                                Suggestions="_suggestions"
-                                Suggesting="_suggesting"
-                                @bind-ShowSuggestions="_showSuggestions"
-                                OriginSet="@(_origin is not null)"
-                                Locating="_locating"
-                                OnLocate="RequestLocationAsync"
-                                OnClear="ClearOriginAsync"
-                                OnSelect="SelectSuggestionAsync" />
-            </div>
+            @if (!_showStartPrompt)
+            {
+                <div class="kb-filter-bar__row kb-panel-head__address-row">
+                    <KbAddressField InputId="discovery-address"
+                                    CssClass="kb-panel-head__address"
+                                    Label="@Culture["Discovery.Address"]"
+                                    Placeholder="@Culture["Discovery.AddressPlaceholder"]"
+                                    Query="@_addressQuery"
+                                    QueryChanged="OnAddressQueryChanged"
+                                    OnQueryInput="OnAddressInputAsync"
+                                    Suggestions="_suggestions"
+                                    Suggesting="_suggesting"
+                                    @bind-ShowSuggestions="_showSuggestions"
+                                    OriginSet="@(_origin is not null)"
+                                    Locating="_locating"
+                                    OnLocate="RequestLocationAsync"
+                                    OnClear="ClearOriginAsync"
+                                    OnSelect="SelectSuggestionAsync" />
+                </div>
+            }
             @if (HasActiveFilterTags)
             {
                 <KbActiveFilterTags ShowTravelTag="ShowTravelActiveTag"

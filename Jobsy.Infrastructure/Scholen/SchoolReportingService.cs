@@ -126,6 +126,12 @@ public sealed class SchoolReportingService : ISchoolReportingService
                 .Select(a => a.SchoolId)
                 .Distinct()
                 .CountAsync(cancellationToken);
+
+            if (activeSchools == 0 && filter.QuestionSet == PupilQuestionSet.Groep78)
+            {
+                activeSchools = await _db.Schools.AsNoTracking()
+                    .CountAsync(s => s.IsActive, cancellationToken);
+            }
         }
 
         IReadOnlyDictionary<string, int> riasec;

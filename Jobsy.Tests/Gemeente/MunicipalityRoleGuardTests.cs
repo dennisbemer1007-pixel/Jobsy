@@ -44,6 +44,22 @@ public sealed class MunicipalityRoleGuardTests
     }
 
     [Fact]
+    public async Task Municipality_user_with_portal_off_redirected_to_gemeente_off_page()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Path = "/candidate/geboortedatum";
+        context.RequestServices = new FeatureServiceStub(false);
+        context.User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.Role, JobsyRoles.Municipality)],
+            authenticationType: "test"));
+
+        var middleware = new MunicipalityRoleGuardMiddleware(_ => Task.CompletedTask);
+        await middleware.InvokeAsync(context);
+
+        Assert.Contains("gemeente-off", context.Response.Headers.Location.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Municipality_user_may_open_gemeente_portal()
     {
         var context = new DefaultHttpContext();
@@ -107,6 +123,24 @@ public sealed class MunicipalityRoleGuardTests
     {
         public Task<Jobsy.Core.Interfaces.GeocodingResult?> GeocodeAsync(string addressQuery, CancellationToken cancellationToken = default)
             => Task.FromResult<Jobsy.Core.Interfaces.GeocodingResult?>(null);
+    }
+
+    private sealed class FeatureServiceStub(bool municipalitiesOn) : IServiceProvider
+    {
+        private readonly FeatureStub _flags = new(municipalitiesOn);
+        public object? GetService(Type serviceType)
+            => serviceType == typeof(Jobsy.Core.Features.IFeatureFlags) ? _flags : null;
+    }
+
+    private sealed class FeatureStub(bool municipalitiesOn) : Jobsy.Core.Features.IFeatureFlags
+    {
+        public ValueTask<Jobsy.Core.Features.FeatureFlagSnapshot> GetAsync(CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(Jobsy.Core.Features.FeatureFlagSnapshot.Defaults with { MunicipalitiesEnabled = municipalitiesOn });
+
+        public ValueTask<bool> IsEnabledAsync(Jobsy.Core.Features.PlatformFeature feature, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(feature == Jobsy.Core.Features.PlatformFeature.Municipalities && municipalitiesOn);
+
+        public void Invalidate() { }
     }
 
     private static JobsyDbContext CreateDb()

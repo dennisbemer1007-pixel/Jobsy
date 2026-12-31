@@ -25,13 +25,8 @@
 
     @if (_isInteractive)
     {
-        <LobsyAssistantChat UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HasBottomNav="false" />
         <ConsentReacceptDialog />
-    }
-    else if (_ssrBusinessAssistant)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="false" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />

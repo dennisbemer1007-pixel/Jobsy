@@ -1,5 +1,6 @@
 using Jobsy.Core.Authorization;
 using Jobsy.Core.Features;
+
 namespace Jobsy.Web.Middleware;
 
 /// <summary>
@@ -7,7 +8,7 @@ namespace Jobsy.Web.Middleware;
 /// of kandidaatportaalpagina's openen. Provincie-accounts mogen daarnaast niet in het gemeenteportaal,
 /// en gemeente-accounts niet in het provincieportaal.
 /// </summary>
-public sealed class MunicipalityRoleGuardMiddleware(RequestDelegate next)
+public sealed class MunicipalityRoleGuardMiddleware(RequestDelegate next, IFeatureFlags? featureFlags = null)
 {
     private static readonly string[] BlockedPrefixes =
     [
@@ -20,29 +21,54 @@ public sealed class MunicipalityRoleGuardMiddleware(RequestDelegate next)
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (context.User.Identity?.IsAuthenticated == true && IsBlocked(context))
+        if (context.User.Identity?.IsAuthenticated == true && await IsBlockedAsync(context))
         {
-            context.Response.Redirect("/access-denied?reason=forbidden-role");
             return;
         }
 
         await next(context);
     }
 
-    private static bool IsBlocked(HttpContext context)
+    private async Task<bool> IsBlockedAsync(HttpContext context)
     {
         var path = context.Request.Path;
+        var flags = featureFlags;
+        if (flags is null && context.RequestServices is not null)
+        {
+            flags = context.RequestServices.GetService<IFeatureFlags>();
+        }
+
+        var municipalitiesOn = flags is null
+            || (await flags.GetAsync(context.RequestAborted)).MunicipalitiesEnabled;
+
         if (RoleClaimMatching.HasRole(context.User, JobsyRoles.Municipality))
         {
-            return IsBlockedEmployerOrCandidatePath(path) || StartsWithSegment(path, FeatureRoutes.ProvincePortalPath);
+            if (IsBlockedEmployerOrCandidatePath(path)
+                || StartsWithSegment(path, FeatureRoutes.ProvincePortalPath))
+            {
+                RedirectBlocked(context, municipalitiesOn);
+                return true;
+            }
         }
 
         if (RoleClaimMatching.HasRole(context.User, JobsyRoles.Province))
         {
-            return IsBlockedEmployerOrCandidatePath(path) || StartsWithSegment(path, FeatureRoutes.MunicipalityPortalPath);
+            if (IsBlockedEmployerOrCandidatePath(path)
+                || StartsWithSegment(path, FeatureRoutes.MunicipalityPortalPath))
+            {
+                RedirectBlocked(context, municipalitiesOn);
+                return true;
+            }
         }
 
         return false;
+    }
+
+    private static void RedirectBlocked(HttpContext context, bool municipalitiesOn)
+    {
+        context.Response.Redirect(municipalitiesOn
+            ? "/access-denied?reason=forbidden-role"
+            : FeatureRoutes.MunicipalitiesOffAccessDeniedPath);
     }
 
     private static bool StartsWithSegment(PathString path, string prefix)

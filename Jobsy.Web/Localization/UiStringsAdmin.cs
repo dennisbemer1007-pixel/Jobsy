@@ -377,6 +377,8 @@ public static class UiStringsAdmin
         Add("AdminUsers.Role.Ambassadeur", "Ambassadeur", "Ambassador", "Ambasador", "Ambasador", "سفير");
         Add("AdminUsers.Role.SchoolAdmin", "Schoolbeheerder", "School admin", "Administrator szkoły", "Administrator școală", "مدير المدرسة");
         Add("AdminUsers.Role.Teacher", "Leraar", "Teacher", "Nauczyciel", "Profesor", "معلم");
+        Add("AdminUsers.Role.Municipality", "Gemeente", "Municipality", "Gmina", "Municipalitate", "البلدية");
+        Add("AdminUsers.Role.Province", "Provincie", "Province", "Prowincja", "Provincie", "المحافظة");
         Add("AdminUsers.RoleDesc.Candidate", "Solliciteert en beheert eigen profiel en tests.", "Applies and manages own profile and tests.", "Aplikuje i zarządza własnym profilem.", "Aplică și gestionează profilul propriu.", "يتقدم ويدير ملفه واختباراته.");
         Add("AdminUsers.RoleDesc.BranchManager", "Beheert één vestiging: vacatures en sollicitaties.", "Manages one branch: vacancies and applications.", "Zarządza jednym oddziałem.", "Gestionează o filială.", "يدير فرعاً واحداً.");
         Add("AdminUsers.RoleDesc.RegionalManager", "Beheert meerdere vestigingen in een regio.", "Manages multiple branches in a region.", "Zarządza oddziałami w regionie.", "Gestionează filiale în regiune.", "يدير فروعاً في منطقة.");
@@ -725,6 +727,7 @@ public static class UiStringsAdmin
         Add("AdminTabs.SalesCommission", "Sales & commissie", "Sales & commission", "Sprzedaż i prowizja", "Sales și comision", "المبيعات والعمولة");
 
         // 06 · Financiën
+        Add("AdminFinance.Lead", "Omzet, uitbetalingen en btw. Alles wat met geld te maken heeft.", "Revenue, payouts and VAT. Everything about money.", "Przychody, wypłaty i VAT. Wszystko o pieniądzach.", "Venituri, plăți și TVA. Tot ce ține de bani.", "الإيرادات والمدفوعات والضريبة. كل ما يخص المال.");
         Add("AdminFinance.RevenueLead", "Betalingen via Mollie, facturen en tokenaankopen. Prijzen staan bij Prijzen & pakketten.", "Payments via Mollie, invoices and token purchases. Prices live under Prices & packages.", "Płatności Mollie, faktury i zakupy tokenów. Ceny są w Ceny i pakiety.", "Plăți via Mollie, facturi și achiziții de tokenuri. Prețurile sunt la Prețuri și pachete.", "مدفوعات Mollie والفواتير وشراء الرموز. الأسعار في الأسعار والباقات.");
         Add("AdminFinance.GoodwillLead", "Tokens toekennen en goodwillhistorie op één plek.", "Grant tokens and goodwill history in one place.", "Przyznawanie tokenów i historia goodwill w jednym miejscu.", "Acordă tokenuri și istoricul goodwill într-un singur loc.", "منح الرموز وسجل حسن النية في مكان واحد.");
         Add("AdminFinance.PayoutsLead", "Self-billing uitbetalingen, inkoop en btw-aangifte.", "Self-billing payouts, purchase costs and VAT filing.", "Wypłaty self-billing, koszty zakupu i deklaracja VAT.", "Plăți self-billing, costuri de achiziție și declarație TVA.", "مدفوعات الفوترة الذاتية وتكاليف الشراء وإقرار الضريبة.");

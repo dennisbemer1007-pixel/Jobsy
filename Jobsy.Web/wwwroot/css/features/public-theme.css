@@ -430,11 +430,14 @@
   color: var(--text);
 }.pub-theme .cookie-consent__text {
   color: var(--muted);
-}.pub-theme .cookie-consent__text-short {
+}.pub-theme .cookie-consent__text-short,
+.jobsy-discovery .cookie-consent__text-short {
   display: none;
-}@media (max-width: 640px) {.pub-theme .cookie-consent__text-full {
+}@media (max-width: 640px) {.pub-theme .cookie-consent__text-full,
+.jobsy-discovery .cookie-consent__text-full {
     display: none;
-  }.pub-theme .cookie-consent__text-short {
+  }.pub-theme .cookie-consent__text-short,
+  .jobsy-discovery .cookie-consent__text-short {
     display: inline;
   }}.pub-theme .cookie-consent a {
   color: var(--brand);
