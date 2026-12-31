@@ -2541,6 +2541,8 @@ a.is-disabled {
 .sch-gm-consent__head h2 { margin: 4px 0 0; }
 .sch-gm-consent__tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #966F1E; }
 .sch-gm-consent__lead { max-width: 68ch; }
+.sch-gm-consent__province { margin: 0 0 16px; padding: 12px 14px; background: #F6EFE1; border: 1px solid #E4D9C4; border-left: 3px solid #C89B3C; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.sch-gm-consent__province b { color: #0A2044; }
 .sch-gm-consent__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
 .sch-gm-consent__grid > div { border: 1px solid rgba(10, 32, 68, 0.12); border-radius: 12px; padding: 10px 12px; }
 .sch-gm-consent__grid p { margin: 4px 0 0; font-size: 0.85rem; line-height: 1.45; }
