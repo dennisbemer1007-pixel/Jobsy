@@ -60,7 +60,7 @@ public static class GemeenteFrame
         {
             var active = GemeenteRoutes.IsActive(currentPath, item);
             sb.Append("<a class=\"sch-bottom-nav__item").Append(active ? " is-active" : string.Empty).Append("\" href=\"").Append(E(item.Href)).Append('"')
-                .Append(active ? " aria-current=\"page\"" : string.Empty).Append('>').Append(E(item.ShortLabel)).Append("</a>");
+                .Append(active ? " aria-current=\"page\"" : string.Empty).Append('>').Append(Icon(item.Icon, 18)).Append("<span>").Append(E(item.ShortLabel)).Append("</span></a>");
         }
 
         sb.Append("</nav><footer class=\"sch-legal\"><a href=\"").Append(PublicRoutes.Privacy).Append("\">Privacyverklaring</a><a href=\"")

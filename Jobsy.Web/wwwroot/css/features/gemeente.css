@@ -439,6 +439,8 @@ body { overflow-x: hidden; }
 .v2-bar-fill--muted { background: var(--v2-sand); }
 .v2-bar-val { text-align: right; font-weight: 700; color: var(--v2-navy); font-size: 0.82rem; white-space: nowrap; }
 .v2-bar-val--lt5 { color: var(--v2-muted); font-style: italic; font-weight: 600; }
+.v2-grid-3 .v2-bar-row, .v2-grid-3 .v2-bar-row--wide { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+.v2-grid-3 .v2-bar-track { grid-column: 1 / -1; order: 3; }
 
 /* Paired bars (Verborgen talent, Interesses, Vraag & Aanbod) */
 .v2-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 0.78rem; font-weight: 600; color: var(--v2-muted); }
@@ -481,7 +483,7 @@ body { overflow-x: hidden; }
 }
 .v2-funnel-bar-wrap { width: 100%; height: 118px; display: flex; align-items: flex-end; justify-content: center; }
 .v2-funnel-bar {
-  width: 100%; border-radius: 10px 10px 4px 4px;
+  width: 100%; min-height: 32px; border-radius: 10px 10px 4px 4px;
   display: flex; align-items: flex-start; justify-content: center; padding-top: 7px;
   font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; color: var(--v2-navy);
 }
@@ -563,14 +565,20 @@ body { overflow-x: hidden; }
 @media (max-width: 960px) {
   .sch-body { grid-template-columns: 1fr; }
   .sch-sidebar { display: none; }
-  .sch-main { padding: 16px 14px 80px; }
+  .sch-main { padding: 16px 14px 24px; }
   .sch-bottom-nav {
-    display: flex; justify-content: space-around; align-items: center;
-    position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 2px;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
     background: var(--v2-surface); border-top: 1px solid var(--v2-line); z-index: 40;
   }
-  .sch-bottom-nav__item { font-size: 0.76rem; font-weight: 700; color: var(--v2-muted); text-decoration: none; padding: 6px 8px; }
-  .sch-bottom-nav__item.is-active { color: var(--v2-navy); }
+  .sch-bottom-nav__item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 46px;
+    font-size: 0.72rem; font-weight: 700; color: var(--v2-muted); text-decoration: none; border-radius: 10px; padding: 4px 2px;
+  }
+  .sch-bottom-nav__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sch-bottom-nav__item.is-active { color: var(--v2-navy); background: var(--v2-warm-2); }
+  .sch-legal { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); flex-wrap: wrap; gap: 8px 16px; }
   .v2-insights-grid, .v2-kpi-grid, .v2-kpi-grid--4, .v2-grid-2, .v2-grid-3, .v2-region-grid, .v2-heat-grid, .v2-form-grid {
     grid-template-columns: 1fr;
   }
