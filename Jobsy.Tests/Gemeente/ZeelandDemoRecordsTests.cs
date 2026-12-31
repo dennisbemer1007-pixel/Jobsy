@@ -45,11 +45,23 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
 
         var expectedSeekers = new Dictionary<string, int>
         {
-            ["Middelburg"] = 49, ["Vlissingen"] = 45, ["Veere"] = 22, ["Goes"] = 39, ["Kapelle"] = 13, ["Terneuzen"] = 55, ["Hulst"] = 27,
+            ["Middelburg"] = 49,
+            ["Vlissingen"] = 45,
+            ["Veere"] = 22,
+            ["Goes"] = 39,
+            ["Kapelle"] = 13,
+            ["Terneuzen"] = 55,
+            ["Hulst"] = 27,
         };
         var expectedVacancies = new Dictionary<string, int>
         {
-            ["Middelburg"] = 46, ["Vlissingen"] = 36, ["Veere"] = 16, ["Goes"] = 62, ["Kapelle"] = 11, ["Terneuzen"] = 57, ["Hulst"] = 16,
+            ["Middelburg"] = 46,
+            ["Vlissingen"] = 36,
+            ["Veere"] = 16,
+            ["Goes"] = 62,
+            ["Kapelle"] = 11,
+            ["Terneuzen"] = 57,
+            ["Hulst"] = 16,
         };
         Assert.Equal(expectedSeekers, AcceptatieGemeenteZeelandDemoEnsurer.Kernen.ToDictionary(k => k.Name, k => k.Seekers));
         Assert.Equal(expectedVacancies, AcceptatieGemeenteZeelandDemoEnsurer.Kernen.ToDictionary(k => k.Name, k => k.Vacancies));
