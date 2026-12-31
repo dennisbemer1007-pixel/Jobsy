@@ -106,6 +106,9 @@ public class Application
     public string? SnapshotAttachedDocument { get; set; }
 
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Acceptatie demo application of one gemeente; a query filter hides it outside that scope. Never set via API/UI.</summary>
+    public Guid? DemoMunicipalityId { get; set; }
     public DateTime? RespondedAt { get; set; }
 
     public ICollection<ApplicationStatusHistory> StatusHistory { get; set; } = new List<ApplicationStatusHistory>();

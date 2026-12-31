@@ -164,6 +164,25 @@
             </EditForm>
             <p class="muted">De gebruiker krijgt een mail om een wachtwoord in te stellen.</p>
         </section>
+
+        @if (_demo?.CanReset == true)
+        {
+            <section class="gm-admin-section" data-testid="gm-admin-demo">
+                <h2>Demogegevens</h2>
+                <p class="muted">Alleen op acceptatie. We wissen de nepgegevens van deze demogemeente (werkzoekenden, sollicitaties, klassen en testresultaten) en vullen ze opnieuw. Andere gegevens blijven staan.</p>
+                <div class="gm-admin-actions">
+                    @if (_confirmReset)
+                    {
+                        <button type="button" class="btn-primary" disabled="@_busy" @onclick="ResetDemoAsync">Ja, demo opnieuw vullen</button>
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = false">Annuleren</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = true">Demo opnieuw vullen</button>
+                    }
+                </div>
+            </section>
+        }
     }
 </AdminPageShell>
 
@@ -210,6 +229,8 @@
     private LinkModel _link = new();
     private UserModel _user = new();
     private Guid? _confirmUnlink;
+    private AdminMunicipalityDemoDto? _demo;
+    private bool _confirmReset;
     private bool _loading = true;
     private bool _busy;
     private string? _message;
@@ -245,13 +266,16 @@
     private async Task OpenAsync(Guid id)
     {
         _confirmUnlink = null;
+        _confirmReset = false;
         try
         {
             _detail = await Api.GetAdminMunicipalityAsync(id);
+            _demo = _detail is null ? null : await Api.GetAdminMunicipalityDemoAsync(id);
         }
         catch (HttpRequestException)
         {
             _detail = null;
+            _demo = null;
         }
 
         if (_detail is not { } d)
@@ -270,7 +294,11 @@
         _regions = d.Regions.Select(r => new RegionRow { Id = r.Id, Name = r.Name, Places = string.Join(", ", r.Places) }).ToList();
         _link = new LinkModel();
         _user = new UserModel();
-        Nav.NavigateTo($"/admin/scholen/gemeenten?id={id}", replace: true);
+        var target = $"admin/scholen/gemeenten?id={id}";
+        if (!string.Equals(Nav.ToBaseRelativePath(Nav.Uri), target, StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/" + target, replace: true);
+        }
     }
 
     private void ToggleOpportunity(string key, bool on)
@@ -384,5 +412,15 @@
         await LoadListAsync();
         await OpenAsync(id);
         return (true, result.Message);
+    });
+
+    private Task ResetDemoAsync() => RunAsync(async () =>
+    {
+        var id = _detail!.Municipality.Id;
+        _confirmReset = false;
+        var result = await Api.ResetAdminMunicipalityDemoAsync(id);
+        await LoadListAsync();
+        await OpenAsync(id);
+        return (result.Ok, result.Message);
     });
 }

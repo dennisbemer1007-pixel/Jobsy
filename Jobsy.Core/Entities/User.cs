@@ -49,7 +49,8 @@ public class User
 
     /// <summary>
     /// Acceptatie demo job seeker that only counts in this gemeente's dashboard. Never open for work,
-    /// so talent pool, kandidatenkaart and matching skip it; never set via API/UI.
+    /// and a query filter hides it outside that gemeente's scope (talent pool, kandidatenkaart, admin
+    /// statistics); never set via API/UI.
     /// </summary>
     public Guid? DemoMunicipalityId { get; set; }
     public Municipality? Municipality { get; set; }

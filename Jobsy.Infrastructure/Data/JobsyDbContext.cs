@@ -23,7 +23,7 @@ public class JobsyDbContext : DbContext
     /// </summary>
     public HashSet<Guid>? EnforceCompanyScopeIds { get; set; }
 
-    /// <summary>Gemeente whose acceptatie demo vacancies this context may read; null hides all demo vacancies.</summary>
+    /// <summary>Gemeente whose acceptatie demo rows (vacancies, job seekers, applications, clicks) this context may read; null hides all of them.</summary>
     public Guid? DemoMunicipalityScopeId { get; set; }
 
     public DbSet<User> Users => Set<User>();
@@ -241,6 +241,7 @@ public class JobsyDbContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
+            entity.HasQueryFilter(u => u.DemoMunicipalityId == null || u.DemoMunicipalityId == DemoMunicipalityScopeId);
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Email).HasMaxLength(256).IsRequired();
             entity.Property(e => e.FullName).HasMaxLength(256).IsRequired();
@@ -304,6 +305,7 @@ public class JobsyDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(256).IsRequired();
+            entity.Property(e => e.DemoSeedVersion).HasMaxLength(32);
             entity.Property(e => e.CenterLocation)
                 .HasConversion(new NullableGeoPointConverter())
                 .HasColumnType("geometry(Point, 4326)")
@@ -684,6 +686,7 @@ public class JobsyDbContext : DbContext
 
         modelBuilder.Entity<Application>(entity =>
         {
+            entity.HasQueryFilter(a => a.DemoMunicipalityId == null || a.DemoMunicipalityId == DemoMunicipalityScopeId);
             entity.HasKey(e => e.Id);
             entity.Property(e => e.CandidateName).HasMaxLength(256).IsRequired();
             entity.Property(e => e.CandidateEmail).HasMaxLength(256).IsRequired();
@@ -2053,6 +2056,7 @@ public class JobsyDbContext : DbContext
 
         modelBuilder.Entity<VacancyClick>(entity =>
         {
+            entity.HasQueryFilter(c => c.DemoMunicipalityId == null || c.DemoMunicipalityId == DemoMunicipalityScopeId);
             entity.HasKey(e => e.Id);
             entity.Property(e => e.AnonymousKey).HasMaxLength(128);
             entity.HasOne(e => e.Vacancy)
@@ -3442,6 +3446,7 @@ public class JobsyDbContext : DbContext
             entity.HasIndex(e => e.IsActive);
             entity.HasIndex(e => e.IsTestData);
             entity.HasIndex(e => e.Name);
+            entity.HasIndex(e => e.DemoMunicipalityId);
         });
 
         modelBuilder.Entity<SchoolClass>(entity =>

@@ -9,8 +9,21 @@ namespace Jobsy.Api.Controllers;
 [ApiController]
 [Route("api/admin/gemeenten")]
 [Authorize(Policy = JobsyPolicies.RequireAdmin)]
-public sealed class AdminMunicipalitiesController(IMunicipalityAdminService admin) : ControllerBase
+public sealed class AdminMunicipalitiesController(
+    IMunicipalityAdminService admin,
+    IMunicipalityDemoResetService demoReset) : ControllerBase
 {
+    [HttpGet("{municipalityId:guid}/demo")]
+    public async Task<ActionResult<AdminMunicipalityDemoDto>> DemoStatus(Guid municipalityId, CancellationToken cancellationToken)
+        => Ok(await demoReset.GetStatusAsync(municipalityId, cancellationToken));
+
+    [HttpPost("{municipalityId:guid}/demo-opnieuw-vullen")]
+    public async Task<ActionResult<MunicipalityActionResultDto>> ResetDemo(Guid municipalityId, CancellationToken cancellationToken)
+    {
+        var result = await demoReset.ResetAsync(municipalityId, cancellationToken);
+        return result.Ok ? Ok(result) : BadRequest(result);
+    }
+
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<AdminMunicipalityDto>>> List(CancellationToken cancellationToken)
         => Ok(await admin.ListAsync(cancellationToken));

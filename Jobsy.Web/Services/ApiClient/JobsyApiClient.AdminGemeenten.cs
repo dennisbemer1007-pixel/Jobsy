@@ -29,6 +29,12 @@ public sealed partial class JobsyApiClient
     public Task<MunicipalityActionResultDto> CreateAdminMunicipalityUserAsync(Guid id, AdminCreateMunicipalityUserRequest request, CancellationToken ct = default)
         => PostGemeenteAsync<MunicipalityActionResultDto>($"api/admin/gemeenten/{id}/gebruikers", request, ct);
 
+    public Task<AdminMunicipalityDemoDto?> GetAdminMunicipalityDemoAsync(Guid id, CancellationToken ct = default)
+        => GetApiJsonAsync<AdminMunicipalityDemoDto>($"api/admin/gemeenten/{id}/demo", ct);
+
+    public Task<MunicipalityActionResultDto> ResetAdminMunicipalityDemoAsync(Guid id, CancellationToken ct = default)
+        => PostGemeenteAsync<MunicipalityActionResultDto>($"api/admin/gemeenten/{id}/demo-opnieuw-vullen", new { }, ct);
+
     private static async Task EnsureGemeenteOkAsync(HttpResponseMessage response, CancellationToken ct)
     {
         if (!response.IsSuccessStatusCode)

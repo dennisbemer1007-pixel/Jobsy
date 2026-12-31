@@ -59,6 +59,7 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         Assert.Equal(0, Microsoft.Playwright.Program.Main(["install", "chromium"]));
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new() { Headless = true });
+        _api.Services.GetRequiredService<IConfiguration>()["Lobsy:DeploymentEnvironment"] = "Acceptatie";
         await EnableMunicipalitiesAsync();
         await SeedZeelandAsync();
         _web = new GemeenteWebFactory(_api.Server.CreateHandler());
@@ -93,6 +94,9 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         var baseUrl = _web.ServerAddress.TrimEnd('/');
         var gemeente = AcceptatieGemeenteZeelandDemoEnsurer.LoginUserId;
         var director = AcceptatieGemeenteZeelandDemoEnsurer.Id("director:vuurtoren");
+        var scheldewind = AcceptatieGemeenteZeelandDemoEnsurer.Schools.Single(s => s.Key == "scheldewind");
+        var resultsClass = AcceptatieGemeenteZeelandDemoEnsurer.ClassId(scheldewind, scheldewind.Classes.First(c => c.YearsAgo == 0));
+        var resultsDirector = AcceptatieGemeenteZeelandDemoEnsurer.Id("director:scheldewind");
         var pages = new List<(string Name, Guid User, string Role, string Path, string Ready)>();
         foreach (var (tab, _) in MunicipalityCatalog.Tabs)
         {
@@ -103,6 +107,9 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
         pages.Add(("gemeente-vacatures", gemeente, JobsyRoles.Municipality, "/gemeente/vacatures", "h1"));
         pages.Add(("gemeente-hoe-tellen-we-dit", gemeente, JobsyRoles.Municipality, "/gemeente/hoe-tellen-we-dit", "h1"));
         pages.Add(("school-toestemming-gemeente", director, JobsyRoles.SchoolAdmin, "/school/privacy", "#gemeente"));
+        pages.Add(("school-klascodes-zeeland-demo", resultsDirector, JobsyRoles.SchoolAdmin, $"/school/klassen/{resultsClass:D}", "h1"));
+        pages.Add(("school-klasresultaten-zeeland-demo", resultsDirector, JobsyRoles.SchoolAdmin, $"/school/resultaten?classId={resultsClass:D}", "h1"));
+        pages.Add(("admin-gemeente-demo-opnieuw-vullen", _api.AdminId, JobsyRoles.Admin, $"/admin/scholen/gemeenten?id={AcceptatieGemeenteZeelandDemoEnsurer.MunicipalityId:D}", "[data-testid=gm-admin-demo]"));
 
         foreach (var (width, height, suffix) in new[] { (1280, 900, "1280"), (390, 844, "390") })
         {
@@ -113,6 +120,9 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                     ViewportSize = new ViewportSize { Width = width, Height = height },
                     IgnoreHTTPSErrors = true
                 });
+                await context.AddCookiesAsync([
+                    new Cookie { Name = "Jobsy.CookieConsent", Value = "necessary", Domain = new Uri(baseUrl).Host, Path = "/" },
+                ]);
                 var page = await context.NewPageAsync();
                 var errors = new List<string>();
                 page.Console += (_, msg) =>
@@ -123,11 +133,27 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                     }
                 };
                 await page.GotoAsync(
-                    $"{baseUrl}/__test/staff?user={p.User:D}&role={p.Role}&return={Uri.EscapeDataString(p.Path)}",
+                    $"{baseUrl}/__test/staff?user={p.User:D}&role={p.Role}{(p.Role == JobsyRoles.Admin ? "&email=" + Uri.EscapeDataString(_api.AdminEmail) : "")}&return={Uri.EscapeDataString(p.Path)}",
                     new() { WaitUntil = WaitUntilState.NetworkIdle, Timeout = 120_000 });
                 await page.Locator(p.Ready).First.WaitForAsync(new() { Timeout = 120_000 });
                 Assert.DoesNotContain("konden niet worden geladen", await page.ContentAsync(), StringComparison.OrdinalIgnoreCase);
-                if (p.Name.StartsWith("school-", StringComparison.Ordinal))
+                if (p.Name.StartsWith("admin-", StringComparison.Ordinal))
+                {
+                    var demo = page.Locator("[data-testid=gm-admin-demo]");
+                    await demo.ScrollIntoViewIfNeededAsync();
+                    await page.ScreenshotAsync(new() { Path = Path.Combine(outDir, $"admin-gemeente-demo-knop-{suffix}.png") });
+                    var confirm = demo.GetByRole(AriaRole.Button, new() { Name = "Ja, demo opnieuw vullen" });
+                    for (var attempt = 0; attempt < 30 && !await confirm.IsVisibleAsync(); attempt++)
+                    {
+                        await demo.GetByRole(AriaRole.Button, new() { Name = "Demo opnieuw vullen", Exact = true }).ClickAsync();
+                        await page.WaitForTimeoutAsync(1000);
+                    }
+
+                    await confirm.WaitForAsync();
+                    await demo.ScrollIntoViewIfNeededAsync();
+                    await page.ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png") });
+                }
+                else if (p.Name.StartsWith("school-toestemming", StringComparison.Ordinal))
                 {
                     await page.Locator("#gemeente").ScrollIntoViewIfNeededAsync();
                     await page.Locator("#gemeente").ScreenshotAsync(new() { Path = Path.Combine(outDir, $"{p.Name}-{suffix}.png") });
@@ -170,12 +196,22 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
 
     private async Task SeedZeelandAsync()
     {
+        await using (var adminScope = _api.Services.CreateAsyncScope())
+        {
+            var adminDb = adminScope.ServiceProvider.GetRequiredService<JobsyDbContext>();
+            var admin = await adminDb.Users.SingleAsync(u => u.Id == _api.AdminId);
+            admin.TermsAcceptedAt = DateTime.UtcNow;
+            admin.ConsentVersion = Jobsy.Core.Privacy.PrivacyConstants.CurrentConsentVersion;
+            await adminDb.SaveChangesAsync();
+        }
+
         await using var scope = _api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["Lobsy:DeploymentEnvironment"] = "Acceptatie" })
             .Build();
-        Assert.True(await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(db, config, NullLogger.Instance));
+        Assert.True(await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(
+            db, config, NullLogger.Instance, services: scope.ServiceProvider));
     }
 
     private sealed class GemeenteWebFactory : WebWebApplicationFactory
@@ -287,6 +323,13 @@ public sealed class GemeentePortalPlaywrightTests : IClassFixture<RoleFunctional
                         new(JobsyClaimTypes.SessionVersion, "0"),
                         new(JobsyClaimTypes.MfaVerified, "1")
                     };
+                    var email = ctx.Request.Query["email"].ToString();
+                    if (!string.IsNullOrWhiteSpace(email))
+                    {
+                        claims.Add(new Claim(ClaimTypes.Email, email));
+                        claims.Add(new Claim(ClaimTypes.Name, "Demo Admin"));
+                    }
+
                     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
                     await ctx.SignInAsync(
                         CookieAuthenticationDefaults.AuthenticationScheme,

@@ -1,3 +1,4 @@
+using Jobsy.Core.Features;
 using Jobsy.Core.Interfaces;
 using Jobsy.Core.Ops;
 using Jobsy.Infrastructure.Data;
@@ -240,8 +241,15 @@ public sealed class DatabaseSeedHostedService : BackgroundService
             }
 
             using var scope = _services.CreateScope();
+            var features = scope.ServiceProvider.GetRequiredService<IFeatureFlags>();
+            if (!await features.IsEnabledAsync(PlatformFeature.Municipalities, stoppingToken))
+            {
+                return;
+            }
+
             var db = scope.ServiceProvider.GetRequiredService<JobsyDbContext>();
-            await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(db, _configuration, _logger, cancellationToken: stoppingToken);
+            await AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(
+                db, _configuration, _logger, services: scope.ServiceProvider, cancellationToken: stoppingToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
