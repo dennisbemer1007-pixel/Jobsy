@@ -31,6 +31,13 @@ public class Municipality
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Province whose dashboard counts this gemeente; set only by the Lobsy admin.</summary>
+    public Guid? ProvinceId { get; set; }
+    public Province? Province { get; set; }
+
+    /// <summary>Function of the contact person (never a name), shown to the province.</summary>
+    public string? ContactFunction { get; set; }
+
     /// <summary>Version of the acceptatie demo data last seeded for this gemeente; null for real gemeenten.</summary>
     public string? DemoSeedVersion { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;

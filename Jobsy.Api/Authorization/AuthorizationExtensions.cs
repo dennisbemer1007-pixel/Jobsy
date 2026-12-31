@@ -403,6 +403,10 @@ public static class AuthorizationExtensions
                 policy.RequireAuthenticatedUser()
                     .RequireRole(JobsyRoles.Municipality));
 
+            options.AddPolicy(JobsyPolicies.RequireProvince, policy =>
+                policy.RequireAuthenticatedUser()
+                    .RequireRole(JobsyRoles.Province));
+
             options.AddPolicy(JobsyPolicies.RequireDashboardAccess, policy =>
                 policy.RequireAuthenticatedUser()
                     .RequireRole(

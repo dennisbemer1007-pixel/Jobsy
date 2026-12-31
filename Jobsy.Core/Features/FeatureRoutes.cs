@@ -21,6 +21,7 @@ public static class FeatureRoutes
     public const string SchoolPortalPath = "/school";
     public const string TeacherPortalPath = "/leraar";
     public const string MunicipalityPortalPath = "/gemeente";
+    public const string ProvincePortalPath = "/provincie";
     public const string MunicipalitiesOffAccessDeniedPath = "/access-denied?reason=gemeente-off";
     /// <summary>Friendly page for anonymous visitors on employer routes while employers are OFF.</summary>
     public const string EmployersComingSoonPath = "/werkgevers/binnenkort";
@@ -152,14 +153,22 @@ public static class FeatureRoutes
     /// </summary>
     public static bool TryMunicipalityHome(ClaimsPrincipal? user, FeatureFlagSnapshot flags, out string path)
     {
-        if (user?.Identity?.IsAuthenticated != true
-            || !RoleClaimMatching.HasRole(user, JobsyRoles.Municipality))
+        if (user?.Identity?.IsAuthenticated != true)
         {
             path = "";
             return false;
         }
 
-        path = flags.MunicipalitiesEnabled ? MunicipalityPortalPath : MunicipalitiesOffAccessDeniedPath;
+        var portal = RoleClaimMatching.HasRole(user, JobsyRoles.Municipality) ? MunicipalityPortalPath
+            : RoleClaimMatching.HasRole(user, JobsyRoles.Province) ? ProvincePortalPath
+            : null;
+        if (portal is null)
+        {
+            path = "";
+            return false;
+        }
+
+        path = flags.MunicipalitiesEnabled ? portal : MunicipalitiesOffAccessDeniedPath;
         return true;
     }
 

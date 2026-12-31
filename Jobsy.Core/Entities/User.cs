@@ -47,6 +47,9 @@ public class User
     /// <summary>Municipality for <see cref="UserRole.Municipality"/>. One municipality per account.</summary>
     public Guid? MunicipalityId { get; set; }
 
+    /// <summary>Province for <see cref="UserRole.Province"/>. One province per account.</summary>
+    public Guid? ProvinceId { get; set; }
+
     /// <summary>
     /// Acceptatie demo job seeker that only counts in this gemeente's dashboard. Never open for work,
     /// and a query filter hides it outside that gemeente's scope (talent pool, kandidatenkaart, admin
