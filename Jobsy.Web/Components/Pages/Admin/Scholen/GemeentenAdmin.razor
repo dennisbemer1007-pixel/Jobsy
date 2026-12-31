@@ -174,11 +174,11 @@
                     @if (_confirmReset)
                     {
                         <button type="button" class="btn-primary" disabled="@_busy" @onclick="ResetDemoAsync">Ja, demo opnieuw vullen</button>
-                        <button type="button" class="btn-secondary" disabled="@_busy" @onclick="() => _confirmReset = false">Annuleren</button>
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = false">Annuleren</button>
                     }
                     else
                     {
-                        <button type="button" class="btn-secondary" disabled="@_busy" @onclick="() => _confirmReset = true">Demo opnieuw vullen</button>
+                        <button type="button" class="btn-secondary btn-compact" disabled="@_busy" @onclick="() => _confirmReset = true">Demo opnieuw vullen</button>
                     }
                 </div>
             </section>
@@ -294,7 +294,11 @@
         _regions = d.Regions.Select(r => new RegionRow { Id = r.Id, Name = r.Name, Places = string.Join(", ", r.Places) }).ToList();
         _link = new LinkModel();
         _user = new UserModel();
-        Nav.NavigateTo($"/admin/scholen/gemeenten?id={id}", replace: true);
+        var target = $"admin/scholen/gemeenten?id={id}";
+        if (!string.Equals(Nav.ToBaseRelativePath(Nav.Uri), target, StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/" + target, replace: true);
+        }
     }
 
     private void ToggleOpportunity(string key, bool on)
