@@ -67,6 +67,13 @@ public sealed class ZeelandDemoRecordsTests(ITestOutputHelper output)
         Assert.Contains(employerVacancies, v => v.SuitableFor65Plus);
         Assert.All(employerVacancies.Where(v => v.Kind is VacancyKind.Internship or VacancyKind.Volunteer), v => Assert.Equal(0m, v.HourlyWage));
 
+        db.DemoMunicipalityScopeId = M;
+        var seekerIds = seekers.Select(s => s.Id).ToList();
+        output.WriteLine($"Seekers {seekers.Count}; onboarding finished {await db.CandidateOnboardings.CountAsync(o => seekerIds.Contains(o.UserId) && o.FinishReached)}; competency tests {await db.CandidateCompetencies.CountAsync(c => seekerIds.Contains(c.UserId))}; career tests {await db.CandidateCareerInterests.CountAsync(c => seekerIds.Contains(c.UserId))}; match snapshots {await db.CandidateMatchSnapshots.CountAsync(s => seekerIds.Contains(s.UserId))}");
+        output.WriteLine("Vacancies: " + string.Join(", ", vacancies.GroupBy(v => v.Status).Select(g => $"{g.Key} {g.Count()}")));
+        output.WriteLine("Applications: " + string.Join(", ", (await db.Applications.ToListAsync()).GroupBy(a => a.Status).Select(g => $"{g.Key} {g.Count()}")) + $"; history {await db.ApplicationStatusHistories.CountAsync()}; clicks {await db.VacancyClicks.CountAsync()}");
+        output.WriteLine($"Pupil codes {await db.PupilCodes.CountAsync()}; completed {await db.PupilCodes.CountAsync(c => c.Status == PupilCodeStatus.Completed)}; in progress {await db.PupilCodes.CountAsync(c => c.Status == PupilCodeStatus.InProgress)}; results {await db.PupilResults.CountAsync()}; classes {await db.SchoolClasses.CountAsync()}");
+
         var ages = AcceptatieGemeenteZeelandDemoEnsurer.SeekerAges();
         Assert.Equal(98, ages.Count(a => a < 25));
         Assert.Equal(73, ages.Count(a => a is >= 25 and < 45));
