@@ -1,20 +1,58 @@
-/* Global lobster coach: fixed bottom-inline-end on every shell; clear cookie + nav + sticky UI. */
+/* Single placement + clearance rules for every shell (loads after lobsy-coach-variant-b.css). */
+
 :root {
-  --lobsy-coach-dock-w: 72px;
-  --lobsy-coach-clearance: 5.75rem;
-  --cookie-bar-h-default: 3.75rem;
+  --lobsy-coach-size: 64px;
+  --lobsy-coach-margin: max(16px, env(safe-area-inset-inline-end, 0px));
+  --lobsy-coach-clearance: calc(var(--lobsy-coach-size) + 24px);
+  --lobsy-coach-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 0px);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --lobsy-coach-size: 80px;
+    --lobsy-coach-clearance: calc(var(--lobsy-coach-size) + 32px);
+  }
+}
+
+.lobsy-coach-dock,
+.lobsy-coach-dock--variant-b,
+.sch-shell > .lobsy-coach-dock,
+.sch-shell > .lobsy-coach-dock--variant-b,
+.wg-shell .lobsy-coach-dock,
+.wg-shell .lobsy-coach-dock--variant-b,
+.admin-shell .lobsy-coach-dock,
+.pub-theme .lobsy-coach-dock,
+.err-layout .lobsy-coach-dock,
+.mhbo-root .lobsy-coach-dock {
+  position: fixed !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: var(--lobsy-coach-margin) !important;
+  top: auto !important;
+  transform: none !important;
+  z-index: 52;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: min(280px, calc(100vw - 32px));
+  pointer-events: none;
 }
 
 .lobsy-coach-dock,
 .lobsy-coach-dock--variant-b {
-  position: fixed;
-  z-index: 52;
-  inset-inline-end: max(16px, env(safe-area-inset-inline-end, 0px));
-  inset-inline-start: auto;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  max-width: min(280px, calc(100vw - 24px));
-  max-height: min(40vh, 220px);
-  pointer-events: none;
+  bottom: calc(12px + var(--lobsy-coach-bottom)) !important;
+}
+
+.app-shell.has-bottom-nav .lobsy-coach-dock,
+.app-shell:has(.bottom-nav) .lobsy-coach-dock,
+.app-shell.has-bottom-nav .lobsy-coach-dock--variant-b,
+.app-shell:has(.bottom-nav) .lobsy-coach-dock--variant-b,
+.wg-shell.wg-has-bottom-nav .lobsy-coach-dock,
+.wg-shell.wg-has-bottom-nav .lobsy-coach-dock--variant-b,
+.sch-shell:has(.sch-bottom-nav) > .lobsy-coach-dock,
+.sch-shell:has(.sch-bottom-nav) > .lobsy-coach-dock--variant-b {
+  bottom: calc(var(--bottom-nav-h, 64px) + 12px + var(--lobsy-coach-bottom)) !important;
 }
 
 .lobsy-coach-dock .lobsy-coach-dock__btn,
@@ -22,74 +60,83 @@
 .lobsy-coach-dock--variant-b .lobsy-coach-dock__btn,
 .lobsy-coach-dock--variant-b .lobsy-coach-dock__btn--lobster-b {
   pointer-events: auto;
-  max-height: min(72px, 16vh);
-  max-width: min(72px, 18vw);
+  width: var(--lobsy-coach-size) !important;
+  height: var(--lobsy-coach-size) !important;
+  min-width: var(--lobsy-coach-size) !important;
+  min-height: var(--lobsy-coach-size) !important;
+  max-width: var(--lobsy-coach-size) !important;
+  max-height: var(--lobsy-coach-size) !important;
+  padding: 0;
+  overflow: hidden;
+  contain: layout style paint;
+  align-items: flex-end;
+  justify-content: flex-end;
 }
 
 .lobsy-coach-dock .lobsy-coach-dock__lobster,
 .lobsy-coach-dock--variant-b .lobsy-coach-dock__lobster {
-  max-height: min(140px, 22vh);
-  width: auto;
+  display: block;
+  width: auto !important;
+  height: var(--lobsy-coach-size) !important;
+  max-width: var(--lobsy-coach-size) !important;
+  max-height: var(--lobsy-coach-size) !important;
   object-fit: contain;
+  object-position: 100% 100%;
 }
 
-/* Cookie bar (z-index 80) sits above coach; lift coach when banner visible */
-body:has(.cookie-consent:not([hidden])) .lobsy-coach-dock,
-body:has(.cookie-consent:not([hidden])) .lobsy-coach-dock--variant-b,
-.pub-theme:has(.cookie-consent:not([hidden])) .lobsy-coach-dock,
-.err-layout:has(.cookie-consent:not([hidden])) .lobsy-coach-dock,
-.admin-shell:has(.cookie-consent:not([hidden])) .lobsy-coach-dock,
-.wg-shell:has(.cookie-consent:not([hidden])) .lobsy-coach-dock,
-.app-shell:has(.cookie-consent:not([hidden])) .lobsy-coach-dock {
-  bottom: calc(
-    var(--bottom-nav-h, 0px)
+.lobsy-coach-dock__teaser,
+.lobsy-coach-dock--variant-b .lobsy-coach-dock__teaser {
+  display: none !important;
+}
+
+.lobsy-coach-dock,
+.lobsy-coach-dock--variant-b {
+  width: var(--lobsy-coach-size);
+  max-height: var(--lobsy-coach-size);
+  overflow: visible;
+}
+
+/* Cookie choice pending: hide floating coach (banner z-index 80). */
+html:not(.cookie-consent-known) .lobsy-coach-dock,
+html:not(.cookie-consent-known) .lobsy-coach-dock--variant-b {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Sticky save bars / toasts sit above the coach launcher. */
+.profile-save-bar,
+.candidate-dob-gate--plain,
+.reconnect-toast,
+.pwa-install-banner,
+.cookie-consent {
+  z-index: 80;
+}
+
+body:has(.lobsy-coach-dock) .app-main,
+body:has(.lobsy-coach-dock) main.app-content,
+body:has(.lobsy-coach-dock--variant-b) .app-main,
+.app-shell:has(.lobsy-coach-dock) .app-content,
+.wg-shell:has(.lobsy-coach-dock) .wg-main,
+.admin-shell:has(.lobsy-coach-dock) .admin-main,
+.pub-theme:has(.lobsy-coach-dock) .pub-main,
+.pub-theme:has(.lobsy-coach-dock) main,
+.pub-theme:has(.lobsy-coach-dock) .pub-body,
+.login-page .pub-main,
+.pub-theme:has(.pub-auth) .pub-main,
+.sch-shell:has(.lobsy-coach-dock) .sch-main,
+.err-layout:has(.lobsy-coach-dock) .err-main,
+.mhbo-root:has(.lobsy-coach-dock) {
+  padding-bottom: calc(var(--lobsy-coach-clearance) + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px));
+}
+
+.app-shell.has-bottom-nav:has(.lobsy-coach-dock) .app-main,
+.app-shell:has(.bottom-nav):has(.lobsy-coach-dock) .app-main {
+  padding-bottom: calc(
+    var(--lobsy-coach-clearance)
+    + var(--bottom-nav-h, 64px)
     + var(--sticky-footer-h, 0px)
-    + var(--cookie-bar-h, var(--cookie-bar-h-default))
-    + 12px
     + env(safe-area-inset-bottom, 0px)
   );
-}
-
-.wg-shell.wg-has-bottom-nav .lobsy-coach-dock,
-.wg-shell.wg-has-bottom-nav .lobsy-coach-dock--variant-b {
-  bottom: calc(var(--bottom-nav-h, 64px) + var(--sticky-footer-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
-}
-
-.app-shell.has-bottom-nav .lobsy-coach-dock,
-.app-shell:has(.bottom-nav) .lobsy-coach-dock {
-  bottom: calc(var(--bottom-nav-h, 64px) + var(--sticky-footer-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
-}
-
-/* Werkgever desktop: keep coach bottom-right (not sidebar-offset left). */
-@media (min-width: 1024px) {
-  .wg-shell .lobsy-coach-dock--variant-b,
-  .wg-shell .lobsy-coach-dock {
-    inset-inline-start: auto;
-    inset-inline-end: max(16px, env(safe-area-inset-inline-end, 0px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .wg-shell.wg-has-bottom-nav .lobsy-coach-dock--variant-b,
-  .wg-shell.wg-has-bottom-nav .lobsy-coach-dock {
-    bottom: calc(var(--bottom-nav-h, 0px) + 12px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-.admin-shell .lobsy-coach-dock,
-.admin-shell .lobsy-coach-dock--variant-b,
-.err-layout .lobsy-coach-dock,
-.err-layout--candidate-shell .lobsy-coach-dock,
-.pub-theme .lobsy-coach-dock {
-  position: fixed;
-  inset-inline-end: max(16px, env(safe-area-inset-inline-end, 0px));
-  inset-inline-start: auto;
-}
-
-.admin-main,
-.wg-main,
-.pub-main:has(+ .lobsy-coach-dock),
-.err-main {
-  padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
 }
 
 .pub-footer,
@@ -97,8 +144,6 @@ body:has(.cookie-consent:not([hidden])) .lobsy-coach-dock--variant-b,
   padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
 }
 
-@media (max-width: 1023px) {
-  .wg-shell:has(.lobsy-coach-dock) .wg-main {
-    padding-inline-end: calc(12px + var(--lobsy-coach-dock-w));
-  }
+.sch-shell {
+  position: relative;
 }

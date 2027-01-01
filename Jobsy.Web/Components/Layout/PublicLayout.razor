@@ -10,6 +10,7 @@
 @implements IDisposable
 
 <PageSeoHead />
+<LobsyCoachPlacementStyles />
 <div class="pub-theme @(_compact ? "pub-theme--test" : null)"
      dir="@(Culture.IsRightToLeft ? "rtl" : null)"
      lang="@Culture.Language">
@@ -23,9 +24,9 @@
     {
         <PublicFooter Variant="_variant" />
     }
-    <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
     <CookieConsentBanner Mode="_cookieMode" />
 </div>
+<LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
 
 @code {
     private LandingVariant _variant = LandingVariant.On;

@@ -37,7 +37,7 @@ public static class BusinessCoachSsr
             .Append(navClass)
             .Append("\" data-lobsy-coach data-ssr-coach=\"business\"><p class=\"lobsy-coach-dock__teaser\" data-ob-coach-bubble role=\"status\">")
             .Append(WebUtility.HtmlEncode(culture["Coach.OnboardingBubble"]))
-            .Append("</p><button type=\"button\" id=\"lobsy-assistant-launcher-btn\" class=\"lobsy-coach-dock__btn lobsy-coach-dock__btn--lobster-b\" aria-label=\"")
+            .Append("</p><button type=\"button\" id=\"lobsy-coach-btn\" class=\"lobsy-coach-dock__btn lobsy-coach-dock__btn--lobster-b\" aria-label=\"")
             .Append(WebUtility.HtmlEncode(culture["Coach.OpenOnboarding"]))
             .Append("\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"lobsy-assistant-panel\" data-ssr-coach-open><img class=\"lobsy-coach-dock__lobster\" src=\"")
             .Append(WebUtility.HtmlEncode(BrandImages.AbsoluteCoachB))

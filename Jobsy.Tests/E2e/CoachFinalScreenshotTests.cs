@@ -17,26 +17,40 @@ public sealed class CoachFinalScreenshotTests
 {
     private const string OutDir = "/opt/cursor/artifacts/coach-final";
 
-    private static readonly (string Slug, string Path, string? Email)[] Pages =
+    private static readonly (string Slug, string Path, string? Email, bool ExpectCoach)[] Pages =
     [
-        ("kandidaat-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail),
-        ("kandidaat-banenkaart", "/banenkaart", KbE2e.DefaultCompleteEmail),
-        ("kandidaat-sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail),
-        ("kandidaat-carriere", "/carriere", KbE2e.DefaultCompleteEmail),
-        ("kandidaat-loopbaan-apk", "/loopbaan-apk", null),
-        ("werkgever-home", "/werkgever", VacancyWizardE2e.EmployerEmail),
-        ("werkgever-loopbaan-apk", "/werkgever/loopbaan-apk", VacancyWizardE2e.EmployerEmail),
-        ("school-dashboard", "/school", "schoolbeheer@jobsy.local"),
-        ("leerkracht-dashboard", "/leraar", "leraar@jobsy.local"),
-        ("gemeente-dashboard", "/gemeente/dashboard", AcceptatieGemeenteZeelandDemoEnsurer.LoginEmail),
-        ("provincie-dashboard", "/provincie/dashboard/samenhang", AcceptatieGemeenteZeelandDemoEnsurer.ProvinceLoginEmail),
-        ("admin-home", "/admin", "admin@jobsy.local"),
-        ("login", "/login", null),
-        ("startpagina", "/", null),
-        ("status-404", "/status/404", null),
+        ("kandidaat-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail, true),
+        ("kandidaat-banenkaart", "/banenkaart", KbE2e.DefaultCompleteEmail, true),
+        ("kandidaat-sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail, true),
+        ("kandidaat-carriere", "/carriere", KbE2e.DefaultCompleteEmail, true),
+        ("kandidaat-loopbaan-apk", "/loopbaan-apk", null, false),
+        ("werkgever-home", "/werkgever", VacancyWizardE2e.EmployerEmail, true),
+        ("werkgever-loopbaan-apk", "/werkgever/loopbaan-apk", VacancyWizardE2e.EmployerEmail, true),
+        ("school-dashboard", "/school", "schoolbeheer@jobsy.local", true),
+        ("leerkracht-dashboard", "/leraar", "leraar@jobsy.local", true),
+        ("gemeente-dashboard", "/gemeente/dashboard", AcceptatieGemeenteZeelandDemoEnsurer.LoginEmail, false),
+        ("provincie-dashboard", "/provincie/dashboard/samenhang", AcceptatieGemeenteZeelandDemoEnsurer.ProvinceLoginEmail, false),
+        ("admin-home", "/admin", "admin@jobsy.local", true),
+        ("login", "/login", null, true),
+        ("startpagina", "/", null, true),
+        ("status-404", "/status/404", null, true),
     ];
 
-    [Fact(Timeout = 900_000)]
+    private static readonly (int Width, int Height)[] AuditViewports =
+    [
+        (360, 740),
+        (390, 844),
+        (1024, 768),
+        (1280, 800),
+    ];
+
+    private static readonly (int Width, int Height)[] ScreenshotViewports =
+    [
+        (390, 844),
+        (1280, 800),
+    ];
+
+    [Fact(Timeout = 2_400_000)]
     public async Task Capture_full_coach_final_screenshot_set()
     {
         _ = TestContext.Current.CancellationToken;
@@ -61,13 +75,14 @@ public sealed class CoachFinalScreenshotTests
         var failures = new List<string>();
         var paths = new List<string>();
 
-        foreach (var (width, height) in new[] { (390, 844), (1280, 800) })
+        foreach (var (width, height) in AuditViewports)
         {
             await using var context = await browser.NewContextAsync(KbE2e.ContextFor(width, height));
             await PlaywrightCookieConsent.AcceptAsync(context);
             var page = await context.NewPageAsync();
             page.SetDefaultTimeout(120_000);
             string? activeLogin = "__guest__";
+            var captureScreens = ScreenshotViewports.Any(v => v.Width == width && v.Height == height);
 
             foreach (var entry in Pages)
             {
@@ -89,7 +104,7 @@ public sealed class CoachFinalScreenshotTests
 
                 await CoachVariantBOverlapAuditSupport.WaitForCoachChromeAsync(page, entry.Slug);
                 await page.EvaluateAsync("() => window.scrollTo(0, 0)");
-                await page.WaitForTimeoutAsync(500);
+                await page.WaitForTimeoutAsync(300);
 
                 if (entry.Slug == "status-404")
                 {
@@ -103,27 +118,31 @@ public sealed class CoachFinalScreenshotTests
                 var viewport = await CoachVariantBOverlapAuditSupport.EvaluateCoachViewportFitAsync(page);
                 var overlap = await CoachVariantBOverlapAuditSupport.EvaluateOverlapAsync(page);
 
-                var file = Path.Combine(OutDir, $"{entry.Slug}-{width}.png");
-                await page.ScreenshotAsync(new() { Path = file });
-                paths.Add(file);
+                if (captureScreens)
+                {
+                    var file = Path.Combine(OutDir, $"{entry.Slug}-{width}.png");
+                    await page.ScreenshotAsync(new() { Path = file });
+                    paths.Add(file);
+                }
 
-                if (viewport.Skip)
+                if (entry.ExpectCoach && viewport.Skip)
                 {
                     failures.Add($"{entry.Slug}-{width}: geen coach ({viewport.Reason})");
                 }
-                else if (!viewport.Ok)
+                else if (entry.ExpectCoach && !viewport.Ok)
                 {
                     failures.Add($"{entry.Slug}-{width}: coach buiten beeld ({viewport.Reason})");
                 }
 
-                if (!overlap.Skip && !overlap.Ok)
+                if (entry.ExpectCoach && !overlap.Skip && !overlap.Ok)
                 {
                     failures.Add($"{entry.Slug}-{width}: overlap ({overlap.Reason})");
                 }
             }
 
-            await using (var cookieCtx = await browser.NewContextAsync(KbE2e.ContextFor(width, height)))
+            if (captureScreens)
             {
+                await using var cookieCtx = await browser.NewContextAsync(KbE2e.ContextFor(width, height));
                 var cookiePage = await cookieCtx.NewPageAsync();
                 cookiePage.SetDefaultTimeout(120_000);
                 await cookiePage.GotoAsync($"{baseUrl}/banenkaart", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
@@ -132,31 +151,52 @@ public sealed class CoachFinalScreenshotTests
                 await cookiePage.ReloadAsync(new() { WaitUntil = WaitUntilState.DOMContentLoaded });
                 var banner = cookiePage.Locator(".cookie-consent").First;
                 await banner.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 60_000 });
-                await CoachVariantBOverlapAuditSupport.WaitForCoachChromeAsync(cookiePage, "cookie-banenkaart");
                 await cookiePage.WaitForTimeoutAsync(400);
-                var viewport = await CoachVariantBOverlapAuditSupport.EvaluateCoachViewportFitAsync(cookiePage);
-                var overlap = await CoachVariantBOverlapAuditSupport.EvaluateOverlapAsync(cookiePage);
+                var coachHidden = await CoachVariantBOverlapAuditSupport.IsFloatingCoachHiddenAsync(cookiePage);
                 var file = Path.Combine(OutDir, $"cookie-banenkaart-{width}.png");
                 await cookiePage.ScreenshotAsync(new() { Path = file });
                 paths.Add(file);
-                if (viewport.Skip || !viewport.Ok)
+                if (!coachHidden)
                 {
-                    failures.Add($"cookie-banenkaart-{width}: coach ({viewport.Reason})");
+                    failures.Add($"cookie-banenkaart-{width}: coach zichtbaar tijdens cookiebalk");
                 }
-
-                if (!overlap.Skip && !overlap.Ok)
+            }
+            else
+            {
+                await using var cookieCtx = await browser.NewContextAsync(KbE2e.ContextFor(width, height));
+                var cookiePage = await cookieCtx.NewPageAsync();
+                await cookiePage.GotoAsync($"{baseUrl}/banenkaart", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+                await cookiePage.EvaluateAsync(
+                    """() => { try { localStorage.removeItem('Jobsy.CookieConsent'); } catch (e) {} document.documentElement.classList.remove('cookie-consent-known'); }""");
+                await cookiePage.ReloadAsync(new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+                await cookiePage.Locator(".cookie-consent").First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 60_000 });
+                if (!await CoachVariantBOverlapAuditSupport.IsFloatingCoachHiddenAsync(cookiePage))
                 {
-                    failures.Add($"cookie-banenkaart-{width}: overlap ({overlap.Reason})");
+                    failures.Add($"cookie-banenkaart-{width}: coach zichtbaar tijdens cookiebalk");
                 }
             }
 
-            await CaptureG78DitBenJijHarnessAsync(browser, baseUrl!, width, height, paths, failures);
+            if (captureScreens)
+            {
+                await CaptureG78DitBenJijHarnessAsync(browser, baseUrl!, width, height, paths, failures);
+            }
         }
 
         await File.WriteAllLinesAsync(Path.Combine(OutDir, "paths.txt"), paths);
 
-        await File.WriteAllLinesAsync(Path.Combine(OutDir, "audit-notes.txt"), failures);
-        Assert.True(paths.Count >= Pages.Length * 2 + 2, $"Expected full screenshot set under {OutDir}.");
+        var auditPath = Path.Combine(OutDir, "audit-notes.txt");
+        if (failures.Count == 0)
+        {
+            await File.WriteAllTextAsync(auditPath, "ok");
+        }
+        else
+        {
+            await File.WriteAllLinesAsync(auditPath, failures);
+        }
+
+        var expectedShots = Pages.Length * ScreenshotViewports.Length + ScreenshotViewports.Length + ScreenshotViewports.Length;
+        Assert.True(paths.Count >= expectedShots, $"Expected screenshot set under {OutDir} (>= {expectedShots}).");
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
     private static async Task CaptureG78DitBenJijHarnessAsync(

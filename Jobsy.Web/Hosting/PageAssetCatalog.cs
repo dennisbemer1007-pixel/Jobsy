@@ -99,6 +99,8 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/werkgever-aanmelding.css"),
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
         WwwrootAssetCatalog.Url("css/features/na-de-match.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
     ];
 
     public static readonly string[] KandidatenkaartCss =
@@ -111,6 +113,9 @@ public static partial class PageAssetCatalog
     [
         WwwrootAssetCatalog.Url("css/features/admin.css"),
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-assistant-panel.css"),
     ];
 
     public static readonly string[] SalesCss =
@@ -123,6 +128,9 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
         WwwrootAssetCatalog.Url("css/features/scholen.css"),
         WwwrootAssetCatalog.Url("css/features/leerling-paspoort-g78.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-assistant-panel.css"),
     ];
 
     /// <summary>Lean bundles for pupil pages rendered outside the Blazor shell.</summary>

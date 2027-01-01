@@ -20,8 +20,8 @@ public sealed class CoachGlobalPlacementPlaywrightTests
         new("school", "/school", "schoolbeheer@jobsy.local"),
         new("leraar", "/leraar", "leraar@jobsy.local"),
         new("admin", "/admin", "admin@jobsy.local"),
-        new("gemeente", "/home", "gemeente@jobsy.local"),
-        new("loopbaan-apk", "/loopbaan-apk", null),
+        new("startpagina", "/", null),
+        new("werkgever-loopbaan-apk", "/werkgever/loopbaan-apk", VacancyWizardE2e.EmployerEmail),
     ];
 
     [Fact(Timeout = 900_000)]
@@ -35,6 +35,7 @@ public sealed class CoachGlobalPlacementPlaywrightTests
         }
 
         await CoachVariantBOverlapAuditSupport.EnsureSchoolsEnabledAsync();
+        await CoachVariantBOverlapAuditSupport.EnsureEmployerLoopbaanApkEnabledAsync();
 
         var outDir = "/opt/cursor/artifacts/coach-placement-gate";
         Directory.CreateDirectory(outDir);

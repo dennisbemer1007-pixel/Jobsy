@@ -18,6 +18,7 @@
   Chrome matches the public shell (pub-header / pub-footer) using request-only data.
 *@
 
+<LobsyCoachPlacementStyles />
 <HeadContent>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="googlebot" content="noindex, nofollow" />
@@ -43,11 +44,11 @@
             </nav>
             <p class="err-footer__copy">© @_chrome.Year Lobsy</p>
         </footer>
-        @if (_ssrCoachAvailable)
-        {
-            <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
-        }
     </div>
+    @if (_ssrCoachAvailable)
+    {
+        <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
+    }
 }
 else
 {
@@ -145,9 +146,9 @@ else
             <p class="pub-footer__lang-name">@Culture.Current.NativeName</p>
         </div>
     </footer>
-    <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
     <CookieConsentBanner />
 </div>
+<LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
 }
 
 @code {

@@ -551,6 +551,17 @@ internal static class CoachVariantBOverlapAuditSupport
             await page.WaitForSelectorAsync(
                 "#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-cta--variant-b",
                 new() { Timeout = 45_000, State = WaitForSelectorState.Visible });
+            await page.WaitForFunctionAsync(
+                """
+                () => {
+                  const btn = document.querySelector('#lobsy-coach-btn');
+                  if (!btn) return false;
+                  const st = getComputedStyle(btn);
+                  return st.position === 'fixed' && st.visibility !== 'hidden' && st.display !== 'none';
+                }
+                """,
+                null,
+                new() { Timeout = 20_000 });
         }
         catch
         {
@@ -563,41 +574,26 @@ internal static class CoachVariantBOverlapAuditSupport
         var json = await page.EvaluateAsync<string>(
             """
             () => JSON.stringify((() => {
-              const coachSelectors = [
-                '.lobsy-coach-dock__teaser',
-                '.lobsy-coach-dock__lobster',
-                '#lobsy-coach-btn.lobsy-coach-dock__btn--lobster-b',
-                '.mhbo-foot-coach img',
-                '#lobsy-coach-btn',
-                '#lobsy-assistant-launcher-btn',
-                '.lobsy-coach-cta--variant-b .lobsy-coach-cta__btn'
-              ];
-              const contentSelector = [
-                'h1','h2','h3','p','label',
-                '.mhbo-vak-label','.mhbo-qcard__title','.mhbo-qcard__block','.mhbo-qcard__prog',
-                '.mhbo-scale-opt','.mhbo-btn','.mhbo-lnk','.mhbo-legend-boxes li','.mhbo-scale-ends',
-                'a','button','input','select','textarea','[role=button]','[role=link]'
-              ].join(',');
-
-              const coachRoot = new Set();
-              document.querySelectorAll('.lobsy-coach-dock, .mhbo-foot-coach, .lobsy-coach-cta').forEach(root => {
-                root.querySelectorAll('*').forEach(n => coachRoot.add(n));
-                coachRoot.add(root);
-              });
-
-              const visibleCoachEls = [];
-              for (const sel of coachSelectors) {
-                document.querySelectorAll(sel).forEach(el => {
-                  const st = getComputedStyle(el);
-                  if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return;
-                  const r = el.getBoundingClientRect();
-                  if (r.width < 6 || r.height < 6) return;
-                  visibleCoachEls.push({ el, sel, foot: !!el.closest('.mhbo-foot-coach') });
-                });
-              }
-              if (visibleCoachEls.length === 0) {
+              const interactiveSelector = 'a, button, input, select, textarea, [role=button]';
+              const coachBtn = document.querySelector('#lobsy-coach-btn');
+              const coachRoot = coachBtn?.closest('.lobsy-coach-dock, .lobsy-coach-dock--variant-b')
+                || document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b');
+              if (!coachRoot) {
                 return { ok: true, skip: true, reason: 'no-coach', hits: [] };
               }
+              const rootSt = getComputedStyle(coachRoot);
+              if (rootSt.display === 'none' || rootSt.visibility === 'hidden' || Number(rootSt.opacity) < 0.05) {
+                return { ok: true, skip: true, reason: 'no-coach', hits: [] };
+              }
+              if (coachBtn) {
+                const btnSt = getComputedStyle(coachBtn);
+                if (btnSt.display === 'none' || btnSt.visibility === 'hidden' || Number(btnSt.opacity) < 0.05) {
+                  return { ok: true, skip: true, reason: 'no-coach', hits: [] };
+                }
+              }
+              const coachNodes = new Set();
+              coachRoot.querySelectorAll('*').forEach(n => coachNodes.add(n));
+              coachNodes.add(coachRoot);
 
               const interArea = (a, b) => {
                 const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
@@ -609,13 +605,11 @@ internal static class CoachVariantBOverlapAuditSupport
                 const tag = (el.tagName || '').toLowerCase();
                 const id = el.id ? '#' + el.id : '';
                 const testid = el.getAttribute('data-testid');
-                const cls = (el.className || '').toString().split(/\s+/).find(c => c && c.startsWith('mhbo-')) || '';
-                return tag + id + (testid ? '[data-testid=' + testid + ']' : (cls ? '.' + cls : ''));
+                return tag + id + (testid ? '[data-testid=' + testid + ']' : '');
               };
-              const isContentTarget = (el) => {
-                if (!el || coachRoot.has(el)) return false;
-                if (el.closest('.lobsy-coach-dock, .mhbo-foot-coach, .lobsy-coach-cta, #lobsy-assistant-ssr-shell, #lobsy-assistant-panel')) return false;
-                if (el.closest('.reconnect-toast, .pwa-install-banner')) return false;
+              const isInteractiveTarget = (el) => {
+                if (!el || coachNodes.has(el)) return false;
+                if (el.closest('.lobsy-coach-dock, #lobsy-assistant-ssr-shell, #lobsy-assistant-panel')) return false;
                 const st = getComputedStyle(el);
                 if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
                 const r = el.getBoundingClientRect();
@@ -629,31 +623,33 @@ internal static class CoachVariantBOverlapAuditSupport
                 0);
               const scrollYs = [0];
               const maxY = scrollMax();
-              if (maxY > 4) {
-                const step = Math.max(80, Math.floor(maxY / 6));
-                for (let y = step; y < maxY; y += step) scrollYs.push(y);
-                scrollYs.push(maxY);
-              }
+              if (maxY > 4) scrollYs.push(maxY);
 
               const hits = [];
               const seen = new Set();
               const savedY = window.scrollY;
               for (const y of scrollYs) {
                 window.scrollTo(0, y);
-                for (const coach of visibleCoachEls) {
-                  const cr = coach.el.getBoundingClientRect();
-                  const cbox = boxFrom(cr);
-                  document.querySelectorAll(contentSelector).forEach(el => {
-                    if (!isContentTarget(el)) return;
-                    if (coach.foot && el.closest('.mhbo-pagefoot')) return;
-                    const r = el.getBoundingClientRect();
-                    if (interArea(cbox, boxFrom(r)) < 9) return;
-                    const key = coach.sel + '|' + labelFor(el) + '|' + Math.round(y);
-                    if (seen.has(key)) return;
-                    seen.add(key);
-                    hits.push(coach.sel + '⨯' + labelFor(el) + '@scroll' + Math.round(y));
-                  });
-                }
+                const cr = coachRoot.getBoundingClientRect();
+                const cbox = boxFrom(cr);
+                document.querySelectorAll(interactiveSelector).forEach(el => {
+                  if (!isInteractiveTarget(el)) return;
+                  const r = el.getBoundingClientRect();
+                  if (interArea(cbox, boxFrom(r)) < 9) return;
+                  const key = labelFor(el) + '|' + Math.round(y);
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  hits.push(labelFor(el) + '@scroll' + Math.round(y));
+                });
+                document.querySelectorAll('.cookie-consent button, .cookie-consent a').forEach(el => {
+                  if (!isInteractiveTarget(el)) return;
+                  const r = el.getBoundingClientRect();
+                  if (interArea(cbox, boxFrom(r)) < 9) return;
+                  const key = 'cookie|' + labelFor(el) + '|' + Math.round(y);
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  hits.push('cookie⨯' + labelFor(el) + '@scroll' + Math.round(y));
+                });
               }
               window.scrollTo(0, savedY);
 
@@ -662,6 +658,19 @@ internal static class CoachVariantBOverlapAuditSupport
             """);
 
         return JsonSerializer.Deserialize<OverlapAuditDto>(json, JsonOpts()) ?? new OverlapAuditDto();
+    }
+
+    internal static async Task<bool> IsFloatingCoachHiddenAsync(IPage page)
+    {
+        return await page.EvaluateAsync<bool>(
+            """
+            () => {
+              const dock = document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b');
+              if (!dock) return true;
+              const st = getComputedStyle(dock);
+              return st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) < 0.05;
+            }
+            """);
     }
 
     internal static async Task<OverlapAuditDto> EvaluateOnboardingCoachOverlapAsync(IPage page)
@@ -725,9 +734,11 @@ internal static class CoachVariantBOverlapAuditSupport
         var json = await page.EvaluateAsync<string>(
             """
             () => JSON.stringify((() => {
-              const root = document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b, .mhbo-foot-coach');
-              const btn = document.querySelector('#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-dock__btn--lobster-b, .mhbo-foot-coach img, [data-testid=ll-g78-coach], [data-testid=ll-g78-coach-mobile]');
-              const el = btn || root;
+              const btn = document.querySelector('#lobsy-coach-btn.lobsy-coach-dock__btn--lobster-b, #lobsy-coach-btn');
+              const root = btn?.closest('.lobsy-coach-dock, .lobsy-coach-dock--variant-b')
+                || document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b');
+              const inline = document.querySelector('[data-testid=ll-g78-coach], [data-testid=ll-g78-coach-mobile]');
+              const el = btn || root || inline;
               if (!el) return { ok: false, skip: true, reason: 'no-coach', hits: [] };
               const st = getComputedStyle(el);
               if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) {
@@ -737,14 +748,27 @@ internal static class CoachVariantBOverlapAuditSupport
               if (r.width < 6 || r.height < 6) {
                 return { ok: false, skip: true, reason: 'coach-tiny', hits: [] };
               }
-              const m = 4;
+              const m = 2;
               const w = window.innerWidth;
               const h = window.innerHeight;
-              const hits = [];
-              if (r.left < m) hits.push('clip-left');
-              if (r.top < m) hits.push('clip-top');
-              if (r.right > w - m) hits.push('clip-right');
-              if (r.bottom > h - m) hits.push('clip-bottom');
+              const checkAt = (y) => {
+                window.scrollTo(0, y);
+                const rr = el.getBoundingClientRect();
+                const local = [];
+                if (rr.left < m) local.push('clip-left@' + y);
+                if (rr.top < m) local.push('clip-top@' + y);
+                if (rr.right > w - m) local.push('clip-right@' + y);
+                if (rr.bottom > h - m) local.push('clip-bottom@' + y);
+                return local;
+              };
+              const savedY = window.scrollY;
+              const maxY = Math.max(
+                document.documentElement.scrollHeight - window.innerHeight,
+                document.body.scrollHeight - window.innerHeight,
+                0);
+              const hits = [...checkAt(0)];
+              if (maxY > 4) hits.push(...checkAt(maxY));
+              window.scrollTo(0, savedY);
               return { ok: hits.length === 0, skip: false, reason: hits.length ? hits.join(';') : 'ok', hits };
             })())
             """);

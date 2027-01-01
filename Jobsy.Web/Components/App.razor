@@ -584,7 +584,7 @@
 
     private bool IncludePublicCoachSsrScript =>
         !LoadBlazorRuntime
-        && (RequestPath is "/login" or "/banenkaart"
+        && (RequestPath is "/" or "/login" or "/banenkaart"
             || RequestPath.StartsWith("/status/", StringComparison.OrdinalIgnoreCase)
             || RequestPath.StartsWith("/hoe-werkt-lobsy", StringComparison.OrdinalIgnoreCase));
 

@@ -39,17 +39,20 @@
     {
         <PushPermissionBanner />
         <PwaInstallBanner />
-        <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HasBottomNav="ShowBottomNav" />
         <ConsentReacceptDialog />
-    }
-    else if (_ssrBusinessAssistant)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />
 </div>
+@if (RendererInfo.IsInteractive)
+{
+    <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
+}
+else if (_ssrBusinessAssistant)
+{
+    <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
+}
 
 @code {
     private bool ShowBottomNav => true; // CSS hides ≥1024

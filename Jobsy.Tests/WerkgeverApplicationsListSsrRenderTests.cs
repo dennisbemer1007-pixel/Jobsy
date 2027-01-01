@@ -40,7 +40,7 @@ public sealed class WerkgeverApplicationsListSsrRenderTests
         Assert.Contains("wg-bottom-nav-ssr.js", html, StringComparison.Ordinal);
         Assert.Contains("lobsy-coach-ssr.js", html, StringComparison.Ordinal);
         Assert.Contains("read-aloud.js", html, StringComparison.Ordinal);
-        Assert.Contains("lobsy-assistant-launcher-btn", html, StringComparison.Ordinal);
+        Assert.Contains("lobsy-coach-btn", html, StringComparison.Ordinal);
     }
 
     [Fact]
