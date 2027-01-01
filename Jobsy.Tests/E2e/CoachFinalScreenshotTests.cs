@@ -72,18 +72,18 @@ public sealed class CoachFinalScreenshotTests
             foreach (var entry in Pages)
             {
                 if (!string.Equals(activeLogin, entry.Email ?? "__guest__", StringComparison.Ordinal))
+                {
+                    await context.ClearCookiesAsync();
+                    await PlaywrightCookieConsent.AcceptAsync(context);
+                    if (!string.IsNullOrEmpty(entry.Email))
                     {
-                        await context.ClearCookiesAsync();
-                        await PlaywrightCookieConsent.AcceptAsync(context);
-                        if (!string.IsNullOrEmpty(entry.Email))
-                        {
-                            Assert.True(
-                                await CoachVariantBOverlapAuditSupport.LoginAsync(page, baseUrl!, entry.Email),
-                                $"Login failed: {entry.Email}");
-                        }
-
-                        activeLogin = entry.Email ?? "__guest__";
+                        Assert.True(
+                            await CoachVariantBOverlapAuditSupport.LoginAsync(page, baseUrl!, entry.Email),
+                            $"Login failed: {entry.Email}");
                     }
+
+                    activeLogin = entry.Email ?? "__guest__";
+                }
 
                 await page.GotoAsync($"{baseUrl}{entry.Path}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
 
@@ -159,13 +159,13 @@ public sealed class CoachFinalScreenshotTests
         Assert.True(paths.Count >= Pages.Length * 2 + 2, $"Expected full screenshot set under {OutDir}.");
     }
 
-  private static async Task CaptureG78DitBenJijHarnessAsync(
-        IBrowser browser,
-        string baseUrl,
-        int width,
-        int height,
-        List<string> paths,
-        List<string> failures)
+    private static async Task CaptureG78DitBenJijHarnessAsync(
+          IBrowser browser,
+          string baseUrl,
+          int width,
+          int height,
+          List<string> paths,
+          List<string> failures)
     {
         var culture = G78ContrastScreenshotHarness.NlCulture();
         var repoRoot = G78ContrastScreenshotHarness.RepoRoot();
