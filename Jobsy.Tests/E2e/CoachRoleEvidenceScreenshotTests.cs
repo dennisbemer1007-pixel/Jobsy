@@ -24,6 +24,7 @@ public sealed class CoachRoleEvidenceScreenshotTests
     [Fact(Timeout = 600_000)]
     public async Task Capture_coach_evidence_screenshots()
     {
+        _ = TestContext.Current.CancellationToken;
         var baseUrl = await KbE2e.TryReadyBaseUrlAsync();
         if (baseUrl is null)
         {
