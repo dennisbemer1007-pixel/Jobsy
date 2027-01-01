@@ -17,11 +17,9 @@ internal static class DiscoverySsrRedirect
         JobsyApiClient api,
         IFeatureFlags featureFlags,
         CultureState culture,
-        DiscoveryOverviewCache overviewCache,
         OnboardingState? state,
         OnboardingProfileDraft draft,
         string? stapRaw,
-        string? faseRaw,
         string? diepteRaw,
         CancellationToken cancellationToken)
     {
@@ -30,16 +28,14 @@ internal static class DiscoverySsrRedirect
             return null;
         }
 
-        var panel = await overviewCache.GetPanelAsync(cancellationToken);
         var journeyComplete = DiscoverySsrJourneyState.IsJourneyComplete(state, draft);
-        var openFase = DiscoverySsrJourneyState.ResolveOpenPhaseId(draft, state, panel);
         var stap = NormalizeStap(stapRaw);
 
         if (int.TryParse(stap, out var legacyProfileStep) && legacyProfileStep is >= 1 and <= 6)
         {
             if (journeyComplete)
             {
-                return CanonicalOverview(openFase);
+                return DiscoverySsrUrls.Overview();
             }
 
             return $"/candidate/start?step={legacyProfileStep}";
@@ -54,42 +50,22 @@ internal static class DiscoverySsrRedirect
         {
             if (string.IsNullOrEmpty(stap) || stap is "start")
             {
-                return CanonicalOverview(openFase);
+                return DiscoverySsrUrls.Overview();
             }
 
             if (int.TryParse(stap, out var legacyBasics) && legacyBasics is >= 1 and <= 6)
             {
-                return CanonicalOverview(openFase);
+                return DiscoverySsrUrls.Overview();
             }
 
             if (int.TryParse(stap, out var testEntry) && testEntry is >= 7 and <= 10)
             {
                 return null;
             }
-
-            if (string.Equals(stap, "overview", StringComparison.OrdinalIgnoreCase)
-                && string.IsNullOrWhiteSpace(faseRaw))
-            {
-                return CanonicalOverview(openFase);
-            }
         }
         else if (string.IsNullOrWhiteSpace(stapRaw))
         {
-            var screen = DiscoverySsrJourneyState.ResolveScreen(null, state);
-            if (string.Equals(screen, "overview", StringComparison.OrdinalIgnoreCase))
-            {
-                return CanonicalOverview(openFase);
-            }
-
-            if (int.TryParse(screen, out var step) && step is >= 1 and <= 10)
-            {
-                return DiscoverySsrUrls.Step(step);
-            }
-
-            if (string.Equals(screen, "start", StringComparison.OrdinalIgnoreCase))
-            {
-                return DiscoverySsrUrls.WithStap("start");
-            }
+            return DiscoverySsrUrls.Overview();
         }
 
         if (int.TryParse(stap, out var testStep) && testStep is >= 7 and <= 10)
@@ -123,9 +99,6 @@ internal static class DiscoverySsrRedirect
         var normalizedTarget = NormalizeUrl(targetRelativeUrl);
         return string.Equals(normalizedCurrent, normalizedTarget, StringComparison.OrdinalIgnoreCase);
     }
-
-    private static string CanonicalOverview(string fase)
-        => DiscoverySsrUrls.Overview(fase);
 
     private static string? NormalizeStap(string? stapRaw)
         => string.IsNullOrWhiteSpace(stapRaw) ? null : stapRaw.Trim().ToLowerInvariant();

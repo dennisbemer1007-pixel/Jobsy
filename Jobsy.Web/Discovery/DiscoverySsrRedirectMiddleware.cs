@@ -38,7 +38,6 @@ public sealed class DiscoverySsrRedirectMiddleware(RequestDelegate next)
         var api = context.RequestServices.GetRequiredService<JobsyApiClient>();
         var featureFlags = context.RequestServices.GetRequiredService<IFeatureFlags>();
         var culture = context.RequestServices.GetRequiredService<CultureState>();
-        var overviewCache = context.RequestServices.GetRequiredService<DiscoveryOverviewCache>();
 
         var bootstrap = await DiscoverySsrData.LoadBootstrapAsync(api, context.RequestAborted);
         if (bootstrap is null)
@@ -49,7 +48,6 @@ public sealed class DiscoverySsrRedirectMiddleware(RequestDelegate next)
 
         var query = QueryHelpers.ParseQuery(context.Request.QueryString.Value ?? "");
         query.TryGetValue("stap", out var stapValues);
-        query.TryGetValue("fase", out var faseValues);
         query.TryGetValue("diepte", out var diepteValues);
 
         var redirectUrl = await DiscoverySsrRedirect.TryGetRedirectUrlAsync(
@@ -57,11 +55,9 @@ public sealed class DiscoverySsrRedirectMiddleware(RequestDelegate next)
             api,
             featureFlags,
             culture,
-            overviewCache,
             bootstrap.State,
             bootstrap.Draft,
             stapValues.FirstOrDefault(),
-            faseValues.FirstOrDefault(),
             diepteValues.FirstOrDefault(),
             context.RequestAborted);
 

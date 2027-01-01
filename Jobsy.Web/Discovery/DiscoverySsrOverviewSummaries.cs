@@ -80,22 +80,6 @@ internal static class DiscoverySsrOverviewSummaries
         return string.Join(", ", parts);
     }
 
-    public static bool IsBasicsStepFilled(
-        int step,
-        CultureState culture,
-        OnboardingProfileDraft draft,
-        CandidateDiscoveryOverviewPanelDto? panel)
-    {
-        if (step is >= 7 and <= 10)
-        {
-            return DiscoverySsrJourneyState.IsTestMiniDone(step, panel);
-        }
-
-        var summary = StepOverviewSummary(step, culture, draft, panel);
-        return !string.IsNullOrWhiteSpace(summary)
-               && !string.Equals(summary, culture["Discovery.Overview.SummaryEmpty"], StringComparison.Ordinal);
-    }
-
     public static string OverviewWhenSummary(CultureState culture, OnboardingProfileDraft draft)
     {
         var parts = new List<string>();
