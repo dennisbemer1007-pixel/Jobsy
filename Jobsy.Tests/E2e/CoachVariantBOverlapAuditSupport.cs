@@ -1,10 +1,13 @@
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using Jobsy.Web.Auth;
 using Jobsy.Core.Entities;
 using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.MboHbo;
+using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Infrastructure.Data;
 using Jobsy.Infrastructure.Scholen;
 using Microsoft.AspNetCore.DataProtection;
@@ -85,6 +88,83 @@ internal static class CoachVariantBOverlapAuditSupport
 
     internal static async Task EnsureSchoolsEnabledAsync()
     {
+        await PatchPlatformFeaturesAsync(s => s.SchoolsEnabled = true);
+    }
+
+    internal static async Task EnsureMunicipalitiesEnabledAsync()
+    {
+        await PatchPlatformFeaturesAsync(s => s.MunicipalitiesEnabled = true);
+    }
+
+    internal static async Task EnsureEmployerLoopbaanApkEnabledAsync()
+    {
+        await PatchPlatformFeaturesAsync(s => s.EmployerLoopbaanApkEnabled = true);
+    }
+
+    internal static async Task EnsureZeelandMunicipalityDemoAsync()
+    {
+        var conn = Environment.GetEnvironmentVariable("ConnectionStrings__JobsyDb");
+        if (string.IsNullOrWhiteSpace(conn))
+        {
+            return;
+        }
+
+        await EnsureMunicipalitiesEnabledAsync();
+        await EnsureSchoolsEnabledAsync();
+
+        var options = new DbContextOptionsBuilder<JobsyDbContext>()
+            .UseNpgsql(conn, npgsql => npgsql.UseNetTopologySuite())
+            .Options;
+        await using var db = new JobsyDbContext(options);
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Lobsy:DeploymentEnvironment"] = "Acceptatie",
+                ["JobsyFeatures:SchoolsEnabled"] = "true",
+            })
+            .Build();
+        await Jobsy.Infrastructure.Ops.AcceptatieGemeenteZeelandDemoEnsurer.TryEnsureAsync(
+            db,
+            config,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    internal static async Task RestartCiWebAsync()
+    {
+        var script = Path.Combine(KbE2e.FindRepoRoot(), ".github", "scripts", "restart-ci-web.sh");
+        if (!File.Exists(script))
+        {
+            return;
+        }
+
+        using var process = System.Diagnostics.Process.Start(
+            new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "bash",
+                ArgumentList = { script },
+                WorkingDirectory = KbE2e.FindRepoRoot(),
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            });
+        if (process is null)
+        {
+            return;
+        }
+
+        await process.WaitForExitAsync();
+        for (var i = 0; i < 60; i++)
+        {
+            if (await KbE2e.IsReachableAsync("http://127.0.0.1:5201"))
+            {
+                return;
+            }
+
+            await Task.Delay(1000);
+        }
+    }
+
+    private static async Task PatchPlatformFeaturesAsync(Action<PlatformFeatureSettings> patch)
+    {
         var conn = Environment.GetEnvironmentVariable("ConnectionStrings__JobsyDb");
         if (string.IsNullOrWhiteSpace(conn))
         {
@@ -98,18 +178,123 @@ internal static class CoachVariantBOverlapAuditSupport
         var row = await db.PlatformFeatureSettings.FirstOrDefaultAsync();
         if (row is null)
         {
-            db.PlatformFeatureSettings.Add(new PlatformFeatureSettings
+            row = new PlatformFeatureSettings
             {
                 Id = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),
-                SchoolsEnabled = true,
-            });
-        }
-        else
-        {
-            row.SchoolsEnabled = true;
+            };
+            db.PlatformFeatureSettings.Add(row);
         }
 
+        patch(row);
         await db.SaveChangesAsync();
+    }
+
+    internal static async Task<(Guid SchoolId, Guid ClassId, string Code)?> SeedCompletedGroep78DitBenJijPupilAsync()
+    {
+        var conn = Environment.GetEnvironmentVariable("ConnectionStrings__JobsyDb");
+        if (string.IsNullOrWhiteSpace(conn))
+        {
+            return null;
+        }
+
+        await EnsureSchoolsEnabledAsync();
+        var repoRoot = KbE2e.FindRepoRoot();
+        var contentRoot = Path.Combine(repoRoot, "Jobsy.Web");
+        var keyPath = Path.Combine(contentRoot, "scholen-code-hmac.key");
+        var keySource = Path.Combine(repoRoot, "Jobsy.Api", "scholen-code-hmac.key");
+        if (!File.Exists(keyPath) && File.Exists(keySource))
+        {
+            File.Copy(keySource, keyPath);
+        }
+
+        var options = new DbContextOptionsBuilder<JobsyDbContext>()
+            .UseNpgsql(conn, npgsql => npgsql.UseNetTopologySuite())
+            .Options;
+        await using var db = new JobsyDbContext(options);
+        var schoolClass = await db.SchoolClasses.FirstOrDefaultAsync(c => c.Id == DemoSchoolIds.ClassGroep78Id);
+        if (schoolClass is null)
+        {
+            return null;
+        }
+
+        if (schoolClass.TestWindow != TestWindowState.Open)
+        {
+            schoolClass.TestWindow = TestWindowState.Open;
+            await db.SaveChangesAsync();
+        }
+
+        var config = new ConfigurationBuilder().Build();
+        var env = new E2eWebContentHostEnvironment(contentRoot);
+        var dp = DataProtectionProvider.Create(Path.Combine(contentRoot, "dp-keys-e2e-audit"));
+        var codes = new PupilCodeService(db, dp, config, env);
+        var created = await codes.GenerateAsync(1, schoolClass);
+        var codeRow = created[0];
+
+        var registry = new PupilQuestionSetRegistry();
+        var def = registry.Get(PupilQuestionSet.Groep78);
+        var bank = def.Bank;
+        var answers = bank.AllItems.ToDictionary(i => i.Id, _ => 4);
+        var vakMap = PupilVakScores.AllSubjectKeys.ToDictionary(k => k, _ => (3, 3));
+        var now = DateTime.UtcNow;
+        var progress = codeRow.Progress;
+        if (progress is null)
+        {
+            progress = new PupilProgress
+            {
+                PupilCodeId = codeRow.Id,
+                LikesJson = "[]",
+                DislikesJson = "[]",
+                StartedAtUtc = now,
+                UpdatedAtUtc = now,
+            };
+            db.PupilProgresses.Add(progress);
+        }
+
+        progress.QuestionScoringVersion = PupilG78ScoringVersions.V3;
+        progress.AnswersJson = JsonSerializer.Serialize(answers);
+        progress.PuzzlesJson = BuildG78PuzzlesJson(def, bank.AllItems.Count, completeActiveGate: true);
+        progress.VakScoresJson = PupilVakScores.Serialize(vakMap);
+        progress.CurrentIndex = bank.AllItems.Count;
+        progress.JourneyThemeKey = PupilJourneyTheme.ZeeExpeditie;
+        progress.JourneyThemeChosenAtUtc = now;
+        progress.ChipsSavedAtUtc = now;
+        progress.LikesJson = """["lezen","dieren"]""";
+        progress.DislikesJson = """["lang-stilzitten"]""";
+        progress.DreamJobKey = "kok";
+        progress.CompletedAtUtc = now;
+        progress.UpdatedAtUtc = now;
+        codeRow.Status = PupilCodeStatus.Completed;
+        await db.SaveChangesAsync();
+        if (codeRow.Result is null)
+        {
+            var builder = new PupilResultBuilder(db, registry, new AlwaysOffG78ContrastGate());
+            await builder.BuildAsync(codeRow.Id);
+        }
+
+        var plain = codes.Unprotect(codeRow.CodeProtected);
+        return string.IsNullOrWhiteSpace(plain)
+            ? null
+            : (DemoSchoolIds.SchoolId, DemoSchoolIds.ClassGroep78Id, PupilCodeFormat.Display(plain!.Trim()));
+    }
+
+    private static string BuildG78PuzzlesJson(PupilQuestionSetDef def, int answered, bool completeActiveGate)
+    {
+        var map = new Dictionary<string, int>();
+        foreach (var slot in def.PuzzleSlots)
+        {
+            if (slot.AfterItem < answered
+                || (completeActiveGate && slot.AfterItem <= answered))
+            {
+                map[slot.PuzzleKey] = (int)PupilPuzzleStatus.Done;
+            }
+        }
+
+        return JsonSerializer.Serialize(map);
+    }
+
+    private sealed class AlwaysOffG78ContrastGate : IG78ContrastQuestionsGate
+    {
+        public Task<bool> IsEnabledAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
     }
 
     internal static async Task<(Guid SchoolId, Guid ClassId, string Code)?> SeedFreshMboPupilAsync(
@@ -205,6 +390,60 @@ internal static class CoachVariantBOverlapAuditSupport
         await db.SaveChangesAsync();
     }
 
+    internal static async Task<bool> PupilLoginHttpAsync(
+        IBrowserContext context,
+        string baseUrl,
+        Guid schoolId,
+        Guid classId,
+        string plainCode)
+    {
+        using var handler = new HttpClientHandler { AllowAutoRedirect = false };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/") };
+        var body = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["schoolId"] = schoolId.ToString("D"),
+            ["classId"] = classId.ToString("D"),
+            ["code"] = plainCode,
+        });
+        using var response = await http.PostAsync("leerling/login", body);
+        if (response.StatusCode is not HttpStatusCode.Redirect and not HttpStatusCode.Found)
+        {
+            return false;
+        }
+
+        if (!response.Headers.TryGetValues("Set-Cookie", out var setCookies))
+        {
+            return false;
+        }
+
+        var playwrightCookies = new List<Microsoft.Playwright.Cookie>();
+        foreach (var header in setCookies)
+        {
+            var parts = header.Split(';', 2)[0].Split('=', 2);
+            if (parts.Length != 2)
+            {
+                continue;
+            }
+
+            playwrightCookies.Add(new Microsoft.Playwright.Cookie
+            {
+                Name = parts[0].Trim(),
+                Value = parts[1].Trim(),
+                Domain = "127.0.0.1",
+                Path = "/",
+                Url = baseUrl,
+            });
+        }
+
+        if (playwrightCookies.Count == 0)
+        {
+            return false;
+        }
+
+        await context.AddCookiesAsync(playwrightCookies);
+        return true;
+    }
+
     internal static async Task<bool> PupilLoginAsync(IPage page, string baseUrl, Guid schoolId, Guid classId, string plainCode)
     {
         var loginUrl = $"{baseUrl}/leerling?schoolId={schoolId:D}&classId={classId:D}";
@@ -218,10 +457,16 @@ internal static class CoachVariantBOverlapAuditSupport
               const tick = () => {
                 const select = document.querySelector('select[name=classId]');
                 const input = document.querySelector('input[name=code]');
-                const option = select && [...select.options].find(o => o.value === id);
-                if (select && input && option) {
-                  option.selected = true;
-                  select.value = id;
+                const classInput = document.querySelector('input[name=classId]');
+                if (input) {
+                  if (select) {
+                    const option = [...select.options].find(o => o.value === id);
+                    if (!option) { setTimeout(tick, 50); return; }
+                    option.selected = true;
+                    select.value = id;
+                  } else if (classInput) {
+                    classInput.value = id;
+                  }
                   input.value = code;
                   const form = input.closest('form');
                   if (!form) { reject(new Error('no form')); return; }
@@ -251,6 +496,23 @@ internal static class CoachVariantBOverlapAuditSupport
 
     internal static async Task WaitForCoachChromeAsync(IPage page, string pageName)
     {
+        if (pageName.Contains("dit-ben-jij", StringComparison.Ordinal))
+        {
+            try
+            {
+                await page.WaitForSelectorAsync(
+                    "[data-testid=leerling-dit-ben-jij], [data-testid=ll-g78-coach], [data-testid=ll-g78-coach-mobile], #lobsy-coach-btn",
+                    new() { Timeout = 90_000, State = WaitForSelectorState.Attached });
+                await page.WaitForTimeoutAsync(600);
+            }
+            catch
+            {
+                // evaluated in viewport audit
+            }
+
+            return;
+        }
+
         if (pageName.StartsWith("mbo-", StringComparison.Ordinal))
         {
             try
@@ -464,7 +726,7 @@ internal static class CoachVariantBOverlapAuditSupport
             """
             () => JSON.stringify((() => {
               const root = document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b, .mhbo-foot-coach');
-              const btn = document.querySelector('#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-dock__btn--lobster-b, .mhbo-foot-coach img');
+              const btn = document.querySelector('#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-dock__btn--lobster-b, .mhbo-foot-coach img, [data-testid=ll-g78-coach], [data-testid=ll-g78-coach-mobile]');
               const el = btn || root;
               if (!el) return { ok: false, skip: true, reason: 'no-coach', hits: [] };
               const st = getComputedStyle(el);
