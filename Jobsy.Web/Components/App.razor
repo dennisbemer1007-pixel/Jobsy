@@ -1,5 +1,6 @@
 @using Jobsy.Core.Authorization
 @using Jobsy.Web.Applications
+@using Jobsy.Web.Components.Layout
 @using Jobsy.Web.Werkgever
 @using Jobsy.Web.Hosting
 @inject IHttpContextAccessor HttpContextAccessor
@@ -443,7 +444,10 @@
             <script src="@($"/{WwwrootAssetCatalog.Url("js/wg-applications-list-ssr.js")}")" nonce="@Nonce" defer></script>
             <script src="@($"/{WwwrootAssetCatalog.Url("js/wg-bottom-nav-ssr.js")}")" nonce="@Nonce" defer></script>
             <script src="@($"/{WwwrootAssetCatalog.Url("js/read-aloud.js")}")" nonce="@Nonce" defer></script>
-            <script src="@($"/{Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("js/lobsy-coach-ssr.js")}")" nonce="@Nonce" defer></script>
+            @if (IncludeWerkgeverApplicationsListCoachScript)
+            {
+                <script src="@($"/{Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("js/lobsy-coach-ssr.js")}")" nonce="@Nonce" defer></script>
+            }
         }
         @if (IncludeBedrijvenkaartClientScript)
         {
@@ -568,6 +572,10 @@
 
     private bool IncludeWerkgeverApplicationsListScript =>
         PageAssetCatalog.IncludeWerkgeverApplicationsListScript(RequestPath);
+
+    private bool IncludeWerkgeverApplicationsListCoachScript =>
+        IncludeWerkgeverApplicationsListScript
+        && !MainLayout.IsDenseManagementCoachHidden(RequestPath.TrimStart('/'));
 
     private bool IncludeOnboardingClientScript =>
         PageAssetCatalog.IncludeOnboardingClientScript(RequestPath);

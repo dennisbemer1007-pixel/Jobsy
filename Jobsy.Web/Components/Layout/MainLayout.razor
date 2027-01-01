@@ -88,11 +88,11 @@
     {
         <LobsyCoachSsr HasBottomNav="_hasBottomNav" AskLabel="@Culture["Coach.Ask"]" />
     }
-    else if (_noBlazorRuntime && _ssrBusinessAssistant && !_isMatchPage && !_banenkaartImmersive && !_isCandidate && !_hideFloatingChrome)
+    else if (_noBlazorRuntime && _ssrBusinessAssistant && !_isMatchPage && !_banenkaartImmersive && !_isCandidate && !_hideCoachDock && !_hideFloatingChrome)
     {
         <LobsyAssistantBusinessSsr HasBottomNav="_hasBottomNav" />
     }
-    else if (RendererInfo.IsInteractive && !_isMatchPage && !_banenkaartImmersive && !_isQuestionnairePage && !_hideFloatingChrome)
+    else if (RendererInfo.IsInteractive && !_isMatchPage && !_banenkaartImmersive && !_isQuestionnairePage && !_hideCoachDock && !_hideFloatingChrome)
     {
         <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HideEdgeTab="true" HasBottomNav="_hasBottomNav" />
