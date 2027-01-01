@@ -233,12 +233,22 @@ public class Ontdekkingsreis08RoutesNavTests
         foreach (var key in new[]
                  {
                      "Discovery.Test.Competency.Title", "Discovery.Shed.Title", "Discovery.End.Title",
-                     "Discovery.Overview.Title", "Nav.Discovery", "Nav.Discovery.Short", "Nav.Passport.Short",
+                     "Discovery.Overview.Title", "Nav.Passport.Short",
                      "MatchUnlock.ContinueStart", "Discovery.End.LeadEmployersOff", "Discovery.Shed.DeepestSubCulture"
                  })
         {
             Assert.True(nl.ContainsKey(key), key);
             Assert.False(string.Equals(nl[key], en[key], StringComparison.Ordinal), key);
+        }
+
+        // "Tests" is the approved nav label in both Dutch and English; the other languages must still translate it.
+        foreach (var key in new[] { "Nav.Discovery", "Nav.Discovery.Short" })
+        {
+            Assert.Equal("Tests", nl[key]);
+            Assert.Equal("Tests", en[key]);
+            Assert.NotEqual(nl[key], pl[key]);
+            Assert.NotEqual(nl[key], ro[key]);
+            Assert.NotEqual(nl[key], ar[key]);
         }
     }
 }

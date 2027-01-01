@@ -74,8 +74,7 @@ public class StickyDesktopHeaderLiveScreenshotTests
         await LoginAsync(page, baseUrl);
         await page.GotoAsync($"{baseUrl}/candidate/paspoort?tab=overview", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
         await WaitForRealHeaderAsync(page);
-        await page.Locator(".passport-tabs").WaitForAsync(new() { Timeout = 60_000 });
-        await page.Locator(".passport-overview, .passport-page").First.WaitForAsync(new() { Timeout = 60_000 });
+        await page.Locator("[data-testid=passport-page-ssr]").WaitForAsync(new() { Timeout = 60_000 });
 
         await ScrollMainAsync(page, ScrollPx);
         await AssertHeaderStickyAsync(page);
@@ -254,14 +253,13 @@ public class StickyDesktopHeaderLiveScreenshotTests
 
         await LoginAsync(page, baseUrl);
         await page.GotoAsync($"{baseUrl}/candidate/paspoort?tab=overview", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await page.Locator(".passport-tabs").WaitForAsync(new() { Timeout = 60_000 });
+        await page.Locator("[data-testid=passport-page-ssr]").WaitForAsync(new() { Timeout = 60_000 });
         await ScrollMainAsync(page, ScrollPx);
         await page.WaitForTimeoutAsync(300);
 
-        var tabsBox = await page.Locator(".passport-tabs").BoundingBoxAsync();
-        Assert.NotNull(tabsBox);
-        Assert.True(tabsBox.Y >= 400 || tabsBox.Y <= 120,
-            $"Mobile passport tabs expected fixed bottom or top band (y={tabsBox.Y}).");
+        var navBox = await page.Locator("nav.bottom-nav").BoundingBoxAsync();
+        Assert.NotNull(navBox);
+        Assert.True(navBox.Y >= 400, $"Mobile bottom bar expected fixed at the bottom (y={navBox.Y}).");
 
         await page.ScreenshotAsync(new()
         {

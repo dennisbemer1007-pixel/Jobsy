@@ -76,7 +76,7 @@ public sealed class PaspoortMobileCoach390PlaywrightTests : IAsyncLifetime
 
             if (w < 1024)
             {
-                await page.Locator("[data-testid=passport-footer-nav]").WaitForAsync(
+                await page.Locator("[data-testid=passport-side-links]").WaitForAsync(
                     new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
                 await page.EvaluateAsync("window.scrollTo(0, document.body.scrollHeight)");
                 await page.WaitForTimeoutAsync(350);
@@ -162,7 +162,7 @@ public sealed class PaspoortMobileCoach390PlaywrightTests : IAsyncLifetime
               };
               let contentBottom = 0;
               for (const el of document.querySelectorAll(
-                '.passport-ssr-footer-nav, .passport-ssr-nav-links')) {
+                '[data-testid=passport-side-links]')) {
                 contentBottom = Math.max(contentBottom, visibleBottom(el));
               }
               if (contentBottom <= 0) return 9999;

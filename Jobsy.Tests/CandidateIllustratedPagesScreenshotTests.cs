@@ -2588,7 +2588,7 @@ public sealed class CandidateIllustratedPagesScreenshotTests : IAsyncLifetime
             });
         }
 
-        await page.Locator(".passport-tabs").WaitForAsync(new() { Timeout = 30_000 });
+        await page.Locator("[data-testid=passport-page-ssr]").WaitForAsync(new() { Timeout = 30_000 });
     }
 
     private static async Task WaitForApplicationsEmptyAsync(IPage page, int _)

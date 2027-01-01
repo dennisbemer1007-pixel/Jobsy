@@ -142,7 +142,7 @@ public sealed class CoachStickySaveBarPlaywrightTests : IAsyncLifetime
         await page.GotoAsync($"{root}/candidate/paspoort?tab=dna", new() { WaitUntil = WaitUntilState.NetworkIdle });
         await page.Locator(".lobsy-coach-dock__lobster").First
             .WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 90_000 });
-        await page.Locator("[data-testid=passport-footer-nav]").WaitForAsync(
+        await page.Locator("[data-testid=passport-side-links]").WaitForAsync(
             new() { State = WaitForSelectorState.Visible, Timeout = 30_000 });
         await page.EvaluateAsync("window.scrollTo(0, document.body.scrollHeight)");
         await page.WaitForTimeoutAsync(350);

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Jobsy.Web.Hosting;
 using Microsoft.Playwright;
 
@@ -75,25 +74,6 @@ public sealed class PassportDayLinkScreenshotTests
 
                 await page.WaitForTimeoutAsync(200);
 
-                if (name == "candidate-fit-past-dit")
-                {
-                    await page.EvaluateAsync(
-                        """
-                        () => {
-                          for (const panel of document.querySelectorAll('[data-passport-panel]')) {
-                            const on = panel.getAttribute('data-passport-panel') === 'fit';
-                            panel.toggleAttribute('hidden', !on);
-                          }
-                          for (const tab of document.querySelectorAll('[data-passport-tab]')) {
-                            const on = tab.getAttribute('data-passport-tab') === 'fit';
-                            tab.classList.toggle('passport-tab--active', on);
-                            tab.setAttribute('aria-selected', on ? 'true' : 'false');
-                            tab.setAttribute('tabindex', on ? '0' : '-1');
-                          }
-                        }
-                        """);
-                }
-
                 if (name is "g78-paspoort-job-day" or "g78-dit-ben-jij-jobs" or "candidate-fit-past-dit")
                 {
                     var link = page.Locator("[data-testid=\"occupation-day-passport-link\"]");
@@ -116,7 +96,7 @@ public sealed class PassportDayLinkScreenshotTests
                 {
                     await Assertions.Expect(page.Locator("[data-testid=\"passport-panel-fit-content\"]")).ToBeVisibleAsync();
                     await Assertions.Expect(page.Locator("#passport-panel-fit")).ToBeVisibleAsync();
-                    await Assertions.Expect(page.Locator("#passport-tab-fit")).ToHaveClassAsync(new Regex("passport-tab--active"));
+                    await Assertions.Expect(page.Locator("[data-testid=passport-page-ssr][data-passport-view=fit]")).ToBeVisibleAsync();
                 }
 
                 if (name == "pupil-day-page")

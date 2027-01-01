@@ -126,8 +126,10 @@ internal static class PassportDayLinkScreenshotHarness
         var profile = new MeProfile { FullName = "Alex Demo", FirstName = "Alex", Preferences = new CandidatePreferences() };
         var flags = FeatureFlagSnapshot.Defaults with { EmployersEnabled = true, FutureJobsForYouEnabled = false };
         var card = PassportSsrDisplay.BuildCard(culture, profile, null, null, employersEnabled: true);
-        var overview = PassportSsrDisplay.BuildOverview(culture, null, null);
-        var dnaPanel = PassportSsrDisplay.BuildDnaPanel(culture, profile, null, null, 0, true);
+        var home = PassportHomeModel.Build(
+            new PassportHomeModel.Inputs(null, card, false, false, false, true),
+            culture);
+        var dnaPanel = PassportSsrDisplay.BuildDnaPanel(culture, profile, null, null);
         var fitState = new RoleFitCheckState
         {
             IsUnlocked = true,
@@ -159,6 +161,8 @@ internal static class PassportDayLinkScreenshotHarness
             DnaPassportPdf: false);
         var data = new PassportSsrData.PageData(
             PassportTabs.Fit,
+            false,
+            home,
             null,
             false,
             flags,
@@ -166,18 +170,14 @@ internal static class PassportDayLinkScreenshotHarness
             null,
             null,
             card,
-            overview,
             dnaPanel,
             "Alex",
-            4,
-            null,
             FromDiscovery: false,
             fitPanel,
             ProactiveMatchingEnabled: false,
             careerPanel,
             proofPanel,
-            SkillsPanel: null,
-            PartnerSkills: []);
+            SkillsPanel: null);
         return PassportSsrShells.BuildBody(culture, data, antiforgeryToken: "", openDataSection: null);
     }
 

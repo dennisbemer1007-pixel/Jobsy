@@ -126,7 +126,7 @@ public class ProfileSectionsExtractionTests
         Assert.Contains("CandidateProfileEditor.MaxReferences", tab);
 
         var shells = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrShells.cs"));
-        Assert.Contains("AppendProofPanel", shells);
+        Assert.Contains("PassportSsrProofHtml.Append", shells);
         Assert.DoesNotContain("Passport.Transitional.OpenData", shells);
     }
 
