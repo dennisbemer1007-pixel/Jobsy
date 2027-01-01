@@ -18,10 +18,12 @@
   Chrome matches the public shell (pub-header / pub-footer) using request-only data.
 *@
 
-<LobsyCoachPlacementStyles />
 <HeadContent>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="googlebot" content="noindex, nofollow" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css")" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css")" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-ssr-chrome.css")" />
     @* Pages add their own head tags here; a second HeadContent would replace the noindex above. *@
     <Microsoft.AspNetCore.Components.Sections.SectionOutlet SectionName="@ErrorHeadSection" />
 </HeadContent>

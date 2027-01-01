@@ -586,7 +586,8 @@
         !LoadBlazorRuntime
         && (RequestPath is "/" or "/login" or "/banenkaart"
             || RequestPath.StartsWith("/status/", StringComparison.OrdinalIgnoreCase)
-            || RequestPath.StartsWith("/hoe-werkt-lobsy", StringComparison.OrdinalIgnoreCase));
+            || RequestPath.StartsWith("/hoe-werkt-lobsy", StringComparison.OrdinalIgnoreCase)
+            || RequestPath.StartsWith("/werkgevers/binnenkort", StringComparison.OrdinalIgnoreCase));
 
     private bool IncludeOnboardingClientScript =>
         PageAssetCatalog.IncludeOnboardingClientScript(RequestPath);

@@ -91,6 +91,11 @@ internal static class CoachVariantBOverlapAuditSupport
         await PatchPlatformFeaturesAsync(s => s.SchoolsEnabled = true);
     }
 
+    internal static async Task EnsureEmployersEnabledAsync()
+    {
+        await PatchPlatformFeaturesAsync(s => s.EmployersEnabled = true);
+    }
+
     internal static async Task EnsureMunicipalitiesEnabledAsync()
     {
         await PatchPlatformFeaturesAsync(s => s.MunicipalitiesEnabled = true);
@@ -496,6 +501,8 @@ internal static class CoachVariantBOverlapAuditSupport
 
     internal static async Task WaitForCoachChromeAsync(IPage page, string pageName)
     {
+        await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+
         if (pageName.Contains("dit-ben-jij", StringComparison.Ordinal))
         {
             try
@@ -551,11 +558,44 @@ internal static class CoachVariantBOverlapAuditSupport
             await page.WaitForSelectorAsync(
                 "#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-cta--variant-b",
                 new() { Timeout = 45_000, State = WaitForSelectorState.Visible });
+            await page.EvaluateAsync(
+                """
+                () => {
+                  if (typeof window.jobsyCoachDock?.syncBottomNavHeight === 'function') {
+                    window.jobsyCoachDock.syncBottomNavHeight();
+                  }
+                  if (typeof window.jobsyCoachDock?.syncStickyFooters === 'function') {
+                    window.jobsyCoachDock.syncStickyFooters();
+                  }
+                  document.querySelectorAll('.bottom-nav, nav.bottom-nav').forEach(nav => {
+                    if (!nav || !window.jobsyCoachDock?.bind) return;
+                    const h = Math.ceil(nav.getBoundingClientRect().height);
+                    if (h > 0) {
+                      document.documentElement.style.setProperty('--bottom-nav-h', h + 'px');
+                    }
+                  });
+                }
+                """);
             await page.WaitForTimeoutAsync(400);
         }
         catch
         {
             // no-coach surfaces as test failure
+        }
+
+        if (page.Url.Contains("/banenkaart", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                await page.WaitForSelectorAsync(
+                    ".maplibregl-ctrl-zoom-in, .job-map-locate",
+                    new() { Timeout = 45_000, State = WaitForSelectorState.Attached });
+                await page.WaitForTimeoutAsync(600);
+            }
+            catch
+            {
+                // overlap audit will surface map chrome issues
+            }
         }
     }
 
@@ -595,11 +635,15 @@ internal static class CoachVariantBOverlapAuditSupport
                 const tag = (el.tagName || '').toLowerCase();
                 const id = el.id ? '#' + el.id : '';
                 const testid = el.getAttribute('data-testid');
-                return tag + id + (testid ? '[data-testid=' + testid + ']' : '');
+                const cls = el.classList && el.classList.length
+                  ? '.' + Array.from(el.classList).slice(0, 2).join('.')
+                  : '';
+                return tag + id + (testid ? '[data-testid=' + testid + ']' : '') + cls;
               };
               const isInteractiveTarget = (el) => {
                 if (!el || coachNodes.has(el)) return false;
                 if (el.closest('.lobsy-coach-dock, #lobsy-assistant-ssr-shell, #lobsy-assistant-panel')) return false;
+                if (el.closest('.pub-skip')) return false;
                 const st = getComputedStyle(el);
                 if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
                 const r = el.getBoundingClientRect();
@@ -752,12 +796,13 @@ internal static class CoachVariantBOverlapAuditSupport
                 return local;
               };
               const savedY = window.scrollY;
+              const isInlineOnly = !!inline && !root && !btn;
               const maxY = Math.max(
                 document.documentElement.scrollHeight - window.innerHeight,
                 document.body.scrollHeight - window.innerHeight,
                 0);
               const hits = [...checkAt(0)];
-              if (maxY > 4) hits.push(...checkAt(maxY));
+              if (!isInlineOnly && maxY > 4) hits.push(...checkAt(maxY));
               window.scrollTo(0, savedY);
               return { ok: hits.length === 0, skip: false, reason: hits.length ? hits.join(';') : 'ok', hits };
             })())

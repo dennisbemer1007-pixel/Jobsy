@@ -204,15 +204,15 @@
     "v": "20261026-08"
   },
   "css/features/lobsy-coach-global-placement.css": {
-    "sha256": "0c6e27746283b89b95198a0a10356b5722db7c24b06a55515234ae321622431a",
-    "v": "20270101-03"
+    "sha256": "ef2b4557d09150eb0fb97e1eb30a55e61a37b89a3a55f7e820a8bdaf52d876db",
+    "v": "20270101-01"
   },
   "css/features/lobsy-coach-onboarding-v3.css": {
     "sha256": "1d70aaf944fba6d66c9a084e79dfd2fae74c88bb050e545971dbd54a85612362",
     "v": "20261115-02"
   },
   "css/features/lobsy-coach-pill.css": {
-    "sha256": "4d0cd7ea25da1a6a4e276303279eac4986cb7c99120fc785ce98e28d59227c0b",
+    "sha256": "929ce7c4ff7c9f5bbe1b2ff64fa633411ae21943778d36e1b6a18610641d9bec",
     "v": "20261026-08"
   },
   "css/features/lobsy-coach-ssr-chrome.css": {
@@ -221,7 +221,7 @@
   },
   "css/features/lobsy-coach-variant-b.css": {
     "sha256": "a8085680b74078a63b635c58bc9859c9d5eb10b92aaebceffae2b444d5808aac",
-    "v": "20270101-01"
+    "v": "20261115-04"
   },
   "css/features/match-desktop.css": {
     "sha256": "46fae2596ab48130ab952c5b1d92e7f1afc0d0052180dcde879c5a5c4b47aa0a",
@@ -588,7 +588,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "89944ae3713c66b3a87d409146055fdbe330acf17508343189ce828fa316d20d",
+    "sha256": "860a1ae68e67757d8b514fe542993882d61c2ec791a7cdbe0c1f39f9d9738e35",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {

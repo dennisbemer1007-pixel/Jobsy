@@ -63,6 +63,7 @@ public sealed class CoachFinalScreenshotTests
         Assert.False(string.IsNullOrWhiteSpace(baseUrl), "Zet JOBSY_E2E_BASE_URL (bijv. http://127.0.0.1:5201) en start de CI-stack.");
 
         await CoachVariantBOverlapAuditSupport.EnsureSchoolsEnabledAsync();
+        await CoachVariantBOverlapAuditSupport.EnsureEmployersEnabledAsync();
         await CoachVariantBOverlapAuditSupport.EnsureEmployerLoopbaanApkEnabledAsync();
         await CoachVariantBOverlapAuditSupport.EnsureZeelandMunicipalityDemoAsync();
         await CoachVariantBOverlapAuditSupport.RestartCiWebAsync();

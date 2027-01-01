@@ -11,6 +11,9 @@ public sealed class CoachGlobalPlacementPlaywrightTests
     private static readonly CoachVariantBOverlapAuditSupport.AuditPage[] PlacementPages =
     [
         new("candidate-home", "/home", KbE2e.DefaultCompleteEmail),
+        new("candidate-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail),
+        new("candidate-sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail),
+        new("candidate-carriere", "/carriere", KbE2e.DefaultCompleteEmail),
         new("candidate-banenkaart-auth", "/banenkaart", KbE2e.DefaultCompleteEmail),
         new("public-banenkaart", "/banenkaart", null),
         new("login", "/login", null),
@@ -35,6 +38,7 @@ public sealed class CoachGlobalPlacementPlaywrightTests
         }
 
         await CoachVariantBOverlapAuditSupport.EnsureSchoolsEnabledAsync();
+        await CoachVariantBOverlapAuditSupport.EnsureEmployersEnabledAsync();
         await CoachVariantBOverlapAuditSupport.EnsureEmployerLoopbaanApkEnabledAsync();
 
         var outDir = "/opt/cursor/artifacts/coach-placement-gate";
@@ -59,6 +63,7 @@ public sealed class CoachGlobalPlacementPlaywrightTests
                 if (!string.Equals(activeLogin, entry.LoginEmail ?? "__guest__", StringComparison.Ordinal))
                 {
                     await context.ClearCookiesAsync();
+                    await PlaywrightCookieConsent.AcceptAsync(context);
                     if (!string.IsNullOrEmpty(entry.LoginEmail))
                     {
                         Assert.True(

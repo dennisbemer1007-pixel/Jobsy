@@ -591,6 +591,7 @@
   }
 
   window.jobsyCoachDock = window.jobsyCoachDock || {};
+  window.jobsyCoachDock.syncBottomNavHeight = syncBottomNavHeight;
   window.jobsyCoachDock.syncStickyFooters = syncStickyFooterHeights;
   window.jobsyCoachDock.syncClearance = syncClearance;
 

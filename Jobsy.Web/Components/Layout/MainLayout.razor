@@ -109,12 +109,12 @@
 </div>
 @if (RendererInfo.IsInteractive && !_isMatchPage && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
 {
-    <LobsyCoach Compact="_isQuestionnairePage" HasBottomNav="_hasBottomNav" AskLabel="@Culture["Coach.Ask"]" CloseLabel="@Culture["Coach.CloseTip"]" />
+    <LobsyCoach Compact="_isQuestionnairePage" HasBottomNav="@CandidateCoachHasBottomNav()" AskLabel="@Culture["Coach.Ask"]" CloseLabel="@Culture["Coach.CloseTip"]" />
     <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Warm" />
 }
 else if (_ssrCoachAvailable && (_noBlazorRuntime || !RendererInfo.IsInteractive) && !_isMatchPage && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
 {
-    <LobsyCoachSsr HasBottomNav="_hasBottomNav" AskLabel="@Culture["Coach.Ask"]" />
+    <LobsyCoachSsr HasBottomNav="true" AskLabel="@Culture["Coach.Ask"]" />
 }
 else if (_noBlazorRuntime && _ssrBusinessAssistant && !_isMatchPage && !_isCandidate && !_hideCoachDock && !_hideFloatingChrome)
 {
@@ -313,6 +313,13 @@ else if (_banenkaartImmersive && !_isCandidate)
 
     private Task OnCookieConsentChanged()
         => InvokeAsync(StateHasChanged);
+
+    private bool CandidateCoachHasBottomNav()
+        => _hasBottomNav
+           || (_isCandidate
+               && !_isQuestionnairePage
+               && !_isOnboardingWizardFocus
+               && !_banenkaartImmersive);
 
     private Task OnBottomNavItemsChanged(bool hasItems)
     {
