@@ -2122,3 +2122,704 @@
 .mock-interview-modal--warm .mock-interview-compose {
     padding: 0.65rem 0.85rem 0.85rem;
 }
+/* Kandidaat "plain": paspoort home, paspoort sub-pages and the Tests page.
+   Crème, thin lines, dark blue only for headings and small accents. Classes are pp- prefixed so the
+   global .btn / .card / .chip styles of the app never leak in. */
+
+.pp-plain {
+  --pp-bg: #FAF7F0;
+  --pp-cream: #F6EFE1;
+  --pp-card: #FFFDF9;
+  --pp-line: #E6DCCB;
+  --pp-line-strong: #D8CBB6;
+  --pp-ink: #0A2044;
+  --pp-text: #2B3648;
+  --pp-muted: #66707F;
+  --pp-blue: #0F2D5C;
+  --pp-green: #2F7D4F;
+  --pp-green-soft: #E7F2EA;
+  --pp-display: var(--font-display, "Fraunces", Georgia, serif);
+  --pp-body: var(--font-body, "Nunito Sans", "Segoe UI", Arial, sans-serif);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px 40px;
+  box-sizing: border-box;
+  width: 100%;
+  font-family: var(--pp-body);
+  color: var(--pp-text);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.pp-plain *,
+.pp-plain *::before,
+.pp-plain *::after {
+  box-sizing: border-box;
+}
+
+.pp-plain h1,
+.pp-plain h2,
+.pp-plain h3 {
+  font-family: var(--pp-display);
+  color: var(--pp-ink);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.pp-plain p {
+  margin: 0;
+}
+
+.pp-plain a {
+  color: var(--pp-blue);
+}
+
+.pp-muted {
+  color: var(--pp-muted);
+}
+
+.pp-small {
+  font-size: .9rem;
+}
+
+/* knoppen */
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--pp-body);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  border-radius: 12px;
+  padding: 13px 24px;
+  border: 1.5px solid var(--pp-blue);
+  background: var(--pp-blue);
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pp-plain a.pp-btn,
+.pp-plain a.pp-btn:visited,
+.pp-plain a.pp-btn:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.pp-plain a.pp-btn--soft,
+.pp-plain a.pp-btn--soft:visited,
+.pp-plain a.pp-btn--soft:hover {
+  background: #fff;
+  color: var(--pp-blue);
+  border-color: var(--pp-line-strong);
+}
+
+.pp-btn--big {
+  font-size: 1.1rem;
+  padding: 16px 30px;
+  border-radius: 14px;
+}
+
+.pp-btn--sm {
+  font-size: .9rem;
+  padding: 8px 14px;
+}
+
+.pp-btn:focus-visible,
+.pp-link:focus-visible,
+.pp-side-links a:focus-visible {
+  outline: 3px solid #3B6FB6;
+  outline-offset: 2px;
+}
+
+.pp-link {
+  font-weight: 700;
+  color: var(--pp-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* kaarten */
+.pp-card {
+  background: var(--pp-card);
+  border: 1px solid var(--pp-line);
+  border-radius: 20px;
+  padding: 26px;
+}
+
+.pp-card h2.pp-sec {
+  font-size: 1.45rem;
+  margin-bottom: 6px;
+}
+
+.pp-card .pp-sub {
+  color: var(--pp-muted);
+  margin-bottom: 14px;
+}
+
+/* kop en raster */
+.pp-head {
+  padding: 40px 0 26px;
+}
+
+.pp-head h1 {
+  font-size: 2.3rem;
+}
+
+.pp-head p {
+  margin-top: 8px;
+  color: var(--pp-muted);
+  font-size: 1.08rem;
+}
+
+.pp-back {
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.pp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  align-items: start;
+}
+
+.pp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* hoofdstap */
+.pp-hero {
+  background: var(--pp-cream);
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 22px;
+  padding: 34px 36px;
+}
+
+.pp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-weight: 700;
+  font-size: .88rem;
+  color: var(--pp-ink);
+}
+
+.pp-hero h2 {
+  font-size: 2rem;
+  margin: 16px 0 10px;
+}
+
+.pp-hero p.pp-lead {
+  font-size: 1.08rem;
+  max-width: 560px;
+}
+
+.pp-cta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.pp-cta .pp-note {
+  color: var(--pp-muted);
+  font-size: .95rem;
+}
+
+.pp-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 22px;
+  color: #4A5566;
+  font-size: .95rem;
+}
+
+.pp-checks span::before {
+  content: "✓";
+  color: var(--pp-green);
+  font-weight: 700;
+  margin-right: 7px;
+}
+
+/* stappenlijst (ook gebruikt voor de lijst met tests) */
+.pp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pp-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--pp-line);
+}
+
+.pp-steps li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.pp-steps li:last-child {
+  padding-bottom: 4px;
+}
+
+.pp-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: 1.5px solid var(--pp-line-strong);
+  background: #fff;
+  color: var(--pp-muted);
+}
+
+.pp-steps li.is-done .pp-num {
+  background: var(--pp-green);
+  border-color: var(--pp-green);
+  color: #fff;
+}
+
+.pp-steps li.is-now .pp-num {
+  background: var(--pp-blue);
+  border-color: var(--pp-blue);
+  color: #fff;
+}
+
+.pp-steps h3 {
+  font-family: var(--pp-body);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--pp-ink);
+}
+
+.pp-steps h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pp-steps h3 a:hover {
+  text-decoration: underline;
+}
+
+.pp-steps li.is-later h3 {
+  color: #5C6675;
+}
+
+.pp-steps p {
+  color: var(--pp-muted);
+  font-size: .95rem;
+  margin-top: 2px;
+}
+
+.pp-tag {
+  font-size: .82rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.pp-tag--done {
+  background: var(--pp-green-soft);
+  color: var(--pp-green);
+}
+
+.pp-tag--now {
+  background: #E8EEF7;
+  color: var(--pp-blue);
+}
+
+.pp-tag--later {
+  background: #F1ECE3;
+  color: #6B6258;
+}
+
+.pp-act {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* voortgang */
+.pp-progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid var(--pp-line);
+  border-radius: 18px;
+  padding: 16px 22px;
+}
+
+.pp-progress .pp-bar {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: #EFE7D8;
+  overflow: hidden;
+}
+
+.pp-progress .pp-bar i {
+  display: block;
+  height: 100%;
+  background: var(--pp-green);
+  border-radius: 999px;
+}
+
+.pp-progress b {
+  color: var(--pp-ink);
+}
+
+.pp-bar--0 i { width: 0; }
+.pp-bar--25 i { width: 25%; }
+.pp-bar--50 i { width: 50%; }
+.pp-bar--75 i { width: 75%; }
+.pp-bar--100 i { width: 100%; }
+
+/* resultaten */
+.pp-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pp-res {
+  border: 1px solid var(--pp-line);
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  background: #fff;
+}
+
+.pp-res .pp-lbl {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--pp-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pp-res .pp-lbl i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pp-dot--work { background: #3B6FB6; }
+.pp-dot--likes { background: #3E8E5A; }
+.pp-dot--home { background: #C9A227; }
+.pp-dot--values { background: #C4622D; }
+
+.pp-res h3 {
+  font-family: var(--pp-body);
+  font-size: 1.05rem;
+  margin: 8px 0 4px;
+  color: var(--pp-ink);
+}
+
+.pp-res p {
+  font-size: .95rem;
+}
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pp-chip {
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--pp-ink);
+  background: var(--pp-bg);
+}
+
+.pp-more-link {
+  margin-top: 16px;
+}
+
+/* zijkolom: paspoortkaart */
+.pp-passport {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pp-passport .pp-ph {
+  background: var(--pp-cream);
+  border-bottom: 1px solid var(--pp-line);
+  padding: 16px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pp-passport .pp-ph b {
+  color: var(--pp-ink);
+  letter-spacing: .08em;
+  font-size: .8rem;
+}
+
+.pp-passport .pp-ph span {
+  color: var(--pp-muted);
+  font-size: .85rem;
+}
+
+.pp-passport .pp-pb {
+  padding: 20px 22px 22px;
+}
+
+.pp-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pp-avatar {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pp-blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.pp-who b {
+  display: block;
+  color: var(--pp-ink);
+  font-size: 1.1rem;
+}
+
+.pp-pill {
+  display: inline-block;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: .82rem;
+  color: #4A5566;
+  background: #fff;
+  margin-top: 4px;
+}
+
+.pp-dl {
+  margin: 18px 0 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.pp-dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--pp-line);
+  font-size: .95rem;
+}
+
+.pp-dl dt {
+  color: var(--pp-muted);
+}
+
+.pp-dl dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--pp-ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pp-dl dd.is-todo {
+  font-weight: 600;
+  color: #8A8175;
+}
+
+.pp-passport .pp-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  gap: 10px;
+}
+
+.pp-privacy {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--pp-line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: .93rem;
+  color: #4A5566;
+}
+
+.pp-privacy svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.pp-privacy b {
+  color: var(--pp-ink);
+}
+
+.pp-side-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pp-plain .pp-side-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 4px;
+  border-top: 1px solid var(--pp-line);
+  text-decoration: none;
+  color: var(--pp-ink);
+  font-weight: 700;
+}
+
+.pp-side-links a:first-child {
+  border-top: 0;
+}
+
+.pp-side-links a[aria-current="page"] {
+  color: var(--pp-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pp-side-links a span {
+  color: var(--pp-muted);
+  font-weight: 600;
+}
+
+/* sub-pagina: bestaande inhoud in een rustige kaart */
+.pp-detail .passport-panel {
+  display: block;
+}
+
+.pp-alert {
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--pp-green-soft);
+  color: var(--pp-green);
+  font-weight: 700;
+}
+
+.pp-alert--error {
+  background: #FBEDE7;
+  color: #9A3E17;
+}
+
+@media (max-width: 900px) {
+  .pp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .pp-plain {
+    padding: 0 18px 32px;
+  }
+
+  .pp-head {
+    padding: 26px 0 18px;
+  }
+
+  .pp-head h1 {
+    font-size: 1.85rem;
+  }
+
+  .pp-hero {
+    padding: 24px 20px;
+  }
+
+  .pp-hero h2 {
+    font-size: 1.6rem;
+  }
+
+  .pp-cta .pp-btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .pp-card {
+    padding: 20px 18px;
+  }
+
+  .pp-steps li {
+    grid-template-columns: 38px 1fr auto;
+    gap: 12px;
+  }
+
+  .pp-num {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pp-steps .pp-act {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .pp-results {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-progress {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pp-progress .pp-bar {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+/* Desktop: the header carries the main nav, so the bottom bar would be a second copy. */
+@media (min-width: 1024px) {
+  .app-shell--candidate:has(.pp-plain) .bottom-nav {
+    display: none !important;
+  }
+
+  .app-shell--candidate:has(.pp-plain) .app-main {
+    padding-bottom: 32px;
+  }
+}

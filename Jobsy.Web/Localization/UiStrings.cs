@@ -3906,6 +3906,7 @@ public static class UiStrings
         UiStringsTrainingPartners.MergeAll(nl, en, pl, ro, ar);
         UiStringsEmployerFit.MergeAll(nl, en, pl, ro, ar);
         UiStringsPassport.MergeAll(nl, en, pl, ro, ar);
+        UiStringsPassportPlain.MergeAll(nl, en, pl, ro, ar);
         UiStringsDiplomaEvaluation.MergeAll(nl, en, pl, ro, ar);
         UiStringsPassportPartners.MergeAll(nl, en, pl, ro, ar);
         UiStringsCareer.MergeAll(nl, en, pl, ro, ar);

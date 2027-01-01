@@ -138,7 +138,7 @@ public static class UiStringsDiscovery
 
         // Journey shell (07a)
         Add("Discovery.PageTitle",
-            "De ontdekkingsreis", "The discovery journey", "Podróż odkrywcza", "Călătoria descoperirii", "رحلة الاكتشاف");
+            "Jouw tests", "Your tests", "Twoje testy", "Testele tale", "اختباراتك");
         Add("Discovery.Eyebrow",
             "De ontdekkingsreis", "The discovery journey", "Podróż odkrywcza", "Călătoria descoperirii", "رحلة الاكتشاف");
         Add("Discovery.Lobster.Aria",

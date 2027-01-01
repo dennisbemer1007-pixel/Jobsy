@@ -16,10 +16,6 @@ internal static class PassportSsrDisplay
         string Initials,
         string MemberNumber,
         bool ShowOpenForWork,
-        int CompletenessPercent,
-        int FilledLayers,
-        int LayerTotal,
-        string? AboutMe,
         string? City,
         string? Travel,
         string? Hours,
@@ -27,21 +23,7 @@ internal static class PassportSsrDisplay
         string? LanguagesLabel,
         IReadOnlyList<string> LookingFor,
         string? LicenseLabel,
-        string? OneLiner,
         IReadOnlyList<string> Keywords);
-
-    internal sealed record StatField(string? Value, string? Status);
-
-    internal sealed record OverviewModel(
-        double CompetenceArc,
-        double CareerArc,
-        double CultureArc,
-        double ValuesArc,
-        int LobsterStage,
-        StatField Strongest,
-        StatField WorkFit,
-        StatField CultureHome,
-        StatField Important);
 
     internal sealed record DnaPanelModel(
         CandidateDnaViewBuilder.DnaViewModel? View,
@@ -49,8 +31,6 @@ internal static class PassportSsrDisplay
         DateTime? StoryGeneratedAt,
         IReadOnlyList<string> Hobbies,
         int CompletedTests,
-        bool ShowEncourageBanner,
-        PassportShellRules.ShellProgress Shells,
         bool StoryFromOpenAi);
 
     internal static CardModel BuildCard(
@@ -60,8 +40,6 @@ internal static class PassportSsrDisplay
         CandidateDnaSummary? dna,
         bool employersEnabled)
     {
-        var completeness = CandidateDnaViewBuilder.EffectiveCompletenessPercent(kompas, dna);
-        var filledLayers = KompasProfileCompleteness.FilledSteps(completeness);
         var prefs = profile?.Preferences;
         var displayName = string.IsNullOrWhiteSpace(profile?.FullName)
             ? culture["Passport.Title"]
@@ -89,13 +67,6 @@ internal static class PassportSsrDisplay
             keywords.AddRange(who.Keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Take(6));
         }
 
-        var oneLiner = string.Join(" · ", new[]
-        {
-            HomeAddressCity.From(prefs?.HomeAddress),
-            travel,
-            hours,
-        }.Where(s => !string.IsNullOrWhiteSpace(s)));
-
         var lookingFor = new List<string>();
         if (prefs?.Roles is { Count: > 0 })
         {
@@ -109,10 +80,6 @@ internal static class PassportSsrDisplay
             InitialsFrom(profile),
             PassportMemberNumber.Format(profile?.Id ?? Guid.Empty),
             employersEnabled && (profile?.OpenForWork ?? false),
-            completeness,
-            filledLayers,
-            KompasProfileCompleteness.StepCount,
-            string.IsNullOrWhiteSpace(prefs?.AboutMe) ? null : prefs!.AboutMe.Trim(),
             HomeAddressCity.From(prefs?.HomeAddress),
             travel,
             hours,
@@ -120,72 +87,14 @@ internal static class PassportSsrDisplay
             FormatLanguages(prefs),
             lookingFor,
             DrivingLicenseLabels.Combine(prefs?.DrivingLicenses),
-            string.IsNullOrWhiteSpace(oneLiner) ? null : oneLiner,
             keywords);
-    }
-
-    internal static OverviewModel BuildOverview(CultureState culture, CandidateKompasState? kompas, CandidateDnaSummary? dna)
-    {
-        CandidateDnaViewBuilder.TextLookup t = k => culture[k];
-        CandidateDnaViewBuilder.TextFormat format = (k, args) => culture.Format(k, args);
-        var view = kompas is not null
-            ? CandidateDnaViewBuilder.FromKompas(kompas, t, format, culture.Language)
-            : dna is not null
-                ? CandidateDnaViewBuilder.FromDnaSummary(dna, t, format, culture.Language)
-                : null;
-
-        if (view is null)
-        {
-            return new OverviewModel(
-                0, 0, 0, 0,
-                PassportShellRules.LobsterStage(0, anyTestStarted: false),
-                new StatField(null, null),
-                new StatField(null, null),
-                new StatField(null, null),
-                new StatField(null, null));
-        }
-
-        static double Arc(CandidateDnaViewBuilder.DnaViewModel v, AssessmentKind kind)
-        {
-            var card = v.Cards.FirstOrDefault(c => c.Kind == kind);
-            return card is null ? 0 : CandidateDnaViewBuilder.ArcProgress(card);
-        }
-
-        static StatField Stat(CultureState c, CandidateDnaViewBuilder.DnaViewModel v, AssessmentKind kind)
-        {
-            var card = v.Cards.FirstOrDefault(x => x.Kind == kind);
-            if (card is null || string.IsNullOrWhiteSpace(card.TopLabel))
-            {
-                return new StatField(null, null);
-            }
-
-            string? status = kind == AssessmentKind.Career && card.Summary.Contains('·', StringComparison.Ordinal)
-                ? card.Summary
-                : StatusLabel(c, card);
-            return new StatField(card.TopLabel, status);
-        }
-
-        var completed = view.CompletedCount;
-        var anyStarted = view.Cards.Any(c => c.Answered > 0 || c.Completed);
-        return new OverviewModel(
-            Arc(view, AssessmentKind.Competence),
-            Arc(view, AssessmentKind.Career),
-            Arc(view, AssessmentKind.Culture),
-            Arc(view, AssessmentKind.Values),
-            PassportShellRules.LobsterStage(completed, anyStarted),
-            Stat(culture, view, AssessmentKind.Competence),
-            Stat(culture, view, AssessmentKind.Career),
-            Stat(culture, view, AssessmentKind.Culture),
-            Stat(culture, view, AssessmentKind.Values));
     }
 
     internal static DnaPanelModel BuildDnaPanel(
         CultureState culture,
         MeProfile? profile,
         CandidateKompasState? kompas,
-        CandidateDnaSummary? dna,
-        int applicationCount,
-        bool employersEnabled)
+        CandidateDnaSummary? dna)
     {
         CandidateDnaViewBuilder.TextLookup t = k => culture[k];
         CandidateDnaViewBuilder.TextFormat format = (k, args) => culture.Format(k, args);
@@ -213,74 +122,8 @@ internal static class PassportSsrDisplay
         }
 
         var completed = view?.CompletedCount ?? 0;
-        var completeness = CandidateDnaViewBuilder.EffectiveCompletenessPercent(kompas, dna);
-        var filled = KompasProfileCompleteness.FilledSteps(completeness);
-        var showEncourage = filled < KompasProfileCompleteness.StepCount;
-        var cards = view?.Cards ?? [];
-        var remaining = view is not null ? CandidateDnaViewBuilder.NearestUnfinishedRemaining(cards) : 0;
-        var extendedReports = CountExtendedReports(kompas);
-        var hasCv = profile?.UploadedCv is not null;
-        var shells = PassportShellRules.Evaluate(
-            completed,
-            extendedReports,
-            hasCv,
-            applicationCount,
-            employersEnabled,
-            remaining);
-
         var storyFromOpenAi = who?.FromOpenAi ?? false;
-        return new DnaPanelModel(view, story, storyAt, hobbies, completed, showEncourage, shells, storyFromOpenAi);
-    }
-
-    private static int CountExtendedReports(CandidateKompasState? kompas)
-    {
-        if (kompas is null)
-        {
-            return 0;
-        }
-
-        var n = 0;
-        if (kompas.CompetenceDeep?.ReportGeneratedAtUtc is not null)
-        {
-            n++;
-        }
-
-        if (kompas.CareerDeep?.ReportGeneratedAtUtc is not null)
-        {
-            n++;
-        }
-
-        if (kompas.CultureDeep?.ReportGeneratedAtUtc is not null)
-        {
-            n++;
-        }
-
-        if (kompas.ValuesDeep?.ReportGeneratedAtUtc is not null)
-        {
-            n++;
-        }
-
-        return n;
-    }
-
-    internal static string StatusLabel(CultureState culture, CandidateDnaViewBuilder.DnaCard card)
-    {
-        if (card.Extended)
-        {
-            return culture["Test.Status.Extended"];
-        }
-
-        if (card.Completed)
-        {
-            return culture["Dna.StatusComplete"];
-        }
-
-        if (card.IsProvisional)
-        {
-            return culture["Onboarding.ProvisionalBadge"];
-        }
-
-        return culture["Test.Status.NotDone"];
+        return new DnaPanelModel(view, story, storyAt, hobbies, completed, storyFromOpenAi);
     }
 
     internal static string InitialsFrom(MeProfile? profile)
@@ -290,7 +133,7 @@ internal static class PassportSsrDisplay
         if (!string.IsNullOrEmpty(first) || !string.IsNullOrEmpty(last))
         {
             var a = string.IsNullOrEmpty(first) ? "" : first[..1];
-            var b = string.IsNullOrEmpty(last) ? "" : last[..1];
+            var b = string.IsNullOrEmpty(last) ? "" : SurnameInitial(last);
             return (a + b).ToUpperInvariant();
         }
 
@@ -307,6 +150,13 @@ internal static class PassportSsrDisplay
         }
 
         return (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
+    }
+
+    /// <summary>"de Vries" gives V: the initial skips Dutch prefixes such as de, van and ter.</summary>
+    private static string SurnameInitial(string lastName)
+    {
+        var parts = lastName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts[^1][..1];
     }
 
     private static string? FormatAvailability(CultureState culture, MeProfile? profile, CandidatePreferences? prefs)

@@ -66,9 +66,9 @@ public static class RoleNavCatalog
             ["/candidate/paspoort/", "/candidate/profile", "/profiel", "/home", "/candidate/adviseur-werk"],
             ShortTitleKey: "Nav.Passport.Short");
 
-    /// <summary>De ontdekkingsreis — filled in file 08 (§N Discovery slot).</summary>
+    /// <summary>"Tests": the candidate's tests with their status (route keeps its historic path).</summary>
     public static readonly NavItem DiscoveryItem =
-        new("Nav.Discovery", "/candidate/ontdekkingsreis", NavIcons.Compass,
+        new("Nav.Discovery", "/candidate/ontdekkingsreis", NavIcons.List,
             [
                 "/candidate/ontdekkingsreis/",
                 "/candidate/start",
@@ -134,11 +134,11 @@ public static class RoleNavCatalog
         {
             if (!flags.EmployersEnabled)
             {
-                // De ontdekkingsreis · Mijn Paspoort · Carrière
+                // Tests · Mijn Paspoort · Carrière
                 return [DiscoveryItem, PassportItem, CareerItem];
             }
 
-            // De ontdekkingsreis · Mijn Paspoort · Zoeken · Sollicitaties · Carrière
+            // Tests · Mijn Paspoort · Zoeken · Sollicitaties · Carrière
             return [DiscoveryItem, PassportItem, SearchItem, ApplicationsWithSavedAliases, CareerItem];
         }
 

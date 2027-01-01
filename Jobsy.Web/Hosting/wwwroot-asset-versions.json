@@ -236,7 +236,7 @@
     "v": "20261004-10"
   },
   "css/features/mijn-paspoort.css": {
-    "sha256": "b8b2dbc5c1de06a79f9a81f16761e58211d44fe69fcb9d334b4acfc7ca6373ae",
+    "sha256": "40ac7c15f56185701b0a80d5902e2078fcfae666e258d1484e7bc1c86357accf",
     "v": "20261223-02"
   },
   "css/features/na-de-match.css": {
@@ -503,10 +503,6 @@
     "sha256": "bde82b7ba1756108da45287c9b838f753a8e4c147a0fa19960ae0023ba97756b",
     "v": "20261026-21"
   },
-  "js/discovery-ssr-haltes.js": {
-    "sha256": "72499557c39785fe589b21208f66fed1bbc685402f0a3bba02d326c904bfc656",
-    "v": "20261025-87"
-  },
   "js/discoveryHover.js": {
     "sha256": "9acfe11620f3a2cdb3d9d732e26f6979f97f82b9292ffcaaa2c646061a2c4747",
     "v": "20261002-29"
@@ -676,7 +672,7 @@
     "v": "20261026-03"
   },
   "js/passport-ssr-extras.js": {
-    "sha256": "1b5d7d15a8fca22eaf66824c219ad84e70a99d229c32c500f398bc3b97e1a938",
+    "sha256": "fb1223625a7035f6095c58cf9def157b9c1a21d8e2f90d1ecd0d1bb7b710eb9b",
     "v": "20261026-40"
   },
   "js/passport-ssr-fit.js": {
@@ -686,10 +682,6 @@
   "js/passport-ssr-proof.js": {
     "sha256": "71b357d609965a72f57d465ba1601825002668af99867eb5ee57cd2c6e3a89c6",
     "v": "20261118-62"
-  },
-  "js/passport-ssr-tabs.js": {
-    "sha256": "ad43e6d4f99e0678cd763192f47bdb250400dbce8f562a89a76411646092b971",
-    "v": "20261026-31"
   },
   "js/public-pages.js": {
     "sha256": "e5f1baab87e03d1ea0c7ccb09aa7851d5691ac44d0e38394a85f97d1796cd8a1",

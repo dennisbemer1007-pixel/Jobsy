@@ -3,6 +3,7 @@ using System.Text;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Rules;
 using Jobsy.Web.Auth;
+using Jobsy.Web.Components.Candidate;
 using Jobsy.Web.Components.Candidate.Dna;
 using Jobsy.Web.Hosting;
 using Jobsy.Web.Localization;
@@ -24,31 +25,22 @@ internal static class PassportSsrShells
         bool coachForceEdit = false)
     {
         var sb = new StringBuilder();
-        sb.Append("<div class=\"passport-page-wrap\">");
-
-        sb.Append("<div class=\"panel-page passport-page passport-page--illustrated passport-page--cv-plain");
-        sb.Append("\" data-testid=\"passport-page-ssr\" data-passport-ssr=\"1\">");
-        PassportSsrHeroHtml.Append(sb, culture, data.FirstName);
-        sb.Append("<div class=\"passport-layout\">");
-        AppendSidebarCard(sb, culture, data, compact: false);
-        sb.Append("<div class=\"passport-layout__main\"><div class=\"passport-layout__main-flow\">");
-        AppendSidebarCard(sb, culture, data, compact: true);
-        PassportSsrPanelsHtml.AppendOverview(sb, culture, data.Overview);
-        if (data.DnaPanel.ShowEncourageBanner)
+        sb.Append("<div class=\"passport-page-wrap\"><div class=\"passport-page passport-page--cv-plain pp-plain\" data-testid=\"passport-page-ssr\" data-passport-ssr=\"1\" data-passport-view=\"");
+        sb.Append(data.IsHome ? "home" : WebUtility.HtmlEncode(data.ActiveTab));
+        sb.Append("\">");
+        if (data.IsHome)
         {
-            PassportSsrPanelsHtml.AppendEncourage(sb, culture);
+            PassportPlainHtml.AppendHome(sb, culture, data);
+        }
+        else
+        {
+            AppendSubPage(sb, culture, data, antiforgeryToken, openDataSection, returnUrl, openProofItem, coachForceEdit);
         }
 
-        AppendTabs(sb, culture, data);
-        AppendAllPanels(sb, culture, data, antiforgeryToken, openDataSection, returnUrl, openProofItem, coachForceEdit);
-        AppendFooterNav(sb, culture);
-        sb.Append("</div></div></div></div></div>");
-        sb.Append("<script src=\"");
-        sb.Append(WwwrootAssetCatalog.Url("js/passport-ssr-tabs.js"));
-        sb.Append("\" defer></script><script src=\"");
+        sb.Append("</div></div><script src=\"");
         sb.Append(WwwrootAssetCatalog.Url("js/passport-ssr-extras.js"));
         sb.Append("\" defer></script>");
-        if (data.Flags.CandidateCoachTonePreferencesEnabled)
+        if (data.Flags.CandidateCoachTonePreferencesEnabled && !data.IsHome && data.ActiveTab == PassportTabs.Data)
         {
             sb.Append("<link rel=\"stylesheet\" href=\"");
             sb.Append(WwwrootAssetCatalog.Url("css/features/passport-coach-tone.css"));
@@ -83,182 +75,7 @@ internal static class PassportSsrShells
             .Append("}</script>");
     }
 
-    private static void AppendFooterNav(StringBuilder sb, CultureState culture)
-    {
-        sb.Append("<nav class=\"passport-ssr-footer-nav\" aria-label=\"");
-        sb.Append(WebUtility.HtmlEncode(culture["Passport.Title"]));
-        sb.Append("\" data-testid=\"passport-footer-nav\"><a href=\"");
-        sb.Append(OnboardingRoutes.KompasHubPath);
-        sb.Append("\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Kompas.Title"]));
-        sb.Append("</a><a href=\"/carriere\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Nav.CareerPath"]));
-        sb.Append("</a><a href=\"/candidate/applications\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Nav.Applications"]));
-        sb.Append("</a></nav>");
-    }
-
-    private static void AppendSidebarCard(StringBuilder sb, CultureState culture, PassportSsrData.PageData data, bool compact)
-    {
-        var card = data.Card;
-        var wrapperClass = compact
-            ? "passport-layout__card passport-layout__card--mobile"
-            : "passport-layout__sidebar passport-layout__card passport-layout__card--desktop";
-        sb.Append("<div class=\"");
-        sb.Append(wrapperClass);
-        sb.Append("\"><aside class=\"passport-card");
-        if (compact)
-        {
-            sb.Append(" passport-card--compact");
-        }
-
-        sb.Append("\" aria-labelledby=\"passport-card-name\">");
-        sb.Append("<div class=\"passport-card__banner\"><div class=\"passport-card__banner-text\">");
-        sb.Append("<p class=\"passport-card__banner-title\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Passport.Banner"]));
-        sb.Append("</p><p class=\"passport-card__member\">");
-        sb.Append(WebUtility.HtmlEncode(card.MemberNumber));
-        sb.Append("</p></div></div>");
-        sb.Append("<div class=\"passport-card__identity\"><div class=\"passport-card__avatar\" aria-hidden=\"true\">");
-        sb.Append(WebUtility.HtmlEncode(card.Initials));
-        sb.Append("</div><div class=\"passport-card__identity-main\"><h2 id=\"passport-card-name\" class=\"passport-card__name\">");
-        sb.Append(WebUtility.HtmlEncode(card.DisplayName));
-        sb.Append("</h2>");
-        if (compact && !string.IsNullOrWhiteSpace(card.OneLiner))
-        {
-            sb.Append("<p class=\"passport-card__one-liner\">");
-            sb.Append(WebUtility.HtmlEncode(card.OneLiner));
-            sb.Append("</p>");
-        }
-
-        if (card.ShowOpenForWork)
-        {
-            sb.Append("<span class=\"status-pill status-pill--success\">");
-            sb.Append(WebUtility.HtmlEncode(culture["Profile.OpenForWork"]));
-            sb.Append("</span>");
-        }
-
-        if (!compact && card.Keywords.Count > 0)
-        {
-            sb.Append("<div class=\"passport-card__pills\">");
-            foreach (var kw in card.Keywords.Take(2))
-            {
-                sb.Append("<span class=\"kompas-chip\">");
-                sb.Append(WebUtility.HtmlEncode(kw));
-                sb.Append("</span>");
-            }
-
-            sb.Append("</div>");
-        }
-
-        sb.Append("</div></div>");
-        sb.Append("<div class=\"passport-card__layers\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"");
-        sb.Append(card.LayerTotal);
-        sb.Append("\" aria-valuenow=\"");
-        sb.Append(card.FilledLayers);
-        sb.Append("\" aria-label=\"");
-        sb.Append(WebUtility.HtmlEncode(culture.Format("Passport.Layers", card.FilledLayers, card.LayerTotal)));
-        sb.Append("\"><div class=\"passport-card__layers-bars\" aria-hidden=\"true\">");
-        for (var i = 0; i < card.LayerTotal; i++)
-        {
-            sb.Append("<span class=\"passport-card__layer");
-            if (i < card.FilledLayers)
-            {
-                sb.Append(" passport-card__layer--");
-                sb.Append(i + 1);
-            }
-
-            sb.Append("\"></span>");
-        }
-
-        sb.Append("</div><p class=\"passport-card__layers-text\">");
-        sb.Append(WebUtility.HtmlEncode(culture.Format("Passport.Layers", card.FilledLayers, card.LayerTotal)));
-        sb.Append("</p></div>");
-        PassportSsrPanelsHtml.AppendCardFacts(sb, culture, card, compact);
-        if (!compact)
-        {
-            PassportSsrEmployerPreviewHtml.Append(sb, culture, data.Profile, data.ProofPanel);
-            if (data.Flags.SkillConfirmationEnabled)
-            {
-                PassportSsrSkillPartnerPreviewHtml.Append(sb, culture, data.PartnerSkills);
-            }
-        }
-
-        sb.Append("<div class=\"passport-card__actions");
-        if (compact)
-        {
-            sb.Append(" passport-card__actions--compact");
-        }
-
-        sb.Append("\"><a class=\"btn btn-secondary passport-card__pdf-btn\" href=\"/api/me/paspoort.pdf\" data-testid=\"");
-        sb.Append(compact ? "passport-download-pdf-mobile" : "passport-download-pdf");
-        sb.Append("\" data-enhance-nav=\"false\" download>");
-        sb.Append(WebUtility.HtmlEncode(data.Flags.PassportPdfV2Enabled
-            ? culture["Passport.DownloadDna"]
-            : culture["Passport.LobsyCv"]));
-        sb.Append("</a><a class=\"btn btn-primary\" href=\"");
-        sb.Append(PassportRedirects.BuildPassportUrl(PassportTabs.Data));
-        sb.Append("\" data-passport-tab-link=\"data\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Passport.Edit"]));
-        sb.Append("</a></div></aside>");
-        if (!compact)
-        {
-            PassportSsrPanelsHtml.AppendLobsyTipCard(sb, culture);
-        }
-
-        sb.Append("</div>");
-    }
-
-    private static void AppendTabs(StringBuilder sb, CultureState culture, PassportSsrData.PageData data)
-    {
-        var tabs = PassportTabs.Visible(
-            data.Flags.EmployersEnabled,
-            data.Flags.FutureJobsForYouEnabled,
-            data.Flags.ReferenceVerificationEnabled,
-            data.Flags.SkillConfirmationEnabled);
-        sb.Append("<div class=\"passport-tabs-shell\"><div class=\"passport-tabs\" role=\"tablist\" data-passport-tab-order=\"");
-        sb.Append(WebUtility.HtmlEncode(string.Join(",", tabs)));
-        sb.Append("\" aria-label=\"");
-        sb.Append(WebUtility.HtmlEncode(culture["Passport.Title"]));
-        sb.Append("\">");
-        foreach (var tab in tabs)
-        {
-            var selected = string.Equals(tab, data.ActiveTab, StringComparison.OrdinalIgnoreCase);
-            sb.Append("<button type=\"button\" id=\"passport-tab-");
-            sb.Append(tab);
-            sb.Append("\" class=\"passport-tab");
-            if (selected)
-            {
-                sb.Append(" passport-tab--active");
-            }
-
-            sb.Append("\" role=\"tab\" data-passport-tab=\"");
-            sb.Append(WebUtility.HtmlEncode(tab));
-            sb.Append("\" aria-selected=\"");
-            sb.Append(selected ? "true" : "false");
-            sb.Append("\" aria-controls=\"passport-panel-");
-            sb.Append(tab);
-            sb.Append("\" tabindex=\"");
-            sb.Append(selected ? "0" : "-1");
-            sb.Append("\"><span class=\"passport-tabs__icon\" aria-hidden=\"true\">");
-            sb.Append(TabIcon(tab));
-            sb.Append("</span><span>");
-            sb.Append(WebUtility.HtmlEncode(TabLabel(culture, tab)));
-            sb.Append("</span>");
-            if (tab == PassportTabs.Tests && data.TestsNextStepCount > 0)
-            {
-                sb.Append("<span class=\"passport-tabs__pill\">");
-                sb.Append(data.TestsNextStepCount);
-                sb.Append("</span>");
-            }
-
-            sb.Append("</button>");
-        }
-
-        sb.Append("</div></div>");
-    }
-
-    private static void AppendAllPanels(
+    private static void AppendSubPage(
         StringBuilder sb,
         CultureState culture,
         PassportSsrData.PageData data,
@@ -268,85 +85,85 @@ internal static class PassportSsrShells
         string? openProofItem,
         bool coachForceEdit)
     {
-        sb.Append("<div class=\"passport-panels\">");
-        if (!string.IsNullOrWhiteSpace(data.ErrorMessage))
+        var tab = data.ActiveTab;
+        var fromTestsPage = data.FromDiscovery && tab == PassportTabs.Tests;
+        sb.Append("<div class=\"pp-head\"><a class=\"pp-link pp-back\" href=\"");
+        sb.Append(fromTestsPage ? DiscoveryTestsPath : "/candidate/paspoort");
+        sb.Append("\" data-enhance-nav=\"false\" data-testid=\"");
+        sb.Append(fromTestsPage ? "passport-back-to-discovery" : "passport-back-home");
+        sb.Append("\">‹ ");
+        sb.Append(WebUtility.HtmlEncode(culture[fromTestsPage ? "Tl.Shed.ToTests" : "Pp.Back"]));
+        sb.Append("</a><h1 id=\"passport-sub-title\">");
+        sb.Append(WebUtility.HtmlEncode(culture[SubPageTitleKey(tab)]));
+        sb.Append("</h1></div><div class=\"pp-grid\"><div class=\"pp-col\">");
+        PassportPlainHtml.AppendStatusMessage(sb, culture, data);
+        sb.Append("<article id=\"passport-panel-");
+        sb.Append(WebUtility.HtmlEncode(tab));
+        sb.Append("\" class=\"passport-panel\" aria-labelledby=\"passport-sub-title\" data-passport-panel=\"");
+        sb.Append(WebUtility.HtmlEncode(tab));
+        sb.Append("\">");
+        switch (tab)
         {
-            sb.Append("<p class=\"state-message error\" role=\"alert\">");
-            sb.Append(WebUtility.HtmlEncode(data.ErrorMessage));
-            sb.Append("</p>");
-        }
-        else if (data.Saved)
-        {
-            sb.Append("<p class=\"state-message\" role=\"status\">");
-            sb.Append(WebUtility.HtmlEncode(culture["Common.Saved"]));
-            sb.Append("</p>");
+            case PassportTabs.Tests:
+                AppendTestsPanel(sb, culture, data);
+                break;
+            case PassportTabs.Fit:
+                AppendFitPanel(sb, culture, data);
+                break;
+            case PassportTabs.Career when data.CareerPanel is not null:
+                PassportSsrCareerHtml.Append(sb, culture, data.Flags.EmployersEnabled, data.CareerPanel);
+                break;
+            case PassportTabs.Proof when data.ProofPanel is not null:
+                PassportSsrProofHtml.Append(sb, culture, data.Profile, data.ProofPanel, antiforgeryToken, openProofItem);
+                break;
+            case PassportTabs.Skills when data.SkillsPanel is not null:
+                PassportSsrSkillsHtml.Append(sb, culture, data.SkillsPanel);
+                break;
+            case PassportTabs.References when data.Flags.ReferenceVerificationEnabled:
+                AppendReferencesPanel(sb, culture);
+                break;
+            case PassportTabs.Data:
+                AppendDataPanel(sb, culture, data, antiforgeryToken, openDataSection, returnUrl, coachForceEdit);
+                break;
+            default:
+                PassportSsrPanelsHtml.AppendDnaPanel(sb, culture, data.DnaPanel, data.Card.Keywords);
+                break;
         }
 
-        AppendPanelShell(sb, PassportTabs.Dna, data.ActiveTab, () =>
-            PassportSsrPanelsHtml.AppendDnaPanel(sb, culture, data.DnaPanel, data.Card.Keywords));
-        AppendPanelShell(sb, PassportTabs.Tests, data.ActiveTab, () => AppendTestsPanel(sb, culture, data));
-        AppendPanelShell(sb, PassportTabs.Fit, data.ActiveTab, () => AppendFitPanel(sb, culture, data));
-        AppendPanelShell(sb, PassportTabs.Career, data.ActiveTab, () => AppendCareerPanel(sb, culture, data));
-        AppendPanelShell(sb, PassportTabs.Proof, data.ActiveTab, () =>
-            AppendProofPanel(sb, culture, data, antiforgeryToken, openProofItem));
-        if (data.Flags.SkillConfirmationEnabled && data.SkillsPanel is not null)
-        {
-            AppendPanelShell(sb, PassportTabs.Skills, data.ActiveTab, () =>
-                PassportSsrSkillsHtml.Append(sb, culture, data.SkillsPanel));
-        }
-
-        if (data.Flags.ReferenceVerificationEnabled)
-        {
-            AppendPanelShell(sb, PassportTabs.References, data.ActiveTab, () => AppendReferencesPanel(sb, culture));
-        }
-
-        AppendPanelShell(sb, PassportTabs.Data, data.ActiveTab, () =>
-            AppendDataPanel(sb, culture, data, antiforgeryToken, openDataSection, returnUrl, coachForceEdit));
+        sb.Append("</article></div>");
+        PassportPlainHtml.AppendAside(sb, culture, data, tab);
         sb.Append("</div>");
     }
 
-    private static void AppendPanelShell(StringBuilder sb, string tab, string activeTab, Action render)
-    {
-        var selected = string.Equals(tab, activeTab, StringComparison.OrdinalIgnoreCase);
-        sb.Append("<article id=\"passport-panel-");
-        sb.Append(tab);
-        sb.Append("\" class=\"passport-panel\" role=\"tabpanel\" aria-labelledby=\"passport-tab-");
-        sb.Append(tab);
-        sb.Append('"');
-        if (!selected)
-        {
-            sb.Append(' ').Append("hidden");
-        }
+    private const string DiscoveryTestsPath = "/candidate/ontdekkingsreis";
 
-        sb.Append(" data-passport-panel=\"");
-        sb.Append(WebUtility.HtmlEncode(tab));
-        sb.Append("\">");
-        render();
-        sb.Append("</article>");
-    }
-
-    private static string TabIcon(string tab) => tab switch
+    private static string SubPageTitleKey(string tab) => tab switch
     {
-        PassportTabs.Tests => NavIcons.Vacancies,
-        PassportTabs.Fit => NavIcons.Target,
-        PassportTabs.Career => NavIcons.Career,
-        PassportTabs.Proof => NavIcons.Stone,
-        PassportTabs.References => NavIcons.Shared,
-        PassportTabs.Skills => NavIcons.Stone,
-        PassportTabs.Data => NavIcons.Profile,
-        _ => NavIcons.DnaHelix
+        PassportTabs.Tests => "Pp.Links.Tests",
+        PassportTabs.Fit => "Pp.Links.Fit",
+        PassportTabs.Career => "Passport.Tab.Career",
+        PassportTabs.Proof => "Pp.Links.Proof",
+        PassportTabs.References => "Passport.Tab.References",
+        PassportTabs.Skills => "Passport.Tab.Skills",
+        PassportTabs.Data => "Pp.Title.Data",
+        _ => "Pp.Title.Dna"
     };
 
     private static void AppendTestsPanel(StringBuilder sb, CultureState culture, PassportSsrData.PageData data)
     {
-        if (data.FromDiscovery)
+        sb.Append("<section class=\"pp-card\" data-testid=\"passport-panel-tests-content\">");
+        if (data.Kompas is null)
         {
-            sb.Append("<p class=\"passport-ssr-back\"><a class=\"passport-ssr-back-link btn btn-secondary\" href=\"/candidate/ontdekkingsreis?stap=overview\" data-enhance-nav=\"false\" data-testid=\"passport-back-to-discovery\"><span class=\"passport-ssr-back-link__icon\" aria-hidden=\"true\">←</span>");
-            sb.Append(WebUtility.HtmlEncode(culture["Discovery.Passport.BackToJourney"]));
-            sb.Append("</a></p>");
+            sb.Append("<p class=\"state-message\">");
+            sb.Append(WebUtility.HtmlEncode(culture["Panel.ErrorInline"]));
+            sb.Append("</p></section>");
+            return;
         }
 
-        PassportSsrTestsHtml.Append(sb, culture, data.Kompas);
+        PlainTestListHtml.Append(sb, culture, PlainTestListHtml.FromOverview(TestsOverviewBuilder.FromKompas(data.Kompas)), "passport-tests-list");
+        sb.Append("<p class=\"pp-more-link\"><a class=\"pp-link\" href=\"/profiel/tests/competentie\" data-enhance-nav=\"false\">");
+        sb.Append(WebUtility.HtmlEncode(culture["Passport.Tests.WhatCosts"]));
+        sb.Append(" ›</a></p></section>");
     }
 
     private static void AppendFitPanel(StringBuilder sb, CultureState culture, PassportSsrData.PageData data)
@@ -359,27 +176,6 @@ internal static class PassportSsrShells
             data.Kompas,
             data.FitPanel,
             data.ProactiveMatchingEnabled);
-    }
-
-    private static void AppendCareerPanel(StringBuilder sb, CultureState culture, PassportSsrData.PageData data)
-    {
-        PassportSsrCareerHtml.Append(sb, culture, data.Flags.EmployersEnabled, data.CareerPanel);
-    }
-
-    private static void AppendProofPanel(
-        StringBuilder sb,
-        CultureState culture,
-        PassportSsrData.PageData data,
-        string antiforgeryToken,
-        string? openProofItem)
-    {
-        PassportSsrProofHtml.Append(
-            sb,
-            culture,
-            data.Profile,
-            data.ProofPanel,
-            antiforgeryToken,
-            openProofItem);
     }
 
     private static void AppendReferencesPanel(StringBuilder sb, CultureState culture)
@@ -405,7 +201,8 @@ internal static class PassportSsrShells
         var openCoach = string.Equals(openDataSection, "coach-voorkeuren", StringComparison.OrdinalIgnoreCase);
         var safeReturn = AuthRedirects.TrySafeLocalUrl(returnUrl);
         sb.Append("<div class=\"passport-data\"><p class=\"passport-data__intro\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Passport.Bubble.Data"]));
+        sb.Append("<strong>").Append(WebUtility.HtmlEncode(culture["Pp.Privacy.Strong"])).Append("</strong> ");
+        sb.Append(WebUtility.HtmlEncode(culture["Pp.Privacy.Rest"]));
         sb.Append("</p><form method=\"post\" action=\"/api/passport-client/save-data\" data-enhance=\"false\" data-enhance-nav=\"false\">");
         sb.Append("<input type=\"hidden\" name=\"__RequestVerificationToken\" value=\"");
         sb.Append(WebUtility.HtmlEncode(antiforgeryToken));
@@ -537,31 +334,6 @@ internal static class PassportSsrShells
                 coachForceEdit);
         }
 
-        sb.Append("<p class=\"passport-ssr-nav-links\"><a href=\"");
-        sb.Append(PassportRedirects.BuildPassportUrl(PassportTabs.Proof, safeReturn));
-        sb.Append("&item=experience\" data-passport-tab-link=\"proof\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Apply.Experience"]));
-        sb.Append("</a> · <a href=\"");
-        sb.Append(OnboardingRoutes.KompasHubPath);
-        sb.Append("\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Kompas.Title"]));
-        sb.Append("</a> · <a href=\"/carriere\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Nav.CareerPath"]));
-        sb.Append("</a> · <a href=\"/candidate/applications\" data-enhance-nav=\"false\">");
-        sb.Append(WebUtility.HtmlEncode(culture["Nav.Applications"]));
-        sb.Append("</a></p></div>");
+        sb.Append("</div>");
     }
-
-    private static string TabLabel(CultureState culture, string tab)
-        => culture[tab switch
-        {
-            PassportTabs.Tests => "Passport.Tab.Tests",
-            PassportTabs.Fit => "Passport.Tab.Fit.Compact",
-            PassportTabs.Career => "Passport.Tab.Career",
-            PassportTabs.Proof => "Passport.Tab.Proof",
-            PassportTabs.References => "Passport.Tab.References",
-            PassportTabs.Skills => "Passport.Tab.Skills",
-            PassportTabs.Data => "Passport.Tab.Data.Compact",
-            _ => "Passport.Tab.Dna",
-        }];
 }
