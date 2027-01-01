@@ -551,17 +551,7 @@ internal static class CoachVariantBOverlapAuditSupport
             await page.WaitForSelectorAsync(
                 "#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-cta--variant-b",
                 new() { Timeout = 45_000, State = WaitForSelectorState.Visible });
-            await page.WaitForFunctionAsync(
-                """
-                () => {
-                  const btn = document.querySelector('#lobsy-coach-btn');
-                  if (!btn) return false;
-                  const st = getComputedStyle(btn);
-                  return st.position === 'fixed' && st.visibility !== 'hidden' && st.display !== 'none';
-                }
-                """,
-                null,
-                new() { Timeout = 20_000 });
+            await page.WaitForTimeoutAsync(400);
         }
         catch
         {

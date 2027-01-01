@@ -142,6 +142,12 @@ body:has(.lobsy-coach-dock--variant-b) .app-main,
 .pub-footer,
 .err-layout .pub-footer {
   padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
+  padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+.admin-shell:has(.lobsy-coach-dock) .admin-main,
+.wg-shell:has(.lobsy-coach-dock) .wg-main {
+  padding-bottom: calc(var(--lobsy-coach-clearance) + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px));
 }
 
 .sch-shell {

@@ -204,8 +204,8 @@
     "v": "20261026-08"
   },
   "css/features/lobsy-coach-global-placement.css": {
-    "sha256": "5216419e91e234b12275b414bf2e88a7fb55952390d36c25f3501680498ea360",
-    "v": "20270101-02"
+    "sha256": "0c6e27746283b89b95198a0a10356b5722db7c24b06a55515234ae321622431a",
+    "v": "20270101-03"
   },
   "css/features/lobsy-coach-onboarding-v3.css": {
     "sha256": "1d70aaf944fba6d66c9a084e79dfd2fae74c88bb050e545971dbd54a85612362",
@@ -220,8 +220,8 @@
     "v": "20261115-03"
   },
   "css/features/lobsy-coach-variant-b.css": {
-    "sha256": "2b7db21f0495af25098934e4f3bb196d6468fc90325e3aec11cb53bdc4736b1c",
-    "v": "20261115-04"
+    "sha256": "a8085680b74078a63b635c58bc9859c9d5eb10b92aaebceffae2b444d5808aac",
+    "v": "20270101-01"
   },
   "css/features/match-desktop.css": {
     "sha256": "46fae2596ab48130ab952c5b1d92e7f1afc0d0052180dcde879c5a5c4b47aa0a",
