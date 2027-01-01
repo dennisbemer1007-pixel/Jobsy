@@ -8,6 +8,7 @@
 @using Jobsy.Core.Rules
 @using Jobsy.Core.Sales
 @using Jobsy.Web.Sales
+@using Jobsy.Web.Seo
 @attribute [RequiresFeature(PlatformFeature.Employers, FallbackPath = "/werkgevers/binnenkort")]
 @inject JobsyApiClient Api
 @inject NavigationManager Navigation
@@ -21,6 +22,13 @@
          Description="@Culture["PartnerPage.Seo.Description"]"
          CanonicalPath="/partner"
          Index="@(string.IsNullOrEmpty(TrackingCode))" />
+@if (!string.IsNullOrEmpty(TrackingCode))
+{
+    <HeadContent>
+        <meta name="robots" content="noindex,nofollow" />
+        <link rel="canonical" href="@PageSeoResolver.CanonicalUrl(Navigation.Uri, "/partner", Configuration)" />
+    </HeadContent>
+}
 
 <section class="pub-section pp-partner" aria-labelledby="partner-title">
     <header class="pp-partner__hero">

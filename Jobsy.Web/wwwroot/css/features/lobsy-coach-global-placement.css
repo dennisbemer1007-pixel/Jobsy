@@ -181,8 +181,8 @@ body:has(.lobsy-coach-dock) .bento-hero {
   box-sizing: border-box;
 }
 
-body:has(.lobsy-coach-dock) .app-shell--candidate .app-main,
-body:has(.lobsy-coach-dock) .app-shell--candidate .app-main__content {
+body:has(.lobsy-coach-dock) .app-shell--candidate .app-main:not(:has(.test-page)),
+body:has(.lobsy-coach-dock) .app-shell--candidate .app-main__content:not(:has(.test-page)) {
   padding-inline-end: calc(
     var(--lobsy-coach-clear-inline, var(--lobsy-coach-clearance)) + env(safe-area-inset-inline-end, 0px)
   );
