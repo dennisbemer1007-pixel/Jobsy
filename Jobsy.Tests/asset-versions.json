@@ -16,7 +16,7 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "2b29c02502e160719f4deca385e2afce28ceb2b072784c71b18ebc4fa6595083",
+    "sha256": "3605a005a4b13f8158b5802732613a56a0b39d144e433ff9fa0c8723f1c87009",
     "v": "20261223-02"
   },
   "css/critical.css": {
@@ -148,7 +148,7 @@
     "v": "20261005-07"
   },
   "css/features/kandidaat-banen.css": {
-    "sha256": "41f1044afe3f312089418cb5e07898e91f00e927defae569d8aedfc8bb91bbe0",
+    "sha256": "bd9ad48b230c5dd52e14c11e631edfe48348048c06c0c4bb294fa0e035c2ab55",
     "v": "20261025-59"
   },
   "css/features/kandidaatinzichten.css": {
@@ -408,7 +408,7 @@
     "v": "20261016-06"
   },
   "css/features/werkgever.css": {
-    "sha256": "1b4206a44e4dc1e50eaa68c43515562afab173216911f46b0617f9ee7471af9d",
+    "sha256": "8fac75db8591dba6d9dcfbe8d46e241c938455f1f4844a47da7b8c1faa36b383",
     "v": "20261027-01"
   },
   "css/tokens.css": {
@@ -488,7 +488,7 @@
     "v": "20261027-02"
   },
   "js/blazor-boot.js": {
-    "sha256": "b077c3062507e48f103fc098bf1872668570adf501ddd79e7f358184508d0bbd",
+    "sha256": "3cfe1a9ff2db3b503663c40e71dd16fa8ff1cfc9106256afd883856bc38d0746",
     "v": "20261021-15"
   },
   "js/candidate-settings.js": {

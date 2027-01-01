@@ -173,7 +173,13 @@
   min-width: 0;
 }.kb-filter-search--bar .kb-filter-search__icon {
   display: none;
-}.kb-filter-search--bar input,
+}.jobsy-discovery .cookie-consent__text-short {
+  display: none;
+}@media (max-width: 640px) {.jobsy-discovery .cookie-consent__text-full {
+    display: none;
+  }.jobsy-discovery .cookie-consent__text-short {
+    display: inline;
+  }}.kb-filter-search--bar input,
 #discovery-keyword-mobile {
   width: 100%;
   min-width: 0;
