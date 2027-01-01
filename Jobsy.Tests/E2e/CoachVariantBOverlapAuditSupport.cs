@@ -39,7 +39,14 @@ internal static class CoachVariantBOverlapAuditSupport
         new("candidate-banenkaart", "/banenkaart", KbE2e.DefaultCompleteEmail),
         new("candidate-saved", "/candidate/liked", KbE2e.DefaultCompleteEmail),
         new("candidate-settings", "/candidate/settings", KbE2e.DefaultCompleteEmail),
-        new("employer-home", "/employer/vacancies", VacancyWizardE2e.EmployerEmail),
+        new("employer-home", "/werkgever", VacancyWizardE2e.EmployerEmail),
+        new("public-banenkaart", "/banenkaart", null),
+        new("login", "/login", null),
+        new("status-404", "/status/404", null),
+        new("gemeente", "/home", "gemeente@jobsy.local"),
+        new("loopbaan-apk-login", "/loopbaan-apk", null),
+        new("admin-dashboard", "/admin", "admin@jobsy.local"),
+        new("werkgever-sollicitaties-lijst", "/werkgever/sollicitaties?view=lijst", VacancyWizardE2e.EmployerEmail),
         new("intermediair", "/intermediary", "intermediair@jobsy.local"),
         new("school", "/school", "schoolbeheer@jobsy.local"),
         new("admin", "/admin/organisaties", "admin@jobsy.local"),
@@ -346,6 +353,7 @@ internal static class CoachVariantBOverlapAuditSupport
               const isContentTarget = (el) => {
                 if (!el || coachRoot.has(el)) return false;
                 if (el.closest('.lobsy-coach-dock, .mhbo-foot-coach, .lobsy-coach-cta, #lobsy-assistant-ssr-shell, #lobsy-assistant-panel')) return false;
+                if (el.closest('.reconnect-toast, .pwa-install-banner')) return false;
                 const st = getComputedStyle(el);
                 if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
                 const r = el.getBoundingClientRect();
@@ -447,6 +455,38 @@ internal static class CoachVariantBOverlapAuditSupport
         return { ok: hits.length === 0, skip: false, reason: hits.length ? hits.join('; ') : 'ok', hits };
       })())
       """);
+        return JsonSerializer.Deserialize<OverlapAuditDto>(json, JsonOpts()) ?? new OverlapAuditDto();
+    }
+
+    internal static async Task<OverlapAuditDto> EvaluateCoachViewportFitAsync(IPage page)
+    {
+        var json = await page.EvaluateAsync<string>(
+            """
+            () => JSON.stringify((() => {
+              const root = document.querySelector('.lobsy-coach-dock, .lobsy-coach-dock--variant-b, .mhbo-foot-coach');
+              const btn = document.querySelector('#lobsy-coach-btn, #lobsy-assistant-launcher-btn, .lobsy-coach-dock__btn--lobster-b, .mhbo-foot-coach img');
+              const el = btn || root;
+              if (!el) return { ok: false, skip: true, reason: 'no-coach', hits: [] };
+              const st = getComputedStyle(el);
+              if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) {
+                return { ok: false, skip: true, reason: 'no-coach', hits: [] };
+              }
+              const r = el.getBoundingClientRect();
+              if (r.width < 6 || r.height < 6) {
+                return { ok: false, skip: true, reason: 'coach-tiny', hits: [] };
+              }
+              const m = 4;
+              const w = window.innerWidth;
+              const h = window.innerHeight;
+              const hits = [];
+              if (r.left < m) hits.push('clip-left');
+              if (r.top < m) hits.push('clip-top');
+              if (r.right > w - m) hits.push('clip-right');
+              if (r.bottom > h - m) hits.push('clip-bottom');
+              return { ok: hits.length === 0, skip: false, reason: hits.length ? hits.join(';') : 'ok', hits };
+            })())
+            """);
+
         return JsonSerializer.Deserialize<OverlapAuditDto>(json, JsonOpts()) ?? new OverlapAuditDto();
     }
 

@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using Jobsy.Web.Components
 @using Jobsy.Web.Features
 @using Jobsy.Web.Localization
 @using Jobsy.Web.Navigation
@@ -22,6 +23,7 @@
     {
         <PublicFooter Variant="_variant" />
     }
+    <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
     <CookieConsentBanner Mode="_cookieMode" />
 </div>
 

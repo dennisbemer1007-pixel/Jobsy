@@ -38,9 +38,9 @@ public sealed class WerkgeverApplicationsListSsrRenderTests
         Assert.Contains("data-wg-meer-toggle", html, StringComparison.Ordinal);
         Assert.Contains("data-wg-meer-panel", html, StringComparison.Ordinal);
         Assert.Contains("wg-bottom-nav-ssr.js", html, StringComparison.Ordinal);
+        Assert.Contains("lobsy-coach-ssr.js", html, StringComparison.Ordinal);
         Assert.Contains("read-aloud.js", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("lobsy-coach-ssr.js", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("lobsy-assistant-launcher-btn", html, StringComparison.Ordinal);
+        Assert.Contains("lobsy-assistant-launcher-btn", html, StringComparison.Ordinal);
     }
 
     [Fact]

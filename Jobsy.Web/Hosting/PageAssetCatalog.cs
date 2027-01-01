@@ -147,6 +147,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/scholen.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-global-placement.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-ssr-chrome.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-assistant-panel.css"),
     ];
@@ -661,6 +662,9 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart-illustrated.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart-lagen.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-global-placement.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-ssr-chrome.css"),
     ];
 
     /// <summary>Candidate header + shell chrome when banenkaart SSR runs without full Blazor app.min.css.</summary>
@@ -672,6 +676,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/nav-feedback.css"),
         WwwrootAssetCatalog.Url("css/features/candidate-header-tablet.css"),
         WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
     ];
 
     /// <summary>WgTopBar auth controls (NL/EN, bell, profile) on plain #878 banenkaart without full app.min.css.</summary>

@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using Jobsy.Web.Components
 @using Jobsy.Web.Components.Werkgever.Shell
 @using Jobsy.Web.Navigation
 @using Jobsy.Web.Components.Layout
@@ -38,12 +39,13 @@
     {
         <PushPermissionBanner />
         <PwaInstallBanner />
-        @if (!_hideCoach)
-        {
-            <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
-        }
+        <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HasBottomNav="ShowBottomNav" />
         <ConsentReacceptDialog />
+    }
+    else if (_ssrBusinessAssistant)
+    {
+        <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />
@@ -51,31 +53,21 @@
 
 @code {
     private bool ShowBottomNav => true; // CSS hides ≥1024
-    private bool _hideCoach;
+    private bool _ssrBusinessAssistant;
 
     protected override void OnInitialized()
     {
-        SyncCoachHidden();
+        var user = HttpContextAccessor.HttpContext?.User;
+        _ssrBusinessAssistant = !RendererInfo.IsInteractive && AssistantChatHost.IsAvailableFor(user);
         Culture.Changed += OnCultureChanged;
         Navigation.LocationChanged += OnLocationChanged;
         Scope.Changed += OnScopeChanged;
     }
 
-    private void SyncCoachHidden()
-    {
-        var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
-        var path = relative.Split('?', '#')[0].TrimStart('/');
-        _hideCoach = MainLayout.IsDenseManagementCoachHidden(path);
-    }
-
     private void OnCultureChanged() => InvokeAsync(StateHasChanged);
     private void OnScopeChanged() => InvokeAsync(StateHasChanged);
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-        => _ = InvokeAsync(() =>
-        {
-            SyncCoachHidden();
-            StateHasChanged();
-        });
+        => InvokeAsync(StateHasChanged);
 
     public void Dispose()
     {
