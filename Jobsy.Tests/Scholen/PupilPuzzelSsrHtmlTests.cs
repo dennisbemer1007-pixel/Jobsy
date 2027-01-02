@@ -17,7 +17,8 @@ public sealed class PupilPuzzelSsrHtmlTests
         var culture = NlCulture();
         var registry = new PupilQuestionSetRegistry();
         const int seed = 4242;
-        var (_, answer) = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+        var answer = puzzle.Answer;
         var html = PupilPuzzelSsrHtml.BuildBody(
             "schelpenrij",
             culture,
@@ -32,6 +33,8 @@ public sealed class PupilPuzzelSsrHtmlTests
         Assert.Contains("data-ll-puzzle-mode=\"pattern\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-ll-puzzle-answer=\"{answer}\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-ll-schelp-choice=\"{answer}\"", html, StringComparison.Ordinal);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "data-ll-schelp-choice=").Count);
+        Assert.Contains("slot q", html, StringComparison.Ordinal);
         Assert.Contains("/leerling/werelden/img/schelp-2.png", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-ll-shell-index", html, StringComparison.Ordinal);
         Assert.Contains("Vind het patroon in de rij schelpen op het rif.", html, StringComparison.Ordinal);

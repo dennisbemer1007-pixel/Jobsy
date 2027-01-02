@@ -2362,7 +2362,7 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
         await Assertions.Expect(page.Locator("[data-ll-puzzle-phase=play]:not([hidden])")).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("[data-ll-puzzle-phase=play]:not([hidden]) .prev-row-box")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Vind het patroon in de rij schelpen op het rif." })).ToBeVisibleAsync();
-        Assert.Equal(3, await page.Locator(".ll-puzzle-schelp-choices [data-ll-schelp-choice]").CountAsync());
+        Assert.Equal(4, await page.Locator(".ll-puzzle-schelp-choices [data-ll-schelp-choice]").CountAsync());
 
         await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(artifactDir, "after-mid-game.png"), FullPage = true });
 

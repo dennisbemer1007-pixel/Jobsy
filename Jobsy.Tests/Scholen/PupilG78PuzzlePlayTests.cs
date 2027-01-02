@@ -26,15 +26,50 @@ public sealed class PupilG78PuzzlePlayTests
     }
 
     [Fact]
-    public void Schelpenrij_pattern_is_longer_than_legacy_and_deterministic()
+    public void Schelpenrij_is_deterministic_per_seed()
     {
-        var (rowA, ansA) = PupilG78PuzzlePlay.SchelpenrijPattern(42);
-        var (rowB, ansB) = PupilG78PuzzlePlay.SchelpenrijPattern(42);
-        Assert.Equal(rowA, rowB);
-        Assert.Equal(ansA, ansB);
-        Assert.InRange(rowA.Count, 5, 8);
-        Assert.InRange(ansA, 1, PupilG78PuzzlePlay.ShellTypeCount);
-        Assert.All(rowA, x => Assert.InRange(x, 1, PupilG78PuzzlePlay.ShellTypeCount));
+        var a = PupilG78PuzzlePlay.SchelpenrijPattern(42);
+        var b = PupilG78PuzzlePlay.SchelpenrijPattern(42);
+        Assert.Equal(a.FullSequence, b.FullSequence);
+        Assert.Equal(a.MissingIndex, b.MissingIndex);
+        Assert.Equal(a.Answer, b.Answer);
+        Assert.Equal(a.Choices, b.Choices);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7)]
+    [InlineData(42)]
+    [InlineData(90210)]
+    [InlineData(123456)]
+    public void Schelpenrij_visible_row_has_three_distinct_shells_and_is_never_constant(int seed)
+    {
+        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+        var visible = PupilG78PuzzlePlay.VisibleShells(puzzle);
+        Assert.InRange(puzzle.MissingIndex, 1, puzzle.FullSequence.Count - 2);
+        Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Count);
+        Assert.Equal(3, visible.Distinct().Count());
+        Assert.False(visible.All(x => x == visible[0]));
+        Assert.InRange(puzzle.Answer, 1, PupilG78PuzzlePlay.ShellTypeCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(19)]
+    [InlineData(90210)]
+    public void Schelpenrij_answer_is_unique_among_four_choices(int seed)
+    {
+        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+        Assert.Equal(1, puzzle.Choices.Count(c => c == puzzle.Answer));
+        Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Count);
+    }
+
+    [Fact]
+    public void Schelpenrij_differs_between_seeds()
+    {
+        var a = PupilG78PuzzlePlay.SchelpenrijPattern(100);
+        var b = PupilG78PuzzlePlay.SchelpenrijPattern(101);
+        Assert.NotEqual(a.FullSequence, b.FullSequence);
     }
 
     [Fact]
