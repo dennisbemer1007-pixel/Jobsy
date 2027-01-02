@@ -151,15 +151,15 @@ public static partial class PupilLeerlingJourneyEndpoints
         culture.InitializeFromRequest(http);
         var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
         var progress = await LoadProgressAsync(http, api, progressCache, ct);
-        if (progress?.QuestionSet == PupilQuestionSet.Groep78
+        var flag = await features.GetAsync(ct);
+        if (flag.PupilPassportV2Enabled
+            && progress?.QuestionSet == PupilQuestionSet.Groep78
             && progress.Completed
-            && !progress.FeedbackGegeven
-            && progress is not null)
+            && !progress.FeedbackGegeven)
         {
             return Results.Redirect("/leerling/feedback?from=dbj");
         }
 
-        var flag = await features.GetAsync(ct);
         if (!flag.PupilPassportV2Enabled)
         {
             var (disabledShell, disabledTheme) = ResolvePaspoortG78Shell(progress, g78PassportContent: false);
