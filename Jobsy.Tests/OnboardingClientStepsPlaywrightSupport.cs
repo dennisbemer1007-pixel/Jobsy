@@ -230,6 +230,7 @@ internal static class OnboardingClientStepsPlaywrightSupport
             HasDateOfBirth = true,
         };
         internal string? StoredDreamTitle { get; set; }
+        internal Func<string, string?>? KompasJsonOverride { get; set; }
         internal Dictionary<string, int> CompetencyAnswers { get; } = new(StringComparer.Ordinal);
         internal Dictionary<string, int> CareerAnswers { get; } = new(StringComparer.Ordinal);
         internal Dictionary<string, int> CultureAnswers { get; } = new(StringComparer.Ordinal);
@@ -609,7 +610,8 @@ internal static class OnboardingClientStepsPlaywrightSupport
             if (path.Contains("kompas", StringComparison.OrdinalIgnoreCase)
                 && request.Method == HttpMethod.Get)
             {
-                var json = IllustratedPagesApiStub.BuildJson(path, minimalPassportProfile: true);
+                var json = factory.KompasJsonOverride?.Invoke(path)
+                           ?? IllustratedPagesApiStub.BuildJson(path, minimalPassportProfile: true);
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json"),

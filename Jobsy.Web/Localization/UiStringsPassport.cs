@@ -21,9 +21,9 @@ public static class UiStringsPassport
         Add("Nav.Passport.Short",
             "Paspoort", "Passport", "Paszport", "Pașaport", "الجواز");
         Add("Nav.Discovery",
-            "De ontdekkingsreis", "The discovery journey", "Podróż odkrywcza", "Călătoria de descoperire", "رحلة الاكتشاف");
+            "Tests", "Tests", "Testy", "Teste", "الاختبارات");
         Add("Nav.Discovery.Short",
-            "Reis", "Journey", "Podróż", "Călătorie", "الرحلة");
+            "Tests", "Tests", "Testy", "Teste", "الاختبارات");
         // Passport-ON Banenkaart slot (legacy Nav.Search "Zoeken" kept for passport-OFF / other surfaces).
         Add("Nav.Banenkaart",
             "Banenkaart", "Job map", "Mapa ofert", "Hartă joburi", "خريطة الوظائف");
@@ -166,47 +166,47 @@ public static class UiStringsPassport
             "Gegevens", "Details", "Dane", "Date", "بيانات");
 
         Add("Passport.Bubble.Dna",
-            "Je hebt net een laag afgeworpen. Dit is wie eronder zat.",
-            "You just shed a layer. This is who was underneath.",
-            "Właśnie zrzuciłeś warstwę. Oto kto był pod spodem.",
-            "Tocmai ai lepădat un strat. Iată cine era dedesubt.",
-            "لقد خلعت طبقة للتو. هذا من كان تحتها.");
+            "Dit kwam uit je tests. Zo werk jij.",
+            "This came out of your tests. This is how you work.",
+            "To wynika z twoich testów. Tak pracujesz.",
+            "Asta a ieșit din testele tale. Așa lucrezi tu.",
+            "هذا ما أظهرته اختباراتك. هكذا تعمل.");
         Add("Passport.Bubble.DnaEmpty",
-            "Hier werp je je oude schaal af. Begin met een test.",
-            "Here you shed your old shell. Start with a test.",
-            "Tu zrzucasz starą skorupę. Zacznij od testu.",
-            "Aici lași cochilia veche. Începe cu un test.",
-            "هنا تخلع صدفتك القديمة. ابدأ باختبار.");
+            "Hier zie je wat uit je tests komt. Begin met een test.",
+            "Here you see what your tests show. Start with a test.",
+            "Tutaj widzisz wyniki swoich testów. Zacznij od testu.",
+            "Aici vezi ce arată testele tale. Începe cu un test.",
+            "هنا ترى نتائج اختباراتك. ابدأ باختبار.");
         Add("Passport.Bubble.Tests",
-            "Niet zoeken aan de oppervlakte. Duik dieper.",
-            "Don’t skim the surface. Dive deeper.",
-            "Nie szukaj po powierzchni. Zanurz się głębiej.",
-            "Nu căuta la suprafață. Scufundă-te mai adânc.",
-            "لا تبحث على السطح. اغص أعمق.");
+            "Hier staan al je tests. Je kunt altijd verder.",
+            "All your tests are here. You can always continue.",
+            "Tu są wszystkie twoje testy. Zawsze możesz kontynuować.",
+            "Aici sunt toate testele tale. Poți continua oricând.",
+            "هنا كل اختباراتك. يمكنك المتابعة دائمًا.");
         Add("Passport.Bubble.Fit",
-            "Je antennes wijzen deze kant op. Twijfel je? Typ een baan, ik kijk mee.",
-            "Your antennae point this way. Not sure? Type a job and I’ll look with you.",
-            "Twoje czułki wskazują tę stronę. Wątpisz? Wpisz stanowisko, spojrzę razem z tobą.",
-            "Antenele tale arată încoace. Ai îndoieli? Scrie un job, mă uit cu tine.",
-            "هوائياتك تشير إلى هنا. متردد؟ اكتب وظيفة وأتابع معك.");
+            "Twijfel je over een baan? Typ de naam, dan kijken we samen of hij past.",
+            "Not sure about a job? Type its name and we check together if it fits.",
+            "Nie masz pewności co do pracy? Wpisz nazwę, a sprawdzimy razem, czy pasuje.",
+            "Nu ești sigur de un job? Scrie numele și verificăm împreună dacă se potrivește.",
+            "هل أنت متردد بشأن وظيفة؟ اكتب اسمها ونتحقق معًا إن كانت تناسبك.");
         Add("Passport.Bubble.Career",
-            "Elke stap is een stukje nieuwe schaal dat aangroeit.",
-            "Every step is a bit of new shell growing.",
-            "Każdy krok to kawałek nowej skorupy, która narasta.",
-            "Fiecare pas e un pic de cochilie nouă care crește.",
-            "كل خطوة قطعة صدفة جديدة تنمو.");
+            "Elke stap brengt je dichter bij je doel.",
+            "Every step brings you closer to your goal.",
+            "Każdy krok przybliża cię do celu.",
+            "Fiecare pas te aduce mai aproape de scopul tău.",
+            "كل خطوة تقربك من هدفك.");
         Add("Passport.Bubble.Proof",
-            "Dit is je nieuwe, sterkere schaal. Alles wat je deed telt, ook mantelzorg.",
-            "This is your new, stronger shell. Everything you did counts, including care work.",
-            "To twoja nowa, mocniejsza skorupa. Wszystko się liczy, także opieka.",
-            "Aceasta e cochilia ta nouă, mai puternică. Tot ce ai făcut contează, inclusiv îngrijirea.",
-            "هذه صدفتك الجديدة الأقوى. كل ما فعلته يحسب، بما فيه الرعاية.");
+            "Laat zien wat je kunt. Alles wat je deed telt, ook mantelzorg.",
+            "Show what you can do. Everything you did counts, including care work.",
+            "Pokaż, co potrafisz. Wszystko się liczy, także opieka.",
+            "Arată ce știi să faci. Tot ce ai făcut contează, inclusiv îngrijirea.",
+            "أظهر ما تستطيع فعله. كل ما فعلته يحسب، بما فيه الرعاية.");
         Add("Passport.Bubble.Data",
-            "Jouw schaal, jouw regels. Jij bepaalt wie wat ziet.",
-            "Your shell, your rules. You decide who sees what.",
-            "Twoja skorupa, twoje zasady. Ty decydujesz, kto co widzi.",
-            "Cochilia ta, regulile tale. Tu decizi cine ce vede.",
-            "صدفتك، قواعدك. أنت تقرر من يرى ماذا.");
+            "Jij bepaalt wie wat ziet.",
+            "You decide who sees what.",
+            "Ty decydujesz, kto co widzi.",
+            "Tu decizi cine ce vede.",
+            "أنت تقرر من يرى ماذا.");
 
         Add("Passport.Dna.Eyebrow",
             "Onder je schaal", "Under your shell", "Pod skorupą", "Sub cochilie", "تحت صدفتك");
@@ -276,11 +276,11 @@ public static class UiStringsPassport
         Add("Passport.Fit.Title",
             "Past deze baan bij mij?", "Does this job fit me?", "Czy ta praca do mnie pasuje?", "Mi se potrivește jobul?", "هل تناسبني هذه الوظيفة؟");
         Add("Passport.Fit.Subtitle",
-            "Vind de omgeving waar jouw antennes tot rust komen.",
-            "Find the place where your antennae can settle.",
-            "Znajdź miejsce, w którym twoje czułki mogą odpocząć.",
-            "Găsește locul unde antenele tale se liniștesc.",
-            "اعثر على المكان الذي تهدأ فيه هوائياتك.");
+            "Vind werk waar jij je thuis voelt.",
+            "Find work where you feel at home.",
+            "Znajdź pracę, w której czujesz się dobrze.",
+            "Găsește munca în care te simți bine.",
+            "اعثر على عمل تشعر فيه بالراحة.");
         Add("Passport.Fit.Placeholder",
             "Bijv. verpleegkundige, juf, chauffeur…",
             "E.g. nurse, teacher, driver…",
@@ -296,7 +296,11 @@ public static class UiStringsPassport
         Add("Passport.Fit.Similar",
             "Vergelijkbare functies ›", "Similar roles ›", "Podobne stanowiska ›", "Roluri similare ›", "وظائف مشابهة ›");
         Add("Passport.Fit.Result.Antennas",
-            "Wat je antennes zeggen", "What your antennae say", "Co mówią czułki", "Ce spun antenele", "ماذا تقول هوائياتك");
+            "Wat bij je past",
+            "What suits you",
+            "Co do ciebie pasuje",
+            "Ce ți se potrivește",
+            "ما يناسبك");
         Add("Passport.Fit.Result.Claws",
             "Stappen die je al hebt", "Steps you already have", "Kroki, które już masz", "Pași pe care îi ai deja", "خطوات لديك بالفعل");
         Add("Passport.Fit.Result.Growing",
@@ -314,11 +318,11 @@ public static class UiStringsPassport
         Add("Passport.Fit.CultureTitle",
             "Cultuur: {0}", "Culture: {0}", "Kultura: {0}", "Cultură: {0}", "الثقافة: {0}");
         Add("Passport.Fit.CultureSub",
-            "Hier komen jouw antennes tot rust",
-            "This is where your antennae settle",
-            "Tu twoje czułki odpoczywają",
-            "Aici antenele tale se liniștesc",
-            "هنا تهدأ هوائياتك");
+            "Hier voel je je thuis",
+            "Where you feel at home",
+            "Tu czujesz się jak w domu",
+            "Aici te simți ca acasă",
+            "هنا تشعر بالراحة");
         Add("Passport.Fit.DoCultureScan",
             "Doe de cultuurscan", "Take the culture scan", "Zrób skan kultury", "Fă scanarea de cultură", "أجرِ مسح الثقافة");
         Add("Passport.Fit.VacanciesTitle",
@@ -630,7 +634,11 @@ public static class UiStringsPassport
 
         // Bewijzen tab
         Add("Passport.Proof.ScaleTitle",
-            "Je nieuwe schaal", "Your new shell", "Twoja nowa skorupa", "Cochilia ta nouă", "صدفتك الجديدة");
+            "Jouw bewijs",
+            "Your proof",
+            "Twoje dowody",
+            "Dovezile tale",
+            "أدلتك");
         Add("Passport.Proof.CountLabel",
             "{0} bewijzen · steeds steviger",
             "{0} proofs · getting stronger",
@@ -660,47 +668,47 @@ public static class UiStringsPassport
         Add("Passport.Proof.Hard",
             "Hard", "Firm", "Twarda", "Tare", "صلبة");
         Add("Passport.Proof.HintHard",
-            "Je schaal is hard. Mooi zo.",
-            "Your shell is hard. Well done.",
-            "Twoja skorupa jest twarda. Super.",
-            "Cochilia ta e tare. Bravo.",
-            "صدفتك صلبة. أحسنت.");
+            "Je bewijs is sterk. Mooi zo.",
+            "Your proof is strong. Well done.",
+            "Twoje dowody są mocne. Super.",
+            "Dovezile tale sunt puternice. Bravo.",
+            "أدلتك قوية. أحسنت.");
         Add("Passport.Proof.HintOneReference",
-            "Nog {0} recensie, dan is je schaal hard.",
-            "{0} more review and your shell is hard.",
-            "Jeszcze {0} recenzja, a skorupa będzie twarda.",
-            "Încă {0} recenzie și cochilia e tare.",
-            "مراجعة واحدة أخرى ({0}) وتصير صدفتك صلبة.");
+            "Nog {0} recensie, dan is je bewijs sterk.",
+            "{0} more review and your proof is strong.",
+            "Jeszcze {0} recenzja, a twoje dowody będą mocne.",
+            "Încă {0} recenzie și dovezile tale sunt puternice.",
+            "مراجعة واحدة أخرى ({0}) وتصبح أدلتك قوية.");
         Add("Passport.Proof.HintOneCertificate",
-            "Nog {0} certificaat, dan is je schaal hard.",
-            "{0} more certificate and your shell is hard.",
-            "Jeszcze {0} certyfikat, a skorupa będzie twarda.",
-            "Încă {0} certificat și cochilia e tare.",
-            "شهادة واحدة أخرى ({0}) وتصير صدفتك صلبة.");
+            "Nog {0} certificaat, dan is je bewijs sterk.",
+            "{0} more certificate and your proof is strong.",
+            "Jeszcze {0} certyfikat, a twoje dowody będą mocne.",
+            "Încă {0} certificat și dovezile tale sunt puternice.",
+            "شهادة واحدة أخرى ({0}) وتصبح أدلتك قوية.");
         Add("Passport.Proof.HintOneEmployer",
-            "Nog {0} werkgever, dan is je schaal hard.",
-            "{0} more employer and your shell is hard.",
-            "Jeszcze {0} pracodawca, a skorupa będzie twarda.",
-            "Încă {0} angajator și cochilia e tare.",
-            "صاحب عمل آخر ({0}) وتصير صدفتك صلبة.");
+            "Nog {0} werkgever, dan is je bewijs sterk.",
+            "{0} more employer and your proof is strong.",
+            "Jeszcze {0} pracodawca, a twoje dowody będą mocne.",
+            "Încă {0} angajator și dovezile tale sunt puternice.",
+            "صاحب عمل آخر ({0}) وتصبح أدلتك قوية.");
         Add("Passport.Proof.HintOneEducation",
-            "Nog {0} opleiding, dan is je schaal hard.",
-            "{0} more education and your shell is hard.",
-            "Jeszcze {0} wykształcenie, a skorupa będzie twarda.",
-            "Încă {0} studii și cochilia e tare.",
-            "مؤهل آخر ({0}) وتصير صدفتك صلبة.");
+            "Nog {0} opleiding, dan is je bewijs sterk.",
+            "{0} more education and your proof is strong.",
+            "Jeszcze {0} wykształcenie, a twoje dowody będą mocne.",
+            "Încă {0} studii și dovezile tale sunt puternice.",
+            "مؤهل آخر ({0}) وتصبح أدلتك قوية.");
         Add("Passport.Proof.HintOneCv",
-            "Nog je eigen CV, dan is je schaal hard.",
-            "Add your own CV and your shell is hard.",
-            "Dodaj własne CV, a skorupa będzie twarda.",
-            "Adaugă CV-ul tău și cochilia e tare.",
-            "أضف سيرتك الذاتية وتصير صدفتك صلبة.");
+            "Nog je eigen cv, dan is je bewijs sterk.",
+            "Add your own CV and your proof is strong.",
+            "Dodaj własne CV, a twoje dowody będą mocne.",
+            "Adaugă CV-ul tău și dovezile tale sunt puternice.",
+            "أضف سيرتك الذاتية وتصبح أدلتك قوية.");
         Add("Passport.Proof.HintTwo",
-            "Nog {0} {1} en {2} {3}, dan is je schaal hard.",
-            "{0} more {1} and {2} {3}, then your shell is hard.",
-            "Jeszcze {0} {1} i {2} {3}, a skorupa będzie twarda.",
-            "Încă {0} {1} și {2} {3}, și cochilia e tare.",
-            "ما زال {0} {1} و{2} {3}، ثم تصير صدفتك صلبة.");
+            "Nog {0} {1} en {2} {3}, dan is je bewijs sterk.",
+            "{0} more {1} and {2} {3}, then your proof is strong.",
+            "Jeszcze {0} {1} i {2} {3}, a twoje dowody będą mocne.",
+            "Încă {0} {1} și {2} {3}, și dovezile tale sunt puternice.",
+            "ما زال {0} {1} و{2} {3}، ثم تصبح أدلتك قوية.");
         Add("Passport.Proof.Noun.Reference",
             "recensie", "review", "recenzja", "recenzie", "مراجعة");
         Add("Passport.Proof.Noun.Certificate",

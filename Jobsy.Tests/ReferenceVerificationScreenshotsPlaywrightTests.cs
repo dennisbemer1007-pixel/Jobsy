@@ -1340,9 +1340,7 @@ public sealed class ReferenceVerificationScreenshotsPlaywrightTests
             await PlaywrightCookieConsent.AcceptAsync(context);
             var page = await context.NewPageAsync();
             await LoginAsync(page, baseUrl, Email);
-            await page.GotoAsync($"{baseUrl}/candidate/paspoort", new() { WaitUntil = WaitUntilState.NetworkIdle });
-            await page.WaitForSelectorAsync("#passport-tab-dna", new() { Timeout = 20_000 });
-            await page.Locator("#passport-tab-dna").ClickAsync();
+            await page.GotoAsync($"{baseUrl}/candidate/paspoort?tab=dna", new() { WaitUntil = WaitUntilState.NetworkIdle });
             await page.WaitForSelectorAsync(".passport-dna__grid", new() { Timeout = 15_000 });
             await Task.Delay(400);
             await PlaywrightScreenshotSanitizer.CaptureFullPageAsync(
@@ -1387,9 +1385,7 @@ public sealed class ReferenceVerificationScreenshotsPlaywrightTests
             await PlaywrightCookieConsent.AcceptAsync(context);
             var page = await context.NewPageAsync();
             await LoginAsync(page, baseUrl, Email);
-            await page.GotoAsync($"{baseUrl}/candidate/paspoort", new() { WaitUntil = WaitUntilState.NetworkIdle });
-            await page.WaitForSelectorAsync("#passport-tab-dna", new() { Timeout = 20_000 });
-            await page.Locator("#passport-tab-dna").ClickAsync();
+            await page.GotoAsync($"{baseUrl}/candidate/paspoort?tab=dna", new() { WaitUntil = WaitUntilState.NetworkIdle });
             await page.WaitForSelectorAsync(".passport-dna__grid", new() { Timeout = 15_000 });
             await page.EvaluateAsync("() => window.scrollTo(0, 0)");
             await Task.Delay(400);

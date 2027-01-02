@@ -31,7 +31,7 @@ public sealed class OntdekkingsreisAccFixPlaywrightTests : IAsyncLifetime
     [Theory]
     [InlineData(false, 1280, 720)]
     [InlineData(true, 390, 844)]
-    public async Task Acc_fixes_redirect_shed_post_and_mobile_haltes(bool mobile, int width, int height)
+    public async Task Acc_fixes_redirect_tests_list_and_shed_post(bool mobile, int width, int height)
     {
         await using var factory = new OnboardingClientStepsPlaywrightSupport.ClientStepsWebFactory();
         factory.WelcomeDismissed = true;
@@ -66,37 +66,18 @@ public sealed class OntdekkingsreisAccFixPlaywrightTests : IAsyncLifetime
         _ = await page.GotoAsync(root + "/__test/sign-in?return=" + Uri.EscapeDataString("/candidate/ontdekkingsreis"));
         await page.WaitForURLAsync(u => u.Contains("stap=overview", StringComparison.OrdinalIgnoreCase), new() { Timeout = 90_000 });
         await page.Locator("[data-testid=\"discovery-overview-route\"]").WaitForAsync(new() { Timeout = 60_000 });
-        await page.WaitForFunctionAsync(
-            "() => document.querySelector('[data-discovery-ssr=\"1\"]')?.dataset.discoveryHaltesBound === '1'",
-            null,
-            new() { Timeout = 30_000 });
+        Assert.Equal(4, await page.Locator("[data-testid=\"discovery-tests-list\"] li").CountAsync());
 
         await page.GotoAsync(
             $"{root}/candidate/ontdekkingsreis?stap=overview&fase=kust",
             new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await page.Locator("[data-testid=\"discovery-overview-route\"]").WaitForAsync(new() { Timeout = 45_000 });
-        await page.WaitForFunctionAsync(
-            "() => document.querySelector('[data-discovery-ssr=\"1\"]')?.dataset.discoveryHaltesBound === '1'",
-            null,
-            new() { Timeout = 30_000 });
+        await page.Locator("[data-testid=\"discovery-tests-list\"]").WaitForAsync(new() { Timeout = 45_000 });
 
-        if (mobile)
-        {
-            await DiscoveryMobileLayoutAssert.AssertMobile390LayoutAsync(page);
-        }
-
-        await DiscoveryHalteTapAssert.AssertHalteTapDoesNotReloadAsync(page, mobile);
-
-        await page.GotoAsync(root + "/candidate/ontdekkingsreis?stap=overview&fase=diep");
-        await page.Locator("[data-testid=\"discovery-overview-route\"]").WaitForAsync();
-        var adjust = mobile
-            ? page.Locator(".discovery-mobile-stop.is-open .journey-route__adjust[href*='stap=7']").First
-            : page.Locator(".discovery-phase-panel.is-active .journey-route__adjust[href*='stap=7']").First;
-        await adjust.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
-        await adjust.ClickAsync(new() { Force = mobile });
-        await page.WaitForURLAsync(u => u.Contains("stap=7", StringComparison.OrdinalIgnoreCase), new() { Timeout = 45_000 });
-        Assert.DoesNotContain("stap=overview", page.Url, StringComparison.OrdinalIgnoreCase);
-        await page.Locator("[data-testid=\"discovery-test-step\"]").WaitForAsync(new() { Timeout = 60_000 });
+        var more = page.Locator("[data-testid=\"discovery-tests-list\"] a[href*='stap=shed-7']").First;
+        await more.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 45_000 });
+        await more.ClickAsync();
+        await page.WaitForURLAsync(u => u.Contains("stap=shed-7", StringComparison.OrdinalIgnoreCase), new() { Timeout = 45_000 });
+        await page.Locator("[data-testid=\"discovery-shed\"]").WaitForAsync(new() { Timeout = 60_000 });
 
         await page.GotoAsync(root + "/candidate/ontdekkingsreis?stap=shed-7");
         await page.Locator("[data-testid=\"discovery-shed\"]").WaitForAsync(new() { Timeout = 60_000 });
@@ -116,11 +97,8 @@ public sealed class OntdekkingsreisAccFixPlaywrightTests : IAsyncLifetime
             Assert.DoesNotContain("Er ging iets mis", await page.ContentAsync(), StringComparison.OrdinalIgnoreCase);
         }
 
-        await page.GotoAsync(root + "/candidate/ontdekkingsreis?stap=overview&fase=kust");
-        await page.Locator("[data-testid=\"discovery-overview-route\"]").WaitForAsync(new() { Timeout = 60_000 });
-        if (!mobile)
-        {
-            await DiscoveryRouteLabelPathAssert.AssertLabelsClearOfRoutePathAsync(page, mobile);
-        }
+        await page.GotoAsync(root + "/candidate/ontdekkingsreis?stap=overview");
+        await page.Locator("[data-testid=\"discovery-tests-list\"]").WaitForAsync(new() { Timeout = 60_000 });
+        Assert.DoesNotContain("Er ging iets mis", await page.ContentAsync(), StringComparison.OrdinalIgnoreCase);
     }
 }

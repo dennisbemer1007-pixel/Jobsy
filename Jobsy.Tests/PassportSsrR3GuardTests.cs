@@ -3,20 +3,22 @@ namespace Jobsy.Tests;
 public sealed class PassportSsrR3GuardTests
 {
     [Fact]
-    public void Passport_ssr_shell_matches_r3_markers()
+    public void Passport_ssr_shell_matches_plain_markers()
     {
         var root = FindRepoRoot();
         var shells = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrShells.cs"));
-        Assert.Contains("cand-hero--passport-plain", File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrHeroHtml.cs")), StringComparison.Ordinal);
-        Assert.Contains("passport-lobsy-tip", File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrPanelsHtml.cs")), StringComparison.Ordinal);
-        Assert.Contains("passport-dna-ring", File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrRingHtml.cs")), StringComparison.Ordinal);
-        Assert.Contains("data-passport-tab", shells, StringComparison.Ordinal);
+        var plain = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportPlainHtml.cs"));
+        Assert.Contains("pp-plain", shells, StringComparison.Ordinal);
+        Assert.Contains("PassportPlainHtml.AppendHome", shells, StringComparison.Ordinal);
         Assert.Contains("data-passport-panel", shells, StringComparison.Ordinal);
-        Assert.Contains("passport-ssr-tabs.js", shells, StringComparison.Ordinal);
-        Assert.Contains("data-passport-tab-order", shells, StringComparison.Ordinal);
-        Assert.Contains("bindTabListKeys", File.ReadAllText(Path.Combine(root, "Jobsy.Web/wwwroot/js/passport-ssr-tabs.js")), StringComparison.Ordinal);
+        Assert.Contains("passport-next-step", plain, StringComparison.Ordinal);
+        Assert.Contains("passport-steps", plain, StringComparison.Ordinal);
+        Assert.Contains("passport-side-links", plain, StringComparison.Ordinal);
+        Assert.Contains("pp-dl", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-passport-tab-order", shells, StringComparison.Ordinal);
+        Assert.DoesNotContain("passport-ssr-tabs.js", shells, StringComparison.Ordinal);
         Assert.DoesNotContain("KreeftReiskaartHtml", shells, StringComparison.Ordinal);
-        Assert.Contains("passport-card__facts", File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrPanelsHtml.cs")), StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(root, "Jobsy.Web/wwwroot/js/passport-ssr-tabs.js")));
     }
 
     [Fact]
@@ -24,10 +26,9 @@ public sealed class PassportSsrR3GuardTests
     {
         var root = FindRepoRoot();
         var shells = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrShells.cs"));
-        var tests = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrTestsHtml.cs"));
-        Assert.Contains("PassportSsrTestsHtml.Append", shells, StringComparison.Ordinal);
-        Assert.Contains("passport-tests__layout", tests, StringComparison.Ordinal);
-        Assert.Contains("TestsOverviewBuilder.FromKompas", tests, StringComparison.Ordinal);
+        var list = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PlainTestListHtml.cs"));
+        Assert.Contains("PlainTestListHtml.FromOverview(TestsOverviewBuilder.FromKompas", shells, StringComparison.Ordinal);
+        Assert.Contains("pp-tests", list, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -66,24 +67,28 @@ public sealed class PassportSsrR3GuardTests
     }
 
     [Fact]
-    public void Passport_dna_polish_shells_poles_and_preview()
+    public void Passport_dna_panel_has_poles_and_no_shells()
     {
         var root = FindRepoRoot();
         var panels = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrPanelsHtml.cs"));
         var shells = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrShells.cs"));
-        Assert.Contains("passport-shells__row", panels, StringComparison.Ordinal);
+        Assert.DoesNotContain("passport-shells__row", panels, StringComparison.Ordinal);
         Assert.Contains("pole-sliders", panels, StringComparison.Ordinal);
         Assert.Contains("data-read-aloud-text", panels, StringComparison.Ordinal);
-        Assert.Contains("PassportSsrEmployerPreviewHtml", shells, StringComparison.Ordinal);
         Assert.Contains("passport-ssr-extras.js", shells, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Passport_ssr_tabs_script_is_registered()
+    public void Passport_plain_assets_are_registered()
     {
         var root = FindRepoRoot();
         var versions = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Hosting/wwwroot-asset-versions.json"));
-        Assert.Contains("js/passport-ssr-tabs.js", versions, StringComparison.Ordinal);
+        Assert.Contains("css/features/mijn-paspoort.css", versions, StringComparison.Ordinal);
+        var css = File.ReadAllText(Path.Combine(root, "Jobsy.Web/wwwroot/css/features/mijn-paspoort.css"));
+        Assert.Contains(".pp-plain", css, StringComparison.Ordinal);
+        Assert.Contains(".pp-steps", css, StringComparison.Ordinal);
+        Assert.Contains("js/passport-ssr-extras.js", versions, StringComparison.Ordinal);
+        Assert.DoesNotContain("js/passport-ssr-tabs.js", versions, StringComparison.Ordinal);
     }
 
     private static string FindRepoRoot()

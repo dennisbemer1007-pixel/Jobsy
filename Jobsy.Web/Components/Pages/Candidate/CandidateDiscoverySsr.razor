@@ -43,7 +43,6 @@
         var query = QueryHelpers.ParseQuery(http.Request.QueryString.Value ?? "");
         query.TryGetValue("stap", out var stapValues);
         query.TryGetValue("diepte", out var diepteValues);
-        query.TryGetValue("fase", out var faseValues);
         query.TryGetValue("q", out var qValues);
         query.TryGetValue("error", out var errorValues);
 
@@ -66,11 +65,9 @@
             Api,
             FeatureFlags,
             Culture,
-            OverviewCache,
             bootstrap.State,
             bootstrap.Draft,
             stapValues.FirstOrDefault(),
-            faseValues.FirstOrDefault(),
             diepteValues.FirstOrDefault(),
             http.RequestAborted);
 
@@ -96,7 +93,6 @@
             bootstrap,
             stapValues.FirstOrDefault(),
             diepteValues.FirstOrDefault(),
-            faseValues.FirstOrDefault(),
             qValues.FirstOrDefault(),
             errorValues.FirstOrDefault(),
             http.RequestAborted);

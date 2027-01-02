@@ -16,26 +16,25 @@ public sealed class R9cPaspoortBewaardGuardTests
     }
 
     [Fact]
-    public void Passport_tabs_script_strips_check_and_prevents_full_navigation()
+    public void Passport_side_links_use_clean_tab_urls_without_check_param()
     {
         var root = TestRepo.FindRoot();
-        var js = File.ReadAllText(Path.Combine(root, "Jobsy.Web/wwwroot/js/passport-ssr-tabs.js"));
-        Assert.Contains("TAB_ONLY_PARAMS", js, StringComparison.Ordinal);
-        Assert.Contains("\"check\"", js, StringComparison.Ordinal);
-        Assert.Contains("e.preventDefault()", js, StringComparison.Ordinal);
-        Assert.Contains("bindPaspoortTabLinks", js, StringComparison.Ordinal);
-        Assert.Contains("stripPassportQueryNoise", js, StringComparison.Ordinal);
+        var plain = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportPlainHtml.cs"));
+        Assert.Contains("PassportRedirects.BuildPassportUrl(PassportTabs.Tests)", plain, StringComparison.Ordinal);
+        Assert.Contains("PassportRedirects.BuildPassportUrl(PassportTabs.Proof)", plain, StringComparison.Ordinal);
+        Assert.Contains("PassportRedirects.BuildPassportUrl(PassportTabs.Fit)", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("check=", plain, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Passport_proof_and_data_ctas_use_tab_links_without_enhance_nav()
     {
         var root = TestRepo.FindRoot();
-        var shells = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrShells.cs"));
+        var plain = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportPlainHtml.cs"));
         var fit = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Passport/PassportSsrFitHtml.cs"));
-        Assert.Contains("data-passport-tab-link=\\\"proof\\\"", shells, StringComparison.Ordinal);
+        Assert.Contains("data-passport-link=\\\"", plain, StringComparison.Ordinal);
         Assert.Contains("data-passport-tab-link=\\\"data\\\"", fit, StringComparison.Ordinal);
-        Assert.Contains("data-enhance-nav=\\\"false\\\"", shells, StringComparison.Ordinal);
+        Assert.Contains("data-enhance-nav=\\\"false\\\" data-testid=\\\"passport-edit-data\\\"", plain, StringComparison.Ordinal);
     }
 
     [Fact]

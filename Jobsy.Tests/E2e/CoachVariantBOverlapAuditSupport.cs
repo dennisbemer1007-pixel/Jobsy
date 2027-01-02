@@ -39,6 +39,7 @@ internal static class CoachVariantBOverlapAuditSupport
         new("onboarding-step-10", "/candidate/start?step=10", "onboarding.e2e@jobsy.local"),
         new("onboarding-kompas-ready", "/candidate/start/kompas", "onboarding.e2e@jobsy.local"),
         new("candidate-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail),
+        new("candidate-tests", "/candidate/ontdekkingsreis", KbE2e.DefaultCompleteEmail),
         new("candidate-banenkaart", "/banenkaart", KbE2e.DefaultCompleteEmail),
         new("candidate-saved", "/candidate/liked", KbE2e.DefaultCompleteEmail),
         new("candidate-settings", "/candidate/settings", KbE2e.DefaultCompleteEmail),

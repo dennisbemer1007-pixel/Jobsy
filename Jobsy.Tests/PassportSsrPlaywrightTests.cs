@@ -49,21 +49,20 @@ public sealed class PassportSsrPlaywrightTests : IAsyncLifetime
         await page.GotoAsync(root + "/__test/sign-in?return=" + Uri.EscapeDataString("/candidate/paspoort?tab=dna"));
         await PlaywrightCookieConsent.AcceptOnPageAsync(page);
         await page.GetByTestId("passport-page-ssr").WaitForAsync(new() { Timeout = 60_000 });
-        await Assertions.Expect(page.GetByTestId("passport-footer-nav").Locator("a[href=\"/candidate/kompas\"]")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("passport-side-links").Locator("a[data-passport-link=\"tests\"]")).ToBeVisibleAsync();
+        Assert.Equal(0, await page.Locator(".passport-tabs, [data-testid=passport-footer-nav]").CountAsync());
 
-        if (mobile)
+        foreach (var tab in new[] { "tests", "proof", "dna", "data" })
         {
-            var scrollable = await page.Locator(".passport-tabs").EvaluateAsync<bool>(
-                "el => el.scrollWidth > el.clientWidth + 4");
-            Assert.True(scrollable, "Passport tabs should scroll horizontally on mobile.");
-        }
-
-        foreach (var tab in new[] { "dna", "tests", "career", "proof", "data" })
-        {
-            await page.Locator($"a.passport-tab[href*=\"tab={tab}\"]").First.ClickAsync();
+            await page.GetByTestId("passport-side-links").Locator($"a[data-passport-link=\"{tab}\"]").ClickAsync();
             await page.WaitForURLAsync($"**/candidate/paspoort?tab={tab}**");
-            await page.GetByTestId("passport-page-ssr").WaitForAsync();
+            await page.Locator($"[data-testid=passport-page-ssr][data-passport-view={tab}]").WaitForAsync();
         }
+
+        await page.GotoAsync(root + "/candidate/paspoort?tab=career");
+        await page.Locator("[data-testid=passport-page-ssr][data-passport-view=career]").WaitForAsync();
+        await page.GotoAsync(root + "/candidate/paspoort?tab=data");
+        await page.Locator("[data-testid=passport-page-ssr][data-passport-view=data]").WaitForAsync();
 
         await page.Locator("[data-testid=passport-data-phone]").WaitForAsync();
         await page.Locator("[data-testid=passport-data-first-name]").FillAsync("Paspoort");

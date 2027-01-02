@@ -12,7 +12,7 @@ public class MijnPaspoortPlaywrightTests
         var shells = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Passport", "PassportSsrShells.cs"));
         Assert.Contains("[NoBlazorRuntime]", page, StringComparison.Ordinal);
         Assert.Contains("AppendFitPanel", shells, StringComparison.Ordinal);
-        Assert.Contains("AppendCareerPanel", shells, StringComparison.Ordinal);
+        Assert.Contains("PassportSsrCareerHtml.Append", shells, StringComparison.Ordinal);
         Assert.DoesNotContain("<RoleFitCheckPanel", page, StringComparison.Ordinal);
 
         var fit = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Components", "Candidate", "Passport", "PassportFitTab.razor"));
@@ -90,7 +90,7 @@ public class MijnPaspoortPlaywrightTests
     {
         var shells = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Passport", "PassportSsrShells.cs"));
         Assert.Contains("AppendTestsPanel", shells, StringComparison.Ordinal);
-        Assert.Contains("/profiel/tests/competence", shells, StringComparison.Ordinal);
+        Assert.Contains("/profiel/tests/competentie", shells, StringComparison.Ordinal);
         var tab = File.ReadAllText(Path.Combine(FindRepoRoot(), "Jobsy.Web", "Components", "Candidate", "Passport", "PassportTestsTab.razor"));
         Assert.Contains("TestsOverviewBuilder", tab, StringComparison.Ordinal);
         Assert.Contains("CourseSuggestionBlock", tab, StringComparison.Ordinal);

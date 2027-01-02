@@ -19,6 +19,22 @@
     });
   }
 
+  function bindStoryToggle(root) {
+    root.querySelectorAll("[data-passport-story-toggle]").forEach(function (btn) {
+      if (btn.getAttribute("data-passport-story-bound") === "1") return;
+      btn.setAttribute("data-passport-story-bound", "1");
+      btn.addEventListener("click", function () {
+        var block = root.querySelector("[data-passport-story]");
+        if (!block) return;
+        var expanded = block.classList.toggle("is-expanded");
+        block.classList.toggle("is-clamped", !expanded);
+        btn.textContent = expanded
+          ? btn.getAttribute("data-label-less") || btn.textContent
+          : btn.getAttribute("data-label-more") || btn.textContent;
+      });
+    });
+  }
+
   function bindRefTip(root) {
     root.querySelectorAll("[data-ref-verif-tip-dismiss]").forEach(function (btn) {
       if (btn.getAttribute("data-ref-tip-bound") === "1") return;
@@ -95,6 +111,7 @@
     var root = document.querySelector("[data-passport-ssr]");
     if (!root) return;
     bindReadAloud(root);
+    bindStoryToggle(root);
     bindRefTip(root);
     bindPassportPdfLinks(root);
   }

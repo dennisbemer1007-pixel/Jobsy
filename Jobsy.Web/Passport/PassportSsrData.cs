@@ -13,6 +13,8 @@ internal static class PassportSsrData
 {
     internal sealed record PageData(
         string ActiveTab,
+        bool IsHome,
+        PassportHomeModel.Model Home,
         string? ErrorMessage,
         bool Saved,
         FeatureFlagSnapshot Flags,
@@ -20,18 +22,14 @@ internal static class PassportSsrData
         CandidateKompasState? Kompas,
         CandidateDnaSummary? Dna,
         PassportSsrDisplay.CardModel Card,
-        PassportSsrDisplay.OverviewModel Overview,
         PassportSsrDisplay.DnaPanelModel DnaPanel,
         string? FirstName,
-        int TestsNextStepCount,
-        string? DreamTitle,
         bool FromDiscovery,
         PassportSsrFitHtml.Panel? FitPanel,
         bool ProactiveMatchingEnabled,
-        PassportSsrCareerHtml.Panel CareerPanel,
-        PassportSsrProofHtml.Panel ProofPanel,
-        PassportSsrSkillsHtml.Panel? SkillsPanel,
-        IReadOnlyList<JobsyApiClient.SkillConfirmationPartnerSkillItem> PartnerSkills);
+        PassportSsrCareerHtml.Panel? CareerPanel,
+        PassportSsrProofHtml.Panel? ProofPanel,
+        PassportSsrSkillsHtml.Panel? SkillsPanel);
 
     internal static async Task<PageData?> LoadAsync(
         JobsyApiClient api,
@@ -51,17 +49,19 @@ internal static class PassportSsrData
         }
 
         var tab = PassportTabs.Normalize(tabRaw);
+        var isHome = string.IsNullOrWhiteSpace(tabRaw);
         var dnaTask = api.GetMyKompasDnaResultAsync(cancellationToken);
         var kompasTask = api.GetMyKompasResultAsync(cancellationToken);
         var profileTask = api.GetMyProfileAsync(cancellationToken);
-        var careerTask = api.GetCareerPathAsync(cancellationToken);
         var applicationsTask = api.GetMyApplicationsAsync(cancellationToken);
-        await Task.WhenAll(dnaTask, kompasTask, profileTask, careerTask, applicationsTask);
+        var likesTask = isHome && flags.EmployersEnabled
+            ? LoadLikeCountAsync(api, cancellationToken)
+            : Task.FromResult(0);
+        await Task.WhenAll(dnaTask, kompasTask, profileTask, applicationsTask, likesTask);
 
         var dnaResult = await dnaTask;
         var kompasResult = await kompasTask;
         var profile = await profileTask ?? new MeProfile();
-        var career = await careerTask;
 
         CandidateDnaSummary? dna = !dnaResult.TemporarilyUnavailable ? dnaResult.Value : null;
         CandidateKompasState? kompas = !kompasResult.TemporarilyUnavailable ? kompasResult.Value : null;
@@ -72,30 +72,24 @@ internal static class PassportSsrData
             kompas,
             dna,
             flags.EmployersEnabled);
-        var overview = PassportSsrDisplay.BuildOverview(culture, kompas, dna);
         var applicationCount = (await applicationsTask).Count;
-        var dnaPanel = PassportSsrDisplay.BuildDnaPanel(
-            culture,
-            profile,
-            kompas,
-            dna,
-            applicationCount,
-            flags.EmployersEnabled);
+        var dnaPanel = PassportSsrDisplay.BuildDnaPanel(culture, profile, kompas, dna);
         var firstName = string.IsNullOrWhiteSpace(profile.FirstName)
             ? profile.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()
             : profile.FirstName.Trim();
 
-        var testsNext = 0;
-        if (kompas is not null)
-        {
-            CandidateDnaViewBuilder.TextLookup t = k => culture[k];
-            CandidateDnaViewBuilder.TextFormat format = (k, args) => culture.Format(k, args);
-            var view = CandidateDnaViewBuilder.FromKompas(kompas, t, format, culture.Language);
-            testsNext = view.Cards.Count(c => !c.Completed);
-        }
+        var home = PassportHomeModel.Build(
+            new PassportHomeModel.Inputs(
+                kompas,
+                card,
+                profile.TestAiConsentAt is not null,
+                HasLikesOrApplications: applicationCount > 0 || await likesTask > 0,
+                HasApplications: applicationCount > 0,
+                flags.EmployersEnabled),
+            culture);
 
         PassportSsrFitHtml.Panel? fitPanel = null;
-        if (flags.EmployersEnabled || flags.FutureJobsForYouEnabled)
+        if (tab == PassportTabs.Fit && !isHome && (flags.EmployersEnabled || flags.FutureJobsForYouEnabled))
         {
             fitPanel = await PassportSsrFitHtml.LoadPanelAsync(
                 api,
@@ -107,28 +101,37 @@ internal static class PassportSsrData
                 cancellationToken);
         }
 
-        var careerPanel = await PassportSsrCareerHtml.LoadPanelAsync(api, profile, cancellationToken);
-        var proofPanelRaw = await PassportSsrProofHtml.LoadPanelAsync(
-            api,
-            profile,
-            flags,
-            kompas,
-            cancellationToken);
-        var proofPanel = proofPanelRaw with
+        PassportSsrCareerHtml.Panel? careerPanel = null;
+        if (tab == PassportTabs.Career && !isHome)
         {
-            HintText = PassportSsrProofHtml.FormatHint(culture, proofPanelRaw.Strength)
-        };
+            careerPanel = await PassportSsrCareerHtml.LoadPanelAsync(api, profile, cancellationToken);
+        }
+
+        PassportSsrProofHtml.Panel? proofPanel = null;
+        if (tab == PassportTabs.Proof && !isHome)
+        {
+            var proofPanelRaw = await PassportSsrProofHtml.LoadPanelAsync(
+                api,
+                profile,
+                flags,
+                kompas,
+                cancellationToken);
+            proofPanel = proofPanelRaw with
+            {
+                HintText = PassportSsrProofHtml.FormatHint(culture, proofPanelRaw.Strength)
+            };
+        }
 
         PassportSsrSkillsHtml.Panel? skillsPanel = null;
-        IReadOnlyList<JobsyApiClient.SkillConfirmationPartnerSkillItem> partnerSkills = [];
-        if (flags.SkillConfirmationEnabled)
+        if (flags.SkillConfirmationEnabled && tab == PassportTabs.Skills && !isHome)
         {
             skillsPanel = await PassportSsrSkillsHtml.LoadPanelAsync(api, cancellationToken);
-            partnerSkills = await api.GetSkillConfirmationPartnerPassportAsync(cancellationToken);
         }
 
         return new PageData(
             tab,
+            isHome,
+            home,
             errorMessage,
             saved,
             flags,
@@ -136,17 +139,25 @@ internal static class PassportSsrData
             kompas,
             dna,
             card,
-            overview,
             dnaPanel,
             firstName,
-            testsNext,
-            string.IsNullOrWhiteSpace(career?.DreamTitle) ? null : career!.DreamTitle.Trim(),
             fromDiscovery,
             fitPanel,
             flags.ProactiveMatchingEnabled,
             careerPanel,
             proofPanel,
-            skillsPanel,
-            partnerSkills);
+            skillsPanel);
+    }
+
+    private static async Task<int> LoadLikeCountAsync(JobsyApiClient api, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return (await api.GetMyLikesAsync(cancellationToken)).Count;
+        }
+        catch (HttpRequestException)
+        {
+            return 0;
+        }
     }
 }

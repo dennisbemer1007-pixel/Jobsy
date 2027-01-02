@@ -12,6 +12,7 @@ public sealed class CoachGlobalPlacementPlaywrightTests
     [
         new("candidate-home", "/home", KbE2e.DefaultCompleteEmail),
         new("candidate-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail),
+        new("candidate-tests", "/candidate/ontdekkingsreis", KbE2e.DefaultCompleteEmail),
         new("candidate-sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail),
         new("candidate-carriere", "/carriere", KbE2e.DefaultCompleteEmail),
         new("candidate-banenkaart-auth", "/banenkaart", KbE2e.DefaultCompleteEmail),
