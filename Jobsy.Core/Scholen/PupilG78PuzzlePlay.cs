@@ -107,12 +107,12 @@ public static class PupilG78PuzzlePlay
         switch (kind)
         {
             case SchelpenrijPatternKind.RepeatPeriod:
-            {
-                var phase = rng.Next(period);
-                full = BuildRepeatPeriod(rng, length, period, phase, out signature);
-                signaturePeriod = period;
-                break;
-            }
+                {
+                    var phase = rng.Next(period);
+                    full = BuildRepeatPeriod(rng, length, period, phase, out signature);
+                    signaturePeriod = period;
+                    break;
+                }
             case SchelpenrijPatternKind.Aabb:
                 full = BuildAabb(rng, length);
                 signaturePeriod = 2;
