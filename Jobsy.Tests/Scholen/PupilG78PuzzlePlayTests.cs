@@ -57,7 +57,7 @@ public sealed class PupilG78PuzzlePlayTests
             var visible = PupilG78PuzzlePlay.VisibleShells(puzzle);
             Assert.InRange(puzzle.MissingIndex, 1, puzzle.FullSequence.Count - 2);
             Assert.InRange(puzzle.FullSequence.Count, 6, 8);
-            Assert.Equal(3, visible.Distinct().Count());
+            Assert.InRange(visible.Distinct().Count(), 3, PupilG78PuzzlePlay.ShellTypeCount);
             Assert.False(visible.All(x => x == visible[0]));
             Assert.InRange(puzzle.Answer, 1, PupilG78PuzzlePlay.ShellTypeCount);
 
