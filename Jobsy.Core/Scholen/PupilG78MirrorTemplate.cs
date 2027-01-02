@@ -225,10 +225,9 @@ public static class PupilG78MirrorTemplate
     {
         var english = PupilVerhaalLocalized.IsEnglish(language);
         var confirmed = new List<string>();
-        foreach (var chip in ParseChips(progress?.LikesJson))
+        foreach (var chip in PupilInterestChipCatalog.NormalizeChipKeys(ParseChips(progress?.LikesJson)))
         {
-            var c = PupilInterestChipCatalog.LikeChips.FirstOrDefault(x =>
-                string.Equals(x.Key, chip, StringComparison.OrdinalIgnoreCase));
+            var c = PupilInterestChipCatalog.TryGetG78IslandChip(chip);
             if (c is not null)
             {
                 confirmed.Add(english

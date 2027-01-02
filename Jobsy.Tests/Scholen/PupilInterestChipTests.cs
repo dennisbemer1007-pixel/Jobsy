@@ -18,6 +18,40 @@ public class PupilInterestChipTests
     }
 
     [Fact]
+    public void G78_island_steps_share_same_chip_keys_in_eight_groups_without_veel_lezen()
+    {
+        var keys = PupilInterestChipCatalog.G78IslandChips.Select(c => c.Key).ToList();
+        Assert.Equal(30, keys.Count);
+        Assert.Equal(keys.Count, keys.Distinct(StringComparer.Ordinal).Count());
+        Assert.DoesNotContain(PupilInterestChipCatalog.LegacyVeelLezenKey, keys);
+        Assert.Equal(8, PupilInterestChipCatalog.G78IslandChipGroups.Count);
+        Assert.Equal(keys, PupilInterestChipCatalog.G78IslandChipGroups.SelectMany(g => g.Chips).Select(c => c.Key).ToList());
+    }
+
+    [Theory]
+    [InlineData("veel-lezen", "lezen")]
+    [InlineData("  veel-lezen  ", "lezen")]
+    [InlineData("sport", "sport")]
+    public void NormalizeChipKey_maps_legacy_veel_lezen_to_lezen(string raw, string expected)
+        => Assert.Equal(expected, PupilInterestChipCatalog.NormalizeChipKey(raw));
+
+    [Fact]
+    public void NormalizeChipKeys_merges_veel_lezen_and_lezen_preserving_order()
+    {
+        var normalized = PupilInterestChipCatalog.NormalizeChipKeys(
+            ["sport", "veel-lezen", "lezen", "techniek", "veel-lezen"]);
+        Assert.Equal(["sport", "lezen", "techniek"], normalized);
+    }
+
+    [Fact]
+    public void NormalizeChipKeys_is_idempotent()
+    {
+        var once = PupilInterestChipCatalog.NormalizeChipKeys(["veel-lezen", "dieren"]);
+        var twice = PupilInterestChipCatalog.NormalizeChipKeys(once);
+        Assert.Equal(once, twice);
+    }
+
+    [Fact]
     public void Other_word_regex_accepts_letters_spaces_hyphens_only()
     {
         Assert.Matches(PupilInterestChipCatalog.OtherWordPattern, "paardrijden");

@@ -478,6 +478,32 @@
         dislikes.value = Array.from(dislikeSet).filter(Boolean).join(",");
       }
 
+      function islandChosenText(count) {
+        if (count === 0 && form.getAttribute("data-ll-chosen-none")) {
+          return form.getAttribute("data-ll-chosen-none");
+        }
+        if (count === 1 && form.getAttribute("data-ll-chosen-one")) {
+          return form.getAttribute("data-ll-chosen-one");
+        }
+        var many = form.getAttribute("data-ll-chosen-many");
+        if (many && count > 1) {
+          return many.replace("{0}", String(count));
+        }
+        return "";
+      }
+
+      function syncIslandChosenSummaries() {
+        form.querySelectorAll("[data-ll-island-chosen]").forEach(function (el) {
+          var step = el.getAttribute("data-ll-island-chosen");
+          var count =
+            step === "2" ? dislikeSet.size : step === "1" ? likeSet.size : 0;
+          var text = islandChosenText(count);
+          if (text) {
+            el.textContent = text;
+          }
+        });
+      }
+
       function syncChipButton(btn, key, isDislike) {
         var on = isDislike ? dislikeSet.has(key) : likeSet.has(key);
         clToggle(btn, "is-on", on);
@@ -513,6 +539,7 @@
           }
           syncAllChipButtons();
           syncHiddenFields();
+          syncIslandChosenSummaries();
         });
       });
 
@@ -527,6 +554,7 @@
           }
           syncAllChipButtons();
           syncHiddenFields();
+          syncIslandChosenSummaries();
         });
       });
 
@@ -542,6 +570,7 @@
       });
 
       syncAllChipButtons();
+      syncIslandChosenSummaries();
     });
   }
 

@@ -50,7 +50,15 @@ public static class PupilEilandSsrHtml
         }
 
         sb.Append(groep78 ? """<section class="card ll-island-card card-deco">""" : """<section class="ll-card ll-island-card">""");
-        sb.Append("<form method=\"post\" action=\"").Append(PupilLeerlingSsrParts.E(savePath)).Append("\" data-ll-chips-form=\"1\" data-testid=\"ll-island-form\">");
+        sb.Append("<form method=\"post\" action=\"").Append(PupilLeerlingSsrParts.E(savePath)).Append("\" data-ll-chips-form=\"1\" data-testid=\"ll-island-form\"");
+        if (groep78)
+        {
+            sb.Append(" data-ll-chosen-none=\"").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Chosen.None"])).Append('"');
+            sb.Append(" data-ll-chosen-one=\"").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Chosen.One"])).Append('"');
+            sb.Append(" data-ll-chosen-many=\"").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.Chosen.Many"])).Append('"');
+        }
+
+        sb.Append('>');
         sb.Append(antiforgery);
         sb.Append("<input type=\"hidden\" name=\"Likes\" value=\"").Append(PupilLeerlingSsrParts.E(string.Join(",", state.Likes))).Append("\" />");
         sb.Append("<input type=\"hidden\" name=\"Dislikes\" value=\"").Append(PupilLeerlingSsrParts.E(string.Join(",", state.Dislikes))).Append("\" />");
@@ -125,13 +133,10 @@ public static class PupilEilandSsrHtml
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikesTitle"])).Append("</p>");
         sb.Append("<h1 class=\"island-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.LikesLead"])).Append("</h1>");
         sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(culture["Leerling.G78.Island.LikesLead"], "ll-island-likes", culture, "Leerling.G78.ReadQuestion"));
-        sb.Append("""<div class="pick-chips" role="group" aria-label="Leuk">""");
-        foreach (var chip in PupilInterestChipCatalog.LikeChips)
-        {
-            sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, likeSet.Contains(chip.Key), dislike: false));
-        }
-
-        sb.Append("</div>");
+        sb.Append(PupilGroep78MockHtml.G78IslandCategorizedChips(culture, likeSet, dislike: false));
+        sb.Append("<p class=\"mk-chosen\" data-ll-island-chosen=\"1\">")
+            .Append(PupilLeerlingSsrParts.E(PupilGroep78MockHtml.G78IslandChosenSummary(culture, likeSet.Count)))
+            .Append("</p>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
@@ -149,13 +154,10 @@ public static class PupilEilandSsrHtml
         sb.Append("<p class=\"island-sub\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.DislikesTitle"])).Append("</p>");
         sb.Append("<h1 class=\"island-lead\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Island.DislikesLead"])).Append("</h1>");
         sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(culture["Leerling.G78.Island.DislikesLead"], "ll-island-dislikes", culture, "Leerling.G78.ReadQuestion"));
-        sb.Append("""<div class="pick-chips" role="group" aria-label="Niet leuk">""");
-        foreach (var chip in PupilInterestChipCatalog.DislikeChips)
-        {
-            sb.Append(PupilGroep78MockHtml.PchipButton(culture, chip, dislikeSet.Contains(chip.Key), dislike: true));
-        }
-
-        sb.Append("</div>");
+        sb.Append(PupilGroep78MockHtml.G78IslandCategorizedChips(culture, dislikeSet, dislike: true));
+        sb.Append("<p class=\"mk-chosen\" data-ll-island-chosen=\"2\">")
+            .Append(PupilLeerlingSsrParts.E(PupilGroep78MockHtml.G78IslandChosenSummary(culture, dislikeSet.Count)))
+            .Append("</p>");
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");

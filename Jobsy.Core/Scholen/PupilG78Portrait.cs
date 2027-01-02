@@ -903,10 +903,10 @@ public static partial class PupilG78Portrait
 
             try
             {
-                return JsonSerializer.Deserialize<List<string>>(json)?
-                    .Where(k => PupilInterestChipCatalog.LikeChips.Any(c => string.Equals(c.Key, k, StringComparison.OrdinalIgnoreCase)))
+                return PupilInterestChipCatalog.NormalizeChipKeys(JsonSerializer.Deserialize<List<string>>(json))
+                    .Where(k => PupilInterestChipCatalog.G78IslandChipKeySet.Contains(k))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList() ?? [];
+                    .ToList();
             }
             catch (JsonException)
             {

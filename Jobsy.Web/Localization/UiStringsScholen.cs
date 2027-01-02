@@ -567,11 +567,22 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.Start"] = "Start de puzzel";
         nl["Leerling.G78.Island.Step"] = "Stap {0} van 2";
         nl["Leerling.G78.Island.LikesTitle"] = "Wat jij leuk vindt";
-        nl["Leerling.G78.Island.LikesLead"] = "Even rust. Waar word jij blij van?";
+        nl["Leerling.G78.Island.LikesLead"] = "Wat vind jij leuk?";
         nl["Leerling.G78.Island.DislikesTitle"] = "Wat jij niet leuk vindt";
-        nl["Leerling.G78.Island.DislikesLead"] = "Even verder. Kies wat jíj liever niet doet. Mag ook helemaal niets.";
-        nl["Leerling.G78.Island.CoachLikes"] = "Je bent halverwege. Kies wat jij leuk vindt. Je mag ook niks kiezen.";
-        nl["Leerling.G78.Island.CoachDislikes"] = "Kies wat jij niet leuk vindt. Ook leeg mag.";
+        nl["Leerling.G78.Island.DislikesLead"] = "Wat vind jij niet leuk?";
+        nl["Leerling.G78.Island.CoachLikes"] = "Kies wat jij leuk vindt. Kijk per groepje, dan vind je het sneller.";
+        nl["Leerling.G78.Island.CoachDislikes"] = "Dit is dezelfde lijst als net. Kies wat jij niet leuk vindt.";
+        nl["Leerling.G78.Island.Chosen.None"] = "Niets kiezen mag ook.";
+        nl["Leerling.G78.Island.Chosen.One"] = "Je koos 1 ding. Niets kiezen mag ook.";
+        nl["Leerling.G78.Island.Chosen.Many"] = "Je koos {0} dingen. Niets kiezen mag ook.";
+        nl["Leerling.G78.Island.Group.Mensen"] = "Mensen";
+        nl["Leerling.G78.Island.Group.DierenNatuur"] = "Dieren & natuur";
+        nl["Leerling.G78.Island.Group.MakenTechniek"] = "Maken & techniek";
+        nl["Leerling.G78.Island.Group.Creatief"] = "Creatief";
+        nl["Leerling.G78.Island.Group.SportBewegen"] = "Sport & bewegen";
+        nl["Leerling.G78.Island.Group.DenkenTaalComputers"] = "Denken, taal & computers";
+        nl["Leerling.G78.Island.Group.OpReis"] = "Op reis";
+        nl["Leerling.G78.Island.Group.HoeJeWerkt"] = "Hoe je werkt";
         nl["Leerling.G78.Island.Done"] = "Klaar, verder!";
         nl["Leerling.G78.Island.MetaProgress"] = "30 van 60 klaar";
         nl["Leerling.G78.Island.MetaProgress.G78V3"] = "40 van 80 klaar";
@@ -1116,6 +1127,21 @@ public static class UiStringsScholen
         en["Leerling.G78.Island.MetaProgress.G78V3"] = $"{g78V3Island} of {g78V3Total} done";
         en["Leerling.G78.Island.JourneyMeta.G78V3"] =
             $"<b>Pause island</b> · {g78V3Island} of {g78V3Total} done · short rest · step {{0}} of 2";
+        en["Leerling.G78.Island.LikesLead"] = "What do you like?";
+        en["Leerling.G78.Island.DislikesLead"] = "What do you not like?";
+        en["Leerling.G78.Island.CoachLikes"] = "Pick what you like. Look at each group — that makes it easier.";
+        en["Leerling.G78.Island.CoachDislikes"] = "This is the same list as before. Pick what you do not like.";
+        en["Leerling.G78.Island.Chosen.None"] = "You do not have to pick anything.";
+        en["Leerling.G78.Island.Chosen.One"] = "You picked 1 thing. You do not have to pick anything.";
+        en["Leerling.G78.Island.Chosen.Many"] = "You picked {0} things. You do not have to pick anything.";
+        en["Leerling.G78.Island.Group.Mensen"] = "People";
+        en["Leerling.G78.Island.Group.DierenNatuur"] = "Animals & nature";
+        en["Leerling.G78.Island.Group.MakenTechniek"] = "Making & technology";
+        en["Leerling.G78.Island.Group.Creatief"] = "Creative";
+        en["Leerling.G78.Island.Group.SportBewegen"] = "Sport & movement";
+        en["Leerling.G78.Island.Group.DenkenTaalComputers"] = "Thinking, language & computers";
+        en["Leerling.G78.Island.Group.OpReis"] = "Travel";
+        en["Leerling.G78.Island.Group.HoeJeWerkt"] = "How you work";
     }
 
     /// <summary>Pupil-tile words for value and culture codes, in every language.</summary>
