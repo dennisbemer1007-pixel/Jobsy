@@ -220,6 +220,55 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
                 Assert.Equal(
                     7,
                     await page.Locator(".apf-parts-panel .apf-part-row:not(.apf-part-row--labels)").CountAsync());
+
+                var barCount = await page.Locator(".apf-bar").CountAsync();
+                Assert.True(barCount > 0);
+                for (var i = 0; i < barCount; i++)
+                {
+                    var style = await page.Locator(".apf-bar").Nth(i).GetAttributeAsync("style");
+                    Assert.False(string.IsNullOrEmpty(style));
+                    Assert.False(style!.Contains(',', StringComparison.Ordinal));
+                    Assert.StartsWith("width:", style, StringComparison.Ordinal);
+                }
+
+                var difficultRatio = await page.Locator(".apf-part-row")
+                    .Filter(new() { HasText = "Koraalrif" })
+                    .Locator(".apf-hard")
+                    .EvaluateAsync<double>(
+                        """
+                        row => {
+                          const track = row.querySelector('.apf-track');
+                          const bar = row.querySelector('.apf-bar');
+                          if (!track || !bar) return -1;
+                          const tw = track.getBoundingClientRect().width;
+                          const bw = bar.getBoundingClientRect().width;
+                          if (tw <= 0) return -1;
+                          return bw / tw;
+                        }
+                        """);
+                Assert.InRange(difficultRatio, 0.14, 0.20);
+
+                var partNameHtml = await page.Locator(".apf-part-name")
+                    .Filter(new() { HasText = "Pauze-eiland" })
+                    .InnerHTMLAsync();
+                Assert.DoesNotContain("<em", partNameHtml, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("<a", partNameHtml, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("<mark", partNameHtml, StringComparison.OrdinalIgnoreCase);
+
+                var uniformPartColors = await page.EvaluateAsync<bool>(
+                    """
+                    () => {
+                      const blocks = document.querySelectorAll('.apf-part-name');
+                      for (const block of blocks) {
+                        const base = getComputedStyle(block).color;
+                        for (const child of block.querySelectorAll('*')) {
+                          if (getComputedStyle(child).color !== base) return false;
+                        }
+                      }
+                      return blocks.length > 0;
+                    }
+                    """);
+                Assert.True(uniformPartColors, "Expected apf-part-name text to use one color (no highlighted jij/jou).");
             }
             else
             {
@@ -505,14 +554,14 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
     private static string OutDirectory()
     {
-        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt-v3");
+        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt-v4");
         Directory.CreateDirectory(dir);
         return dir;
     }
 
     private static void MirrorOutDirectory()
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v3";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v4";
         try
         {
             Directory.CreateDirectory(mirror);
@@ -525,7 +574,7 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
     private static void CopyScreenshotsToMirror(string repoDir)
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v3";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v4";
         if (!Directory.Exists(mirror))
         {
             return;
