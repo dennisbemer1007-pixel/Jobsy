@@ -103,15 +103,6 @@
   function syncClearance() {
     syncBottomNavHeight();
     syncStickyFooterHeights();
-    var dock = document.querySelector(".lobsy-coach-dock[data-ssr-coach]");
-    if (!dock) return;
-    var btn = dock.querySelector("#lobsy-coach-btn") || dock.querySelector("[data-ssr-coach-open]") || dock;
-    var box = btn.getBoundingClientRect();
-    if (!box || box.width < 8) return;
-    var gap = 12;
-    var clear = Math.ceil(window.innerWidth - box.left + gap);
-    if (clear < 72) clear = 72;
-    document.documentElement.style.setProperty("--lobsy-coach-clear-inline", clear + "px");
   }
 
   function hasBottomNav() {

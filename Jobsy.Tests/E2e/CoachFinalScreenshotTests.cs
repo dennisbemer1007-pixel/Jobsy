@@ -15,12 +15,16 @@ namespace Jobsy.Tests.E2e;
 [Collection("PlaywrightSmoke")]
 public sealed class CoachFinalScreenshotTests
 {
-    private const string OutDir = "/opt/cursor/artifacts/coach-final";
+    private static string OutDir =>
+        string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("JOBSY_COACH_FINAL_DIR"))
+            ? "/opt/cursor/artifacts/coach-final"
+            : Environment.GetEnvironmentVariable("JOBSY_COACH_FINAL_DIR")!.TrimEnd('/');
 
     private static readonly (string Slug, string Path, string? Email, bool ExpectCoach)[] Pages =
     [
         ("kandidaat-paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail, true),
         ("kandidaat-banenkaart", "/banenkaart", KbE2e.DefaultCompleteEmail, true),
+        ("banenkaart-gast", "/banenkaart", null, true),
         ("kandidaat-sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail, true),
         ("kandidaat-carriere", "/carriere", KbE2e.DefaultCompleteEmail, true),
         ("kandidaat-loopbaan-apk", "/loopbaan-apk", null, false),

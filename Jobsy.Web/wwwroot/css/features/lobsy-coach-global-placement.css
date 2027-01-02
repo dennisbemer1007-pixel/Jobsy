@@ -1,13 +1,12 @@
-/* Single placement + clearance rules for every shell (loads after lobsy-coach-variant-b.css). */
+/* Single placement + bottom clearance for every shell (loads after lobsy-coach-variant-b.css). */
 
 :root {
   --lobsy-coach-size: 64px;
   --lobsy-coach-margin: max(16px, env(safe-area-inset-inline-end, 0px));
   --lobsy-coach-clearance: calc(var(--lobsy-coach-size) + 24px);
-  --lobsy-coach-clear-inline: var(--lobsy-coach-clearance);
   --lobsy-coach-bottom: max(16px, env(safe-area-inset-bottom, 0px));
   --bottom-nav-h: 4.75rem;
-  --lobsy-coach-above-nav: 20px;
+  --lobsy-coach-above-nav: 40px;
 }
 
 @media (min-width: 1024px) {
@@ -119,6 +118,7 @@ html:not(.cookie-consent-known) .lobsy-coach-dock--variant-b {
   z-index: 80;
 }
 
+/* Bottom scroll clearance only — never shrink horizontal layout for the coach. */
 body:has(.lobsy-coach-dock) .app-shell .app-main,
 body:has(.lobsy-coach-dock) .app-shell main.app-content,
 body:has(.lobsy-coach-dock) .wg-shell .wg-main,
@@ -145,14 +145,12 @@ body:has(.lobsy-coach-dock) .app-shell:has(.bottom-nav) .app-main {
 
 .pub-footer,
 .err-layout .pub-footer {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
   padding-bottom: calc(var(--lobsy-coach-clearance) + 16px + env(safe-area-inset-bottom, 0px));
 }
 
 body:has(.lobsy-coach-dock) .pub-footer,
 body:has(.lobsy-coach-dock) .pub-footer .pub-footer__links,
 body:has(.lobsy-coach-dock) .pub-footer nav {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + 12px + env(safe-area-inset-inline-end, 0px));
   padding-bottom: calc(var(--lobsy-coach-clearance) + var(--lobsy-coach-size) + 20px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
@@ -164,7 +162,6 @@ body:has(.lobsy-coach-dock) .pub-section {
 
 body:has(.lobsy-coach-dock) .au-col,
 body:has(.lobsy-coach-dock) .au-reiskaart-grid {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + 8px + env(safe-area-inset-inline-end, 0px));
   padding-bottom: calc(var(--lobsy-coach-clearance) + 8px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
@@ -176,51 +173,7 @@ body:has(.lobsy-coach-dock) .pub-theme:has(.au-stage) .pub-footer {
 
 body:has(.lobsy-coach-dock) .bento-metrics,
 body:has(.lobsy-coach-dock) .bento-hero {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
   padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
-  box-sizing: border-box;
-}
-
-body:has(.lobsy-coach-dock) .app-shell--candidate .app-main:not(:has(.test-page)),
-body:has(.lobsy-coach-dock) .app-shell--candidate .app-main__content:not(:has(.test-page)) {
-  padding-inline-end: calc(
-    var(--lobsy-coach-clear-inline, var(--lobsy-coach-clearance)) + env(safe-area-inset-inline-end, 0px)
-  );
-  box-sizing: border-box;
-}
-
-body:has(.lobsy-coach-dock) .passport-tabs,
-body:has(.lobsy-coach-dock) .passport-page--illustrated .passport-tabs,
-body:has(.lobsy-coach-dock) .passport-page--illustrated .passport-layout,
-body:has(.lobsy-coach-dock) .passport-page--illustrated .passport-layout__sidebar,
-body:has(.lobsy-coach-dock) .passport-page--illustrated .passport-layout__main {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
-  box-sizing: border-box;
-}
-
-body:has(.lobsy-coach-dock) .passport-card__actions,
-body:has(.lobsy-coach-dock) .passport-card__actions--compact {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + 4px + env(safe-area-inset-inline-end, 0px));
-  box-sizing: border-box;
-  max-width: 100%;
-}
-
-body:has(.lobsy-coach-dock) .app-shell:has(.sollicitaties-page) .app-main,
-body:has(.lobsy-coach-dock) .app-shell:has(.sollicitaties-page) .app-main__content {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + 12px + env(safe-area-inset-inline-end, 0px)) !important;
-  box-sizing: border-box;
-}
-
-body:has(.lobsy-coach-dock) .sollicitaties-page-wrap,
-body:has(.lobsy-coach-dock) .sollicitaties-toolbar {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + 8px + env(safe-area-inset-inline-end, 0px));
-  box-sizing: border-box;
-}
-
-body:has(.lobsy-coach-dock) .sollicitaties-toolbar__add,
-body:has(.lobsy-coach-dock) .sollicitaties-empty-card__cta {
-  margin-inline-end: calc(var(--lobsy-coach-clearance) + 4px + env(safe-area-inset-inline-end, 0px));
-  max-width: calc(100% - var(--lobsy-coach-clearance) - 12px);
   box-sizing: border-box;
 }
 
@@ -230,33 +183,28 @@ body:has(.lobsy-coach-dock) .sollicitaties-toolbar__add {
   scroll-margin-bottom: calc(var(--lobsy-coach-clearance) + var(--bottom-nav-h, 4.75rem));
 }
 
-body:has(.lobsy-coach-dock) .bottom-nav,
-body:has(.lobsy-coach-dock) .sch-bottom-nav,
-body:has(.lobsy-coach-dock) .wg-bottom-nav {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
-}
-
-body:has(.lobsy-coach-dock) .sch-legal,
-body:has(.lobsy-coach-dock) .wg-legal {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
-  padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
-}
-
 body:has(.lobsy-coach-dock) .admin-shell .admin-shell__body,
 body:has(.lobsy-coach-dock) .admin-shell .admin-main {
   padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
 }
 
-/* Coach dock is outside .app-shell; shift map chrome clear of the launcher. */
-body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-bottom-right,
-body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-top-right,
-body:has(.lobsy-coach-dock--variant-b) .job-map .maplibregl-ctrl-bottom-right,
-body:has(.lobsy-coach-dock--variant-b) .job-map .maplibregl-ctrl-top-right,
-body:has(.lobsy-coach-dock) .job-map .job-map-locate,
-body:has(.lobsy-coach-dock--variant-b) .job-map .job-map-locate {
-  inset-inline-end: calc(var(--lobsy-coach-clearance) + 8px) !important;
-  right: calc(var(--lobsy-coach-clearance) + 8px) !important;
-  margin-inline-end: 0 !important;
+body:has(.lobsy-coach-dock) .sch-legal,
+body:has(.lobsy-coach-dock) .wg-legal {
+  padding-bottom: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Map controls: park zoom on the left below 640px (banenkaart.css); locate stays clear on the right. */
+@media (min-width: 640px) {
+  body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-bottom-right,
+  body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-top-right,
+  body:has(.lobsy-coach-dock--variant-b) .job-map .maplibregl-ctrl-bottom-right,
+  body:has(.lobsy-coach-dock--variant-b) .job-map .maplibregl-ctrl-top-right,
+  body:has(.lobsy-coach-dock) .job-map .job-map-locate,
+  body:has(.lobsy-coach-dock--variant-b) .job-map .job-map-locate {
+    inset-inline-end: calc(var(--lobsy-coach-size) + var(--lobsy-coach-margin) + 8px) !important;
+    right: calc(var(--lobsy-coach-size) + var(--lobsy-coach-margin) + 8px) !important;
+    margin-inline-end: 0 !important;
+  }
 }
 
 body:has(.lobsy-coach-dock) .jobsy-discovery.show-list .kb-map-fab,
@@ -266,23 +214,45 @@ body:has(.lobsy-coach-dock--variant-b) .jobsy-discovery.show-list .kb-map-fab {
   transform: translateX(-50%);
 }
 
-body:has(.lobsy-coach-dock) .wg-shell.wg-has-bottom-nav .wg-main {
+body:has(.lobsy-coach-dock) .wg-shell.wg-has-bottom-nav .wg-main,
+body:has(.lobsy-coach-dock) .sch-shell:has(.sch-bottom-nav) .sch-main,
+body:has(.lobsy-coach-dock) .sch-shell .sch-main {
   padding-bottom: calc(
-    var(--lobsy-coach-clearance)
+    var(--lobsy-coach-clearance) * 4
     + var(--bottom-nav-h, 4.75rem)
+    + 32px
     + env(safe-area-inset-bottom, 0px)
   );
 }
 
-body:has(.lobsy-coach-dock) .admin-shell .admin-main,
-body:has(.lobsy-coach-dock) .wg-shell .wg-main {
-  padding-inline-end: calc(var(--lobsy-coach-clearance) + env(safe-area-inset-inline-end, 0px));
-  box-sizing: border-box;
-}
+@media (max-width: 480px) {
+  body:has(.lobsy-coach-dock) .wg-shell .wg-main {
+    box-sizing: border-box;
+    padding-bottom: calc(
+      var(--lobsy-coach-clearance) * 2
+      + var(--bottom-nav-h, 4.75rem)
+      + env(safe-area-inset-bottom, 0px)
+    );
+  }
 
-body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-bottom-right {
-  margin-inline-end: calc(var(--lobsy-coach-clearance) + 8px) !important;
-  margin-right: calc(var(--lobsy-coach-clearance) + 8px) !important;
+  body:has(.lobsy-coach-dock) .wg-shell .wg-main > :last-child {
+    margin-bottom: calc(var(--lobsy-coach-clearance) + 0.5rem);
+  }
+
+  body:has(.lobsy-coach-dock) .wg-shell .wg-card__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  body:has(.lobsy-coach-dock) .wg-shell .wg-todo-item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  body:has(.lobsy-coach-dock) .wg-shell .wg-todo-item__chevron {
+    margin-inline-start: 0;
+    order: -1;
+  }
 }
 
 .sch-shell {

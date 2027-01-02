@@ -690,9 +690,7 @@
     margin-inline-end: 0.2rem;
 }
 
-/* The shared coach dock sits bottom-inline-end. On a phone it covers zoom and 3D.
-   --lobsy-coach-clear-inline is set by jobsyCoachDock.syncClearance; 80px matches
-   the 56px lobster plus its 12px inset and a 12px gap before JS runs. */
+/* The shared coach dock sits bottom-inline-end. Nudge map controls left of the icon only. */
 /* Mobile banenkaart: keep +/− adjacent — park compact attribution on the bottom-left. */
 @media (max-width: 899px) {
     .jobsy-discovery.show-map .job-map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib {
@@ -722,8 +720,20 @@
 @media (max-width: 639px) {
     .app-shell:has([data-lobsy-coach]) .job-map .maplibregl-ctrl-bottom-right,
     .app-shell:has([data-lobsy-coach]) .job-map .maplibregl-ctrl-top-right,
-    .app-shell:has([data-lobsy-coach]) .job-map .job-map-locate {
-        right: calc(var(--lobsy-coach-clear-inline, 80px));
+    body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-bottom-right,
+    body:has(.lobsy-coach-dock) .job-map .maplibregl-ctrl-top-right {
+        right: auto;
+        left: 10px;
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    .app-shell:has([data-lobsy-coach]) .job-map .job-map-locate,
+    body:has(.lobsy-coach-dock) .job-map .job-map-locate {
+        right: auto;
+        left: 10px;
+        top: auto;
+        bottom: calc(var(--bottom-nav-h, 4.75rem) + 56px);
         margin-right: 0;
     }
 
@@ -739,7 +749,7 @@
        Park it on the map's bottom-left instead. */
     .app-shell:has([data-lobsy-coach]) .job-map .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib {
         position: absolute;
-        left: calc(8px - 100vw + var(--lobsy-coach-clear-inline, 80px) + 100%);
+        left: calc(8px - 100vw + var(--lobsy-coach-size, 64px) + var(--lobsy-coach-margin, 16px) + 8px + 100%);
         right: auto;
         top: auto;
         bottom: 0;
@@ -762,13 +772,6 @@
 }
 
 @media (max-width: 1023px) {
-  .app-shell--banenkaart-shell .jobsy-discovery--lagen .strip,
-  .app-shell--banenkaart-shell .jobsy-discovery--lagen .vacancy-list,
-  .app-shell--banenkaart-shell .jobsy-discovery--lagen .kb-list-rows {
-    padding-inline-end: max(0.5rem, var(--lobsy-coach-clear-inline, 5.5rem));
-    box-sizing: border-box;
-  }
-
   .app-shell--banenkaart-shell .lobsy-coach-dock__btn--warm {
     display: none !important;
   }

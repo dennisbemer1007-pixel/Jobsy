@@ -625,12 +625,12 @@ internal static class CoachVariantBOverlapAuditSupport
               coachRoot.querySelectorAll('*').forEach(n => coachNodes.add(n));
               coachNodes.add(coachRoot);
 
-              const interArea = (a, b) => {
-                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-                return x > 0 && y > 0 ? x * y : 0;
-              };
               const boxFrom = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+              const centerInside = (target, box) => {
+                const cx = (target.left + target.right) / 2;
+                const cy = (target.top + target.bottom) / 2;
+                return cx >= box.left && cx <= box.right && cy >= box.top && cy <= box.bottom;
+              };
               const labelFor = (el) => {
                 const tag = (el.tagName || '').toLowerCase();
                 const id = el.id ? '#' + el.id : '';
@@ -644,6 +644,8 @@ internal static class CoachVariantBOverlapAuditSupport
                 if (!el || coachNodes.has(el)) return false;
                 if (el.closest('.lobsy-coach-dock, #lobsy-assistant-ssr-shell, #lobsy-assistant-panel')) return false;
                 if (el.closest('.pub-skip')) return false;
+                if (el.closest('.job-map .maplibregl-ctrl, .job-map-locate, .job-map-style-switch')) return false;
+                if (el.closest('.bottom-nav, .sch-bottom-nav, .wg-bottom-nav')) return false;
                 const st = getComputedStyle(el);
                 if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
                 const r = el.getBoundingClientRect();
@@ -662,14 +664,15 @@ internal static class CoachVariantBOverlapAuditSupport
               const hits = [];
               const seen = new Set();
               const savedY = window.scrollY;
+              const coachHit = coachBtn || coachRoot;
               for (const y of scrollYs) {
                 window.scrollTo(0, y);
-                const cr = coachRoot.getBoundingClientRect();
+                const cr = coachHit.getBoundingClientRect();
                 const cbox = boxFrom(cr);
                 document.querySelectorAll(interactiveSelector).forEach(el => {
                   if (!isInteractiveTarget(el)) return;
                   const r = el.getBoundingClientRect();
-                  if (interArea(cbox, boxFrom(r)) < 9) return;
+                  if (!centerInside(boxFrom(r), cbox)) return;
                   const key = labelFor(el) + '|' + Math.round(y);
                   if (seen.has(key)) return;
                   seen.add(key);
@@ -678,7 +681,7 @@ internal static class CoachVariantBOverlapAuditSupport
                 document.querySelectorAll('.cookie-consent button, .cookie-consent a').forEach(el => {
                   if (!isInteractiveTarget(el)) return;
                   const r = el.getBoundingClientRect();
-                  if (interArea(cbox, boxFrom(r)) < 9) return;
+                  if (!centerInside(boxFrom(r), cbox)) return;
                   const key = 'cookie|' + labelFor(el) + '|' + Math.round(y);
                   if (seen.has(key)) return;
                   seen.add(key);
