@@ -1048,6 +1048,7 @@ public static class UiStringsScholen
         nl["AdminScholen.Settings.ImpactConfirm"] = "Weet je zeker dat je de afkapdatum wilt vervroegen?";
         nl["AdminScholen.Nav.Report"] = "Scholen-rapportage";
         nl["AdminScholen.Nav.FeedbackLeerlingen"] = "Feedback leerlingen";
+        nl["AdminScholen.Breadcrumb.Feedback"] = "Feedback";
         nl["AdminScholen.FeedbackLeerlingen.Title"] = "Feedback van leerlingen";
         nl["AdminScholen.FeedbackLeerlingen.Lead"] = "Alle antwoorden samen, zonder namen. Alleen zichtbaar voor Lobsy beheer.";
         nl["AdminScholen.Nav.Downloads"] = "Downloads";

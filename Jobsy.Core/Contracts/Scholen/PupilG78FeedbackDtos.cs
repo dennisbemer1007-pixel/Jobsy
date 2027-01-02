@@ -42,6 +42,7 @@ public sealed record AdminPupilFeedbackAggregateDto(
     IReadOnlyList<string> Tips,
     int TipsPage,
     int TipsTotalPages,
+    int TipsTotal,
     string? DifficultFocusNote);
 
 public sealed record AdminPupilFeedbackQuery(

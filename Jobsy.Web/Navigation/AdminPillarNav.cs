@@ -223,6 +223,19 @@ public static class AdminPillarNav
             _ => null
         };
 
+    public static AdminBeherenChipItem? ResolveBeherenChip(AdminMainPillar pillar, string normalizedPath)
+    {
+        foreach (var chip in BeherenChips(pillar))
+        {
+            if (string.Equals(AdminNav.Normalize(chip.Href), normalizedPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return chip;
+            }
+        }
+
+        return null;
+    }
+
     public static IReadOnlyList<(string LabelKey, string? Href, bool IsCurrent)> PillarCrumbs(
         string relativePath,
         string? detail = null)
@@ -243,7 +256,19 @@ public static class AdminPillarNav
             return crumbs;
         }
 
+        var path = AdminNav.Normalize(relativePath);
         var pillarKey = PillarPageTitleKey(pillar.Value)!;
+        var beherenChip = ResolveBeherenChip(pillar.Value, path);
+        if (beherenChip is not null && string.IsNullOrWhiteSpace(detail))
+        {
+            crumbs.Add((pillarKey, MainTabs.First(t => t.Pillar == pillar).DefaultHref, false));
+            var chipLabel = string.Equals(path, "/admin/scholen/feedback-leerlingen", StringComparison.OrdinalIgnoreCase)
+                ? "AdminScholen.Breadcrumb.Feedback"
+                : beherenChip.LabelKey;
+            crumbs.Add((chipLabel, null, true));
+            return crumbs;
+        }
+
         var sub = ResolveSubTab(relativePath);
         crumbs.Add((pillarKey, MainTabs.First(t => t.Pillar == pillar).DefaultHref, false));
         if (sub is not null)

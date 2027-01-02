@@ -19,6 +19,30 @@ public static class PupilG78FeedbackConstants
 
     public const int MinAdminAggregateCount = 5;
 
+    public static readonly IReadOnlyList<string> OverallFunAdminLabelsInOrder =
+    [
+        "Helemaal niet leuk",
+        "Niet zo leuk",
+        "Oké",
+        "Leuk",
+        "Superleuk",
+    ];
+
+    public static readonly IReadOnlyList<string> LengthAdminLabelsInOrder =
+    [
+        "Te kort",
+        "Precies goed",
+        "Te lang",
+    ];
+
+    public static readonly IReadOnlyList<string> RecognitionAdminLabelsInOrder =
+    [
+        "Ja, dat ben ik",
+        "Een deel klopt",
+        "Nee, dat ben ik niet",
+        "Weet ik niet",
+    ];
+
     public static readonly IReadOnlyList<string> PartKeysInOrder =
     [
         "koraalrif",
@@ -32,6 +56,33 @@ public static class PupilG78FeedbackConstants
 
     public static readonly IReadOnlySet<string> AllPartKeys =
         PartKeysInOrder.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public static string OverallFunAdminLabel(int? value) => value switch
+    {
+        1 => OverallFunAdminLabelsInOrder[0],
+        2 => OverallFunAdminLabelsInOrder[1],
+        3 => OverallFunAdminLabelsInOrder[2],
+        4 => OverallFunAdminLabelsInOrder[3],
+        5 => OverallFunAdminLabelsInOrder[4],
+        _ => "Niet ingevuld",
+    };
+
+    public static string LengthAdminLabel(string? value) => value switch
+    {
+        LengthTeKort => LengthAdminLabelsInOrder[0],
+        LengthPreciesGoed => LengthAdminLabelsInOrder[1],
+        LengthTeLang => LengthAdminLabelsInOrder[2],
+        _ => "Niet ingevuld",
+    };
+
+    public static string RecognitionAdminLabel(string? value) => value switch
+    {
+        RecognitionJa => RecognitionAdminLabelsInOrder[0],
+        RecognitionGedeeltelijk => RecognitionAdminLabelsInOrder[1],
+        RecognitionNee => RecognitionAdminLabelsInOrder[2],
+        RecognitionWeetIkNiet => RecognitionAdminLabelsInOrder[3],
+        _ => "Niet ingevuld",
+    };
 
     public static bool TryParseOverallFun(int value, out int normalized)
     {

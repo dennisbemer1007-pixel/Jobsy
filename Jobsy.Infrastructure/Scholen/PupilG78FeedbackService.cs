@@ -260,6 +260,7 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
                 [],
                 query.TipsPage,
                 0,
+                0,
                 null);
         }
 
@@ -273,9 +274,9 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
 
         var partAgg = BuildPartAggregates(parts);
 
-        var overall = CountOptional(feedbackRows, f => f.OverallFun, v => v?.ToString(CultureInfo.InvariantCulture) ?? "Niet ingevuld");
-        var length = CountOptional(feedbackRows, f => f.Length, v => v ?? "Niet ingevuld");
-        var recognition = CountOptional(feedbackRows, f => f.Recognition, v => v ?? "Niet ingevuld");
+        var overall = CountLabeled(feedbackRows, PupilG78FeedbackConstants.OverallFunAdminLabelsInOrder, f => PupilG78FeedbackConstants.OverallFunAdminLabel(f.OverallFun));
+        var length = CountLabeled(feedbackRows, PupilG78FeedbackConstants.LengthAdminLabelsInOrder, f => PupilG78FeedbackConstants.LengthAdminLabel(f.Length));
+        var recognition = CountLabeled(feedbackRows, PupilG78FeedbackConstants.RecognitionAdminLabelsInOrder, f => PupilG78FeedbackConstants.RecognitionAdminLabel(f.Recognition));
 
         const int tipsPerPage = 20;
         var tipsTotal = await tipQuery.CountAsync(cancellationToken);
@@ -294,11 +295,11 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
             HighlightDifficult = maxDifficult > 0 && p.CountDifficult == maxDifficult,
         }).ToList();
 
-        var focusNames = partAgg.Where(p => p.HighlightDifficult)
-            .Select(p => p.Title)
-            .Distinct()
-            .ToList();
-        var focusNote = focusNames.Count > 0 ? "Bekijk eerst: " + string.Join(", ", focusNames) : null;
+        var focusParts = partAgg.Where(p => p.HighlightDifficult).ToList();
+        var focusNote = focusParts.Count > 0
+            ? "Bekijk eerst: " + string.Join(", ", focusParts.Select(p =>
+                string.IsNullOrWhiteSpace(p.Subtitle) ? p.Title : $"{p.Title} — {p.Subtitle}")) + "."
+            : null;
 
         return new AdminPupilFeedbackAggregateDto(
             count,
@@ -311,6 +312,7 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
             tips,
             page,
             tipsPages,
+            tipsTotal,
             focusNote);
     }
 
@@ -321,13 +323,13 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
         foreach (var key in PupilG78FeedbackConstants.PartKeysInOrder)
         {
             var g = groups.FirstOrDefault(x => string.Equals(x.Key, key, StringComparison.OrdinalIgnoreCase));
-            if (g is null)
-            {
-                continue;
-            }
-
-            int leuk = 0, oke = 0, niet = 0, diff = 0, funFilled = 0;
-            foreach (var row in g)
+            var rows = g?.ToList() ?? [];
+            var leuk = 0;
+            var oke = 0;
+            var niet = 0;
+            var diff = 0;
+            var funFilled = 0;
+            foreach (var row in rows)
             {
                 if (row.Difficult)
                 {
@@ -354,7 +356,7 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
                 }
             }
 
-            var responseCount = g.Count();
+            var responseCount = rows.Count;
             double? avg = funFilled > 0
                 ? (niet * 1.0 + oke * 2.0 + leuk * 3.0) / funFilled
                 : null;
@@ -375,16 +377,20 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
         return list;
     }
 
-    private static Dictionary<string, int> CountOptional<T>(
+    private static Dictionary<string, int> CountLabeled(
         List<AnonymousPupilFeedback> rows,
-        Func<AnonymousPupilFeedback, T> selector,
-        Func<T, string> label)
+        IReadOnlyList<string> labelOrder,
+        Func<AnonymousPupilFeedback, string> label)
     {
-        var dict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var dict = labelOrder.ToDictionary(l => l, _ => 0, StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            var key = label(selector(row));
-            dict.TryGetValue(key, out var c);
+            var key = label(row);
+            if (!dict.TryGetValue(key, out var c))
+            {
+                c = 0;
+            }
+
             dict[key] = c + 1;
         }
 

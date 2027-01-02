@@ -9,6 +9,7 @@ using Jobsy.Core.Entities.Scholen;
 using Jobsy.Core.Enums;
 using Jobsy.Core.Features;
 using Jobsy.Core.Rules;
+using Jobsy.Core.Privacy;
 using Jobsy.Core.Scholen;
 using Jobsy.Core.Scholen.QuestionSets;
 using Jobsy.Infrastructure.Data;
@@ -155,6 +156,17 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
             {
                 Assert.Equal(0, await page.Locator("input[name=overallFun]:checked").CountAsync());
                 Assert.Equal(0, await page.Locator(".part-list input[type=radio]:checked").CountAsync());
+                var feedbackCssLoaded = await page.EvaluateAsync<bool>(
+                    """
+                    () => [...document.styleSheets].some(s => {
+                      try { return s.href && s.href.includes('leerling-g78-feedback.css'); }
+                      catch { return false; }
+                    })
+                    """);
+                Assert.True(feedbackCssLoaded, "Expected leerling-g78-feedback.css to load.");
+                var smileyWidth = await page.Locator(".fb-smiles svg").First
+                    .EvaluateAsync<double>("el => el.getBoundingClientRect().width");
+                Assert.InRange(smileyWidth, 1, 64);
             }
             else
             {
@@ -193,11 +205,15 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
                 new() { WaitUntil = WaitUntilState.DOMContentLoaded });
             await page.GotoAsync(baseUrl + route, new() { WaitUntil = WaitUntilState.NetworkIdle });
             await PlaywrightCookieConsent.AcceptOnPageAsync(page);
+            await DismissConsentReacceptIfPresentAsync(page);
 
             if (expectNumbers)
             {
                 await page.Locator(".apf-summary").WaitForAsync(new() { Timeout = 60_000 });
-                await page.Locator(".apf-parts").WaitForAsync();
+                await page.Locator(".apf-parts-panel").WaitForAsync();
+                Assert.Equal(
+                    7,
+                    await page.Locator(".apf-parts-panel .apf-part-row:not(.apf-part-row--labels)").CountAsync());
             }
             else
             {
@@ -206,6 +222,13 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
             var body = await page.Locator("body").InnerTextAsync();
             Assert.DoesNotContain("Voorbeeldgegevens", body, StringComparison.Ordinal);
+            Assert.Contains("Feedback", body, StringComparison.Ordinal);
+            if (expectNumbers)
+            {
+                Assert.Contains("Helemaal niet leuk", body, StringComparison.Ordinal);
+                Assert.Contains("Precies goed", body, StringComparison.Ordinal);
+                Assert.Contains("Ja, dat ben ik", body, StringComparison.Ordinal);
+            }
 
             await page.ScreenshotAsync(new()
             {
@@ -232,12 +255,39 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
             new PupilLoginRequest(schoolId, classId, plainCode));
         login.EnsureSuccessStatusCode();
 
+        var length = (index % 3) switch
+        {
+            0 => PupilG78FeedbackConstants.LengthTeKort,
+            1 => PupilG78FeedbackConstants.LengthPreciesGoed,
+            _ => PupilG78FeedbackConstants.LengthTeLang,
+        };
+        var recognition = (index % 4) switch
+        {
+            0 => PupilG78FeedbackConstants.RecognitionJa,
+            1 => PupilG78FeedbackConstants.RecognitionGedeeltelijk,
+            2 => PupilG78FeedbackConstants.RecognitionNee,
+            _ => PupilG78FeedbackConstants.RecognitionWeetIkNiet,
+        };
+        var partKeys = PupilG78FeedbackConstants.PartKeysInOrder;
+        var primaryKey = partKeys[index % partKeys.Count];
+        var secondaryKey = partKeys[(index + 2) % partKeys.Count];
+        var funPrimary = (index % 3) switch
+        {
+            0 => PupilG78FeedbackConstants.FunLeuk,
+            1 => PupilG78FeedbackConstants.FunOke,
+            _ => PupilG78FeedbackConstants.FunNietLeuk,
+        };
+        var parts = new List<PupilG78FeedbackPartSubmitDto>
+        {
+            new(primaryKey, funPrimary, index % 2 == 0),
+            new(secondaryKey, PupilG78FeedbackConstants.FunOke, index % 3 == 0),
+        };
         var body = new PupilG78FeedbackSubmitRequest(
             overallFun,
-            PupilG78FeedbackConstants.LengthPreciesGoed,
-            PupilG78FeedbackConstants.RecognitionJa,
-            [new PupilG78FeedbackPartSubmitDto("koraalrif", PupilG78FeedbackConstants.FunLeuk, index % 2 == 0)],
-            index == 0 ? "Leuk platform" : null);
+            length,
+            recognition,
+            parts,
+            index % 2 == 0 ? "Tip van testleerling " + index : null);
         var response = await client.PostAsJsonAsync("api/pupil/feedback", body);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -260,6 +310,13 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
         {
             row.SchoolsEnabled = true;
             row.PupilPassportV2Enabled = true;
+        }
+
+        var admin = await db.Users.FirstOrDefaultAsync(u => u.Id == _api.AdminId);
+        if (admin is not null)
+        {
+            admin.TermsAcceptedAt = DateTime.UtcNow;
+            admin.ConsentVersion = PrivacyConstants.CurrentConsentVersion;
         }
 
         await db.SaveChangesAsync();
@@ -415,16 +472,41 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
             UrlCommitted);
     }
 
+    private static async Task DismissConsentReacceptIfPresentAsync(IPage page)
+    {
+        var modal = page.Locator(".consent-reaccept-modal");
+        if (await modal.CountAsync() == 0)
+        {
+            return;
+        }
+
+        await page.EvaluateAsync(
+            """
+            () => {
+              const root = document.querySelector('.consent-reaccept-modal');
+              if (!root) return;
+              const input = root.querySelector('.consent-reaccept__check input');
+              if (input instanceof HTMLInputElement) {
+                input.checked = true;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              const btn = root.querySelector('.btn-compact--primary');
+              if (btn instanceof HTMLElement) btn.click();
+            }
+            """);
+        await modal.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = 30_000 });
+    }
+
     private static string OutDirectory()
     {
-        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt");
+        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt-v2");
         Directory.CreateDirectory(dir);
         return dir;
     }
 
     private static void MirrorOutDirectory()
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v2";
         try
         {
             Directory.CreateDirectory(mirror);
@@ -437,7 +519,7 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
     private static void CopyScreenshotsToMirror(string repoDir)
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v2";
         if (!Directory.Exists(mirror))
         {
             return;

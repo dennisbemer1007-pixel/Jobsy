@@ -37,6 +37,7 @@ public static partial class PageAssetCatalog
                || path.Equals("/leerling/vakken", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/eiland", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/dit-ben-jij", StringComparison.OrdinalIgnoreCase)
+               || path.Equals("/leerling/feedback", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/paspoort", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/droombaan", StringComparison.OrdinalIgnoreCase)
                || path.StartsWith("/leerling/puzzel", StringComparison.OrdinalIgnoreCase)

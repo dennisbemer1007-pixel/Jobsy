@@ -2,6 +2,7 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Authorize(Roles = "Admin")]
 @using Jobsy.Core.Contracts.Scholen
+@using Jobsy.Core.Scholen
 @using Jobsy.Web.Components.Admin
 @inject JobsyApiClient Api
 @inject CultureState Culture
@@ -9,7 +10,7 @@
 <PageTitle>@Culture["AdminScholen.FeedbackLeerlingen.Title"] · Lobsy</PageTitle>
 <link href="/css/features/admin-pupil-feedback.css" rel="stylesheet" />
 
-<AdminPageShell Title="@Culture["AdminScholen.FeedbackLeerlingen.Title"]" Lead="@Culture["AdminScholen.FeedbackLeerlingen.Lead"]">
+<AdminPageShell Title="@Culture["AdminScholen.FeedbackLeerlingen.Title"]" Lead="@Culture["AdminScholen.FeedbackLeerlingen.Lead"]" ShowSubTabs="false">
     <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
 
     <div class="apf-filters">
@@ -47,80 +48,138 @@
     }
     else if (_data is not null)
     {
-        <p class="apf-summary"><strong>@_data.SubmissionCount</strong> ingevulde formulieren</p>
+        <p class="apf-summary"><strong>@_data.SubmissionCount ingevulde formulieren</strong></p>
         @if (!_data.ShowNumbers)
         {
             <p class="apf-empty">@_data.EmptyMessage</p>
         }
         else
         {
-            @if (!string.IsNullOrEmpty(_data.DifficultFocusNote))
-            {
-                <p class="apf-alert">@_data.DifficultFocusNote</p>
-            }
-            <section class="apf-parts">
-                @foreach (var part in _data.Parts)
-                {
-                    <div class="apf-part-row @(part.HighlightDifficult ? "apf-part-row--high" : "")">
-                        <div>
-                            <strong>@part.Title</strong>
-                            @if (!string.IsNullOrWhiteSpace(part.Subtitle))
-                            {
-                                <span>@part.Subtitle</span>
-                            }
-                            @if (part.HighlightDifficult)
-                            {
-                                <span class="apf-tag">Meeste moeilijke vragen</span>
-                            }
-                        </div>
-                        <div class="apf-avg">
-                            @if (part.AverageFun is double avg)
-                            {
-                                <strong>@avg.ToString("0.0")</strong><span> gemiddeld</span>
-                            }
-                        </div>
-                        <div class="apf-fun">
-                            <span>Leuk <b>@part.CountLeuk</b></span>
-                            <span>Oké <b>@part.CountOke</b></span>
-                            <span>Niet leuk <b>@part.CountNietLeuk</b></span>
-                        </div>
-                        <div>Moeilijk <strong>@part.CountDifficult</strong> / @part.ResponseCount</div>
+            <div class="apf-results">
+                <section class="apf-parts-panel">
+                    <div class="apf-parts-head">
+                        <h2 class="apf-section-title"><span>2</span>Hoe vond je elk deel van de test?</h2>
+                        <p class="apf-parts-sub">Per deel het aantal antwoorden.</p>
                     </div>
+                    @if (!string.IsNullOrEmpty(_data.DifficultFocusNote))
+                    {
+                        <p class="apf-alert"><strong>@_data.DifficultFocusNote</strong></p>
+                    }
+                    <div class="apf-part-row apf-part-row--labels">
+                        <div>Deel van de test</div>
+                        <div>Gemiddeld leuk</div>
+                        <div>Hoe leuk?</div>
+                        <div>Vragen moeilijk te snappen</div>
+                    </div>
+                    @foreach (var part in _data.Parts)
+                    {
+                        <div class="apf-part-row @(part.HighlightDifficult ? "apf-part-row--high" : "")">
+                            <div class="apf-part-name">
+                                <strong>@part.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(part.Subtitle))
+                                {
+                                    <span>@part.Subtitle</span>
+                                }
+                                @if (part.HighlightDifficult)
+                                {
+                                    <span class="apf-tag">Meeste moeilijke vragen</span>
+                                }
+                            </div>
+                            <div class="apf-avg">
+                                @if (part.AverageFun is double avg)
+                                {
+                                    <strong>@avg.ToString("0.0")</strong><span>van 3</span>
+                                }
+                                else
+                                {
+                                    <strong>—</strong>
+                                }
+                            </div>
+                            <div class="apf-fun">
+                                <span><b>@part.CountLeuk</b> leuk</span>
+                                <span><b>@part.CountOke</b> oké</span>
+                                <span><b>@part.CountNietLeuk</b> niet leuk</span>
+                            </div>
+                            <div class="apf-hard">
+                                <div class="apf-track"><span class="apf-bar" style="width:@BarWidth(part.CountDifficult, _data.SubmissionCount)%"></span></div>
+                                <strong>@part.CountDifficult van @_data.SubmissionCount</strong>
+                            </div>
+                        </div>
+                    }
+                    <p class="apf-footnote-inline">Gemiddeld leuk: Niet leuk = 1, Oké = 2, Leuk = 3. Bij &quot;moeilijk te snappen&quot; tellen we de aangevinkte antwoorden.</p>
+                </section>
+
+                <div class="apf-grid">
+                    <section class="apf-panel">
+                        <div class="apf-panel-head">
+                            <h2 class="apf-section-title"><span>1</span>Hoe leuk vond je de test?</h2>
+                            <small>@AnsweredLine(_data.OverallFunCounts)</small>
+                        </div>
+                        <div class="apf-rows">
+                            @foreach (var label in PupilG78FeedbackConstants.OverallFunAdminLabelsInOrder)
+                            {
+                                var c = _data.OverallFunCounts.GetValueOrDefault(label);
+                                <div class="apf-bar-row">
+                                    <span>@label</span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <strong class="apf-count">@c</strong>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                    <section class="apf-panel">
+                        <div class="apf-panel-head">
+                            <h2 class="apf-section-title"><span>3</span>Hoe lang vond je de test?</h2>
+                            <small>@AnsweredLine(_data.LengthCounts)</small>
+                        </div>
+                        <div class="apf-rows">
+                            @foreach (var label in PupilG78FeedbackConstants.LengthAdminLabelsInOrder)
+                            {
+                                var c = _data.LengthCounts.GetValueOrDefault(label);
+                                <div class="apf-bar-row">
+                                    <span>@label</span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <strong class="apf-count">@c</strong>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                    <section class="apf-panel">
+                        <div class="apf-panel-head">
+                            <h2 class="apf-section-title"><span>4</span>Herken je jezelf in “Dit ben jij”?</h2>
+                            <small>@AnsweredLine(_data.RecognitionCounts)</small>
+                        </div>
+                        <div class="apf-rows">
+                            @foreach (var label in PupilG78FeedbackConstants.RecognitionAdminLabelsInOrder)
+                            {
+                                var c = _data.RecognitionCounts.GetValueOrDefault(label);
+                                <div class="apf-bar-row">
+                                    <span>@label</span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <strong class="apf-count">@c</strong>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                </div>
+
+                @if (_data.Tips.Count > 0)
+                {
+                    <section class="apf-panel apf-panel--tips">
+                        <div class="apf-panel-head apf-panel-head--tips">
+                            <h2 class="apf-section-title"><span>5</span>Heb je nog een tip voor ons?</h2>
+                            <small>@(_data.TipsTotal > 0 ? $"{_data.TipsTotal} opmerkingen · hieronder {_data.Tips.Count} op deze pagina" : "")</small>
+                        </div>
+                        <ul class="apf-tips">
+                            @foreach (var tip in _data.Tips)
+                            {
+                                <li>@tip</li>
+                            }
+                        </ul>
+                    </section>
                 }
-            </section>
-            <div class="apf-grid">
-                <section class="apf-panel">
-                    <h2>Hoe leuk vond je de test?</h2>
-                    @foreach (var kv in _data.OverallFunCounts.OrderByDescending(kv => kv.Value))
-                    {
-                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
-                    }
-                </section>
-                <section class="apf-panel">
-                    <h2>Hoe lang vond je de test?</h2>
-                    @foreach (var kv in _data.LengthCounts.OrderByDescending(kv => kv.Value))
-                    {
-                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
-                    }
-                </section>
-                <section class="apf-panel">
-                    <h2>Herken je jezelf in Dit ben jij?</h2>
-                    @foreach (var kv in _data.RecognitionCounts.OrderByDescending(kv => kv.Value))
-                    {
-                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
-                    }
-                </section>
             </div>
-            @if (_data.Tips.Count > 0)
-            {
-                <h2>Tips</h2>
-                <ul class="apf-tips">
-                    @foreach (var tip in _data.Tips)
-                    {
-                        <li>@tip</li>
-                    }
-                </ul>
-            }
+            <p class="apf-footnote">Leerkrachten zien geen feedback per leerling. We tonen geen resultaten van een selectie met minder dan 5 ingevulde formulieren.</p>
         }
     }
 </AdminPageShell>
@@ -148,4 +207,14 @@
             new AdminPupilFeedbackQuery(_period, school, string.IsNullOrWhiteSpace(_testVersion) ? null : _testVersion));
         _busy = false;
     }
+
+    private static double BarWidth(int count, int total)
+        => total <= 0 ? 0 : Math.Round(count * 100.0 / total, 2, MidpointRounding.AwayFromZero);
+
+    private static string AnsweredLine(IReadOnlyDictionary<string, int> counts)
+    {
+        var sum = counts.Values.Sum();
+        return sum == 1 ? "1 antwoord" : $"{sum} antwoorden";
+    }
+
 }
