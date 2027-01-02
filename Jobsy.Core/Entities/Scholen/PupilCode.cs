@@ -30,6 +30,9 @@ public class PupilCode
     public DateTime? LastSeenAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }
 
+    /// <summary>Groep 7/8: pupil submitted or skipped the anonymous feedback form once.</summary>
+    public bool FeedbackGegeven { get; set; }
+
     public PupilProgress? Progress { get; set; }
     public PupilResult? Result { get; set; }
 }

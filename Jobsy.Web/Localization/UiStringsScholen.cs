@@ -1047,6 +1047,9 @@ public static class UiStringsScholen
         nl["AdminScholen.Settings.Impact"] = "Dit verwijdert bij de volgende run de gegevens van {0} klassen.";
         nl["AdminScholen.Settings.ImpactConfirm"] = "Weet je zeker dat je de afkapdatum wilt vervroegen?";
         nl["AdminScholen.Nav.Report"] = "Scholen-rapportage";
+        nl["AdminScholen.Nav.FeedbackLeerlingen"] = "Feedback leerlingen";
+        nl["AdminScholen.FeedbackLeerlingen.Title"] = "Feedback van leerlingen";
+        nl["AdminScholen.FeedbackLeerlingen.Lead"] = "Alle antwoorden samen, zonder namen. Alleen zichtbaar voor Lobsy beheer.";
         nl["AdminScholen.Nav.Downloads"] = "Downloads";
         nl["AdminScholen.DownloadsLead"] = "School-downloads uit het AVG-log (exports, codelijsten, paspoorten).";
         nl["AdminScholen.Nav.Gemeenten"] = "Gemeenten";

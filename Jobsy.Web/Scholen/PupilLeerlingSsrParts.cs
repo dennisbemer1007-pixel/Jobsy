@@ -99,7 +99,8 @@ public static class PupilLeerlingSsrParts
         string backgroundPosition = "center 30%",
         int segmentCount = 0,
         int segmentsFilled = 0,
-        bool sceneMetaIsHtml = false)
+        bool sceneMetaIsHtml = false,
+        bool excludePuzzleNodes = false)
     {
         var sb = new StringBuilder();
         sb.Append("""<section class="ll-g78-scene" data-testid="leerling-g78-scene">""");
@@ -107,7 +108,7 @@ public static class PupilLeerlingSsrParts
         if (showJourney)
         {
             sb.Append("""<div class="ll-g78-scene__journey">""");
-            sb.Append(Groep78JourneyStrip(culture, registry, themeKey, currentNodeKey, metaLine, segmentCount, segmentsFilled, sceneMetaIsHtml));
+            sb.Append(Groep78JourneyStrip(culture, registry, themeKey, currentNodeKey, metaLine, segmentCount, segmentsFilled, sceneMetaIsHtml, excludePuzzleNodes));
             sb.Append("</div>");
         }
 
@@ -123,10 +124,15 @@ public static class PupilLeerlingSsrParts
         string? metaLine,
         int segmentCount,
         int segmentsFilled,
-        bool sceneMetaIsHtml = false)
+        bool sceneMetaIsHtml = false,
+        bool excludePuzzleNodes = false)
     {
         var def = registry.Get(PupilQuestionSet.Groep78);
         var nodes = PupilGroep78Journey.BuildNodes(def);
+        if (excludePuzzleNodes)
+        {
+            nodes = nodes.Where(n => n.Kind != PupilGroep78JourneyNodeKind.Puzzle).ToList();
+        }
         var currentIndex = PupilGroep78Journey.IndexOfCurrent(nodes, currentNodeKey);
         var progressWidth = nodes.Count <= 1 ? 0 : currentIndex / (double)(nodes.Count - 1) * 100;
 

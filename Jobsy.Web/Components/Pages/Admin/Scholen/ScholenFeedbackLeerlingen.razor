@@ -1,0 +1,151 @@
+@page "/admin/scholen/feedback-leerlingen"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize(Roles = "Admin")]
+@using Jobsy.Core.Contracts.Scholen
+@using Jobsy.Web.Components.Admin
+@inject JobsyApiClient Api
+@inject CultureState Culture
+
+<PageTitle>@Culture["AdminScholen.FeedbackLeerlingen.Title"] · Lobsy</PageTitle>
+<link href="/css/features/admin-pupil-feedback.css" rel="stylesheet" />
+
+<AdminPageShell Title="@Culture["AdminScholen.FeedbackLeerlingen.Title"]" Lead="@Culture["AdminScholen.FeedbackLeerlingen.Lead"]">
+    <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
+
+    <div class="apf-filters">
+        <label>Periode
+            <select @bind="_period">
+                <option value="4w">Laatste 4 weken</option>
+                <option value="12w">Laatste 12 weken</option>
+                <option value="all">Alle periodes</option>
+            </select>
+        </label>
+        <label>School
+            <select @bind="_schoolId">
+                <option value="">Alle scholen</option>
+                @foreach (var s in _schools)
+                {
+                    <option value="@s.Id">@s.Name</option>
+                }
+            </select>
+        </label>
+        <label>Testversie
+            <select @bind="_testVersion">
+                <option value="">Alle testversies</option>
+                @foreach (var v in _versions)
+                {
+                    <option value="@v">@v</option>
+                }
+            </select>
+        </label>
+    </div>
+    <button type="button" class="btn-compact btn-compact--primary" disabled="@_busy" @onclick="LoadAsync">Toon</button>
+
+    @if (_data is null && !_busy)
+    {
+        <p class="muted">Kies filters en klik op Toon.</p>
+    }
+    else if (_data is not null)
+    {
+        <p class="apf-summary"><strong>@_data.SubmissionCount</strong> ingevulde formulieren</p>
+        @if (!_data.ShowNumbers)
+        {
+            <p class="apf-empty">@_data.EmptyMessage</p>
+        }
+        else
+        {
+            @if (!string.IsNullOrEmpty(_data.DifficultFocusNote))
+            {
+                <p class="apf-alert">@_data.DifficultFocusNote</p>
+            }
+            <section class="apf-parts">
+                @foreach (var part in _data.Parts)
+                {
+                    <div class="apf-part-row @(part.HighlightDifficult ? "apf-part-row--high" : "")">
+                        <div>
+                            <strong>@part.Title</strong>
+                            @if (!string.IsNullOrWhiteSpace(part.Subtitle))
+                            {
+                                <span>@part.Subtitle</span>
+                            }
+                            @if (part.HighlightDifficult)
+                            {
+                                <span class="apf-tag">Meeste moeilijke vragen</span>
+                            }
+                        </div>
+                        <div class="apf-avg">
+                            @if (part.AverageFun is double avg)
+                            {
+                                <strong>@avg.ToString("0.0")</strong><span> gemiddeld</span>
+                            }
+                        </div>
+                        <div class="apf-fun">
+                            <span>Leuk <b>@part.CountLeuk</b></span>
+                            <span>Oké <b>@part.CountOke</b></span>
+                            <span>Niet leuk <b>@part.CountNietLeuk</b></span>
+                        </div>
+                        <div>Moeilijk <strong>@part.CountDifficult</strong> / @part.ResponseCount</div>
+                    </div>
+                }
+            </section>
+            <div class="apf-grid">
+                <section class="apf-panel">
+                    <h2>Hoe leuk vond je de test?</h2>
+                    @foreach (var kv in _data.OverallFunCounts.OrderByDescending(kv => kv.Value))
+                    {
+                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
+                    }
+                </section>
+                <section class="apf-panel">
+                    <h2>Hoe lang vond je de test?</h2>
+                    @foreach (var kv in _data.LengthCounts.OrderByDescending(kv => kv.Value))
+                    {
+                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
+                    }
+                </section>
+                <section class="apf-panel">
+                    <h2>Herken je jezelf in Dit ben jij?</h2>
+                    @foreach (var kv in _data.RecognitionCounts.OrderByDescending(kv => kv.Value))
+                    {
+                        <div class="apf-count-row"><span>@kv.Key</span><span>@kv.Value</span></div>
+                    }
+                </section>
+            </div>
+            @if (_data.Tips.Count > 0)
+            {
+                <h2>Tips</h2>
+                <ul class="apf-tips">
+                    @foreach (var tip in _data.Tips)
+                    {
+                        <li>@tip</li>
+                    }
+                </ul>
+            }
+        }
+    }
+</AdminPageShell>
+
+@code {
+    private string _period = "4w";
+    private string _schoolId = "";
+    private string _testVersion = "";
+    private bool _busy;
+    private AdminPupilFeedbackAggregateDto? _data;
+    private IReadOnlyList<SchoolListItemDto> _schools = [];
+    private static readonly string[] _versions = ["g78-2", "g78-3", "g78-4"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _schools = await Api.GetAdminSchoolsAsync() ?? [];
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _busy = true;
+        Guid? school = Guid.TryParse(_schoolId, out var g) ? g : null;
+        _data = await Api.GetAdminPupilFeedbackAsync(
+            new AdminPupilFeedbackQuery(_period, school, string.IsNullOrWhiteSpace(_testVersion) ? null : _testVersion));
+        _busy = false;
+    }
+}

@@ -59,7 +59,8 @@ public sealed record PupilProgressStateDto(
     bool G78V3PendingOffer = false,
     bool G78V3ReviewActive = false,
     IReadOnlyList<int>? G78V3FlaggedGlobalIndices = null,
-    bool ResultBuildFailed = false);
+    bool ResultBuildFailed = false,
+    bool FeedbackGegeven = false);
 
 public sealed record PupilG78V3ReviewChoiceRequest(bool Accept);
 

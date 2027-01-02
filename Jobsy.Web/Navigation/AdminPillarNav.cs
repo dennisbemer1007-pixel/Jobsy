@@ -181,6 +181,7 @@ public static class AdminPillarNav
             [
                 new("AdminScholen.ListTitle", "/admin/scholen"),
                 new("AdminScholen.Nav.Report", "/admin/scholen/rapportage"),
+                new("AdminScholen.Nav.FeedbackLeerlingen", "/admin/scholen/feedback-leerlingen"),
                 new("AdminScholen.Nav.Downloads", "/admin/scholen/downloads"),
                 new("AdminScholen.Nav.Gemeenten", "/admin/scholen/gemeenten"),
             ],

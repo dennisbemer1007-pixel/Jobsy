@@ -96,6 +96,11 @@ public static partial class PupilLeerlingJourneyEndpoints
         var flag = await features.GetAsync(ct);
         var passportV2 = flag.PupilPassportV2Enabled && result.QuestionSet == PupilQuestionSet.Groep78;
         var pdfHref = PupilStoryPdfLink.Href(null, PupilStoryPdfLink.NormalizeLanguageCode(culture.Language) ?? culture.Language);
+        if (groep78 && progress?.Completed == true)
+        {
+            PupilG78FeedbackGate.SetGateCookie(http.Response);
+        }
+
         var body = PupilDitBenJijSsrHtml.BuildBody(
             result, culture, groep78, progress?.JourneyThemeKey, registry, passportV2, pdfHref, progress);
         var afHtml = PupilLeerlingSsrParts.AntiforgeryField(af, http);
@@ -146,6 +151,14 @@ public static partial class PupilLeerlingJourneyEndpoints
         culture.InitializeFromRequest(http);
         var progressCache = http.RequestServices.GetRequiredService<PupilWebProgressCache>();
         var progress = await LoadProgressAsync(http, api, progressCache, ct);
+        if (progress?.QuestionSet == PupilQuestionSet.Groep78
+            && progress.Completed
+            && !progress.FeedbackGegeven
+            && progress is not null)
+        {
+            return Results.Redirect("/leerling/feedback?from=dbj");
+        }
+
         var flag = await features.GetAsync(ct);
         if (!flag.PupilPassportV2Enabled)
         {

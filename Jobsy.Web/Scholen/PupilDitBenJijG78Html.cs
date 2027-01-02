@@ -90,7 +90,7 @@ internal static partial class PupilDitBenJijG78Html
         AppendWorkPreferences(sb, portrait, culture);
         AppendHappy(sb, portrait, culture);
         AppendJobs(sb, result, portrait, culture);
-        AppendNext(sb, culture, passportV2, pdfHref);
+        AppendNext(sb, culture, passportV2, pdfHref, progress?.FeedbackGegeven == true);
         AppendClosing(sb, culture);
         return sb.Append("</main>").ToString();
     }
@@ -377,12 +377,13 @@ internal static partial class PupilDitBenJijG78Html
             ? id
             : null;
 
-    private static void AppendNext(StringBuilder sb, CultureState culture, bool passportV2, string pdfHref)
+    private static void AppendNext(StringBuilder sb, CultureState culture, bool passportV2, string pdfHref, bool feedbackGegeven)
     {
         sb.Append("<nav class=\"dbj-next\" aria-label=\"").Append(E(culture["Leerling.G78.Result.NextAria"])).Append("\" data-testid=\"ll-g78-result-next\">");
         if (passportV2)
         {
-            sb.Append("<a href=\"/leerling/paspoort\">").Append(E(culture["Leerling.G78.Result.Passport"])).Append("</a>");
+            var passportHref = feedbackGegeven ? "/leerling/paspoort" : "/leerling/feedback?from=dbj";
+            sb.Append("<a href=\"").Append(E(passportHref)).Append("\">").Append(E(culture["Leerling.G78.Result.Passport"])).Append("</a>");
         }
 
         sb.Append("<a href=\"").Append(E(pdfHref)).Append("\" data-enhance-nav=\"false\">").Append(E(culture["LeerlingStory.Pdf"])).Append("</a>");

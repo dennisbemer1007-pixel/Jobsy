@@ -281,4 +281,47 @@ public sealed partial class JobsyApiClient
 
         return string.IsNullOrEmpty(raw) ? "leerling/pdf" : $"leerling/pdf?{raw}";
     }
+
+    public async Task<PupilG78FeedbackFormDto?> GetPupilG78FeedbackFormAsync(CancellationToken ct = default)
+        => await GetApiJsonAsync<PupilG78FeedbackFormDto>("api/pupil/feedback/form", ct);
+
+    public async Task<PupilG78FeedbackSubmitResponse?> SubmitPupilG78FeedbackAsync(
+        PupilG78FeedbackSubmitRequest request,
+        CancellationToken ct = default)
+    {
+        using var response = await PostApiJsonAsync("api/pupil/feedback", request, ct);
+        return response.IsSuccessStatusCode
+            ? await ReadApiJsonAsync<PupilG78FeedbackSubmitResponse>(response.Content, ct)
+            : null;
+    }
+
+    public async Task<PupilG78FeedbackSubmitResponse?> SkipPupilG78FeedbackAsync(CancellationToken ct = default)
+    {
+        using var response = await PostApiJsonAsync(
+            "api/pupil/feedback/skip",
+            new PupilG78FeedbackSubmitRequest(null, null, null, null, null),
+            ct);
+        return response.IsSuccessStatusCode
+            ? await ReadApiJsonAsync<PupilG78FeedbackSubmitResponse>(response.Content, ct)
+            : null;
+    }
+
+    public async Task<AdminPupilFeedbackAggregateDto?> GetAdminPupilFeedbackAsync(
+        AdminPupilFeedbackQuery query,
+        CancellationToken ct = default)
+    {
+        var q =
+            $"api/admin/schools/feedback-leerlingen?period={Uri.EscapeDataString(query.Period)}&tipsPage={query.TipsPage}";
+        if (query.SchoolId is Guid schoolId)
+        {
+            q += $"&schoolId={schoolId:D}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.TestVersion))
+        {
+            q += $"&testVersion={Uri.EscapeDataString(query.TestVersion)}";
+        }
+
+        return await GetApiJsonAsync<AdminPupilFeedbackAggregateDto>(q, ct);
+    }
 }
