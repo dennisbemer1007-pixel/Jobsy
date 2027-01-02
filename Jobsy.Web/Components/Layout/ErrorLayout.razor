@@ -21,6 +21,9 @@
 <HeadContent>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="googlebot" content="noindex, nofollow" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css")" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css")" />
+    <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/lobsy-coach-ssr-chrome.css")" />
     @* Pages add their own head tags here; a second HeadContent would replace the noindex above. *@
     <Microsoft.AspNetCore.Components.Sections.SectionOutlet SectionName="@ErrorHeadSection" />
 </HeadContent>
@@ -43,11 +46,11 @@
             </nav>
             <p class="err-footer__copy">© @_chrome.Year Lobsy</p>
         </footer>
-        @if (_ssrCoachAvailable)
-        {
-            <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
-        }
     </div>
+    @if (_ssrCoachAvailable)
+    {
+        <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
+    }
 }
 else
 {
@@ -145,7 +148,9 @@ else
             <p class="pub-footer__lang-name">@Culture.Current.NativeName</p>
         </div>
     </footer>
+    <CookieConsentBanner />
 </div>
+<LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
 }
 
 @code {

@@ -491,7 +491,7 @@ public static partial class PupilG78Portrait
 
                 IEnumerable<string> tags = tile.ModelKey switch
                 {
-                    "competence" => strengths.Select(s => PupilG78PortraitPhrases.ForCompetency(s.Category).Tag),
+                    "competence" => CompetenceThemeTags(strengths, tile.Explanation),
                     "riasec" => interests.Select(i => PupilG78PortraitPhrases.ForInterest(i.Category).Tag),
                     "values" => values.Select(v => PupilG78PortraitPhrases.ForValue(v.Category).Tag),
                     _ => [],
@@ -500,6 +500,27 @@ public static partial class PupilG78Portrait
             }
 
             return cards;
+        }
+
+        private static IEnumerable<string> CompetenceThemeTags(IReadOnlyList<Pick> strengths, string tileExplanation)
+        {
+            var mentioned = PupilG78PageCoherence.ExtractJeFormItemIds(tileExplanation).ToHashSet();
+            foreach (var s in strengths)
+            {
+                if (mentioned.Any(id => CompetenceItemConflictsWithStrength(id, s.Category)))
+                {
+                    continue;
+                }
+
+                yield return PupilG78PortraitPhrases.ForCompetency(s.Category).Tag;
+            }
+        }
+
+        private static bool CompetenceItemConflictsWithStrength(int itemId, string strengthCategory)
+        {
+            var itemCategory = PupilG78ItemThemes.CompetenceCategory(itemId);
+            return itemCategory is not null
+                   && string.Equals(itemCategory, strengthCategory, StringComparison.OrdinalIgnoreCase);
         }
 
         // ---- place ("hier voel je je thuis") ---------------------------------------------------------------------

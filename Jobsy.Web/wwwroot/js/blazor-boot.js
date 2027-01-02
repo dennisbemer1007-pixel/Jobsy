@@ -662,14 +662,33 @@
             }
         }
 
+        function isDiscoverySsrHref(href) {
+            try {
+                var u = new URL(href, location.href);
+                if (u.origin !== location.origin) {
+                    return false;
+                }
+                var path = u.pathname.replace(/\/$/, "") || "/";
+                return path === "/candidate/ontdekkingsreis";
+            } catch (eDisc) {
+                return false;
+            }
+        }
+
         document.addEventListener(
             "click",
             function (ev) {
-                if (circuitReady()) {
-                    return;
-                }
                 var anchor = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
                 if (!isInternalNavAnchor(anchor)) {
+                    return;
+                }
+                if (circuitReady() && isDiscoverySsrHref(anchor.href)) {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    safeLocationAssign(anchor.href, "discovery-ssr");
+                    return;
+                }
+                if (circuitReady()) {
                     return;
                 }
                 ev.preventDefault();

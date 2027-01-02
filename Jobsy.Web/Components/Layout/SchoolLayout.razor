@@ -153,18 +153,18 @@
         <a href="@PublicRoutes.Accessibility">@Culture["PublicFooter.Accessibility"]</a>
     </footer>
 
-    @if (!_featureOff)
-    {
-        @if (_isInteractive)
-        {
-            <LobsyAssistantChat HasBottomNav="_shellKind != SchShellKind.Unknown" UiVariant="AssistantChatUiVariant.Business" />
-        }
-        else if (_ssrBusinessAssistant)
-        {
-            <LobsyAssistantBusinessSsr HasBottomNav="_shellKind != SchShellKind.Unknown" />
-        }
-    }
 </div>
+@if (!_featureOff)
+{
+    @if (_isInteractive)
+    {
+        <LobsyAssistantChat HasBottomNav="_shellKind != SchShellKind.Unknown" UiVariant="AssistantChatUiVariant.Business" />
+    }
+    else if (_ssrBusinessAssistant)
+    {
+        <LobsyAssistantBusinessSsr HasBottomNav="_shellKind != SchShellKind.Unknown" />
+    }
+}
 
 @code {
     private enum SchShellKind { Unknown, SchoolAdmin, Teacher }

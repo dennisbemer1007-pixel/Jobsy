@@ -22,6 +22,13 @@ internal static class PupilG78RealisticFixtures
             """{"natuur-techniek":{"leuk":5,"goed":5},"rekenen":{"leuk":4,"goed":5},"techniek":{"leuk":5,"goed":4}}""",
             BuildMakerAnswers());
 
+    /** Planner strength elsewhere but tile cites 9012 (tasks wait) — tags must not contradict. */
+    internal static (PupilResult Result, PupilProgress Progress) ProcrastinatingPlanner()
+        => Build("CE", "Stability", "Collaboration",
+            """["lezen","sport"]""",
+            """{"nederlands":{"leuk":4,"goed":4}}""",
+            BuildProcrastinatingPlannerAnswers());
+
     /** SC: growth communiceren + creativiteit; story strengths samenwerken + doorzetten. */
     private static Dictionary<string, int> BuildHelpsOthersAnswers()
     {
@@ -56,6 +63,20 @@ internal static class PupilG78RealisticFixtures
         Set(d, 5, 9038, 9043);
         Set(d, 5, 9006, 9019);
         Set(d, 2, 9031, 9036, 9041, 9046, 9058, 9053, 9055);
+        return d;
+    }
+
+    private static Dictionary<string, int> BuildProcrastinatingPlannerAnswers()
+    {
+        var d = BaselineThrees();
+        for (var id = 9001; id <= 9060; id++)
+        {
+            d[id.ToString()] = 4;
+        }
+
+        Set(d, 5, 9012);
+        Set(d, 2, 9011, 9010, 9007);
+        Set(d, 5, 9002, 9004, 9006, 9017, 9028);
         return d;
     }
 

@@ -2302,16 +2302,13 @@ window.jobsyCoachDock = window.jobsyCoachDock || {
       window.jobsyCoachDock.placeTip(dock);
     }, { passive: true });
   },
-  syncClearance: function (dock) {
-    dock = jobsyCoachDockElement(dock) || document.querySelector(".lobsy-coach-dock[data-lobsy-coach]");
-    if (!dock || !dock.getBoundingClientRect) return;
-    var btn = dock.querySelector("#lobsy-coach-btn") || dock;
-    var box = btn.getBoundingClientRect();
-    if (!box || box.width < 8) return;
-    var gap = 12;
-    var clear = Math.ceil(window.innerWidth - box.left + gap);
-    if (clear < 72) clear = 72;
-    document.documentElement.style.setProperty("--lobsy-coach-clear-inline", clear + "px");
+  syncClearance: function () {
+    if (window.jobsyCoachDock && typeof window.jobsyCoachDock.syncBottomNavHeight === "function") {
+      window.jobsyCoachDock.syncBottomNavHeight();
+    }
+    if (window.jobsyCoachDock && typeof window.jobsyCoachDock.syncStickyFooters === "function") {
+      window.jobsyCoachDock.syncStickyFooters();
+    }
   },
   syncStickyFooters: function (cssVar) {
     cssVar = cssVar || "--sticky-footer-h";

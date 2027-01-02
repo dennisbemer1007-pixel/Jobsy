@@ -78,23 +78,12 @@
             <BottomNav HasItemsChanged="OnBottomNavItemsChanged" />
         }
     }
-    @if (RendererInfo.IsInteractive && !_isMatchPage && !_banenkaartImmersive && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
+    @if (RendererInfo.IsInteractive && !_isMatchPage && _isCandidate && !_hideFloatingChrome)
     {
-        <LobsyCoach Compact="_isQuestionnairePage" HasBottomNav="_hasBottomNav" AskLabel="@Culture["Coach.Ask"]" CloseLabel="@Culture["Coach.CloseTip"]" />
-        <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Warm" />
         <FeedbackWidget HideEdgeTab="true" HasBottomNav="_hasBottomNav" />
     }
-    else if (_ssrCoachAvailable && (_noBlazorRuntime || !RendererInfo.IsInteractive) && !_isMatchPage && !_banenkaartImmersive && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
+    else if (RendererInfo.IsInteractive && !_isMatchPage && !_isQuestionnairePage && !_hideFloatingChrome)
     {
-        <LobsyCoachSsr HasBottomNav="_hasBottomNav" AskLabel="@Culture["Coach.Ask"]" />
-    }
-    else if (_noBlazorRuntime && _ssrBusinessAssistant && !_isMatchPage && !_banenkaartImmersive && !_isCandidate && !_hideFloatingChrome)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="_hasBottomNav" />
-    }
-    else if (RendererInfo.IsInteractive && !_isMatchPage && !_banenkaartImmersive && !_isQuestionnairePage && !_hideFloatingChrome)
-    {
-        <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HideEdgeTab="true" HasBottomNav="_hasBottomNav" />
     }
     @if (RendererInfo.IsInteractive && !_isMatchPage && !_banenkaartImmersive && !_isQuestionnairePage)
@@ -118,6 +107,27 @@
     }
     <SessionIdleGuard />
 </div>
+@if (RendererInfo.IsInteractive && !_isMatchPage && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
+{
+    <LobsyCoach Compact="_isQuestionnairePage" HasBottomNav="@CandidateCoachHasBottomNav()" AskLabel="@Culture["Coach.Ask"]" CloseLabel="@Culture["Coach.CloseTip"]" />
+    <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Warm" />
+}
+else if (_ssrCoachAvailable && (_noBlazorRuntime || !RendererInfo.IsInteractive) && !_isMatchPage && _isCandidate && !_hideCoachDock && !_hideFloatingChrome)
+{
+    <LobsyCoachSsr HasBottomNav="true" AskLabel="@Culture["Coach.Ask"]" />
+}
+else if (_noBlazorRuntime && _ssrBusinessAssistant && !_isMatchPage && !_isCandidate && !_hideCoachDock && !_hideFloatingChrome)
+{
+    <LobsyAssistantBusinessSsr HasBottomNav="_hasBottomNav" />
+}
+else if (RendererInfo.IsInteractive && !_isMatchPage && !_isQuestionnairePage && !_hideCoachDock && !_hideFloatingChrome)
+{
+    <LobsyAssistantChat HideEdgeTab="true" HasBottomNav="_hasBottomNav" UiVariant="AssistantChatUiVariant.Business" />
+}
+else if (_banenkaartImmersive && !_isCandidate)
+{
+    <LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
+}
 
 @code {
     private bool _siteVisitRecorded;
@@ -303,6 +313,13 @@
 
     private Task OnCookieConsentChanged()
         => InvokeAsync(StateHasChanged);
+
+    private bool CandidateCoachHasBottomNav()
+        => _hasBottomNav
+           || (_isCandidate
+               && !_isQuestionnairePage
+               && !_isOnboardingWizardFocus
+               && !_banenkaartImmersive);
 
     private Task OnBottomNavItemsChanged(bool hasItems)
     {
@@ -493,8 +510,7 @@
         }
 
         var hidePassportChrome = IsPassportOrProfileCoachHidden(path);
-        var hideCoach = IsLobsyCoachExcludedPath(path)
-                        || IsVacancyOrNotificationsCoachHidden(path);
+        var hideCoach = false;
         if (_hideCoachDock != hideCoach)
         {
             _hideCoachDock = hideCoach;
@@ -589,28 +605,12 @@
         return path.StartsWith("vacancies/", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Lobsy-hulp uit op landing, inloggen en account-flow (mockup).</summary>
+    /// <summary>Coach UI uit op account-aanmaak en UWV-mockups (geen product-shell).</summary>
     public static bool IsLobsyCoachExcludedPath(string path)
     {
         path = path.TrimStart('/');
-        if (string.IsNullOrEmpty(path))
-        {
-            return true;
-        }
-
-        if (path.Equals("login", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("inloggen", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
         if (path.StartsWith("account-maken", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("account/", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (path.Equals("ouder", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
@@ -618,6 +618,9 @@
         return path.Contains("/uwv-", StringComparison.OrdinalIgnoreCase)
                || path.EndsWith("/uwv", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Legacy hook — coach blijft zichtbaar; placement via CSS clearance.</summary>
+    public static bool IsDenseManagementCoachHidden(string path) => false;
 
     /// <summary>Legacy alias — coach stays visible on illustrated SSR pages.</summary>
     public static bool IsIllustratedCandidateCoachHidden(string path) => false;

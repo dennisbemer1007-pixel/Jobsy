@@ -99,6 +99,8 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/werkgever-aanmelding.css"),
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
         WwwrootAssetCatalog.Url("css/features/na-de-match.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
     ];
 
     public static readonly string[] KandidatenkaartCss =
@@ -111,6 +113,9 @@ public static partial class PageAssetCatalog
     [
         WwwrootAssetCatalog.Url("css/features/admin.css"),
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-assistant-panel.css"),
     ];
 
     public static readonly string[] SalesCss =
@@ -123,6 +128,9 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/enterprise-ui.css"),
         WwwrootAssetCatalog.Url("css/features/scholen.css"),
         WwwrootAssetCatalog.Url("css/features/leerling-paspoort-g78.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-assistant-panel.css"),
     ];
 
     /// <summary>Lean bundles for pupil pages rendered outside the Blazor shell.</summary>
@@ -147,6 +155,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/scholen.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-paspoort-g78.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-global-placement.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-ssr-chrome.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-assistant-panel.css"),
     ];
@@ -368,40 +377,12 @@ public static partial class PageAssetCatalog
         return false;
     }
 
-    private static string CoachVariantBStylesheet =>
-        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css");
-
-    private static bool RouteIncludesSsrCoachVariantB(string path)
-    {
-        if (path.Equals("/banenkaart", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/banen", StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        if (path.Equals(CandidateDateOfBirthPathRules.DobCapturePath, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (path.Equals(PassportRedirects.PassportPath, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(PassportRedirects.PassportPath + "/", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return path.StartsWith("/candidate/", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/profiel", StringComparison.OrdinalIgnoreCase)
-            || path.Equals("/carriere", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("/carriere/", StringComparison.OrdinalIgnoreCase);
-    }
-
     public static IReadOnlyList<string> RouteStylesheets(string? rawPath)
     {
         var path = PageSeoCatalog.Normalize(rawPath);
         if (path.Equals(CandidateDateOfBirthPathRules.DobCapturePath, StringComparison.OrdinalIgnoreCase))
         {
-            return [CoachVariantBStylesheet];
+            return [];
         }
 
         if (path.StartsWith("/admin/scholen", StringComparison.OrdinalIgnoreCase))
@@ -531,11 +512,6 @@ public static partial class PageAssetCatalog
         {
             var compactHero =
                 new List<string> { WwwrootAssetCatalog.Url("css/features/candidate-hero-compact-preview.css") };
-            if (RouteIncludesSsrCoachVariantB(path))
-            {
-                compactHero.Add(CoachVariantBStylesheet);
-            }
-
             return compactHero;
         }
 
@@ -661,6 +637,7 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart-illustrated.css"),
         WwwrootAssetCatalog.UrlLeadingSlash("css/features/banenkaart-lagen.css"),
+        WwwrootAssetCatalog.UrlLeadingSlash("css/features/lobsy-coach-ssr-chrome.css"),
     ];
 
     /// <summary>Candidate header + shell chrome when banenkaart SSR runs without full Blazor app.min.css.</summary>
@@ -671,7 +648,6 @@ public static partial class PageAssetCatalog
         WwwrootAssetCatalog.Url("css/features/form-fields.css"),
         WwwrootAssetCatalog.Url("css/features/nav-feedback.css"),
         WwwrootAssetCatalog.Url("css/features/candidate-header-tablet.css"),
-        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
     ];
 
     /// <summary>WgTopBar auth controls (NL/EN, bell, profile) on plain #878 banenkaart without full app.min.css.</summary>
@@ -686,6 +662,8 @@ public static partial class PageAssetCatalog
     [
         WwwrootAssetCatalog.Url("css/features/candidate-no-blazor-chrome.css"),
         WwwrootAssetCatalog.Url("css/features/lobsy-coach-pill.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css"),
+        WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css"),
     ];
 
     public static bool IncludeVacancyWizardScript(string? rawPath)

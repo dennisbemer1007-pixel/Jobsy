@@ -75,7 +75,7 @@
     /// <summary>The page the visitor originally asked for (path + query), kept across login.</summary>
     [Parameter] public string ReturnUrl { get; set; } = "/home";
 
-    /// <summary><c>role</c> (default), <c>employers-off</c>, <c>schools-off</c> or <c>ambassadors-off</c>.</summary>
+    /// <summary><c>role</c> (default), <c>employers-off</c>, <c>schools-off</c>, <c>gemeente-off</c>, <c>loopbaan-apk-off</c> or <c>ambassadors-off</c>.</summary>
     [Parameter] public string? Reason { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -95,24 +95,34 @@
 
     private bool _schoolsOff;
     private bool _ambassadorsOff;
+    private bool _gemeenteOff;
+    private bool _loopbaanApkOff;
 
-    private string Title => _schoolsOff
-        ? Culture["Status.Forbidden.SchoolsOffTitle"]
-        : _ambassadorsOff
-            ? Culture["Status.Forbidden.AmbassadorsOffTitle"]
-            : _employersOff
-                ? Culture["Status.Forbidden.EmployersOffTitle"]
-                : Culture["Status.Forbidden.Title"];
+    private string Title => _gemeenteOff
+        ? Culture["Status.Forbidden.GemeenteOffTitle"]
+        : _loopbaanApkOff
+            ? Culture["Status.Forbidden.LoopbaanApkOffTitle"]
+            : _schoolsOff
+                ? Culture["Status.Forbidden.SchoolsOffTitle"]
+                : _ambassadorsOff
+                    ? Culture["Status.Forbidden.AmbassadorsOffTitle"]
+                    : _employersOff
+                        ? Culture["Status.Forbidden.EmployersOffTitle"]
+                        : Culture["Status.Forbidden.Title"];
 
-    private string Lead => _schoolsOff
-        ? (_isSignedIn
-            ? Culture["Status.Forbidden.SchoolsOffLead"]
-            : Culture["Status.Forbidden.SchoolsOffLeadGuest"])
-        : _ambassadorsOff
-            ? Culture["Status.Forbidden.AmbassadorsOffLead"]
-            : _employersOff
-                ? Culture["Status.Forbidden.EmployersOffLead"]
-                : Culture["Status.Forbidden.Lead"];
+    private string Lead => _gemeenteOff
+        ? Culture["Status.Forbidden.GemeenteOffLead"]
+        : _loopbaanApkOff
+            ? Culture["Status.Forbidden.LoopbaanApkOffLead"]
+            : _schoolsOff
+                ? (_isSignedIn
+                    ? Culture["Status.Forbidden.SchoolsOffLead"]
+                    : Culture["Status.Forbidden.SchoolsOffLeadGuest"])
+                : _ambassadorsOff
+                    ? Culture["Status.Forbidden.AmbassadorsOffLead"]
+                    : _employersOff
+                        ? Culture["Status.Forbidden.EmployersOffLead"]
+                        : Culture["Status.Forbidden.Lead"];
 
     private string AccountPrefix => SplitTemplate(Culture["Status.Forbidden.AccountIntro"]).Prefix;
 
@@ -140,6 +150,8 @@
         _employersOff = string.Equals(Reason, "employers-off", StringComparison.OrdinalIgnoreCase);
         _schoolsOff = string.Equals(Reason, "schools-off", StringComparison.OrdinalIgnoreCase);
         _ambassadorsOff = string.Equals(Reason, "ambassadors-off", StringComparison.OrdinalIgnoreCase);
+        _gemeenteOff = string.Equals(Reason, "gemeente-off", StringComparison.OrdinalIgnoreCase);
+        _loopbaanApkOff = string.Equals(Reason, "loopbaan-apk-off", StringComparison.OrdinalIgnoreCase);
 
         var user = http?.User;
         var identity = user?.Identity as ClaimsIdentity;
@@ -157,7 +169,7 @@
             _roleLabel = string.IsNullOrWhiteSpace(roleValue) ? "" : Culture[RoleLabelKey(roleValue)];
         }
 
-        if (_schoolsOff)
+        if (_schoolsOff || _gemeenteOff || _loopbaanApkOff)
         {
             // Signed-in staff can log out. A "my start" link would send them back through /home.
             // Guests have no account to switch.
@@ -203,7 +215,7 @@
             _primaryLabel = Culture["Status.Nav.MyStart"];
         }
 
-        if (!_schoolsOff && string.IsNullOrWhiteSpace(_primaryHref))
+        if (!_schoolsOff && !_gemeenteOff && !_loopbaanApkOff && string.IsNullOrWhiteSpace(_primaryHref))
         {
             _primaryHref = AuthRedirects.PostLoginUrl(null);
         }
@@ -228,6 +240,8 @@
         JobsyRoles.Ambassadeur => "Status.Forbidden.Role.Ambassadeur",
         JobsyRoles.SchoolAdmin => "Status.Forbidden.Role.SchoolAdmin",
         JobsyRoles.Teacher => "Status.Forbidden.Role.Teacher",
+        JobsyRoles.Municipality => "Status.Forbidden.Role.Municipality",
+        JobsyRoles.Province => "Status.Forbidden.Role.Province",
         _ => "Status.Forbidden.Role.Unknown"
     };
 

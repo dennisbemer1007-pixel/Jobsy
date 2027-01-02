@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using Jobsy.Web.Components
 @using Jobsy.Web.Features
 @using Jobsy.Web.Localization
 @using Jobsy.Web.Navigation
@@ -9,6 +10,7 @@
 @implements IDisposable
 
 <PageSeoHead />
+<LobsyCoachPlacementStyles />
 <div class="pub-theme @(_compact ? "pub-theme--test" : null)"
      dir="@(Culture.IsRightToLeft ? "rtl" : null)"
      lang="@Culture.Language">
@@ -24,6 +26,7 @@
     }
     <CookieConsentBanner Mode="_cookieMode" />
 </div>
+<LobsyCoachSsr HasBottomNav="false" AskLabel="@Culture["Coach.Ask"]" />
 
 @code {
     private LandingVariant _variant = LandingVariant.On;

@@ -25,17 +25,20 @@
 
     @if (_isInteractive)
     {
-        <LobsyAssistantChat UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HasBottomNav="false" />
         <ConsentReacceptDialog />
-    }
-    else if (_ssrBusinessAssistant)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="false" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />
 </div>
+@if (_isInteractive)
+{
+    <LobsyAssistantChat HasBottomNav="false" UiVariant="AssistantChatUiVariant.Business" />
+}
+else if (_ssrBusinessAssistant)
+{
+    <LobsyAssistantBusinessSsr HasBottomNav="false" />
+}
 
 @code {
     private bool _ssrBusinessAssistant;

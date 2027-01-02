@@ -208,11 +208,13 @@ public class Ontdekkingsreis08RoutesNavTests
     }
 
     [Fact]
-    public void Lobsy_coach_excluded_only_on_landing_login_and_account_flow()
+    public void Lobsy_coach_excluded_only_on_account_flow_and_uwv_mocks()
     {
-        Assert.True(MainLayout.IsLobsyCoachExcludedPath(""));
-        Assert.True(MainLayout.IsLobsyCoachExcludedPath("login"));
+        Assert.False(MainLayout.IsLobsyCoachExcludedPath(""));
+        Assert.False(MainLayout.IsLobsyCoachExcludedPath("login"));
         Assert.True(MainLayout.IsLobsyCoachExcludedPath("account-maken"));
+        Assert.True(MainLayout.IsLobsyCoachExcludedPath("account/wijzigen"));
+        Assert.True(MainLayout.IsLobsyCoachExcludedPath("werkgever/uwv-mock"));
         Assert.False(MainLayout.IsLobsyCoachExcludedPath("candidate/kompas"));
         Assert.False(MainLayout.IsLobsyCoachExcludedPath("banenkaart"));
     }

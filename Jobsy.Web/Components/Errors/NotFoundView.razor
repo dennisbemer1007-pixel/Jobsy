@@ -17,10 +17,6 @@
   No API or DB call: the employers switch is the cached feature flag the layout already uses.
 *@
 
-<KreeftHeaderStrip StripKey="route-kaart"
-                   DeskUrl="@KreeftHeaderStripAssets.RouteKaartDesk"
-                   MobUrl="@KreeftHeaderStripAssets.RouteKaartMob"
-                   CssClass="err-not-found-strip" />
 <section class="err-hero @(Embedded ? "err-embed pub-theme" : null)" data-testid="not-found-view">
     <div class="err-hero__text">
         <p class="err-eyebrow">@Culture["Status.NotFound.CodeLabel"]</p>

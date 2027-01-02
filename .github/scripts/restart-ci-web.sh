@@ -6,9 +6,11 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 export ASPNETCORE_ENVIRONMENT=Development
+export Jobsy__TestEmployersEnabled=true
 export DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false
 export ApiBaseUrl="${ApiBaseUrl:-http://localhost:5200/}"
 export PublicWebBaseUrl="${PublicWebBaseUrl:-http://localhost:5201}"
+export ConnectionStrings__JobsyDb="${ConnectionStrings__JobsyDb:-Host=127.0.0.1;Port=5432;Database=JobsyCi;Username=postgres;Password=postgres}"
 
 mkdir -p /tmp/jobsy-ci-logs
 

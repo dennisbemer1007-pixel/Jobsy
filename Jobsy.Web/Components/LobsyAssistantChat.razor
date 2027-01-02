@@ -17,7 +17,7 @@
     <Authorized>
         @if (_visible && _uiVariant == AssistantChatUiVariant.Business && !_open)
         {
-            <LobsyCoachVariantBDock ButtonId="lobsy-assistant-launcher-btn"
+            <LobsyCoachVariantBDock ButtonId="lobsy-coach-btn"
                                     HasBottomNav="_hasBottomNav"
                                     ChatOpen="_open"
                                     OnClick="ToggleFromDock" />
@@ -306,7 +306,7 @@
         {
             try
             {
-                await Js.InvokeVoidAsync("jobsyCoachDock.focus", "lobsy-assistant-launcher-btn");
+                await Js.InvokeVoidAsync("jobsyCoachDock.focus", "lobsy-coach-btn");
             }
             catch
             {

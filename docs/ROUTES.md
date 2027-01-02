@@ -48,7 +48,7 @@ Geen Blazor-pagina's, dus niet in de tabel hieronder. Rolwacht: `MunicipalityRol
 | role list | `[Authorize(Roles="…")]` (Jobsy role claim names) |
 | `any (no Authorize attribute)` | No attribute — Web has no FallbackPolicy |
 
-## Table (313 routes)
+## Table (311 routes)
 
 | Route | Component | Access |
 |-------|-----------|--------|
@@ -322,8 +322,6 @@ Geen Blazor-pagina's, dus niet in de tabel hieronder. Rolwacht: `MunicipalityRol
 | `/werkgever/kandidaatinzichten` | `Pages/Werkgever/CandidateInsights.razor` | BranchManager, RegionalManager, EnterpriseManager |
 | `/werkgever/kandidatenkaart` | `Pages/Werkgever/Kandidatenkaart.razor` | BranchManager, RegionalManager, EnterpriseManager |
 | `/werkgever/koppelingen` | `Pages/Werkgever/Koppelingen.razor` | EnterpriseManager, Admin |
-| `/werkgever/loopbaan-apk` | `Pages/Werkgever/WerkgeverLoopbaanApk.razor` | EnterpriseManager, Admin |
-| `/werkgever/loopbaan-apk/teams/{TeamId:guid}` | `Pages/Werkgever/WerkgeverLoopbaanApk.razor` | EnterpriseManager, Admin |
 | `/werkgever/meldingen` | `Pages/Werkgever/Meldingen.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary |
 | `/werkgever/open-voor-initiatief` | `Pages/Werkgever/OpenForInitiative.razor` | BranchManager, RegionalManager, EnterpriseManager, Intermediary, Admin |
 | `/werkgever/organisatie/profiel` | `Pages/Werkgever/CompanyProfile.razor` | BranchManager, EnterpriseManager, Admin, Intermediary |

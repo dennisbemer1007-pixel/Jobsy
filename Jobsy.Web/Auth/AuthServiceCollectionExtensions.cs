@@ -2408,19 +2408,7 @@ public static class AuthServiceCollectionExtensions
     }
 
 
-    private static string NormalizeRole(string role) => role.Trim().ToLowerInvariant() switch
-    {
-        "branchmanager" or "manager" or "ondernemer" or "filiaalmanager" => "BranchManager",
-        "regionalmanager" or "regiomanager" => "RegionalManager",
-        "enterprisemanager" or "bedrijfsmanager" => "EnterpriseManager",
-        "intermediary" or "intermediair" => "Intermediary",
-        "admin" or "administrator" => "Admin",
-        "salesmanager" or "sales" => "SalesManager",
-        "ambassadeur" or "ambassador" => "Ambassadeur",
-        "schooladmin" or "schoolbeheerder" => "SchoolAdmin",
-        "teacher" or "leraar" => "Teacher",
-        _ => "Candidate"
-    };
+    private static string NormalizeRole(string role) => AuthRoleNormalization.Normalize(role);
 
     /// <summary>
     /// School staff cannot sign in while the portal is off. Fail closed when flags cannot be read.

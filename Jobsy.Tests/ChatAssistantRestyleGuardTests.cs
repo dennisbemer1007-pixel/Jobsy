@@ -25,7 +25,8 @@ public class ChatAssistantRestyleGuardTests
         Assert.Contains("Assistant.HumanLink", chat, StringComparison.Ordinal);
 
         var admin = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Layout/AdminLayout.razor"));
-        Assert.Contains("UiVariant=\"AssistantChatUiVariant.Business\"", admin, StringComparison.Ordinal);
+        Assert.Contains("LobsyAssistantChat", admin, StringComparison.Ordinal);
+        Assert.Contains("lobsy-coach-global-placement.css", File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/App.razor")), StringComparison.Ordinal);
 
         var mock = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/MockInterviewModal.razor"));
         var vacancy = File.ReadAllText(Path.Combine(root, "Jobsy.Web/Components/Pages/VacancyDetail.razor"));

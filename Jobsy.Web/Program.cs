@@ -634,6 +634,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExternalAuthCallbackCredentials();
 
 app.UseAuthentication();
+app.UseMiddleware<Jobsy.Web.Middleware.InternalDevRoutesMiddleware>();
 app.UseMiddleware<Jobsy.Web.Middleware.MunicipalityRoleGuardMiddleware>();
 app.UseCandidateGuestRedirect();
 app.UseRateLimiter();

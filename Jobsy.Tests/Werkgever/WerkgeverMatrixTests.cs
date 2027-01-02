@@ -19,8 +19,19 @@ public class WerkgeverPageAuthorizeTests
                         && !Path.GetFileName(f).Contains("Legacy", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
+        var ssrOnlyRoutes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "/werkgever/loopbaan-apk",
+            "/werkgever/loopbaan-apk/teams/{TeamId:guid}",
+        };
+
         foreach (var row in WerkgeverRightsMatrix.Pages)
         {
+            if (ssrOnlyRoutes.Contains(row.Route))
+            {
+                continue;
+            }
+
             var match = pages.Select(p => (Path: p, Text: File.ReadAllText(p)))
                 .FirstOrDefault(p => p.Text.Contains($"@page \"{row.Route}\"", StringComparison.Ordinal));
             Assert.True(match.Path is not null, $"Missing page for {row.Route}");

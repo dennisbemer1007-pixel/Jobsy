@@ -1,5 +1,6 @@
 @using Jobsy.Core.Authorization
 @using Jobsy.Web.Applications
+@using Jobsy.Web.Components.Layout
 @using Jobsy.Web.Werkgever
 @using Jobsy.Web.Hosting
 @inject IHttpContextAccessor HttpContextAccessor
@@ -101,6 +102,13 @@
     {
         <link rel="stylesheet" href="@WwwrootAssetCatalog.Url("css/features/signup-static.css")" />
     }
+    @if (!LoadBlazorRuntime && IncludePublicCoachSsrScript)
+    {
+        <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css")" />
+        <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css")" />
+        <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-ssr-chrome.css")" />
+        <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-assistant-panel.css")" />
+    }
     @if (!LoadBlazorRuntime && IncludeKandidaatDiscoveryMapSsr)
     {
         @if (IncludeBanenkaartClientScript)
@@ -187,6 +195,7 @@
         }
         <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-pill.css")" data-app-css />
         <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-variant-b.css")" data-app-css />
+        <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/lobsy-coach-global-placement.css")" data-app-css />
         <link rel="stylesheet" href="@Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("css/features/errors.css")" data-app-css />
     }
     @* NoBlazorRuntime / crawler: skip render-blocking where critical tokens + public-theme + landing cover "/". *@
@@ -445,6 +454,10 @@
             <script src="@($"/{WwwrootAssetCatalog.Url("js/read-aloud.js")}")" nonce="@Nonce" defer></script>
             <script src="@($"/{Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("js/lobsy-coach-ssr.js")}")" nonce="@Nonce" defer></script>
         }
+        @if (IncludePublicCoachSsrScript)
+        {
+            <script src="@($"/{Jobsy.Web.Hosting.WwwrootAssetCatalog.Url("js/lobsy-coach-ssr.js")}")" nonce="@Nonce" defer></script>
+        }
         @if (IncludeBedrijvenkaartClientScript)
         {
             <script src="@($"/{WwwrootAssetCatalog.Url("js/banenkaart-maps-boot.js")}")" crossorigin="@("anonymous")" nonce="@Nonce" defer></script>
@@ -568,6 +581,13 @@
 
     private bool IncludeWerkgeverApplicationsListScript =>
         PageAssetCatalog.IncludeWerkgeverApplicationsListScript(RequestPath);
+
+    private bool IncludePublicCoachSsrScript =>
+        !LoadBlazorRuntime
+        && (RequestPath is "/" or "/login" or "/banenkaart"
+            || RequestPath.StartsWith("/status/", StringComparison.OrdinalIgnoreCase)
+            || RequestPath.StartsWith("/hoe-werkt-lobsy", StringComparison.OrdinalIgnoreCase)
+            || RequestPath.StartsWith("/werkgevers/binnenkort", StringComparison.OrdinalIgnoreCase));
 
     private bool IncludeOnboardingClientScript =>
         PageAssetCatalog.IncludeOnboardingClientScript(RequestPath);

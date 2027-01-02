@@ -1,6 +1,8 @@
 @inherits LayoutComponentBase
+@using Jobsy.Web.Components
 @using Jobsy.Web.Components.Werkgever.Shell
 @using Jobsy.Web.Navigation
+@using Jobsy.Web.Components.Layout
 @using Jobsy.Web.Werkgever
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Http
@@ -37,26 +39,29 @@
     {
         <PushPermissionBanner />
         <PwaInstallBanner />
-        <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
         <FeedbackWidget HasBottomNav="ShowBottomNav" />
         <ConsentReacceptDialog />
-    }
-    else if (_ssrAssistant)
-    {
-        <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
     }
     <CookieConsentBanner />
     <SessionIdleGuard />
 </div>
+@if (RendererInfo.IsInteractive)
+{
+    <LobsyAssistantChat HasBottomNav="ShowBottomNav" UiVariant="AssistantChatUiVariant.Business" />
+}
+else if (_ssrBusinessAssistant)
+{
+    <LobsyAssistantBusinessSsr HasBottomNav="ShowBottomNav" />
+}
 
 @code {
     private bool ShowBottomNav => true; // CSS hides ≥1024
-    private bool _ssrAssistant;
+    private bool _ssrBusinessAssistant;
 
     protected override void OnInitialized()
     {
-        _ssrAssistant = !RendererInfo.IsInteractive
-                        && AssistantChatHost.IsAvailableFor(HttpContextAccessor.HttpContext?.User);
+        var user = HttpContextAccessor.HttpContext?.User;
+        _ssrBusinessAssistant = !RendererInfo.IsInteractive && AssistantChatHost.IsAvailableFor(user);
         Culture.Changed += OnCultureChanged;
         Navigation.LocationChanged += OnLocationChanged;
         Scope.Changed += OnScopeChanged;

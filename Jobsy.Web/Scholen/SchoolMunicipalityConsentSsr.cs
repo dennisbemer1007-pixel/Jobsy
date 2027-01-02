@@ -90,6 +90,6 @@ public static class SchoolMunicipalityConsentSsr
         var pending = consents.FirstOrDefault(c => c.Status == "pending");
         return pending is null
             ? string.Empty
-            : $"""<div class="sch-banner-info sch-gm-consent-banner" role="status"><strong>{E(pending.MunicipalityName)} vraagt of jullie totalen wil delen.</strong> Jullie beslissen zelf. <a href="/school/privacy#{Anchor}">Bekijk de vraag →</a></div>""";
+            : $"""<div class="sch-banner-info sch-gm-consent-banner" role="status"><strong>{E(pending.MunicipalityName)} vraagt of jullie totalen willen delen.</strong> Jullie beslissen zelf. <a href="/school/privacy#{Anchor}">Bekijk de vraag →</a></div>""";
     }
 }

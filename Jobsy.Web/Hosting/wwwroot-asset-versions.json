@@ -16,7 +16,7 @@
     "v": "20261018-23"
   },
   "css/app.min.css": {
-    "sha256": "2b29c02502e160719f4deca385e2afce28ceb2b072784c71b18ebc4fa6595083",
+    "sha256": "3605a005a4b13f8158b5802732613a56a0b39d144e433ff9fa0c8723f1c87009",
     "v": "20261223-02"
   },
   "css/critical.css": {
@@ -56,7 +56,7 @@
     "v": "20261025-59"
   },
   "css/features/banenkaart.css": {
-    "sha256": "3c3de9b8d7c58cc1150654ef2c4a13208160819790571c4bbde059bbb0f0e062",
+    "sha256": "5122065f7696841927c4cd88e5fb743840dccfc876a91d67375764b585204435",
     "v": "20261025-59"
   },
   "css/features/bedrijvenkaart.css": {
@@ -148,7 +148,7 @@
     "v": "20261005-07"
   },
   "css/features/kandidaat-banen.css": {
-    "sha256": "41f1044afe3f312089418cb5e07898e91f00e927defae569d8aedfc8bb91bbe0",
+    "sha256": "bd9ad48b230c5dd52e14c11e631edfe48348048c06c0c4bb294fa0e035c2ab55",
     "v": "20261025-59"
   },
   "css/features/kandidaatinzichten.css": {
@@ -203,12 +203,16 @@
     "sha256": "84e9ab6cd8c87292891526e183e98f5ad3b1f2529f6a939cfedd68eaa8673dfd",
     "v": "20261026-08"
   },
+  "css/features/lobsy-coach-global-placement.css": {
+    "sha256": "da9508b82c60c0c307d7430dfc31c14c2991bb028d3782517691b951df1c0df4",
+    "v": "20270101-01"
+  },
   "css/features/lobsy-coach-onboarding-v3.css": {
     "sha256": "1d70aaf944fba6d66c9a084e79dfd2fae74c88bb050e545971dbd54a85612362",
     "v": "20261115-02"
   },
   "css/features/lobsy-coach-pill.css": {
-    "sha256": "4d0cd7ea25da1a6a4e276303279eac4986cb7c99120fc785ce98e28d59227c0b",
+    "sha256": "929ce7c4ff7c9f5bbe1b2ff64fa633411ae21943778d36e1b6a18610641d9bec",
     "v": "20261026-08"
   },
   "css/features/lobsy-coach-ssr-chrome.css": {
@@ -216,7 +220,7 @@
     "v": "20261115-03"
   },
   "css/features/lobsy-coach-variant-b.css": {
-    "sha256": "2b7db21f0495af25098934e4f3bb196d6468fc90325e3aec11cb53bdc4736b1c",
+    "sha256": "a8085680b74078a63b635c58bc9859c9d5eb10b92aaebceffae2b444d5808aac",
     "v": "20261115-04"
   },
   "css/features/match-desktop.css": {
@@ -408,7 +412,7 @@
     "v": "20261016-06"
   },
   "css/features/werkgever.css": {
-    "sha256": "1b4206a44e4dc1e50eaa68c43515562afab173216911f46b0617f9ee7471af9d",
+    "sha256": "8fac75db8591dba6d9dcfbe8d46e241c938455f1f4844a47da7b8c1faa36b383",
     "v": "20261027-01"
   },
   "css/tokens.css": {
@@ -440,7 +444,7 @@
     "v": "20261025-87"
   },
   "js/app-core.js": {
-    "sha256": "50bb2ef49b9f04727a0b612af8c4727bfcf47378054c7e08f4425cf474111e85",
+    "sha256": "6a0270fa8186b7273af70d67fca6f8a14400b9188494bd603976dd460aa7bb49",
     "v": "20261223-02"
   },
   "js/app-extras.js": {
@@ -488,7 +492,7 @@
     "v": "20261027-02"
   },
   "js/blazor-boot.js": {
-    "sha256": "b077c3062507e48f103fc098bf1872668570adf501ddd79e7f358184508d0bbd",
+    "sha256": "3cfe1a9ff2db3b503663c40e71dd16fa8ff1cfc9106256afd883856bc38d0746",
     "v": "20261021-15"
   },
   "js/candidate-settings.js": {
@@ -584,7 +588,7 @@
     "v": "20261004-13"
   },
   "js/lobsy-coach-ssr.js": {
-    "sha256": "89944ae3713c66b3a87d409146055fdbe330acf17508343189ce828fa316d20d",
+    "sha256": "4f1c626e90d7e8bb3bbe807f266339bd14995a5e32809cdb06e967734518e727",
     "v": "20261027-77"
   },
   "js/lobsyPush.js": {
