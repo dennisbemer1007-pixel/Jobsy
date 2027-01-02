@@ -140,6 +140,11 @@
   background: radial-gradient(circle at 38% 32%, #ffe8ef 0%, #ff7a9e 52%, #d63d6a 100%);
 }
 
+.ll-g78-shell .ll-puzzle__beacon[data-ll-lamp-tone="4"] .ll-puzzle__beacon-glass,
+.ll-g78-shell .slot--beacon[data-ll-lamp-tone="4"] .ll-puzzle__beacon-glass {
+  background: radial-gradient(circle at 38% 32%, #e7ffe8 0%, #5ecf7a 52%, #1d8f45 100%);
+}
+
 .ll-g78-shell .ll-puzzle__beacon .ll-puzzle__lamp-glow {
   position: absolute;
   inset: -6px;

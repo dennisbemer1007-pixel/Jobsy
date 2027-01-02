@@ -2366,7 +2366,9 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
 
         await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(artifactDir, "after-mid-game.png"), FullPage = true });
 
-        await page.Locator("[data-ll-puzzle-phase=play]:not([hidden]) [data-ll-schelp-choice=\"2\"]").First.ClickAsync();
+        var schelpAnswer = await page.EvaluateAsync<string>(
+            "() => document.querySelector('.ll-puzzle-g78')?.getAttribute('data-ll-puzzle-answer') || ''");
+        await page.Locator($"[data-ll-puzzle-phase=play]:not([hidden]) [data-ll-schelp-choice=\"{schelpAnswer}\"]").First.ClickAsync();
         await Assertions.Expect(page.Locator("[data-ll-puzzle-success]")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Verder met de reis" })).ToBeEnabledAsync();
 
@@ -2484,7 +2486,7 @@ public sealed partial class PupilCircuitPlaywrightTests : IClassFixture<RoleFunc
         await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(artifactDir, "after-intro.png"), FullPage = true });
         await G78PuzzleIntroScreenshotTests.AssertIntroNoHorizontalOverflowAsync(page);
         await G78PuzzleIntroScreenshotTests.AssertCoachLobsterLoadsAsync(page, width);
-        await Assertions.Expect(page.Locator(".prev-row--lamps .slot--beacon")).ToHaveCountAsync(3);
+        await Assertions.Expect(page.Locator(".prev-row--lamps .slot--beacon")).ToHaveCountAsync(4);
         await page.GetByRole(AriaRole.Button, new() { Name = "Start de puzzel" }).ClickAsync();
         await Assertions.Expect(page.Locator("[data-ll-puzzle-phase=play]:not([hidden])")).ToBeVisibleAsync();
         await page.WaitForFunctionAsync(

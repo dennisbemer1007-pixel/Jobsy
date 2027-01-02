@@ -1,0 +1,146 @@
+using Jobsy.Core.Scholen;
+using Jobsy.Core.Scholen.QuestionSets;
+using Jobsy.Web.Hosting;
+using Jobsy.Web.Localization;
+using Jobsy.Web.Scholen;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Microsoft.Playwright;
+using System.Security.Claims;
+
+namespace Jobsy.Tests.Scholen;
+
+/// <summary>Evidence screenshots for g78 puzzle difficulty/randomization feedback (1280 + 390).</summary>
+[Collection("PlaywrightSmoke")]
+public sealed class G78PuzzleGamesFeedbackScreenshotTests
+{
+    private const int DesktopWidth = 1280;
+    private const int MobileWidth = 390;
+
+    [Theory]
+    [InlineData("schelpenrij", DesktopWidth, 900)]
+    [InlineData("schelpenrij", MobileWidth, 844)]
+    [InlineData("schatkaart", DesktopWidth, 900)]
+    [InlineData("schatkaart", MobileWidth, 844)]
+    [InlineData("vuurtorenlampen", DesktopWidth, 900)]
+    [InlineData("vuurtorenlampen", MobileWidth, 844)]
+    public async Task Puzzle_play_phase_screenshot(string puzzleKey, int width, int height)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        const int seed = 90210;
+        var repoRoot = RepoRoot();
+        var label = width <= 400 ? "390" : "1280";
+        var artifactDir = Path.Combine("/opt/cursor/artifacts", "g78-puzzle-games-feedback", puzzleKey, label);
+        Directory.CreateDirectory(artifactDir);
+
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var html = PupilPuzzelSsrHtml.BuildBody(
+            puzzleKey,
+            culture,
+            "",
+            $"/leerling/puzzel/{puzzleKey}/save",
+            groep78: true,
+            PupilJourneyTheme.ZeeExpeditie,
+            registry,
+            error: null,
+            puzzlePlaySeed: seed);
+
+        var pageHtml = $"""
+            <!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="http://127.0.0.1/"></head>
+            <body class="ll-g78-shell t-zee">{html}</body></html>
+            """;
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = width, Height = height } });
+        await RouteWwwrootAsync(page, repoRoot);
+        await page.SetContentAsync(pageHtml);
+        foreach (var url in PageAssetCatalog.StylesheetsForPupilSsr($"/leerling/puzzel/{puzzleKey}")
+                     .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets($"/leerling/puzzel/{puzzleKey}")))
+        {
+            var path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", url.Split('?')[0].TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(path))
+            {
+                await page.AddStyleTagAsync(new() { Path = path });
+            }
+        }
+
+        await page.AddScriptTagAsync(new() { Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js") });
+        await page.Locator("[data-ll-puzzle-start]").ClickAsync();
+        await page.Locator("[data-ll-puzzle-phase=play]:not([hidden])").WaitForAsync();
+
+        if (puzzleKey == "vuurtorenlampen")
+        {
+            await page.WaitForFunctionAsync(
+                "() => document.querySelector('[data-ll-lamp-pattern]')?.getAttribute('data-ll-lamp-pattern')?.split(',').length === 8",
+                null,
+                new PageWaitForFunctionOptions { Timeout = 5_000 });
+            var lampCount = await page.Locator("[data-testid=ll-puzzle-lamp]").CountAsync();
+            Assert.Equal(4, lampCount);
+        }
+
+        await page.ScreenshotAsync(new()
+        {
+            Path = Path.Combine(artifactDir, $"play-{width}.png"),
+            FullPage = true
+        });
+    }
+
+    private static async Task RouteWwwrootAsync(IPage page, string repoRoot)
+    {
+        var wwwroot = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot");
+        await page.RouteAsync("**/*", async route =>
+        {
+            var uri = new Uri(route.Request.Url);
+            if (!string.Equals(uri.Host, "127.0.0.1", StringComparison.Ordinal))
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            var relative = uri.AbsolutePath.TrimStart('/');
+            var file = string.IsNullOrEmpty(relative)
+                ? null
+                : Path.Combine(wwwroot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (file is not null && File.Exists(file))
+            {
+                await route.FulfillAsync(new() { Path = file });
+                return;
+            }
+
+            await route.FallbackAsync();
+        });
+    }
+
+    private static string RepoRoot() => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+
+    private static CultureState NlCulture()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IJSRuntime, NoJs>();
+        services.AddSingleton<AuthenticationStateProvider>(new AnonymousAuth());
+        services.AddSingleton(sp => new CultureState(
+            sp.GetRequiredService<IJSRuntime>(),
+            sp,
+            sp.GetRequiredService<AuthenticationStateProvider>()));
+        var culture = services.BuildServiceProvider().GetRequiredService<CultureState>();
+        culture.SetLanguageAsync("nl").GetAwaiter().GetResult();
+        return culture;
+    }
+
+    private sealed class NoJs : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+    }
+
+    private sealed class AnonymousAuth : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync()
+            => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
+    }
+}

@@ -241,11 +241,17 @@ public static class PupilJourneyTheme
         }
 
         n = Math.Clamp(n, 1, PuzzleMatchUniquePairs);
+        var theme = NormalizeOrDefault(themeKey);
         return n switch
         {
-            <= 3 => $"/images/leerling/werelden/puzzles/{NormalizeOrDefault(themeKey)}/match-{n}.jpg",
-            <= 7 => PuzzleSortAsset(themeKey, n - 3),
-            _ => PuzzleLampAsset(themeKey, 0),
+            1 => $"/images/leerling/werelden/puzzles/{theme}/match-1.jpg",
+            2 => $"/images/leerling/werelden/puzzles/{theme}/match-2.jpg",
+            3 => $"/images/leerling/werelden/puzzles/{theme}/match-3.jpg",
+            4 => PuzzleSortAsset(themeKey, 1),
+            5 => PuzzleSortAsset(themeKey, 2),
+            6 => PuzzleLampAsset(themeKey, 0),
+            7 => PuzzleLampAsset(themeKey, 1),
+            _ => PuzzleLampAsset(themeKey, 2),
         };
     }
 
