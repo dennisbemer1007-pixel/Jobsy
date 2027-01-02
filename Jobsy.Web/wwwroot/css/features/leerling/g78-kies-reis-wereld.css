@@ -11,8 +11,17 @@
 }
 
 .ll-g78-shell .ll-puzzle-schelp-choices .ans {
-  min-height: 112px;
-  padding: 12px 8px;
+  min-height: 0;
+  max-width: 80px;
+  max-height: 80px;
+  aspect-ratio: 1;
+  padding: 10px;
+  margin: 0 auto;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .ll-g78-shell .ll-puzzle-schelp-choices .ans img {
@@ -998,16 +1007,22 @@
   }
 
   .ll-g78-shell .ll-puzzle-schelp-choices .ans {
-    min-height: 0;
-    padding: clamp(6px, 2vw, 12px) clamp(4px, 1vw, 8px);
     width: 100%;
-    max-width: 100%;
+    min-height: 0;
+    max-width: min(80px, 22vw);
+    max-height: min(80px, 22vw);
+    aspect-ratio: 1;
+    padding: clamp(4px, 1.2vw, 8px);
+    border-radius: 12px;
     box-sizing: border-box;
   }
 
   .ll-g78-shell .ll-puzzle-schelp-choices .ans img {
-    max-width: min(48px, 90%);
-    max-height: min(48px, 90%);
+    max-width: min(44px, 78%);
+    max-height: min(44px, 78%);
+    width: auto;
+    height: auto;
+    object-fit: contain;
     margin: 0 auto;
   }
 

@@ -116,6 +116,47 @@ public sealed class G78PuzzleGamesFeedbackScreenshotTests
     [Theory]
     [InlineData(DesktopWidth, 900)]
     [InlineData(MobileWidth, 844)]
+    public async Task Schelpenrij_v4_play_screenshots_per_seed(int width, int height)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+
+        foreach (var seed in SchelpenrijV2Seeds)
+        {
+            var label = width <= 400 ? "390" : "1280";
+            var artifactDir = Path.Combine(
+                "/opt/cursor/artifacts",
+                "g78-puzzle-games-feedback",
+                "schelpenrij-v4",
+                label,
+                $"seed-{seed}");
+            Directory.CreateDirectory(artifactDir);
+
+            var page = await NewSchelpenrijPlayPageAsync(browser, seed, width, height);
+            var boxes = await page.EvaluateAsync<double[]>(
+                """
+                () => Array.from(document.querySelectorAll('[data-ll-schelp-choice]'))
+                    .map(e => {
+                      const r = e.getBoundingClientRect();
+                      return r.height / Math.max(r.width, 1);
+                    })
+                """);
+            Assert.All(boxes, ratio => Assert.InRange(ratio, 0.85, 1.15));
+
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(artifactDir, $"play-{width}.png"),
+                FullPage = true
+            });
+        }
+    }
+
+    [Theory]
+    [InlineData(DesktopWidth, 900)]
+    [InlineData(MobileWidth, 844)]
     public async Task Schelpenrij_v3_play_screenshots_per_seed(int width, int height)
     {
         var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);

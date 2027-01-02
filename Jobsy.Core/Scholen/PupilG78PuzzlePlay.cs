@@ -64,13 +64,13 @@ public static class PupilG78PuzzlePlay
         return fallback ?? throw new InvalidOperationException("Could not build schelpenrij pattern.");
     }
 
-    /// <summary>For tests: how many shell types 1–4 correctly complete the pattern at the gap.</summary>
+    /// <summary>For tests: how many shell types 1–4 are deducible at the gap (not only pattern-consistent).</summary>
     public static int CountValidShellAnswers(SchelpenrijPuzzle puzzle)
     {
         var count = 0;
         for (var shell = 1; shell <= ShellTypeCount; shell++)
         {
-            if (CompletesPattern(puzzle, shell))
+            if (IsDeducibleShellAnswer(puzzle, shell))
             {
                 count++;
             }
@@ -78,6 +78,10 @@ public static class PupilG78PuzzlePlay
 
         return count;
     }
+
+    /// <summary>The correct answer is visible on a parallel tile so the pupil can derive it (not only guess “the shell not yet shown”).</summary>
+    public static bool SchelpenrijAnswerIsDeducible(SchelpenrijPuzzle puzzle)
+        => IsDeducibleShellAnswer(puzzle, puzzle.Answer);
 
     public static IReadOnlyList<int> VisibleShells(SchelpenrijPuzzle puzzle)
     {
@@ -97,8 +101,14 @@ public static class PupilG78PuzzlePlay
     {
         var rng = new Random(seed ^ unchecked((int)0x5C415045));
         var kind = (SchelpenrijPatternKind)rng.Next(6);
-        var length = 6 + rng.Next(3);
         var period = 2 + rng.Next(3);
+        var missingIndex = 1 + rng.Next(5);
+        var minLength = MinLengthForDeducibleGap(kind, period, missingIndex);
+        var length = Math.Clamp(minLength + rng.Next(Math.Max(1, 9 - minLength)), 6, 8);
+        if (length < minLength)
+        {
+            return null;
+        }
 
         List<int> full;
         int signaturePeriod;
@@ -143,7 +153,12 @@ public static class PupilG78PuzzlePlay
             return null;
         }
 
-        var missingIndex = 1 + rng.Next(full.Count - 2);
+        missingIndex = Math.Clamp(missingIndex, 1, full.Count - 2);
+        if (full.Count < MinLengthForDeducibleGap(kind, signaturePeriod, missingIndex))
+        {
+            return null;
+        }
+
         var answer = full[missingIndex];
         var puzzle = new SchelpenrijPuzzle(
             full,
@@ -154,7 +169,7 @@ public static class PupilG78PuzzlePlay
             signaturePeriod,
             signature);
 
-        if (CountValidShellAnswers(puzzle) != 1)
+        if (!SchelpenrijAnswerIsDeducible(puzzle) || CountValidShellAnswers(puzzle) != 1)
         {
             return null;
         }
@@ -178,11 +193,128 @@ public static class PupilG78PuzzlePlay
         return puzzle;
     }
 
-    private static bool CompletesPattern(SchelpenrijPuzzle puzzle, int shell)
+    private static bool IsDeducibleShellAnswer(SchelpenrijPuzzle puzzle, int shell)
     {
+        if (!ConsistentWithVisiblePattern(puzzle, shell))
+        {
+            return false;
+        }
+
+        return HasParallelVisibleShell(puzzle, shell);
+    }
+
+    private static bool ConsistentWithVisiblePattern(SchelpenrijPuzzle puzzle, int shell)
+    {
+        for (var j = 0; j < puzzle.FullSequence.Count; j++)
+        {
+            if (j == puzzle.MissingIndex)
+            {
+                continue;
+            }
+
+            if (!SharePatternSlot(puzzle, j, puzzle.MissingIndex))
+            {
+                continue;
+            }
+
+            if (puzzle.FullSequence[j] != shell)
+            {
+                return false;
+            }
+        }
+
         var trial = puzzle.FullSequence.ToList();
         trial[puzzle.MissingIndex] = shell;
         return MatchesPattern(puzzle.Kind, puzzle.Period, puzzle.PatternSignature, trial);
+    }
+
+    private static bool HasParallelVisibleShell(SchelpenrijPuzzle puzzle, int shell)
+    {
+        for (var j = 0; j < puzzle.FullSequence.Count; j++)
+        {
+            if (j == puzzle.MissingIndex)
+            {
+                continue;
+            }
+
+            if (!SharePatternSlot(puzzle, j, puzzle.MissingIndex))
+            {
+                continue;
+            }
+
+            if (puzzle.FullSequence[j] == shell)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int MinLengthForDeducibleGap(SchelpenrijPatternKind kind, int period, int missingIndex)
+    {
+        return kind switch
+        {
+            SchelpenrijPatternKind.RepeatPeriod => period + (missingIndex % period) + 1,
+            SchelpenrijPatternKind.Abcb => 4 + (missingIndex % 4) + 1,
+            SchelpenrijPatternKind.Abb => 3 + (missingIndex % 3) + 1,
+            SchelpenrijPatternKind.Aabb => missingIndex + (missingIndex % 2) + 2,
+            SchelpenrijPatternKind.Mirror => missingIndex + 1,
+            _ => 6,
+        };
+    }
+
+    private static bool SharePatternSlot(SchelpenrijPuzzle puzzle, int j, int missingIndex)
+    {
+        var n = puzzle.FullSequence.Count;
+        return puzzle.Kind switch
+        {
+            SchelpenrijPatternKind.RepeatPeriod => RepeatSlotIndex(puzzle, j) == RepeatSlotIndex(puzzle, missingIndex),
+            SchelpenrijPatternKind.Abcb => j % 4 == missingIndex % 4,
+            SchelpenrijPatternKind.Abb => j % 3 == missingIndex % 3,
+            SchelpenrijPatternKind.Aabb => PairIndex(j) == PairIndex(missingIndex),
+            SchelpenrijPatternKind.Mirror => j == n - 1 - missingIndex,
+            SchelpenrijPatternKind.Growing => GrowingSlotKey(puzzle, j) == GrowingSlotKey(puzzle, missingIndex),
+            _ => false,
+        };
+    }
+
+    private static int RepeatSlotIndex(SchelpenrijPuzzle puzzle, int index)
+    {
+        var phase = puzzle.PatternSignature.Count > 0 ? puzzle.PatternSignature[0] : 0;
+        return (index + phase) % puzzle.Period;
+    }
+
+    private static int PairIndex(int index) => index / 2;
+
+    private static int GrowingSlotKey(SchelpenrijPuzzle puzzle, int index)
+    {
+        var shells = puzzle.PatternSignature;
+        if (shells.Count < 1)
+        {
+            return index;
+        }
+
+        var indexInAbc = 0;
+        var blockSize = 1;
+        var pos = 0;
+        while (pos < puzzle.FullSequence.Count)
+        {
+            for (var b = 0; b < blockSize && pos < puzzle.FullSequence.Count; b++)
+            {
+                if (pos == index)
+                {
+                    return indexInAbc % shells.Count;
+                }
+
+                pos++;
+                indexInAbc++;
+            }
+
+            blockSize = Math.Min(blockSize + 1, ShellTypeCount);
+        }
+
+        return index;
     }
 
     private static bool MatchesPattern(

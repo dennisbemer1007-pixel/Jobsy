@@ -52,6 +52,7 @@ public sealed class PupilG78PuzzlePlayTests
             Assert.Contains(puzzle.Answer, puzzle.Choices);
             Assert.Equal(1, puzzle.Choices.Count(c => c == puzzle.Answer));
             Assert.Equal(1, PupilG78PuzzlePlay.CountValidShellAnswers(puzzle));
+            Assert.True(PupilG78PuzzlePlay.SchelpenrijAnswerIsDeducible(puzzle));
             Assert.Equal(puzzle.Answer, puzzle.FullSequence[puzzle.MissingIndex]);
 
             var visible = PupilG78PuzzlePlay.VisibleShells(puzzle);
@@ -69,6 +70,20 @@ public sealed class PupilG78PuzzlePlayTests
         }
 
         Assert.True(repeatKinds > 0, "Expected at least one repeat-period pattern in seed sweep.");
+    }
+
+    [Theory]
+    [InlineData(424_242)]
+    [InlineData(90_210)]
+    public void Schelpenrij_repeat_gaps_are_deducible_from_parallel_tile(int seed)
+    {
+        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+        Assert.True(PupilG78PuzzlePlay.SchelpenrijAnswerIsDeducible(puzzle));
+        if (puzzle.Kind == PupilG78PuzzlePlay.SchelpenrijPatternKind.RepeatPeriod)
+        {
+            var minLen = puzzle.Period + (puzzle.MissingIndex % puzzle.Period) + 1;
+            Assert.InRange(puzzle.FullSequence.Count, minLen, 8);
+        }
     }
 
     [Fact]
