@@ -19,6 +19,7 @@ public sealed class CoachCandidateContentWidthPlaywrightTests
         new("banenkaart-guest", "/banenkaart", null),
         new("banenkaart-auth", "/banenkaart", KbE2e.DefaultCompleteEmail),
         new("paspoort", "/candidate/paspoort", KbE2e.DefaultCompleteEmail),
+        new("tests", "/candidate/ontdekkingsreis", KbE2e.DefaultCompleteEmail),
         new("sollicitaties", "/candidate/applications", KbE2e.DefaultCompleteEmail),
         new("carriere", "/carriere", KbE2e.DefaultCompleteEmail),
     ];

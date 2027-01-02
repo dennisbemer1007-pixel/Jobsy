@@ -232,6 +232,42 @@ public sealed class PassportPlainPlaywrightTests : IAsyncLifetime
 
         var overflow = await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth + 1");
         Assert.False(overflow, "Page must not scroll sideways.");
+
+        await AssertCoachPlacementAsync(page);
+    }
+
+    /// <summary>Shared lobster coach: bottom-right, fully visible, never over a control; content keeps full width.</summary>
+    private static async Task AssertCoachPlacementAsync(IPage page)
+    {
+        await CoachVariantBOverlapAuditSupport.WaitForCoachChromeAsync(page, "passport-plain");
+        Assert.Equal(1, await page.Locator("#lobsy-coach-btn").CountAsync());
+        Assert.Equal(0, await page.Locator("#lobsy-assistant-launcher-btn").CountAsync());
+
+        var fit = await CoachVariantBOverlapAuditSupport.EvaluateCoachViewportFitAsync(page);
+        Assert.False(fit.Skip, "Coach must be shown: " + fit.Reason);
+        Assert.True(fit.Ok, "Coach must be fully in view: " + fit.Reason);
+
+        var overlap = await CoachVariantBOverlapAuditSupport.EvaluateOverlapAsync(page);
+        Assert.False(overlap.Skip, "Coach must be shown: " + overlap.Reason);
+        Assert.True(overlap.Ok, "Coach covers a control: " + overlap.Reason);
+
+        var layout = await page.EvaluateAsync<JsonElement>(
+            """
+            () => {
+              const coach = document.querySelector('#lobsy-coach-btn').getBoundingClientRect();
+              const main = document.querySelector('.app-main').getBoundingClientRect();
+              return { vw: window.innerWidth, vh: window.innerHeight, coachRight: coach.right, coachBottom: coach.bottom,
+                       mainLeft: main.left, mainWidth: main.width };
+            }
+            """);
+        var vw = layout.GetProperty("vw").GetDouble();
+        Assert.True(layout.GetProperty("coachRight").GetDouble() > vw * 0.75, "Coach sits on the right.");
+        Assert.True(layout.GetProperty("coachBottom").GetDouble() > layout.GetProperty("vh").GetDouble() * 0.6, "Coach sits at the bottom.");
+        if (vw < 700)
+        {
+            Assert.True(layout.GetProperty("mainLeft").GetDouble() <= 1, "Main must start at the left edge.");
+            Assert.True(layout.GetProperty("mainWidth").GetDouble() >= vw - 1, "Main must use the full width; coach only adds bottom space.");
+        }
     }
 
     private static int CountOccurrences(string text, string needle)
@@ -249,14 +285,15 @@ public sealed class PassportPlainPlaywrightTests : IAsyncLifetime
 
     private static async Task CaptureAsync(IPage page, string name, int width)
     {
-        var dir = Path.Combine(TestRepo.FindRoot(), "artifacts", "paspoort-plain");
+        var dir = Path.Combine(TestRepo.FindRoot(), "artifacts", "paspoort-na-rebase");
         Directory.CreateDirectory(dir);
 
-        // Full-page shots: put fixed chrome in page flow (as in the mockup) so it does not float over the middle.
-        await page.AddStyleTagAsync(new()
-        {
-            Content = ".bottom-nav, .lobsy-coach-dock { position: static !important; transform: none !important; }",
-        });
-        await page.ScreenshotAsync(new() { Path = Path.Combine(dir, $"{name}-{width}.png"), FullPage = true });
+        // Viewport shots keep the fixed coach and bottom bar where the user sees them.
+        await page.EvaluateAsync("() => window.scrollTo(0, 0)");
+        await page.ScreenshotAsync(new() { Path = Path.Combine(dir, $"{name}-{width}.png") });
+        await page.EvaluateAsync("() => window.scrollTo(0, document.documentElement.scrollHeight)");
+        await page.WaitForTimeoutAsync(150);
+        await page.ScreenshotAsync(new() { Path = Path.Combine(dir, $"{name}-{width}-onderaan.png") });
+        await page.EvaluateAsync("() => window.scrollTo(0, 0)");
     }
 }
