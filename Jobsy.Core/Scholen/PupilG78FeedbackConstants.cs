@@ -1,3 +1,5 @@
+using Jobsy.Core.Contracts.Scholen;
+
 namespace Jobsy.Core.Scholen;
 
 public static class PupilG78FeedbackConstants
@@ -122,4 +124,52 @@ public static class PupilG78FeedbackConstants
         "droombaan" => "Welk beroep past bij jou?",
         _ => "",
     };
+
+    /// <summary>Round icon URL for the pupil feedback form (matches journey mockup assets).</summary>
+    public static string FeedbackPartIconUrl(string partKey, string themeKey)
+    {
+        partKey = partKey.ToLowerInvariant();
+        if (partKey == "vakken")
+        {
+            return "/leerling/werelden/img/vakken-boek.png";
+        }
+
+        if (partKey == "droombaan")
+        {
+            return "/leerling/werelden/img/zeekaart.jpg";
+        }
+
+        if (partKey == "pauze-eiland")
+        {
+            return PupilJourneyTheme.WorldBandImagePath(themeKey, partKey);
+        }
+
+        return PupilJourneyTheme.WorldBandImagePath(themeKey, partKey)
+            .Replace(".jpg", "-390w.jpg", StringComparison.Ordinal);
+    }
+
+    public static PupilG78FeedbackPartDto BuildFeedbackPartDto(string partKey, string themeKey)
+    {
+        partKey = partKey.ToLowerInvariant();
+        var titleKey = partKey switch
+        {
+            "pauze-eiland" => PupilJourneyTheme.WorldTitleKey(themeKey, "pauze-eiland"),
+            "vakken" => "Leerling.Vakken.Heading",
+            "droombaan" => "Leerling.G78.Dream.Kicker",
+            _ => PupilJourneyTheme.WorldTitleKey(themeKey, partKey),
+        };
+        string? subtitleKey = partKey switch
+        {
+            "koraalrif" or "schatgrot" or "vuurtoren" or "lagune" => PupilG78V4ReisSection.KickerKey(partKey),
+            "pauze-eiland" => "Leerling.World.Island.Sub",
+            "droombaan" => "Leerling.G78.Dream.Title",
+            _ => null,
+        };
+
+        return new PupilG78FeedbackPartDto(
+            partKey,
+            titleKey,
+            subtitleKey,
+            FeedbackPartIconUrl(partKey, themeKey));
+    }
 }

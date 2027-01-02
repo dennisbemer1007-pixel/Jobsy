@@ -167,6 +167,12 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
                 var smileyWidth = await page.Locator(".fb-smiles svg").First
                     .EvaluateAsync<double>("el => el.getBoundingClientRect().width");
                 Assert.InRange(smileyWidth, 1, 64);
+                var brokenPartIcons = await page.Locator(".part-list img.part-icon").EvaluateAllAsync<bool>(
+                    "imgs => imgs.some(img => img.naturalWidth <= 0)");
+                Assert.False(brokenPartIcons, "Expected every part icon image to load (naturalWidth > 0).");
+                var bodyText = await page.Locator("[data-testid=leerling-g78-feedback]").InnerTextAsync();
+                Assert.Contains("Laat dit voorlezen", bodyText, StringComparison.Ordinal);
+                Assert.Contains("Welk beroep past bij jou?", bodyText, StringComparison.Ordinal);
             }
             else
             {
@@ -499,14 +505,14 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
     private static string OutDirectory()
     {
-        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt-v2");
+        var dir = Path.Combine(FindRepoRoot(), "artifacts", "g78-stap7-echt-v3");
         Directory.CreateDirectory(dir);
         return dir;
     }
 
     private static void MirrorOutDirectory()
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v2";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v3";
         try
         {
             Directory.CreateDirectory(mirror);
@@ -519,7 +525,7 @@ public sealed class G78FeedbackScreenshotTests : IClassFixture<RoleFunctionalWeb
 
     private static void CopyScreenshotsToMirror(string repoDir)
     {
-        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v2";
+        var mirror = "/opt/cursor/artifacts/g78-stap7-echt-v3";
         if (!Directory.Exists(mirror))
         {
             return;

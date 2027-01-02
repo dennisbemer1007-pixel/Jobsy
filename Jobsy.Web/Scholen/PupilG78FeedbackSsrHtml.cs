@@ -44,7 +44,7 @@ internal static class PupilG78FeedbackSsrHtml
         sb.Append("<h1 class=\"island-lead qtitle fb-title\">Wat vind jij van Lobsy?</h1></div>");
         sb.Append("<button type=\"submit\" class=\"fb-topskip\" formaction=\"").Append(E(SkipPath)).Append("\">Overslaan</button></div>");
         sb.Append("""<div class="fb-intro-row"><p class="fb-intro">Nog 5 korte vragen. Je hoeft niet alles in te vullen.</p>""");
-        sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(BuildSpeakText(form, culture), "ll-reis-done", culture, "ReadAloud.Label"));
+        sb.Append(PupilGroep78SsrParts.Groep78SpeakRow(BuildSpeakText(form, culture), "ll-reis-done", culture, "Leerling.G78.ReadAloud"));
         sb.Append("</div>");
         AppendQ1(sb);
         AppendQ2(sb, form, culture);

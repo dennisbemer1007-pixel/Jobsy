@@ -101,7 +101,7 @@
                                 <span><b>@part.CountNietLeuk</b> niet leuk</span>
                             </div>
                             <div class="apf-hard">
-                                <div class="apf-track"><span class="apf-bar" style="width:@BarWidth(part.CountDifficult, _data.SubmissionCount)%"></span></div>
+                                <div class="apf-track"><span class="apf-bar" style="width:@AdminPupilFeedbackBarMath.WidthPercent(part.CountDifficult, _data.SubmissionCount)%"></span></div>
                                 <strong>@part.CountDifficult van @_data.SubmissionCount</strong>
                             </div>
                         </div>
@@ -121,7 +121,7 @@
                                 var c = _data.OverallFunCounts.GetValueOrDefault(label);
                                 <div class="apf-bar-row">
                                     <span>@label</span>
-                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@AdminPupilFeedbackBarMath.WidthPercent(c, AdminPupilFeedbackBarMath.TotalAnswers(_data.OverallFunCounts))%"></span></span>
                                     <strong class="apf-count">@c</strong>
                                 </div>
                             }
@@ -138,7 +138,7 @@
                                 var c = _data.LengthCounts.GetValueOrDefault(label);
                                 <div class="apf-bar-row">
                                     <span>@label</span>
-                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@AdminPupilFeedbackBarMath.WidthPercent(c, AdminPupilFeedbackBarMath.TotalAnswers(_data.LengthCounts))%"></span></span>
                                     <strong class="apf-count">@c</strong>
                                 </div>
                             }
@@ -155,7 +155,7 @@
                                 var c = _data.RecognitionCounts.GetValueOrDefault(label);
                                 <div class="apf-bar-row">
                                     <span>@label</span>
-                                    <span class="apf-track"><span class="apf-bar" style="width:@BarWidth(c, _data.SubmissionCount)%"></span></span>
+                                    <span class="apf-track"><span class="apf-bar" style="width:@AdminPupilFeedbackBarMath.WidthPercent(c, AdminPupilFeedbackBarMath.TotalAnswers(_data.RecognitionCounts))%"></span></span>
                                     <strong class="apf-count">@c</strong>
                                 </div>
                             }
@@ -207,9 +207,6 @@
             new AdminPupilFeedbackQuery(_period, school, string.IsNullOrWhiteSpace(_testVersion) ? null : _testVersion));
         _busy = false;
     }
-
-    private static double BarWidth(int count, int total)
-        => total <= 0 ? 0 : Math.Round(count * 100.0 / total, 2, MidpointRounding.AwayFromZero);
 
     private static string AnsweredLine(IReadOnlyDictionary<string, int> counts)
     {

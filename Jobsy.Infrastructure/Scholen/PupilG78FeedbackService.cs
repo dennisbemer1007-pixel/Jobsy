@@ -58,7 +58,7 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
         var answers = ParseAnswers(code.Progress?.AnswersJson);
         var partKeys = PupilG78FeedbackEligibility.CompletedPartKeys(def, code, answers);
         var themeKey = PupilJourneyTheme.NormalizeOrDefault(code.Progress?.JourneyThemeKey);
-        var parts = partKeys.Select(k => BuildPartDto(k, themeKey)).ToList();
+        var parts = partKeys.Select(k => PupilG78FeedbackConstants.BuildFeedbackPartDto(k, themeKey)).ToList();
 
         return Task.FromResult<(PupilG78FeedbackFormDto?, PupilErrorDto?, int)>(
             (new PupilG78FeedbackFormDto(true, code.FeedbackGegeven, parts, themeKey), null, 200));
@@ -467,34 +467,6 @@ public sealed class PupilG78FeedbackService : IPupilG78FeedbackService
 
         var t = tip.Trim();
         return t.Length == 0 ? null : t[..Math.Min(t.Length, PupilG78FeedbackConstants.MaxTipLength)];
-    }
-
-    private static PupilG78FeedbackPartDto BuildPartDto(string partKey, string themeKey)
-    {
-        partKey = partKey.ToLowerInvariant();
-        var titleKey = partKey switch
-        {
-            "pauze-eiland" => PupilJourneyTheme.WorldTitleKey(themeKey, "pauze-eiland"),
-            "vakken" => "Leerling.Vakken.Heading",
-            "droombaan" => "Leerling.G78.Dream.Kicker",
-            _ => PupilJourneyTheme.WorldTitleKey(themeKey, partKey),
-        };
-        string? subtitleKey = partKey switch
-        {
-            "koraalrif" or "schatgrot" or "vuurtoren" or "lagune" => PupilG78V4ReisSection.KickerKey(partKey),
-            "pauze-eiland" => "Leerling.World.Island.Sub",
-            "droombaan" => "Leerling.G78.Dream.Question",
-            _ => null,
-        };
-
-        var iconUrl = partKey switch
-        {
-            "vakken" => "/leerling/werelden/img/vakken-boek.png",
-            "droombaan" => "/leerling/werelden/img/zeekaart-390w.jpg",
-            _ => PupilJourneyTheme.WorldBandImagePath(themeKey, partKey).Replace(".jpg", "-390w.jpg", StringComparison.Ordinal),
-        };
-
-        return new PupilG78FeedbackPartDto(partKey, titleKey, subtitleKey, iconUrl);
     }
 
     private static Dictionary<string, int> ParseAnswers(string? json)
