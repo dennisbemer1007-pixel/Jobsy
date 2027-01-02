@@ -541,7 +541,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.ShellName.1"] = "sint-jakobsschelp";
         nl["Leerling.G78.Puzzle.ShellName.2"] = "wenteltrap";
         nl["Leerling.G78.Puzzle.ShellName.3"] = "kokkel";
-        nl["Leerling.G78.Puzzle.ShellName.4"] = "kegelschelp";
+        nl["Leerling.G78.Puzzle.ShellName.4"] = "spiraalhoorn";
         nl["Leerling.G78.Puzzle.ShellName.Fallback"] = "de schelp";
         nl["Leerling.G78.Puzzle.ShellChoice.NamedAria"] = "Kies de {0}";
         nl["Leerling.G78.Puzzle.PatternDone"] = "Goed! Je hebt het patroon gevonden.";
