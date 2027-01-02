@@ -51,7 +51,7 @@ internal static class PupilGroep78MockHtml
 
     internal static string PuzzlePreviewRow(CultureState culture, PupilG78PuzzlePlay.SchelpenrijPuzzle puzzle, bool ariaHidden = true)
     {
-        var sb = new StringBuilder("""<div class="prev-row-box"><div class="prev-row" """);
+        var sb = new StringBuilder("""<div class="prev-row-box prev-row-box--schelp"><div class="prev-row prev-row--schelp" """);
         if (ariaHidden)
         {
             sb.Append("aria-hidden=\"true\"");
@@ -126,7 +126,7 @@ internal static class PupilGroep78MockHtml
     {
         var sb = new StringBuilder();
         sb.Append(PuzzlePreviewRow(culture, puzzle, ariaHidden: false));
-        sb.Append("<p class=\"ll-puzzle__hint\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Puzzle.Step3"])).Append("</p>");
+        sb.Append("<p class=\"ll-puzzle__hint\">").Append(PupilLeerlingSsrParts.E(culture["Leerling.G78.Puzzle.Schelpenrij.Step3"])).Append("</p>");
         sb.Append("""<div class="answers ll-puzzle-schelp-choices" role="group" aria-label="Kies een schelp">""");
         foreach (var n in puzzle.Choices)
         {

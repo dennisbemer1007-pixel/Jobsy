@@ -326,6 +326,7 @@ public static class PupilJourneyTheme
             ("vuurtorenlampen", 1) => "Leerling.G78.Puzzle.Vuurtoren.Step1",
             ("vuurtorenlampen", 2) => "Leerling.G78.Puzzle.Vuurtoren.Step2",
             ("vuurtorenlampen", 3) => "Leerling.G78.Puzzle.Vuurtoren.Step3",
+            ("schelpenrij", 3) => "Leerling.G78.Puzzle.Schelpenrij.Step3",
             (_, 1) => "Leerling.G78.Puzzle.Step1",
             (_, 2) => "Leerling.G78.Puzzle.Step2",
             (_, 3) => "Leerling.G78.Puzzle.Step3",
@@ -336,7 +337,7 @@ public static class PupilJourneyTheme
 
     public static int SchelpenrijPatternAnswer() => 2;
 
-    public static IReadOnlyList<int> SchelpenrijPatternChoicePool() => [1, 2, 3];
+    public static IReadOnlyList<int> SchelpenrijPatternChoicePool() => [1, 2, 3, 4];
 
     public static IReadOnlyList<int> SchelpenrijPatternChoicesShuffled(int seed)
     {
@@ -351,13 +352,14 @@ public static class PupilJourneyTheme
         return list;
     }
 
-    /// <summary>Dutch pupil-facing name for pattern shell type 1–3 (see schelp-*.png art).</summary>
+    /// <summary>Dutch pupil-facing name for pattern shell type 1–4 (see schelp-*.png art).</summary>
     public static string SchelpenrijShellNameKey(int shellType)
         => shellType switch
         {
             1 => "Leerling.G78.Puzzle.ShellName.1",
             2 => "Leerling.G78.Puzzle.ShellName.2",
             3 => "Leerling.G78.Puzzle.ShellName.3",
+            4 => "Leerling.G78.Puzzle.ShellName.4",
             _ => "Leerling.G78.Puzzle.ShellName.Fallback",
         };
 

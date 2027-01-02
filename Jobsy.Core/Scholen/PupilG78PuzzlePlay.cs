@@ -8,7 +8,7 @@ namespace Jobsy.Core.Scholen;
 /// </summary>
 public static class PupilG78PuzzlePlay
 {
-    public const int ShellTypeCount = 3;
+    public const int ShellTypeCount = 4;
     public const int SchelpenrijChoiceCount = 4;
     public const int VuurtorenLampCount = 4;
     public const int VuurtorenPatternLength = 8;
@@ -29,35 +29,54 @@ public static class PupilG78PuzzlePlay
 
     public static int AttemptFromSkipped(bool wasSkipped) => wasSkipped ? 1 : 0;
 
+    public enum SchelpenrijPatternKind
+    {
+        RepeatPeriod,
+        Aabb,
+        Abb,
+        Abcb,
+        Growing,
+        Mirror,
+    }
+
     public sealed record SchelpenrijPuzzle(
         IReadOnlyList<int> FullSequence,
         int MissingIndex,
         int Answer,
-        IReadOnlyList<int> Choices);
+        IReadOnlyList<int> Choices,
+        SchelpenrijPatternKind Kind,
+        int Period,
+        IReadOnlyList<int> PatternSignature);
 
     /// <summary>Visible shells around one gap (<c>?</c>), with four shuffled answer options.</summary>
     public static SchelpenrijPuzzle SchelpenrijPattern(int seed)
     {
-        var rng = new Random(seed ^ unchecked((int)0x5C415045));
-        var family = rng.Next(7);
-        var length = 7 + rng.Next(2);
-        var missingIndex = 1 + rng.Next(length - 2);
-
-        var full = family switch
+        for (var attempt = 0; attempt < 128; attempt++)
         {
-            0 => BuildRepeatPeriod(rng, length, period: 3, phase: 0),
-            1 => BuildRepeatPeriod(rng, length, period: 3, phase: 1),
-            2 => BuildAabb(rng, length),
-            3 => BuildAbb(rng, length),
-            4 => BuildAbcb(rng, length),
-            5 => BuildGrowing(rng, length),
-            _ => BuildMirror(rng, length),
-        };
+            var puzzle = TryBuildSchelpenrij(seed + attempt);
+            if (puzzle is not null)
+            {
+                return puzzle;
+            }
+        }
 
-        EnsureRichSequence(full, rng);
-        var answer = full[missingIndex];
-        var choices = BuildSchelpenrijChoices(full, missingIndex, answer, seed);
-        return new SchelpenrijPuzzle(full, missingIndex, answer, choices);
+        var fallback = TryBuildSchelpenrij(seed);
+        return fallback ?? throw new InvalidOperationException("Could not build schelpenrij pattern.");
+    }
+
+    /// <summary>For tests: how many shell types 1–4 correctly complete the pattern at the gap.</summary>
+    public static int CountValidShellAnswers(SchelpenrijPuzzle puzzle)
+    {
+        var count = 0;
+        for (var shell = 1; shell <= ShellTypeCount; shell++)
+        {
+            if (CompletesPattern(puzzle, shell))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     public static IReadOnlyList<int> VisibleShells(SchelpenrijPuzzle puzzle)
@@ -74,10 +93,259 @@ public static class PupilG78PuzzlePlay
         return list;
     }
 
-    private static List<int> BuildRepeatPeriod(Random rng, int length, int period, int phase)
+    private static SchelpenrijPuzzle? TryBuildSchelpenrij(int seed)
     {
-        period = Math.Clamp(period, 3, ShellTypeCount);
-        var bases = PickDistinctShells(rng, ShellTypeCount);
+        var rng = new Random(seed ^ unchecked((int)0x5C415045));
+        var kind = (SchelpenrijPatternKind)rng.Next(6);
+        var length = 6 + rng.Next(3);
+        var missingIndex = 1 + rng.Next(length - 2);
+        var period = 2 + rng.Next(3);
+
+        List<int> full;
+        int signaturePeriod;
+        int[] signature;
+
+        switch (kind)
+        {
+            case SchelpenrijPatternKind.RepeatPeriod:
+            {
+                var phase = rng.Next(period);
+                full = BuildRepeatPeriod(rng, length, period, phase, out signature);
+                signaturePeriod = period;
+                break;
+            }
+            case SchelpenrijPatternKind.Aabb:
+                full = BuildAabb(rng, length);
+                signaturePeriod = 2;
+                signature = [];
+                break;
+            case SchelpenrijPatternKind.Abb:
+                full = BuildAbb(rng, length, out signature);
+                signaturePeriod = 3;
+                break;
+            case SchelpenrijPatternKind.Abcb:
+                full = BuildAbcb(rng, length, out signature);
+                signaturePeriod = 4;
+                break;
+            case SchelpenrijPatternKind.Growing:
+                full = BuildGrowing(rng, length, out signature);
+                signaturePeriod = ShellTypeCount;
+                break;
+            default:
+                full = BuildMirror(rng, length);
+                signaturePeriod = 0;
+                signature = [];
+                break;
+        }
+
+        EnsureRichSequence(full, rng);
+        if (full.Distinct().Count() < 2)
+        {
+            return null;
+        }
+
+        var answer = full[missingIndex];
+        var puzzle = new SchelpenrijPuzzle(
+            full,
+            missingIndex,
+            answer,
+            BuildSchelpenrijChoices(seed),
+            kind,
+            signaturePeriod,
+            signature);
+
+        if (CountValidShellAnswers(puzzle) != 1)
+        {
+            return null;
+        }
+
+        if (puzzle.Choices.Distinct().Count() != SchelpenrijChoiceCount)
+        {
+            return null;
+        }
+
+        if (!puzzle.Choices.Contains(answer))
+        {
+            return null;
+        }
+
+        var visible = VisibleShells(puzzle);
+        if (visible.Distinct().Count() < 3 || visible.All(x => x == visible[0]))
+        {
+            return null;
+        }
+
+        return puzzle;
+    }
+
+    private static bool CompletesPattern(SchelpenrijPuzzle puzzle, int shell)
+    {
+        var trial = puzzle.FullSequence.ToList();
+        trial[puzzle.MissingIndex] = shell;
+        return MatchesPattern(puzzle.Kind, puzzle.Period, puzzle.PatternSignature, trial);
+    }
+
+    private static bool MatchesPattern(
+        SchelpenrijPatternKind kind,
+        int period,
+        IReadOnlyList<int> signature,
+        IReadOnlyList<int> seq)
+    {
+        return kind switch
+        {
+            SchelpenrijPatternKind.RepeatPeriod => MatchesRepeatPeriod(seq, period, signature),
+            SchelpenrijPatternKind.Aabb => MatchesAabb(seq),
+            SchelpenrijPatternKind.Abb => MatchesAbb(seq, signature),
+            SchelpenrijPatternKind.Abcb => MatchesAbcb(seq, signature),
+            SchelpenrijPatternKind.Growing => MatchesGrowing(seq, signature),
+            SchelpenrijPatternKind.Mirror => MatchesMirror(seq),
+            _ => false,
+        };
+    }
+
+    private static bool MatchesRepeatPeriod(IReadOnlyList<int> seq, int period, IReadOnlyList<int> signature)
+    {
+        if (signature.Count < 1 + period)
+        {
+            return false;
+        }
+
+        var phase = signature[0];
+        var bases = signature.Skip(1).Take(period).ToArray();
+        for (var i = 0; i < seq.Count; i++)
+        {
+            var idx = (i + phase) % period;
+            if (seq[i] != bases[idx])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchesAabb(IReadOnlyList<int> seq)
+    {
+        if (seq.Count < 2)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < seq.Count - 1; i += 2)
+        {
+            if (seq[i] != seq[i + 1])
+            {
+                return false;
+            }
+        }
+
+        if (seq.Count % 2 == 1)
+        {
+            return seq[^1] == seq[^2];
+        }
+
+        return true;
+    }
+
+    private static bool MatchesAbb(IReadOnlyList<int> seq, IReadOnlyList<int> signature)
+    {
+        if (signature.Count < 2 || seq.Count < 2)
+        {
+            return false;
+        }
+
+        var a = signature[0];
+        var b = signature[1];
+        for (var i = 0; i < seq.Count; i++)
+        {
+            var expected = i % 3 == 0 ? a : b;
+            if (seq[i] != expected)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchesAbcb(IReadOnlyList<int> seq, IReadOnlyList<int> signature)
+    {
+        if (signature.Count < 3)
+        {
+            return false;
+        }
+
+        var period = new[] { signature[0], signature[1], signature[2], signature[1] };
+        for (var i = 0; i < seq.Count; i++)
+        {
+            if (seq[i] != period[i % period.Length])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchesGrowing(IReadOnlyList<int> seq, IReadOnlyList<int> signature)
+    {
+        if (signature.Count < 1)
+        {
+            return false;
+        }
+
+        var shells = signature.ToArray();
+        var indexInAbc = 0;
+        var blockSize = 1;
+        var pos = 0;
+        while (pos < seq.Count)
+        {
+            for (var b = 0; b < blockSize && pos < seq.Count; b++)
+            {
+                if (seq[pos] != shells[indexInAbc % shells.Length])
+                {
+                    return false;
+                }
+
+                pos++;
+                indexInAbc++;
+            }
+
+            blockSize = Math.Min(blockSize + 1, ShellTypeCount);
+        }
+
+        return pos == seq.Count;
+    }
+
+    private static bool MatchesMirror(IReadOnlyList<int> seq)
+    {
+        if (seq.Count < 2)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < seq.Count; i++)
+        {
+            if (seq[i] != seq[seq.Count - 1 - i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static List<int> BuildRepeatPeriod(Random rng, int length, int period, int phase, out int[] signature)
+    {
+        period = Math.Clamp(period, 2, 4);
+        var bases = PickDistinctShells(rng, period);
+        signature = new int[1 + period];
+        signature[0] = phase;
+        for (var i = 0; i < period; i++)
+        {
+            signature[i + 1] = bases[i];
+        }
+
         var seq = new List<int>(length);
         for (var i = 0; i < length; i++)
         {
@@ -109,11 +377,12 @@ public static class PupilG78PuzzlePlay
         return seq;
     }
 
-    private static List<int> BuildAbb(Random rng, int length)
+    private static List<int> BuildAbb(Random rng, int length, out int[] signature)
     {
-        var a = PickDistinctShells(rng, 2);
-        var first = a[0];
-        var second = a[1];
+        var picked = PickDistinctShells(rng, 2);
+        signature = [picked[0], picked[1]];
+        var first = picked[0];
+        var second = picked[1];
         var seq = new List<int>(length);
         for (var i = 0; i < length; i++)
         {
@@ -123,13 +392,11 @@ public static class PupilG78PuzzlePlay
         return seq;
     }
 
-    private static List<int> BuildAbcb(Random rng, int length)
+    private static List<int> BuildAbcb(Random rng, int length, out int[] signature)
     {
         var shells = PickDistinctShells(rng, 3);
-        var a = shells[0];
-        var b = shells[1];
-        var c = shells[2];
-        var period = new[] { a, b, c, b };
+        signature = [shells[0], shells[1], shells[2]];
+        var period = new[] { shells[0], shells[1], shells[2], shells[1] };
         var seq = new List<int>(length);
         for (var i = 0; i < length; i++)
         {
@@ -139,9 +406,9 @@ public static class PupilG78PuzzlePlay
         return seq;
     }
 
-    private static List<int> BuildGrowing(Random rng, int length)
+    private static List<int> BuildGrowing(Random rng, int length, out int[] signature)
     {
-        var shells = PickDistinctShells(rng, ShellTypeCount);
+        signature = PickDistinctShells(rng, ShellTypeCount);
         var seq = new List<int>(length);
         var indexInAbc = 0;
         var blockSize = 1;
@@ -149,7 +416,7 @@ public static class PupilG78PuzzlePlay
         {
             for (var b = 0; b < blockSize && seq.Count < length; b++)
             {
-                seq.Add(shells[indexInAbc % shells.Length]);
+                seq.Add(signature[indexInAbc % signature.Length]);
                 indexInAbc++;
             }
 
@@ -197,62 +464,9 @@ public static class PupilG78PuzzlePlay
         }
     }
 
-    private static IReadOnlyList<int> BuildSchelpenrijChoices(
-        IReadOnlyList<int> full,
-        int missingIndex,
-        int answer,
-        int seed)
+    private static IReadOnlyList<int> BuildSchelpenrijChoices(int seed)
     {
-        var fromRow = full
-            .Where((shell, idx) => idx != missingIndex && shell != answer)
-            .GroupBy(x => x)
-            .OrderByDescending(g => g.Count())
-            .Select(g => g.Key)
-            .ToList();
-
-        var distractors = new List<int>();
-        foreach (var shell in fromRow)
-        {
-            if (distractors.Count >= SchelpenrijChoiceCount - 1)
-            {
-                break;
-            }
-
-            distractors.Add(shell);
-        }
-
-        while (distractors.Count < SchelpenrijChoiceCount - 1)
-        {
-            var fallback = full[missingIndex == 0 ? 1 : 0];
-            if (fallback != answer && !distractors.Contains(fallback))
-            {
-                distractors.Add(fallback);
-                continue;
-            }
-
-            for (var s = 1; s <= ShellTypeCount; s++)
-            {
-                if (s != answer && !distractors.Contains(s))
-                {
-                    distractors.Add(s);
-                    break;
-                }
-            }
-
-            if (distractors.Count < SchelpenrijChoiceCount - 1)
-            {
-                var repeat = fromRow.FirstOrDefault(x => x != answer);
-                if (repeat == 0)
-                {
-                    repeat = 1 + ((answer + distractors.Count) % ShellTypeCount);
-                }
-
-                distractors.Add(repeat);
-            }
-        }
-
-        var choices = new List<int>(SchelpenrijChoiceCount) { answer };
-        choices.AddRange(distractors.Take(SchelpenrijChoiceCount - 1));
+        var choices = Enumerable.Range(1, ShellTypeCount).ToList();
         ShuffleInPlace(choices, seed ^ unchecked((int)0x834F1CE3));
         return choices;
     }

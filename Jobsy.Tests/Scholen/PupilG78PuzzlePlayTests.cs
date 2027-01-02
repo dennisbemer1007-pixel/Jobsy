@@ -7,6 +7,8 @@ public sealed class PupilG78PuzzlePlayTests
     private static readonly Guid PupilA = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
     private static readonly Guid PupilB = Guid.Parse("bbbbbbbb-cccc-dddd-eeee-ffffffffffff");
 
+    private const int SchelpenrijSeedSweep = 500;
+
     [Fact]
     public void Seed_differs_by_pupil_and_puzzle_key()
     {
@@ -34,34 +36,39 @@ public sealed class PupilG78PuzzlePlayTests
         Assert.Equal(a.MissingIndex, b.MissingIndex);
         Assert.Equal(a.Answer, b.Answer);
         Assert.Equal(a.Choices, b.Choices);
+        Assert.Equal(a.Kind, b.Kind);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(7)]
-    [InlineData(42)]
-    [InlineData(90210)]
-    [InlineData(123456)]
-    public void Schelpenrij_visible_row_has_three_distinct_shells_and_is_never_constant(int seed)
+    [Fact]
+    public void Schelpenrij_invariants_hold_for_many_seeds()
     {
-        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
-        var visible = PupilG78PuzzlePlay.VisibleShells(puzzle);
-        Assert.InRange(puzzle.MissingIndex, 1, puzzle.FullSequence.Count - 2);
-        Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Count);
-        Assert.Equal(3, visible.Distinct().Count());
-        Assert.False(visible.All(x => x == visible[0]));
-        Assert.InRange(puzzle.Answer, 1, PupilG78PuzzlePlay.ShellTypeCount);
-    }
+        var repeatKinds = 0;
+        for (var seed = 0; seed < SchelpenrijSeedSweep; seed++)
+        {
+            var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
+            Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Count);
+            Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Distinct().Count());
+            Assert.All(puzzle.Choices, c => Assert.InRange(c, 1, PupilG78PuzzlePlay.ShellTypeCount));
+            Assert.Contains(puzzle.Answer, puzzle.Choices);
+            Assert.Equal(1, puzzle.Choices.Count(c => c == puzzle.Answer));
+            Assert.Equal(1, PupilG78PuzzlePlay.CountValidShellAnswers(puzzle));
+            Assert.Equal(puzzle.Answer, puzzle.FullSequence[puzzle.MissingIndex]);
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(19)]
-    [InlineData(90210)]
-    public void Schelpenrij_answer_is_unique_among_four_choices(int seed)
-    {
-        var puzzle = PupilG78PuzzlePlay.SchelpenrijPattern(seed);
-        Assert.Equal(1, puzzle.Choices.Count(c => c == puzzle.Answer));
-        Assert.Equal(PupilG78PuzzlePlay.SchelpenrijChoiceCount, puzzle.Choices.Count);
+            var visible = PupilG78PuzzlePlay.VisibleShells(puzzle);
+            Assert.InRange(puzzle.MissingIndex, 1, puzzle.FullSequence.Count - 2);
+            Assert.InRange(puzzle.FullSequence.Count, 6, 8);
+            Assert.Equal(3, visible.Distinct().Count());
+            Assert.False(visible.All(x => x == visible[0]));
+            Assert.InRange(puzzle.Answer, 1, PupilG78PuzzlePlay.ShellTypeCount);
+
+            if (puzzle.Kind == PupilG78PuzzlePlay.SchelpenrijPatternKind.RepeatPeriod)
+            {
+                repeatKinds++;
+                Assert.InRange(puzzle.Period, 2, 4);
+            }
+        }
+
+        Assert.True(repeatKinds > 0, "Expected at least one repeat-period pattern in seed sweep.");
     }
 
     [Fact]

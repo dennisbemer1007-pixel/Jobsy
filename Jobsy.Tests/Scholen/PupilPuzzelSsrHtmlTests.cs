@@ -34,7 +34,9 @@ public sealed class PupilPuzzelSsrHtmlTests
         Assert.Contains($"data-ll-puzzle-answer=\"{answer}\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-ll-schelp-choice=\"{answer}\"", html, StringComparison.Ordinal);
         Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "data-ll-schelp-choice=").Count);
+        Assert.Contains("prev-row--schelp", html, StringComparison.Ordinal);
         Assert.Contains("slot q", html, StringComparison.Ordinal);
+        Assert.Contains("Welke schelp hoort op het vraagteken?", html, StringComparison.Ordinal);
         Assert.Contains("/leerling/werelden/img/schelp-2.png", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-ll-shell-index", html, StringComparison.Ordinal);
         Assert.Contains("Vind het patroon in de rij schelpen op het rif.", html, StringComparison.Ordinal);

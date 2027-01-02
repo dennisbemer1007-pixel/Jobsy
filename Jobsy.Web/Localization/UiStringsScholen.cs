@@ -541,6 +541,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.ShellName.1"] = "sint-jakobsschelp";
         nl["Leerling.G78.Puzzle.ShellName.2"] = "wenteltrap";
         nl["Leerling.G78.Puzzle.ShellName.3"] = "kokkel";
+        nl["Leerling.G78.Puzzle.ShellName.4"] = "kegelschelp";
         nl["Leerling.G78.Puzzle.ShellName.Fallback"] = "de schelp";
         nl["Leerling.G78.Puzzle.ShellChoice.NamedAria"] = "Kies de {0}";
         nl["Leerling.G78.Puzzle.PatternDone"] = "Goed! Je hebt het patroon gevonden.";
@@ -550,6 +551,7 @@ public static class UiStringsScholen
         nl["Leerling.G78.Puzzle.Step1"] = "Kijk goed naar de rij.";
         nl["Leerling.G78.Puzzle.Step2"] = "Zoek wat er steeds terugkomt.";
         nl["Leerling.G78.Puzzle.Step3"] = "Kies welke schelp erna komt.";
+        nl["Leerling.G78.Puzzle.Schelpenrij.Step3"] = "Welke schelp hoort op het vraagteken?";
         nl["Leerling.G78.Puzzle.Schatkaart.Step1"] = "Bekijk de kaarten op tafel.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step2"] = "Draai twee kaarten tegelijk om.";
         nl["Leerling.G78.Puzzle.Schatkaart.Step3"] = "Vind alle acht de paren.";

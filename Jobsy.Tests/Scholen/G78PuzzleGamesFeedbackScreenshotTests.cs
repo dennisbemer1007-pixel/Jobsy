@@ -17,6 +17,7 @@ public sealed class G78PuzzleGamesFeedbackScreenshotTests
 {
     private const int DesktopWidth = 1280;
     private const int MobileWidth = 390;
+    private static readonly int[] SchelpenrijV2Seeds = [100, 90210, 424_242];
 
     [Theory]
     [InlineData("schelpenrij", DesktopWidth, 900)]
@@ -88,6 +89,107 @@ public sealed class G78PuzzleGamesFeedbackScreenshotTests
             Path = Path.Combine(artifactDir, $"play-{width}.png"),
             FullPage = true
         });
+    }
+
+    [Theory]
+    [InlineData(MobileWidth, 844)]
+    [InlineData(360, 740)]
+    public async Task Schelpenrij_row_slots_share_top_on_narrow_viewports(int width, int height)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        const int seed = 90210;
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await NewSchelpenrijPlayPageAsync(browser, seed, width, height);
+        var tops = await page.EvaluateAsync<double[]>(
+            """
+            () => Array.from(document.querySelectorAll('[data-ll-puzzle-phase=play]:not([hidden]) .prev-row--schelp .slot'))
+                .map(e => e.getBoundingClientRect().top)
+            """);
+        Assert.NotEmpty(tops);
+        var firstTop = tops[0];
+        Assert.All(tops, top => Assert.Equal(firstTop, top, precision: 1));
+    }
+
+    [Theory]
+    [InlineData(DesktopWidth, 900)]
+    [InlineData(MobileWidth, 844)]
+    public async Task Schelpenrij_v2_play_screenshots_per_seed(int width, int height)
+    {
+        var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+        Assert.Equal(0, exit);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+
+        foreach (var seed in SchelpenrijV2Seeds)
+        {
+            var label = width <= 400 ? "390" : "1280";
+            var artifactDir = Path.Combine(
+                "/opt/cursor/artifacts",
+                "g78-puzzle-games-feedback",
+                "schelpenrij-v2",
+                label,
+                $"seed-{seed}");
+            Directory.CreateDirectory(artifactDir);
+
+            var page = await NewSchelpenrijPlayPageAsync(browser, seed, width, height);
+            var choiceSrcs = await page.EvaluateAsync<string[]>(
+                """
+                () => Array.from(document.querySelectorAll('[data-ll-schelp-choice] img'))
+                    .map(i => i.getAttribute('src') || '')
+                """);
+            Assert.Equal(4, choiceSrcs.Length);
+            Assert.Equal(4, choiceSrcs.Distinct(StringComparer.Ordinal).Count());
+
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(artifactDir, $"play-{width}.png"),
+                FullPage = true
+            });
+        }
+    }
+
+    private static async Task<IPage> NewSchelpenrijPlayPageAsync(IBrowser browser, int seed, int width, int height)
+    {
+        var repoRoot = RepoRoot();
+        var culture = NlCulture();
+        var registry = new PupilQuestionSetRegistry();
+        var html = PupilPuzzelSsrHtml.BuildBody(
+            "schelpenrij",
+            culture,
+            "",
+            "/leerling/puzzel/schelpenrij/save",
+            groep78: true,
+            PupilJourneyTheme.ZeeExpeditie,
+            registry,
+            error: null,
+            puzzlePlaySeed: seed);
+
+        var pageHtml = $"""
+            <!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="http://127.0.0.1/"></head>
+            <body class="ll-g78-shell t-zee">{html}</body></html>
+            """;
+
+        var page = await browser.NewPageAsync(new() { ViewportSize = new() { Width = width, Height = height } });
+        await RouteWwwrootAsync(page, repoRoot);
+        await page.SetContentAsync(pageHtml);
+        foreach (var url in PageAssetCatalog.StylesheetsForPupilSsr("/leerling/puzzel/schelpenrij")
+                     .Concat(PageAssetCatalog.LeerlingGroep78ThemeStylesheets("/leerling/puzzel/schelpenrij")))
+        {
+            var path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", url.Split('?')[0].TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(path))
+            {
+                await page.AddStyleTagAsync(new() { Path = path });
+            }
+        }
+
+        await page.AddScriptTagAsync(new() { Path = Path.Combine(repoRoot, "Jobsy.Web", "wwwroot", "js", "leerling-journey-ssr.js") });
+        await page.Locator("[data-ll-puzzle-start]").ClickAsync();
+        await page.Locator("[data-ll-puzzle-phase=play]:not([hidden])").WaitForAsync();
+        return page;
     }
 
     private static async Task RouteWwwrootAsync(IPage page, string repoRoot)
