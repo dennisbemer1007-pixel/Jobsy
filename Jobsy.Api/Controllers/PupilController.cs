@@ -239,6 +239,39 @@ public sealed class PupilController : ControllerBase
         return File(bytes, "application/pdf", fileName);
     }
 
+    [HttpGet("feedback/form")]
+    [Authorize(Policy = JobsyPolicies.PupilSession)]
+    public async Task<IActionResult> FeedbackForm(CancellationToken cancellationToken)
+    {
+        NoStore();
+        var (ok, error, status) = await _portal.GetG78FeedbackFormAsync(User, cancellationToken);
+        return ok is null ? StatusCode(status, error) : Ok(ok);
+    }
+
+    [HttpPost("feedback")]
+    [Authorize(Policy = JobsyPolicies.PupilSession)]
+    public async Task<IActionResult> FeedbackSubmit(
+        [FromBody] PupilG78FeedbackSubmitRequest request,
+        CancellationToken cancellationToken)
+    {
+        NoStore();
+        var (ok, error, status) = await _portal.SubmitG78FeedbackAsync(User, request, explicitSkip: false, cancellationToken);
+        return ok is null ? StatusCode(status, error) : Ok(ok);
+    }
+
+    [HttpPost("feedback/skip")]
+    [Authorize(Policy = JobsyPolicies.PupilSession)]
+    public async Task<IActionResult> FeedbackSkip(CancellationToken cancellationToken)
+    {
+        NoStore();
+        var (ok, error, status) = await _portal.SubmitG78FeedbackAsync(
+            User,
+            new PupilG78FeedbackSubmitRequest(null, null, null, null, null),
+            explicitSkip: true,
+            cancellationToken);
+        return ok is null ? StatusCode(status, error) : Ok(ok);
+    }
+
     [HttpPost("logout")]
     [Authorize(Policy = JobsyPolicies.PupilSession)]
     public async Task<IActionResult> Logout()

@@ -541,6 +541,7 @@ public static class DependencyInjection
         services.AddScoped<IG78ContrastQuestionsGate, G78ContrastQuestionsGate>();
         services.AddScoped<IPupilResultBuilder, PupilResultBuilder>();
         services.AddSingleton<IPupilLoginProtection>(_ => new PupilLoginProtection());
+        services.AddScoped<IPupilG78FeedbackService, PupilG78FeedbackService>();
         services.AddScoped<IPupilPortalService, PupilPortalService>();
         services.AddScoped<IPupilMboHboPortalService, PupilMboHboPortalService>();
         services.AddScoped<IPupilMboHboResultBuilder, PupilMboHboResultBuilder>();

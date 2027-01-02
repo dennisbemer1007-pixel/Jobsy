@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+
+<html lang="nl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Feedback leerlingen · Lobsy beheer</title>
+<link href="../assets/css/tokens.css" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fffdf9;color:#302f2b;font-family:"Nunito Sans","Nunito",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid #e7dfd0}
+.nav{max-width:1200px;margin:auto;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;color:#0A2044}
+.brand img{width:34px;height:34px;object-fit:contain}
+.role{font-size:14px;color:#0A2044;background:#FAF7F0;border:1px solid #e5dcc9;padding:7px 12px;border-radius:999px}
+main{max-width:1200px;margin:auto;padding:30px 32px 40px}
+.crumb{font-size:13px;color:#6d6659;margin-bottom:10px}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1,h2{color:#0A2044;margin:0}
+h1{font-size:32px;line-height:1.2;letter-spacing:-.4px}
+.sub{margin:8px 0 0;color:#625c50;font-size:15px;line-height:1.5}
+.demo{white-space:nowrap;border:1px solid #d9c9a3;background:#F6EFE1;color:#0A2044;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;background:#FAF7F0;border:1px solid #e5dcc9;border-radius:14px;padding:18px;margin:24px 0 16px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#0A2044}
+select{width:100%;appearance:none;min-height:44px;border:1px solid #d8ccb4;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230A2044' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;padding:9px 36px 9px 12px;font:inherit;font-size:15px;font-weight:400;color:#302f2b}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 16px;font-size:14px;color:#625c50}
+.summary strong{color:#0A2044;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:#fff;border:1px solid #e5dcc9;border-radius:14px;padding:20px;min-width:0}
+.panel-head{margin-bottom:16px}
+h2{font-size:17px;line-height:1.35;display:flex;gap:9px;align-items:baseline}
+h2>span{font-size:13px;background:#F6EFE1;border:1px solid #e3d5b8;border-radius:6px;min-width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;align-self:flex-start}
+.panel-head small,.free-head small{display:block;margin:5px 0 0 32px;color:#756e60;font-size:12.5px}
+.rows{display:flex;flex-direction:column;gap:11px}
+.row{display:grid;grid-template-columns:minmax(0,220px) minmax(60px,1fr) 26px;gap:12px;align-items:center;font-size:14px;line-height:1.3}
+.track{height:10px;background:#F6EFE1;border-radius:99px;overflow:hidden}
+.bar{display:block;height:100%;background:#C5A45E;border-radius:99px}
+.count{text-align:right;color:#0A2044;font-variant-numeric:tabular-nums}
+.free{margin-top:16px;background:#FAF7F0}
+.free-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.remarks{display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;padding:0;margin:0}
+.remarks li{background:#fff;border:1px solid #e5dcc9;border-radius:10px;padding:13px 15px;font-size:14px;line-height:1.45}
+.hidden-filter{display:none}
+.footnote{font-size:13px;line-height:1.5;color:#6d6659;margin:16px 0 0}
+@media(max-width:899px){
+ .nav{padding:12px 16px}
+ .brand{font-size:21px}
+ main{padding:22px 16px 30px}
+ h1{font-size:27px}
+ .heading{flex-direction:column;gap:12px}
+ .filters{grid-template-columns:1fr;gap:12px;padding:14px;margin-top:20px}
+ .summary{flex-direction:column;align-items:flex-start;gap:5px}
+ .grid,.remarks{grid-template-columns:1fr}
+ .panel{padding:16px}
+ .row{grid-template-columns:minmax(0,1fr) 90px 22px;gap:8px;font-size:13.5px}
+}
+</style><style>
+.ap{margin-bottom:16px}
+.ap-head p{margin:5px 0 0 32px;color:#756e60;font-size:12.5px}
+.ap-alert{margin:16px 0 12px;padding:12px 14px;background:#F6EFE1;border:1px solid #d9c49a;border-left:3px solid #A96C32;border-radius:9px;font-size:14px;line-height:1.45}
+.ap-row{display:grid;grid-template-columns:1.25fr .65fr 1.25fr 1.1fr;gap:16px;align-items:center;padding:13px 12px;border-bottom:1px solid #eee6d7;font-size:14px}
+.ap-labels{background:#FAF7F0;border-radius:8px;border-bottom:0;color:#0A2044;font-size:12.5px;font-weight:700;padding-top:10px;padding-bottom:10px}
+.ap-name strong,.ap-name>span:not(.attention){display:block}
+.ap-name strong{color:#0A2044}
+.ap-name>span:not(.attention){color:#756e60;font-size:12.5px;margin-top:2px}
+.ap-avg strong{font-size:18px;color:#0A2044;margin-right:4px}
+.ap-avg span{font-size:12px;color:#756e60}
+.ap-fun{display:flex;flex-wrap:wrap;gap:6px 16px;color:#625c50;font-size:13px}
+.ap-fun b{color:#0A2044;font-size:14px}
+.ap-hard{display:flex;align-items:center;gap:10px}
+.ap-hard .track{flex:1;min-width:40px}
+.ap-hard strong{white-space:nowrap;color:#0A2044;font-size:13px;font-weight:600}
+.ap-high{background:#FBF1DD;border-radius:8px;border-bottom-color:#e5d3ad;outline:1px solid #d8bd89;outline-offset:-1px}
+.ap-high .bar{background:#A96C32}
+.ap-name .attention{display:inline-block;margin-top:5px;background:#fff;border:1px solid #d8bd89;border-radius:999px;padding:2px 8px;color:#0A2044;font-size:11.5px;font-weight:700}
+.ap-note{margin:12px 0 0;color:#756e60;font-size:12.5px;line-height:1.5}
+#results>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#results>.grid .row{grid-template-columns:minmax(0,1fr) 70px 22px;gap:8px}
+#results>.grid .panel{padding:16px}
+@media(max-width:899px){
+ .ap-labels{display:none}
+ .ap-row{grid-template-columns:1fr auto;gap:10px;padding:13px 10px}
+ .ap-name{grid-column:1}
+ .ap-avg{grid-column:2;grid-row:1;text-align:right;align-self:start}
+ .ap-avg:before{content:"Gemiddeld leuk";display:block;font-size:11.5px;color:#756e60;margin-bottom:2px}
+ .ap-fun{grid-column:1/-1;justify-content:space-between}
+ .ap-hard{grid-column:1/-1}
+ .ap-hard:before{content:"Moeilijk te snappen";font-size:12.5px;color:#625c50;white-space:nowrap}
+ #results>.grid{grid-template-columns:1fr}
+ #results>.grid .panel{padding:16px}
+ #results>.grid .row{grid-template-columns:minmax(0,1fr) 90px 22px}
+}
+</style></head>
+<body>
+<header><div class="nav"><div class="brand"><img alt="" src="../../../Jobsy.Web/wwwroot/leerling/werelden/img/embleem.png"/>Lobsy</div><span class="role">Lobsy beheer</span></div></header>
+<main>
+<div class="crumb">Beheer / Scholen / Feedback</div>
+<div class="heading"><div><h1>Feedback van leerlingen</h1><p class="sub">Alle antwoorden samen, zonder namen. Alleen zichtbaar voor Lobsy beheer.</p></div><span class="demo">Voorbeeldgegevens</span></div>
+<div class="filters">
+<label>Periode<select id="period"><option>Laatste 4 weken</option><option>Laatste 12 weken</option><option>Alle periodes</option></select></label>
+<label>School<select id="school"><option>Alle scholen</option><option>Dennisschool</option><option>Rolandschool</option></select></label>
+<label>Testversie<select id="version"><option>Groep 7/8 · versie 2</option><option>Alle testversies</option></select></label>
+</div>
+<div class="summary"><div><strong>48 ingevulde formulieren</strong></div><div>Groep 7/8</div></div>
+<div id="results">
+<section class="panel ap">
+<div class="ap-head"><div><h2><span>2</span>Hoe vond je elk deel van de test?</h2><p>Voorbeeldgegevens · Per deel het aantal antwoorden.</p></div></div>
+<div class="ap-alert"><strong>Bekijk eerst: Vuurtoren — Wat doe je vaak?.</strong> Hier vonden de meeste kinderen de vragen moeilijk te snappen (18 van 48).</div>
+<div class="ap-row ap-labels"><div>Deel van de test</div><div>Gemiddeld leuk</div><div>Hoe leuk?</div><div>Vragen moeilijk te snappen</div></div>
+<div class="ap-row">
+<div class="ap-name"><strong>Koraalrif</strong><span>Hoe ben jij?</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,5</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>28</b> leuk</span><span><b>15</b> oké</span><span><b>5</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:31.25%"></div></div><strong>15 van 48</strong></div>
+</div><div class="ap-row">
+<div class="ap-name"><strong>Schatgrot</strong><span>Beroepentest</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,7</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>36</b> leuk</span><span><b>10</b> oké</span><span><b>2</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:12.50%"></div></div><strong>6 van 48</strong></div>
+</div><div class="ap-row">
+<div class="ap-name"><strong>Pauze-eiland</strong><span>Wat vind jij leuk?</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,8</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>39</b> leuk</span><span><b>7</b> oké</span><span><b>2</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:6.25%"></div></div><strong>3 van 48</strong></div>
+</div><div class="ap-row ap-high">
+<div class="ap-name"><strong>Vuurtoren</strong><span>Wat doe je vaak?</span><span class="attention">Meeste moeilijke vragen</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,4</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>24</b> leuk</span><span><b>17</b> oké</span><span><b>7</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:37.50%"></div></div><strong>18 van 48</strong></div>
+</div><div class="ap-row">
+<div class="ap-name"><strong>Lagune</strong><span>Waar voel je je thuis?</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,5</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>27</b> leuk</span><span><b>16</b> oké</span><span><b>5</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:25.00%"></div></div><strong>12 van 48</strong></div>
+</div><div class="ap-row">
+<div class="ap-name"><strong>Hoe vind jij je vakken?</strong><span></span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,5</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>30</b> leuk</span><span><b>14</b> oké</span><span><b>4</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:8.33%"></div></div><strong>4 van 48</strong></div>
+</div><div class="ap-row">
+<div class="ap-name"><strong>Droombaan</strong><span>Welk beroep past bij jou?</span></div>
+<div class="ap-avg" data-label="Gemiddeld leuk"><strong>2,7</strong><span>van 3</span></div>
+<div class="ap-fun" data-label="Leuk · Oké · Niet leuk"><span><b>35</b> leuk</span><span><b>10</b> oké</span><span><b>3</b> niet leuk</span></div>
+<div class="ap-hard" data-label="Moeilijk te snappen"><div class="track"><div class="bar" style="width:10.42%"></div></div><strong>5 van 48</strong></div>
+</div>
+<p class="ap-note">Gemiddeld leuk: Niet leuk = 1, Oké = 2, Leuk = 3. Bij "moeilijk te snappen" tellen we de aangevinkte antwoorden.</p>
+</section><div class="grid"><section class="panel"><div class="panel-head"><h2><span>1</span>Hoe leuk vond je de test?</h2><small>48 antwoorden</small></div><div class="rows"><div class="row"><span class="answer">Helemaal niet leuk</span><span class="track"><span class="bar" style="width:4.17%"></span></span><strong class="count">2</strong></div><div class="row"><span class="answer">Niet zo leuk</span><span class="track"><span class="bar" style="width:8.33%"></span></span><strong class="count">4</strong></div><div class="row"><span class="answer">Oké</span><span class="track"><span class="bar" style="width:18.75%"></span></span><strong class="count">9</strong></div><div class="row"><span class="answer">Leuk</span><span class="track"><span class="bar" style="width:39.58%"></span></span><strong class="count">19</strong></div><div class="row"><span class="answer">Superleuk</span><span class="track"><span class="bar" style="width:29.17%"></span></span><strong class="count">14</strong></div></div></section><section class="panel"><div class="panel-head"><h2><span>3</span>Hoe lang vond je de test?</h2><small>48 antwoorden</small></div><div class="rows"><div class="row"><span class="answer">Te kort</span><span class="track"><span class="bar" style="width:6.25%"></span></span><strong class="count">3</strong></div><div class="row"><span class="answer">Precies goed</span><span class="track"><span class="bar" style="width:60.42%"></span></span><strong class="count">29</strong></div><div class="row"><span class="answer">Te lang</span><span class="track"><span class="bar" style="width:33.33%"></span></span><strong class="count">16</strong></div></div></section><section class="panel"><div class="panel-head"><h2><span>4</span>Herken je jezelf in “Dit ben jij”?</h2><small>48 antwoorden</small></div><div class="rows"><div class="row"><span class="answer">Ja, dat ben ik</span><span class="track"><span class="bar" style="width:56.25%"></span></span><strong class="count">27</strong></div><div class="row"><span class="answer">Een deel klopt</span><span class="track"><span class="bar" style="width:29.17%"></span></span><strong class="count">14</strong></div><div class="row"><span class="answer">Nee, dat ben ik niet</span><span class="track"><span class="bar" style="width:8.33%"></span></span><strong class="count">4</strong></div><div class="row"><span class="answer">Weet ik niet</span><span class="track"><span class="bar" style="width:6.25%"></span></span><strong class="count">3</strong></div></div></section></div>
+<section class="panel free"><div class="free-head"><div><h2><span>5</span>Heb je nog een tip voor ons?</h2><small style="margin:5px 0 14px 32px">24 opmerkingen · hieronder 4 voorbeelden, in willekeurige volgorde</small></div></div>
+<ul class="remarks">
+<li>“Ik vond het leuk om te kiezen wat ik later wil worden.”</li>
+<li>“Bij Koraalrif snapte ik een paar woorden niet.”</li>
+<li>“Bij de vragen over mijn vakken wist ik meteen wat ik moest doen.”</li>
+<li>“De test was een beetje lang, maar ik vond mijn uitslag leuk.”</li>
+</ul></section>
+</div>
+<section class="panel hidden-filter" id="empty"><p style="margin:0">Deze mockup toont alleen voorbeeldgegevens voor de oorspronkelijke filters.</p></section>
+<p class="footnote">Leerkrachten zien geen feedback per leerling. We tonen geen resultaten van een selectie met minder dan 5 ingevulde formulieren.</p>
+</main>
+<script>
+const initial=[...document.querySelectorAll('select')].map(s=>s.selectedIndex);
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{
+ const same=[...document.querySelectorAll('select')].every((x,i)=>x.selectedIndex===initial[i]);
+ document.getElementById('results').hidden=!same;
+ document.getElementById('empty').hidden=same;
+}));
+</script>
+</body></html>

@@ -348,7 +348,8 @@ public sealed partial class PupilPortalService
             g78Ui.LobsterChoiceOpen,
             g78Ui.FlaggedReviewMode,
             g78Ui.Flagged,
-            resultBuildFailed), null, 200);
+            resultBuildFailed,
+            code.FeedbackGegeven), null, 200);
     }
 
     public async Task<(PupilJourneyThemeResponse? Ok, PupilErrorDto? Error, int StatusCode)> SaveJourneyThemeAsync(

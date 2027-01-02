@@ -37,6 +37,7 @@ public static partial class PageAssetCatalog
                || path.Equals("/leerling/vakken", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/eiland", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/dit-ben-jij", StringComparison.OrdinalIgnoreCase)
+               || path.Equals("/leerling/feedback", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/paspoort", StringComparison.OrdinalIgnoreCase)
                || path.Equals("/leerling/droombaan", StringComparison.OrdinalIgnoreCase)
                || path.StartsWith("/leerling/puzzel", StringComparison.OrdinalIgnoreCase)
@@ -65,6 +66,11 @@ public static partial class PageAssetCatalog
         if (path.Equals("/leerling/dit-ben-jij", StringComparison.OrdinalIgnoreCase))
         {
             list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-dit-ben-jij.css"));
+        }
+
+        if (path.Equals("/leerling/feedback", StringComparison.OrdinalIgnoreCase))
+        {
+            list.Add(WwwrootAssetCatalog.UrlLeadingSlash("css/features/leerling-g78-feedback.css"));
         }
 
         return list;

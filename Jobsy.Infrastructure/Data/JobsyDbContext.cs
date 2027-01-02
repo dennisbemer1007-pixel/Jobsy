@@ -179,6 +179,9 @@ public class JobsyDbContext : DbContext
     public DbSet<PupilProgress> PupilProgresses => Set<PupilProgress>();
     public DbSet<PupilResult> PupilResults => Set<PupilResult>();
     public DbSet<PupilParentObserverAnswers> PupilParentObserverAnswers => Set<PupilParentObserverAnswers>();
+    public DbSet<AnonymousPupilFeedback> AnonymousPupilFeedbacks => Set<AnonymousPupilFeedback>();
+    public DbSet<AnonymousPupilFeedbackPart> AnonymousPupilFeedbackParts => Set<AnonymousPupilFeedbackPart>();
+    public DbSet<AnonymousPupilFeedbackTip> AnonymousPupilFeedbackTips => Set<AnonymousPupilFeedbackTip>();
     public DbSet<WerkgeverApkTeam> WerkgeverApkTeams => Set<WerkgeverApkTeam>();
     public DbSet<WerkgeverApkEmployeeCode> WerkgeverApkEmployeeCodes => Set<WerkgeverApkEmployeeCode>();
     public DbSet<WerkgeverApkEmployeeProgress> WerkgeverApkEmployeeProgress => Set<WerkgeverApkEmployeeProgress>();
@@ -3515,11 +3518,45 @@ public class JobsyDbContext : DbContext
             entity.Property(e => e.ParentCodeHash).HasMaxLength(64);
             entity.Property(e => e.ParentCodeProtected).HasMaxLength(512);
             entity.Property(e => e.Status).HasConversion<int>();
+            entity.Property(e => e.FeedbackGegeven).HasDefaultValue(false);
             entity.HasIndex(e => new { e.SchoolClassId, e.CodeLookupHash }).IsUnique();
             entity.HasOne(e => e.SchoolClass)
                 .WithMany(c => c.PupilCodes)
                 .HasForeignKey(e => e.SchoolClassId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AnonymousPupilFeedback>(entity =>
+        {
+            entity.ToTable("AnonymousPupilFeedbacks");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TestVersion).HasMaxLength(32).IsRequired();
+            entity.Property(e => e.Length).HasMaxLength(16);
+            entity.Property(e => e.Recognition).HasMaxLength(24);
+            entity.HasIndex(e => new { e.SchoolId, e.IsoYear, e.IsoWeek });
+            entity.HasIndex(e => e.TestVersion);
+            entity.HasMany(e => e.Parts)
+                .WithOne(p => p.Feedback)
+                .HasForeignKey(p => p.FeedbackId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AnonymousPupilFeedbackPart>(entity =>
+        {
+            entity.ToTable("AnonymousPupilFeedbackParts");
+            entity.HasKey(e => new { e.FeedbackId, e.PartKey });
+            entity.Property(e => e.PartKey).HasMaxLength(32).IsRequired();
+            entity.Property(e => e.Fun).HasMaxLength(16);
+        });
+
+        modelBuilder.Entity<AnonymousPupilFeedbackTip>(entity =>
+        {
+            entity.ToTable("AnonymousPupilFeedbackTips");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TestVersion).HasMaxLength(32).IsRequired();
+            entity.Property(e => e.Text).HasMaxLength(200).IsRequired();
+            entity.HasIndex(e => new { e.SchoolId, e.IsoYear, e.IsoWeek });
+            entity.HasIndex(e => e.TestVersion);
         });
 
         modelBuilder.Entity<PupilProgress>(entity =>

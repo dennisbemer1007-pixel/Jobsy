@@ -13,6 +13,7 @@ public class LeerlingGroep78ThemeCssCatalogTests
         ["/leerling/eiland"],
         ["/leerling/vakken"],
         ["/leerling/dit-ben-jij"],
+        ["/leerling/feedback"],
         ["/leerling/paspoort"],
         ["/leerling/droombaan"],
         ["/leerling/beroep/eee68e13-8248-43bb-a9fb-959832a6c217/dag"],
@@ -87,6 +88,18 @@ public class LeerlingGroep78ThemeCssCatalogTests
     {
         Assert.True(PageAssetCatalog.IncludesLeerlingGroep78ThemeStyles(path));
         var sheets = PageAssetCatalog.RouteStylesheets(path);
+        Assert.Contains(
+            sheets,
+            s => s.Contains("leerling-werelden-kies.css", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Feedback_route_includes_g78_feedback_stylesheet()
+    {
+        var sheets = PageAssetCatalog.StylesheetsForPupilSsr("/leerling/feedback");
+        Assert.Contains(
+            sheets,
+            s => s.Contains("leerling-g78-feedback.css", StringComparison.Ordinal));
         Assert.Contains(
             sheets,
             s => s.Contains("leerling-werelden-kies.css", StringComparison.Ordinal));

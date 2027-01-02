@@ -27,6 +27,10 @@
     "sha256": "77ffff1997179f77bc2086c352bb23b7cea454b05c0fc555a8bcf4e6371f3df3",
     "v": "20261004-10"
   },
+  "css/features/admin-pupil-feedback.css": {
+    "sha256": "f97b5b914bcfc0cbfd8f630d06cace05a744dfc82a3ce77734418c558d659a6d",
+    "v": "20270102-02"
+  },
   "css/features/admin.css": {
     "sha256": "82b833e74354b2470af7ea64f653a367242bbd341918c63ad5b3e082bfb63344",
     "v": "20261018-11"
@@ -178,6 +182,10 @@
   "css/features/leerling-dit-ben-jij.css": {
     "sha256": "60d68e0e4ef6608e071426fb8654637b468fd59ed4c9353ffc54c6aeff0977fd",
     "v": "20261222-01"
+  },
+  "css/features/leerling-g78-feedback.css": {
+    "sha256": "5e0cd8fe6531db2bac97e83ef891b73594a8c6a2ff4b1b359732ef802ebdecdb",
+    "v": "20270102-01"
   },
   "css/features/leerling-g78-lobster.css": {
     "sha256": "2b09c5d680ea242363ef96fda9057b8e3e252d3b665f57eb9748cb96a0a46528",

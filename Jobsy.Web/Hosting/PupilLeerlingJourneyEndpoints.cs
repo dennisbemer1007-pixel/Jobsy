@@ -48,6 +48,9 @@ public static partial class PupilLeerlingJourneyEndpoints
         app.MapGet("/leerling/puzzel/{key}", GetPuzzelAsync).RequireAuthorization(pupil);
         app.MapPost("/leerling/puzzel/{key}/save", PostPuzzelAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/dit-ben-jij", GetDitBenJijAsync).RequireAuthorization(pupil);
+        app.MapGet(FeedbackPath, GetFeedbackAsync).RequireAuthorization(pupil);
+        app.MapPost(FeedbackPath, PostFeedbackAsync).RequireAuthorization(pupil);
+        app.MapPost(FeedbackSkipPath, PostFeedbackSkipAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/paspoort", GetPaspoortAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/beroep/{escoId:guid}/dag", GetLeerlingOccupationDayAsync).RequireAuthorization(pupil);
         app.MapGet("/leerling/vo-paspoort", GetVoPaspoortAsync).RequireAuthorization(pupil);

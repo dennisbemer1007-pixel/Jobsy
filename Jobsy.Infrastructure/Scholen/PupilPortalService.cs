@@ -105,6 +105,16 @@ public interface IPupilPortalService
         Guid classId,
         CancellationToken cancellationToken = default);
 
+    Task<(PupilG78FeedbackFormDto? Ok, PupilErrorDto? Error, int StatusCode)> GetG78FeedbackFormAsync(
+        ClaimsPrincipal pupil,
+        CancellationToken cancellationToken = default);
+
+    Task<(PupilG78FeedbackSubmitResponse? Ok, PupilErrorDto? Error, int StatusCode)> SubmitG78FeedbackAsync(
+        ClaimsPrincipal pupil,
+        PupilG78FeedbackSubmitRequest request,
+        bool explicitSkip,
+        CancellationToken cancellationToken = default);
+
     ClaimsPrincipal CreatePrincipal(PupilLoginResponse login);
 }
 
@@ -134,6 +144,7 @@ public sealed partial class PupilPortalService : IPupilPortalService
     private readonly IOccupationDayInLifeReader _occupationDays;
     private readonly TimeProvider _clock;
     private readonly ILogger<PupilPortalService> _logger;
+    private readonly IPupilG78FeedbackService _g78Feedback;
 
     public PupilPortalService(
         JobsyDbContext db,
@@ -152,6 +163,7 @@ public sealed partial class PupilPortalService : IPupilPortalService
         IG78ContrastQuestionsGate g78Contrast,
         IOccupationDayInLifeReader occupationDays,
         ILogger<PupilPortalService> logger,
+        IPupilG78FeedbackService g78Feedback,
         TimeProvider? clock = null)
     {
         _db = db;
@@ -170,6 +182,7 @@ public sealed partial class PupilPortalService : IPupilPortalService
         _g78Contrast = g78Contrast;
         _occupationDays = occupationDays;
         _logger = logger;
+        _g78Feedback = g78Feedback;
         _clock = clock ?? TimeProvider.System;
     }
 }

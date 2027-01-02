@@ -48,7 +48,7 @@ Geen Blazor-pagina's, dus niet in de tabel hieronder. Rolwacht: `MunicipalityRol
 | role list | `[Authorize(Roles="…")]` (Jobsy role claim names) |
 | `any (no Authorize attribute)` | No attribute — Web has no FallbackPolicy |
 
-## Table (311 routes)
+## Table (312 routes)
 
 | Route | Component | Access |
 |-------|-----------|--------|
@@ -119,6 +119,7 @@ Geen Blazor-pagina's, dus niet in de tabel hieronder. Rolwacht: `MunicipalityRol
 | `/admin/scholen/accounts` | `Pages/Admin/Scholen/ScholenAccounts.razor` | Admin |
 | `/admin/scholen/dashboard` | `Pages/Admin/Scholen/ScholenDashboard.razor` | Admin |
 | `/admin/scholen/downloads` | `Pages/Admin/Scholen/ScholenDownloadsAdmin.razor` | Admin |
+| `/admin/scholen/feedback-leerlingen` | `Pages/Admin/Scholen/ScholenFeedbackLeerlingen.razor` | Admin |
 | `/admin/scholen/gemeenten` | `Pages/Admin/Scholen/GemeentenAdmin.razor` | Admin |
 | `/admin/scholen/instellingen` | `Pages/Admin/Scholen/ScholenInstellingen.razor` | Admin |
 | `/admin/scholen/rapportage` | `Pages/Admin/Scholen/ScholenRapportage.razor` | Admin |

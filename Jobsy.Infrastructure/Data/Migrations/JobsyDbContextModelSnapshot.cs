@@ -8002,6 +8002,101 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.ToTable("SalesSelfBillingConsents");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("IsoWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IsoYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Length")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int?>("OverallFun")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Recognition")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TestVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestVersion");
+
+                    b.HasIndex("SchoolId", "IsoYear", "IsoWeek");
+
+                    b.ToTable("AnonymousPupilFeedbacks", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedbackPart", b =>
+                {
+                    b.Property<Guid>("FeedbackId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PartKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("Difficult")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Fun")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("FeedbackId", "PartKey");
+
+                    b.ToTable("AnonymousPupilFeedbackParts", (string)null);
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedbackTip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("IsoWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("IsoYear")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TestVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestVersion");
+
+                    b.HasIndex("SchoolId", "IsoYear", "IsoWeek");
+
+                    b.ToTable("AnonymousPupilFeedbackTips", (string)null);
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8020,6 +8115,11 @@ namespace Jobsy.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("FeedbackGegeven")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime?>("LastSeenAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -13153,6 +13253,17 @@ namespace Jobsy.Infrastructure.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedbackPart", b =>
+                {
+                    b.HasOne("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedback", "Feedback")
+                        .WithMany("Parts")
+                        .HasForeignKey("FeedbackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Feedback");
+                });
+
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilCode", b =>
                 {
                     b.HasOne("Jobsy.Core.Entities.Scholen.SchoolClass", "SchoolClass")
@@ -14087,6 +14198,11 @@ namespace Jobsy.Infrastructure.Data.Migrations
             modelBuilder.Entity("Jobsy.Core.Entities.SalesPayoutRun", b =>
                 {
                     b.Navigation("Requests");
+                });
+
+            modelBuilder.Entity("Jobsy.Core.Entities.Scholen.AnonymousPupilFeedback", b =>
+                {
+                    b.Navigation("Parts");
                 });
 
             modelBuilder.Entity("Jobsy.Core.Entities.Scholen.PupilCode", b =>
