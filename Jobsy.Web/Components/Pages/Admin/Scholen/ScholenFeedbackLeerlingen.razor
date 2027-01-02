@@ -4,11 +4,12 @@
 @using Jobsy.Core.Contracts.Scholen
 @using Jobsy.Core.Scholen
 @using Jobsy.Web.Components.Admin
+@using Jobsy.Web.Hosting
 @inject JobsyApiClient Api
 @inject CultureState Culture
 
 <PageTitle>@Culture["AdminScholen.FeedbackLeerlingen.Title"] · Lobsy</PageTitle>
-<link href="/css/features/admin-pupil-feedback.css" rel="stylesheet" />
+<link href="@WwwrootAssetCatalog.UrlLeadingSlash("css/features/admin-pupil-feedback.css")" rel="stylesheet" />
 
 <AdminPageShell Title="@Culture["AdminScholen.FeedbackLeerlingen.Title"]" Lead="@Culture["AdminScholen.FeedbackLeerlingen.Lead"]" ShowSubTabs="false">
     <AdminBeherenChips Pillar="AdminMainPillar.Scholen" />
