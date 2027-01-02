@@ -2815,11 +2815,12 @@
 
 /* Desktop: the header carries the main nav, so the bottom bar would be a second copy. */
 @media (min-width: 1024px) {
-  .app-shell--candidate:has(.pp-plain) .bottom-nav {
-    display: none !important;
+  body:has(.app-shell--candidate .pp-plain) {
+    --bottom-nav-h: 0px;
+    --bottom-nav-clearance: 0px;
   }
 
-  .app-shell--candidate:has(.pp-plain) .app-main {
-    padding-bottom: 32px;
+  .app-shell--candidate:has(.pp-plain) .bottom-nav {
+    display: none !important;
   }
 }
