@@ -98,7 +98,6 @@ public static class PupilG78PuzzlePlay
         var rng = new Random(seed ^ unchecked((int)0x5C415045));
         var kind = (SchelpenrijPatternKind)rng.Next(6);
         var length = 6 + rng.Next(3);
-        var missingIndex = 1 + rng.Next(length - 2);
         var period = 2 + rng.Next(3);
 
         List<int> full;
@@ -139,11 +138,12 @@ public static class PupilG78PuzzlePlay
         }
 
         EnsureRichSequence(full, rng);
-        if (full.Distinct().Count() < 2)
+        if (full.Count < 6 || full.Distinct().Count() < 2)
         {
             return null;
         }
 
+        var missingIndex = 1 + rng.Next(full.Count - 2);
         var answer = full[missingIndex];
         var puzzle = new SchelpenrijPuzzle(
             full,
