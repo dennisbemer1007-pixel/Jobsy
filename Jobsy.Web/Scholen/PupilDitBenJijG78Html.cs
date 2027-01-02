@@ -441,10 +441,16 @@ internal static partial class PupilDitBenJijG78Html
                 .Select(g => new PupilG78CompetencyCardDto(g.Category, g.Label, "", g.WhyExplanation, null, true, [], []))
                 .ToList(),
             FavoriteSubjects: [],
-            Hobbies: result.Likes.Select(l => new PupilG78KeyLabelDto(
-                PupilInterestChipCatalog.LikeChips.FirstOrDefault(c => string.Equals(c.Key, l, StringComparison.OrdinalIgnoreCase) || string.Equals(PupilPortalChipLabels.Dutch(c.Key), l, StringComparison.OrdinalIgnoreCase))?.Key
-                    ?? PupilInterestChipCatalog.OtherChipKey,
-                PupilInterestChipCatalog.LikeChips.Any(c => string.Equals(c.Key, l, StringComparison.OrdinalIgnoreCase)) ? PupilPortalChipLabels.Dutch(l) : l)).ToList(),
+            Hobbies: result.Likes.Select(l =>
+            {
+                var key = PupilInterestChipCatalog.NormalizeChipKey(l);
+                var chip = PupilInterestChipCatalog.TryGetG78IslandChip(key)
+                    ?? PupilInterestChipCatalog.G78IslandChips.FirstOrDefault(c =>
+                        string.Equals(PupilPortalChipLabels.Dutch(c.Key), l, StringComparison.OrdinalIgnoreCase));
+                return new PupilG78KeyLabelDto(
+                    chip?.Key ?? PupilInterestChipCatalog.OtherChipKey,
+                    chip is not null ? PupilPortalChipLabels.Dutch(chip.Key) : l);
+            }).ToList(),
             Interests: [],
             InterestsAreFlat: false,
             Sectors: [],

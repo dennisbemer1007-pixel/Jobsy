@@ -218,7 +218,8 @@ public sealed partial class PupilPortalService
                 PupilCopy.AnswersSavedWindow(schoolClass.QuestionSet)), 409);
         }
 
-        var (likes, dislikes, error) = ValidateChips(request);
+        var groep78Island = schoolClass.QuestionSet == PupilQuestionSet.Groep78;
+        var (likes, dislikes, error) = ValidateChips(request, groep78Island);
         if (error is not null)
         {
             return (null, error, 400);

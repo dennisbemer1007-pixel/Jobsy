@@ -273,7 +273,7 @@ public sealed class PupilResultBuilder : IPupilResultBuilder
 
         try
         {
-            return JsonSerializer.Deserialize<List<string>>(json) ?? [];
+            return PupilInterestChipCatalog.NormalizeChipKeys(JsonSerializer.Deserialize<List<string>>(json));
         }
         catch
         {

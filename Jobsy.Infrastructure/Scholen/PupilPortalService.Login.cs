@@ -314,8 +314,8 @@ public sealed partial class PupilPortalService
             item = def.Bank.GetByGlobalIndex(step.Index);
         }
         var plates = def.PlatesShed(answered);
-        var likes = ParseTagList(code.Progress?.LikesJson);
-        var dislikes = ParseTagList(code.Progress?.DislikesJson);
+        var likes = PupilInterestChipCatalog.NormalizeChipKeys(ParseTagList(code.Progress?.LikesJson));
+        var dislikes = PupilInterestChipCatalog.NormalizeChipKeys(ParseTagList(code.Progress?.DislikesJson));
 
         return (new PupilProgressStateDto(
             code.Id,

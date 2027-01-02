@@ -452,31 +452,14 @@ public sealed partial class PupilPortalService
         return string.IsNullOrWhiteSpace(cleaned) ? "klas" : cleaned.ToLowerInvariant();
     }
 
-    private static (List<string> Likes, List<string> Dislikes, PupilErrorDto? Error) ValidateChips(PupilChipsRequest request)
+    private static (List<string> Likes, List<string> Dislikes, PupilErrorDto? Error) ValidateChips(
+        PupilChipsRequest request,
+        bool groep78Island)
     {
-        var allowedLike = PupilInterestChipCatalog.LikeChips.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
-        var allowedDislike = PupilInterestChipCatalog.DislikeChips.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
-
-        var likes = (request.Likes ?? [])
-            .Where(k => !string.IsNullOrWhiteSpace(k) && allowedLike.Contains(k.Trim()))
-            .Select(k => k.Trim())
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        var dislikes = (request.Dislikes ?? [])
-            .Where(k => !string.IsNullOrWhiteSpace(k) && allowedDislike.Contains(k.Trim()))
-            .Select(k => k.Trim())
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-
-        // Exclusivity: a chip can't be in both groups.
-        var overlap = likes.Intersect(dislikes, StringComparer.Ordinal).ToList();
-        if (overlap.Count > 0)
-        {
-            foreach (var key in overlap)
-            {
-                dislikes.Remove(key);
-            }
-        }
+        var (likes, dislikes) = PupilInterestChipCatalog.FilterChipSelections(
+            request.Likes,
+            request.Dislikes,
+            groep78Island);
 
         // Pauze-eiland: vrije-tekst LikeOther/DislikeOther niet meer via chips-endpoint (kolommen blijven voor bestaande data).
         return (likes, dislikes, null);

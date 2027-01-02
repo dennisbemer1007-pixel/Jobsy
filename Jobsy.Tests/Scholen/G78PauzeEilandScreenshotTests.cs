@@ -139,12 +139,13 @@ public sealed class G78PauzeEilandScreenshotTests
 
         if (step == 1)
         {
-            await Assertions.Expect(page.Locator(".island-lead:visible")).ToContainTextAsync("Even rust");
+            await Assertions.Expect(page.Locator(".island-lead:visible")).ToContainTextAsync("Wat vind jij leuk?");
+            await Assertions.Expect(page.Locator(".mk-cats:visible")).ToHaveCountAsync(1);
             await Assertions.Expect(page.Locator("[data-ll-island-step=\"2\"]")).ToBeHiddenAsync();
         }
         else
         {
-            await Assertions.Expect(page.Locator(".island-lead:visible")).ToContainTextAsync("Even verder");
+            await Assertions.Expect(page.Locator(".island-lead:visible")).ToContainTextAsync("Wat vind jij niet leuk?");
             await Assertions.Expect(page.Locator("[data-ll-island-step=\"1\"]")).ToBeHiddenAsync();
             await page.Locator("[data-ll-island-prev]").ClickAsync();
             await Assertions.Expect(page.Locator("[data-ll-island-active-step=\"1\"]")).ToHaveCountAsync(1);

@@ -26,10 +26,42 @@ internal static class PupilGroep78MockHtml
     {
         var cls = on ? $"pchip on {(dislike ? "dislike" : "like")}" : "pchip";
         var attr = dislike ? "data-ll-chip-dislike" : "data-ll-chip-like";
+        var pressed = on ? "true" : "false";
         return $"""
-            <button type="button" class="{cls}" {attr}="{PupilLeerlingSsrParts.E(chip.Key)}"><span class="ico">{PupilGroep78ChipIcons.Svg(chip.Key)}</span>{PupilLeerlingSsrParts.E(culture[chip.LabelKey])}</button>
+            <button type="button" class="{cls}" {attr}="{PupilLeerlingSsrParts.E(chip.Key)}" aria-pressed="{pressed}"><span class="ico">{PupilGroep78ChipIcons.Svg(chip.Key)}</span>{PupilLeerlingSsrParts.E(culture[chip.LabelKey])}</button>
             """;
     }
+
+    internal static string G78IslandCategorizedChips(
+        CultureState culture,
+        IReadOnlySet<string> selected,
+        bool dislike)
+    {
+        var sb = new StringBuilder("""<div class="mk-cats">""");
+        foreach (var group in PupilInterestChipCatalog.G78IslandChipGroups)
+        {
+            sb.Append("<section class=\"mk-cat\"><h2>")
+                .Append(PupilLeerlingSsrParts.E(culture[group.TitleKey]))
+                .Append("</h2><div class=\"mk-grid\">");
+            foreach (var chip in group.Chips)
+            {
+                sb.Append(PchipButton(culture, chip, selected.Contains(chip.Key), dislike));
+            }
+
+            sb.Append("</div></section>");
+        }
+
+        sb.Append("</div>");
+        return sb.ToString();
+    }
+
+    internal static string G78IslandChosenSummary(CultureState culture, int count)
+        => count switch
+        {
+            0 => culture["Leerling.G78.Island.Chosen.None"],
+            1 => culture["Leerling.G78.Island.Chosen.One"],
+            _ => string.Format(culture["Leerling.G78.Island.Chosen.Many"], count)
+        };
 
     internal static string SchelpenrijPatternRowAria(CultureState culture)
     {
