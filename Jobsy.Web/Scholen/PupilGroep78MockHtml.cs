@@ -28,7 +28,7 @@ internal static class PupilGroep78MockHtml
         var attr = dislike ? "data-ll-chip-dislike" : "data-ll-chip-like";
         var pressed = on ? "true" : "false";
         return $"""
-            <button type="button" class="{cls}" {attr}="{PupilLeerlingSsrParts.E(chip.Key)}" aria-pressed="{pressed}"><span class="ico">{PupilGroep78ChipIcons.Svg(chip.Key)}</span>{PupilLeerlingSsrParts.E(culture[chip.LabelKey])}</button>
+            <button type="button" class="{cls}" {attr}="{PupilLeerlingSsrParts.E(chip.Key)}" aria-pressed="{pressed}"><span class="ico">{PupilGroep78ChipIcons.Svg(chip.Key)}</span><span class="pchip-label">{PupilLeerlingSsrParts.E(culture[chip.LabelKey])}</span></button>
             """;
     }
 
