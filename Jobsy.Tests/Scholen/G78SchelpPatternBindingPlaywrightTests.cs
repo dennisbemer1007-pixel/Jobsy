@@ -17,7 +17,7 @@ public sealed class G78SchelpPatternBindingPlaywrightTests
             <!DOCTYPE html>
             <html lang="nl"><body class="ll-g78-shell">
             <form data-ll-puzzle-form="1"><input type="hidden" name="Outcome" value="" />
-            <div class="card ll-puzzle ll-puzzle-g78" data-ll-puzzle-kind="schelpenrij" data-ll-puzzle-mode="pattern" data-ll-puzzle-answer="2">
+            <div class="card ll-puzzle ll-puzzle-g78" data-ll-puzzle-kind="schelpenrij" data-ll-puzzle-mode="pattern" data-ll-puzzle-answer="2" data-ll-puzzle-seed="1">
               <div class="ll-puzzle-play" data-ll-puzzle-phase="play">
                 <section data-ll-puzzle-play-section="1">
                   <div class="answers ll-puzzle-schelp-choices">

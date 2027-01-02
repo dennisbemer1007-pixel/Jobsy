@@ -17,7 +17,8 @@ public static class PupilPuzzelSsrHtml
         IPupilQuestionSetRegistry registry,
         string? error,
         Guid? pupilCodeId = null,
-        string? questionScoringVersion = null)
+        string? questionScoringVersion = null,
+        int puzzlePlaySeed = 0)
     {
         var title = groep78
             ? culture[PupilJourneyTheme.PuzzleTitleKey(themeKey, key)]
@@ -33,6 +34,13 @@ public static class PupilPuzzelSsrHtml
         var introSub = culture[introSubKey];
         var coachKey = PupilJourneyTheme.PuzzleIntroCoachKey(key);
         var coachText = culture[coachKey];
+        var schelpPuzzle = groep78 && kind == "schelpenrij"
+            ? PupilG78PuzzlePlay.SchelpenrijPattern(puzzlePlaySeed)
+            : null;
+        var schelpAnswer = schelpPuzzle?.Answer ?? 0;
+        var vuurtorenPattern = groep78 && kind == "vuurtorenlampen"
+            ? PupilG78PuzzlePlay.VuurtorenLampPattern(puzzlePlaySeed)
+            : Array.Empty<int>();
 
         if (groep78)
         {
@@ -60,15 +68,27 @@ public static class PupilPuzzelSsrHtml
             {
                 sb.Length -= 1;
                 sb.Append(" data-ll-puzzle-mode=\"pattern\" data-ll-puzzle-answer=\"")
-                    .Append(PupilJourneyTheme.SchelpenrijPatternAnswer())
+                    .Append(schelpAnswer)
+                    .Append("\" data-ll-puzzle-seed=\"")
+                    .Append(puzzlePlaySeed)
                     .Append("\">");
+            }
+            else if (kind == "vuurtorenlampen")
+            {
+                sb.Length -= 1;
+                sb.Append(" data-ll-puzzle-seed=\"").Append(puzzlePlaySeed).Append("\">");
+            }
+            else if (kind == "schatkaart")
+            {
+                sb.Length -= 1;
+                sb.Append(" data-ll-puzzle-seed=\"").Append(puzzlePlaySeed).Append("\">");
             }
 
             sb.Append("""<div class="ll-puzzle-intro" data-ll-puzzle-phase="intro">""");
             sb.Append("<p class=\"kicker\">Puzzel ").Append(puzzleNo).Append(" van 3</p>");
             sb.Append("<h1 class=\"in-h\">").Append(PupilLeerlingSsrParts.E(title)).Append("</h1>");
             sb.Append("<p class=\"ll-puzzle-intro-sub\">").Append(PupilLeerlingSsrParts.E(introSub)).Append("</p>");
-            sb.Append(AppendIntroPreview(kind, themeKey, culture));
+            sb.Append(AppendIntroPreview(kind, themeKey, culture, schelpPuzzle));
             for (var step = 1; step <= 3; step++)
             {
                 if (step == 1)
@@ -93,6 +113,7 @@ public static class PupilPuzzelSsrHtml
             sb.Append("""<div class="ll-puzzle-play" data-ll-puzzle-phase="play" hidden""")
                 .Append(kind == "vuurtorenlampen"
                     ? " data-ll-lamp-try-again=\"" + PupilLeerlingSsrParts.E(culture["Leerling.G78.Puzzle.Lampen.TryAgain"]) + '"'
+                      + " data-ll-lamp-pattern=\"" + PupilLeerlingSsrParts.E(PupilG78PuzzlePlay.VuurtorenPatternDataAttribute(vuurtorenPattern)) + '"'
                     : "")
                 .Append('>');
         }
@@ -122,8 +143,8 @@ public static class PupilPuzzelSsrHtml
             sb.Append("<h1 class=\"qtitle\">").Append(PupilLeerlingSsrParts.E(lead)).Append("</h1>");
         }
 
-        var schelpSeed = pupilCodeId?.GetHashCode() ?? 0;
-        AppendPlayUi(sb, kind, groep78, themeKey, culture, schelpSeed);
+        _ = pupilCodeId;
+        AppendPlayUi(sb, kind, groep78, themeKey, culture, puzzlePlaySeed, schelpPuzzle);
         if (!string.IsNullOrEmpty(error))
         {
             sb.Append("<p class=\"ll-error\" role=\"alert\">").Append(PupilLeerlingSsrParts.E(error)).Append("</p>");
@@ -152,25 +173,33 @@ public static class PupilPuzzelSsrHtml
         return sb.ToString();
     }
 
-    private static string AppendIntroPreview(string kind, string? themeKey, CultureState culture)
+    private static string AppendIntroPreview(string kind, string? themeKey, CultureState culture, PupilG78PuzzlePlay.SchelpenrijPuzzle? schelpPuzzle)
         => kind switch
         {
-            "schelpenrij" => PupilGroep78MockHtml.PuzzlePreviewRow(culture),
+            "schelpenrij" when schelpPuzzle is not null => PupilGroep78MockHtml.PuzzlePreviewRow(culture, schelpPuzzle),
+            "schelpenrij" => "",
             "schatkaart" => PupilGroep78MockHtml.PuzzleMatchPreviewRow(themeKey),
             _ => PupilGroep78MockHtml.PuzzleLampPreviewRow(themeKey),
         };
 
-    private static void AppendPlayUi(StringBuilder sb, string kind, bool groep78, string? themeKey, CultureState culture, int schelpChoiceSeed)
+    private static void AppendPlayUi(
+        StringBuilder sb,
+        string kind,
+        bool groep78,
+        string? themeKey,
+        CultureState culture,
+        int puzzlePlaySeed,
+        PupilG78PuzzlePlay.SchelpenrijPuzzle? schelpPuzzle)
     {
-        if (groep78 && kind == "schelpenrij")
+        if (groep78 && kind == "schelpenrij" && schelpPuzzle is not null)
         {
-            sb.Append(PupilGroep78MockHtml.PuzzlePatternPlay(culture, schelpChoiceSeed));
+            sb.Append(PupilGroep78MockHtml.PuzzlePatternPlay(culture, schelpPuzzle));
             return;
         }
 
         if (groep78 && kind == "schatkaart")
         {
-            sb.Append(PupilGroep78MockHtml.PuzzleMatchPlay(themeKey, culture));
+            sb.Append(PupilGroep78MockHtml.PuzzleMatchPlay(themeKey, culture, puzzlePlaySeed));
             return;
         }
 

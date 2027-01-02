@@ -948,20 +948,23 @@
       if (kind === "schatkaart" && section.getAttribute("data-ll-schatkaart-bound") !== "1") {
         section.setAttribute("data-ll-schatkaart-bound", "1");
         var cardBtns = Array.from(playSection.querySelectorAll("[data-ll-card-index]"));
+        var grid = playSection.querySelector(".ll-puzzle__cards");
+        var deckSeeded = grid && grid.getAttribute("data-ll-deck-seeded") === "1";
         if (cardBtns.length > 0 && cardBtns[0].getAttribute("data-ll-match-src")) {
           cardBtns.forEach(function (btn) {
             var style = btn.getAttribute("style") || "";
             var m = style.match(/url\(['"]?([^'")]+)/);
             if (m) btn.setAttribute("data-ll-card-back", m[1]);
           });
-          shuffleInPlace(cardBtns).forEach(function (btn, idx) {
-            btn.setAttribute("data-ll-card-index", String(idx));
-          });
-          var grid = playSection.querySelector(".ll-puzzle__cards");
-          if (grid) {
-            cardBtns.forEach(function (btn) {
-              grid.appendChild(btn);
+          if (!deckSeeded) {
+            shuffleInPlace(cardBtns).forEach(function (btn, idx) {
+              btn.setAttribute("data-ll-card-index", String(idx));
             });
+            if (grid) {
+              cardBtns.forEach(function (btn) {
+                grid.appendChild(btn);
+              });
+            }
           }
         }
 
@@ -1015,9 +1018,18 @@
 
       if (kind === "vuurtorenlampen" && isPuzzlePlayVisible(section) && section.getAttribute("data-ll-lamp-game-ready") !== "1") {
         section.setAttribute("data-ll-lamp-game-ready", "1");
-        var pattern = [];
-        for (var pi = 0; pi < 5; pi++) pattern.push(Math.floor(Math.random() * 3));
-        playSection.setAttribute("data-ll-lamp-pattern", pattern.join(","));
+        var patternRaw = playSection.getAttribute("data-ll-lamp-pattern") || "";
+        var pattern = patternRaw
+          ? patternRaw.split(",").map(function (p) {
+              return parseInt(p, 10);
+            })
+          : [];
+        if (pattern.length === 0) {
+          for (var pi = 0; pi < 8; pi++) {
+            pattern.push(Math.floor(Math.random() * 4));
+          }
+          playSection.setAttribute("data-ll-lamp-pattern", pattern.join(","));
+        }
         var step = 0;
         var playMode = false;
         var ready = false;
